@@ -37,9 +37,14 @@ STREET_MAX, COMF, CAP = 55.0, 0.10, 0.15     # as section 19b
 JUNCTION_CLEAR = 12.0                        # m without parking at each junction end (estimate)
 BIKE_COV = (250.0, 500.0)
 WALK_COV = (400.0, 800.0)
+MIN_GAIN = 50.0             # residents; a run that connects fewer is not a candidate
+SPACE_M = 6.0               # m of curb per parallel parking space (estimate)
+PARK_W = 2.0                # m a parked row takes
+LANE_BUS = 5.25             # m clear for a bus lane 3.5 + contraflow lane 1.75 (VwV-StVO bus rule + lane)
+LANE_MED = 4.75             # m clear for a 3.25 traffic lane + 1.5 contraflow lane
 WALK_JOIN = 0.80            # a quiet street under this walk score is not environment grade
 RUN_MAX = 600.0
-TOP = 40
+TOP = int(os.environ.get("V20TOP", 40))   # V20TOP only for inspecting the full ranking
 KEYS = ['bike', 'f_bike', 'b_street', 'f_b_street', 'score', 'f_score']
 CLS = {1.0: 'quiet2', 0.83: 'carfree', 0.33: 'quiet1', 0.5: 'medium', 0.0: 'busy'}
 
@@ -223,39 +228,73 @@ def main():
     wsrc = np.unique(E2[env].ravel())
 
     def runs(mask):
-        """Stretches of one street over edges in mask, cut at about RUN_MAX metres."""
+        """Stretches of one street over edges in mask, cut at about RUN_MAX metres. Short edges of the same
+        street outside the mask (a junction, a crossing path, under 40 m) bridge two stretches, so a street is
+        not cut into pieces at every corner; the bridge edges themselves are not part of the run."""
+        keep = mask
+        mask = mask | (ew < 40)
         p2 = np.arange(m)
         def f2(i):
             while p2[i] != i: p2[i] = p2[p2[i]]; i = p2[i]
             return i
         for v in range(n):
-            es = [e for e in inc[v] if mask[e]]
-            for i in range(1, len(es)):
-                if est[es[i]] == est[es[0]]: p2[f2(es[i])] = f2(es[0])
+            first = {}
+            for e in inc[v]:
+                if not mask[e]: continue
+                k = est[e]
+                if k in first: p2[f2(e)] = f2(first[k])
+                else: first[k] = e
         comp = {}
-        for e in np.where(mask)[0]: comp.setdefault(f2(e), []).append(int(e))
+        for e in np.where(keep)[0]: comp.setdefault(f2(e), []).append(int(e))
         out = []
         for es in comp.values():
             if sum(ew[e] for e in es) <= RUN_MAX * 1.2:
                 out.append(es); continue
-            left = set(es); nodes_of = {}
-            for e in es:
-                for u in E2[e]: nodes_of.setdefault(int(u), []).append(e)
-            while left:
-                start = min(left, key=lambda e: min(len([x for x in nodes_of[int(u)] if x in left]) for u in E2[e]))
-                chunk, L, stack = [], 0.0, [start]
-                while stack and L < RUN_MAX:
-                    e = stack.pop()
-                    if e not in left: continue
-                    left.discard(e); chunk.append(e); L += ew[e]
-                    for u in E2[e]:
-                        stack += [x for x in nodes_of[int(u)] if x in left]
-                out.append(chunk)
+            # cut along the street's main direction into pieces of about RUN_MAX
+            pts = mid[es]; c = pts - pts.mean(0)
+            axis = np.linalg.svd(c, full_matrices=False)[2][0]
+            order = [es[k] for k in np.argsort(c @ axis)]
+            chunk, L = [], 0.0
+            for e in order:
+                chunk.append(e); L += ew[e]
+                if L >= RUN_MAX: out.append(chunk); chunk, L = [], 0.0
+            if chunk:
+                if L < RUN_MAX / 3 and out: out[-1] += chunk
+                else: out.append(chunk)
         return [r for r in out if sum(ew[e] for e in r) >= 40]
 
-    def rank(srcn, mult, covr, cand_runs, label, extend=False):
+    def run_ends(r):
+        """The two nodes where a run meets the rest of the street network (degree counted outside the run)."""
+        cnt = {}
+        for e in r:
+            for u in E2[e]: cnt[int(u)] = cnt.get(int(u), 0) + 1
+        ends = [u for u, c in cnt.items() if c == 1] or list(cnt)
+        if len(ends) < 2: return ends
+        P = nxy[ends]; c = P - P.mean(0)
+        if not np.any(c): return ends[:2]
+        t = c @ np.linalg.svd(c, full_matrices=False)[2][0]
+        return [ends[int(np.argmin(t))], ends[int(np.argmax(t))]]   # the two far ends of the run
+    def net_value(r, d0, mult):
+        """Network value 0-1: half for touching the network at both ends (a quarter for one end), half for
+        the shortcut: how much longer the comfortable route between the run's ends is today than the run
+        itself (3x or more = full). Measures links like Frishman between the beach and Ibn Gvirol, which
+        connect few new residents but join parts of the network."""
+        ends = run_ends(r)
+        if len(ends) < 2: return 0.0
+        a, b = ends[0], ends[-1]
+        on = int(d0[a] == 0) + int(d0[b] == 0)
+        L = float(sum(ew[e] for e in r))
+        da = G.dist([a], mult, 4 * L + 400)
+        ratio = (da[b] / L) if np.isfinite(da[b]) else 4.0
+        return 0.25 * on + 0.5 * float(np.clip((ratio - 1.0) / 2.0, 0, 1))
+
+    def rank(srcn, mult, covr, cand_runs, axes, extend=False):
+        """Score every run on three axes (space, ease, need; 0-100 each, equal weights) and keep the
+        best TOP. need uses the residents a run connects on its own (coverage gain); the coverage
+        'after' total applies the kept runs one after another, so overlaps are not counted twice."""
         d0 = G.dist(srcn, mult, covr[1])
         c0 = cov(d0, *covr)
+        base = float((pop * c0).sum())
         mult = mult.copy()
         def gain(r):
             if extend:   # the street joins a walking environment it touches: its nodes become sources
@@ -267,51 +306,93 @@ def main():
             if not nd: return 0.0, nd
             idx = np.fromiter(nd.keys(), int); dv = np.fromiter(nd.values(), float)
             return float((pop[idx] * (cov(dv, *covr) - c0[idx])).sum()), nd
-        heap = []
+        gains = [gain(r)[0] for r in cand_runs]
+        pos = [gv for gv in gains if gv >= MIN_GAIN]
+        g95 = float(np.percentile(pos, 95)) if pos else 1.0
+        scored = []
         for i, r in enumerate(cand_runs):
-            gv, _ = gain(r); heap.append((-gv, i))
-        heapq.heapify(heap); picks = []
-        base = float((pop * c0).sum())
-        while heap and len(picks) < TOP:
-            ng, i = heapq.heappop(heap)
-            gv, nd = gain(cand_runs[i])
-            if heap and gv < -heap[0][0] - 1e-6:
-                heapq.heappush(heap, (-gv, i)); continue
-            if gv < 50: break
+            gv = gains[i]
+            link = net_value(r, d0, mult)
+            if gv < MIN_GAIN and link < 0.5: continue
+            o = axes(r, min(1.0, gv / g95), link)
+            o['sc'] = int(round((o['sp'] + o['ea'] + o['ne']) / 3))
+            scored.append((o['sc'], gv, i, o))
+        scored.sort(key=lambda t: (-t[0], -t[1]))
+        out = []
+        for sc, gv, i, o in scored[:TOP]:
+            _, nd = gain(cand_runs[i])
             for u, dv in nd.items():
                 d0[u] = dv; c0[u] = cov(dv, *covr)
             for e in cand_runs[i]: mult[e] = 1.0
-            picks.append((i, gv))
+            r = cand_runs[i]; L = float(sum(ew[e] for e in r)); j = r[len(r) // 2]
+            o.update({'gain': int(round(gv)), 'len': int(round(L)), 'x': round(float(mid[j, 0]), 1), 'y': round(float(mid[j, 1]), 1),
+                      'n': (names[est[j]] if not str(names[est[j]]).strip().isdigit() else 'רחוב בלי שם'),
+                      'hood': int(ehood[j]), 'edges': b64(sorted(r), np.int32)})
+            out.append(o)
         after = float((pop * c0).sum())
-        out = []
-        for i, gv in picks:
-            r = cand_runs[i]; L = float(sum(ew[e] for e in r))
-            j = r[len(r) // 2]
-            out.append(label(r, {'gain': int(round(gv)), 'len': int(round(L)), 'x': round(float(mid[j, 0]), 1), 'y': round(float(mid[j, 1]), 1),
-                                 'n': (names[est[j]] if not str(names[est[j]]).strip().isdigit() else 'רחוב בלי שם'), 'hood': int(ehood[j]), 'edges': b64(sorted(r), np.int32)}))
         return out, base, after
 
-    def bike_label(r, o):
-        c = np.isclose(cls[r], 0.33).mean() > 0.5
-        known = {int(x) for x in cf[r] if x}
-        o['kind'] = ('contraflow' if (c and known <= {2}) else 'contraflow_park' if c and 3 in known else 'contraflow_check' if c else 'lane')
-        return o
-    bike_runs = runs(~has_path & (q1 & (cf != 1) | np.isclose(cls, 0.5)) & (eped != 1))
-    nbike, b0, b1 = rank(bsrc, bmult, BIKE_COV, bike_runs, bike_label)
+    # ---- 3a. bike candidates: what kind of change, and how it scores on space, ease and need
+    # Rules (section 20, scoring): space = is there physical room, from the 2023 orthophoto where measured,
+    # 50 where not measured. ease = signs 100, paint 80, a marked lane on a main road 70, a protected lane on a
+    # main road 25, and anything that removes a parking side: 90 - 1.5 x spaces lost (floor 20).
+    # need = 50% residents connected (share of the 95th percentile), 30% network value (touching the network
+    # at both ends, and the shortcut against today's comfortable route, see net_value), 20% danger today
+    # (100 - current bike score).
+    def spaces_lost(r):
+        """Parallel spaces on one side of the run: net curb length / 6 m. Estimate."""
+        L = float(sum(ew[e] * net_share[e] for e in r))
+        return int(round(L / SPACE_M))
+    def park_ease(lost): return max(20.0, 90.0 - 1.5 * lost)
+    bscore = np.nan_to_num(g('bike'), nan=0.0)
+    def bike_axes(r, gshare, link):
+        rr = np.asarray(r)
+        q = np.isclose(cls[rr], 0.33).mean() > 0.5
+        med = np.isclose(cls[rr], 0.5).mean() > 0.5
+        ow = oneway[rr].mean() > 0.5
+        mmask = src[rr] == 2
+        fr = float(np.nanmin(free[rr][mmask])) if mmask.any() else np.nan
+        pk = int(park[rr][mmask].max()) if mmask.any() else -1
+        lost, est_lost = 0, False
+        if q:                                   # quiet one-way: signs, or one parking side off
+            if fr == fr and (fr >= CF_YES or pk == 0): kind, sp, ea = 'contraflow', 100, 100
+            elif fr == fr and fr >= CF_MIN: kind, sp, ea = 'contraflow', 60, 95
+            elif fr == fr:
+                kind, sp = 'contraflow_park', 80; lost = spaces_lost(r); ea = park_ease(lost)
+            else:
+                kind, sp, ea = 'contraflow_check', 50, 75; lost = spaces_lost(r); est_lost = True
+        elif ow:                                # medium or main one-way street: a marked lane against traffic
+            need_w = LANE_BUS if not med else LANE_MED
+            if fr == fr and fr >= need_w: kind, sp, ea = 'contraflow_lane', 100, (80 if med else 70)
+            elif fr == fr and fr + PARK_W >= need_w:
+                kind, sp = 'contraflow_lane_park', 75; lost = spaces_lost(r); ea = min(70.0, park_ease(lost))
+            elif fr == fr: kind, sp, ea = 'contraflow_lane', 30, 50
+            else: kind, sp, ea = 'contraflow_lane', 50, (65 if med else 55)
+        elif med: kind, sp, ea = 'lane', 50, 80   # two-way medium street: painted lanes
+        else: kind, sp, ea = 'protected', 40, 25  # two-way main road: a protected lane takes a lane or parking
+        danger = 1.0 - float(np.clip(np.nanmean(bscore[rr]), 0, 1))
+        ne = 100.0 * (0.5 * gshare + 0.3 * link + 0.2 * danger)
+        return {'kind': kind, 'sp': int(round(sp)), 'ea': int(round(ea)), 'ne': int(round(ne)),
+                'lost': int(lost), 'lost_est': bool(est_lost or (lost > 0)), 'meas': bool(mmask.any())}
+    bike_runs = runs(~has_path & ((q1 & (cf != 1)) | np.isclose(cls, 0.5) | busy) & (eped != 1))
+    nbike, b0, b1 = rank(bsrc, bmult, BIKE_COV, bike_runs, bike_axes)
 
+    # ---- 3b. walking: quiet streets inside neighbourhoods that touch a walking environment
     # what a street fix can change; active frontage is left out on purpose (not a street works item)
     comp = {'wid': u8(Z['w_wid']), 'shade': u8(Z['w_shade']), 'noise': u8(Z['w_noise']), 'xing': xing, 'lot': u8(Z['w_lot'])}
-    def walk_label(r, o):
+    W_SPACE = {'noise': 80, 'xing': 80, 'shade': 70, 'wid': 40, 'lot': 30}   # room for the fix in the street as it is
+    W_EASE = {'noise': 75, 'xing': 70, 'shade': 70, 'wid': 35, 'lot': 15}    # calming and crossings are cheap; widening takes parking
+    def walk_axes(r, gshare, link):
         vals = {k: np.nanmean(v[r]) if np.any(~np.isnan(v[r])) else np.nan for k, v in comp.items()}
         k = min((v, k) for k, v in vals.items() if v == v)[1] if any(v == v for v in vals.values()) else 'wid'
-        o['fix'] = k; o['walk'] = int(round(np.nanmean(walk[r]) * 100)); return o
-    # Inside neighbourhoods only: quiet streets (two-way, one-way or car-free class from section 19b) that
-    # are not yet part of a walking environment, score under 80 and touch one. Collectors (Pinkas, Moshe
-    # Dayan, Ben Zvi) are left out: their fix is traffic on the whole axis. Main-road crossings stay in XCAND.
-    # The model: a fixed street joins the environment it touches, so residents near it come within 400 m.
+        wv = float(np.nanmean(walk[r]))
+        ne = 100.0 * (0.7 * gshare + 0.3 * (1.0 - wv))
+        return {'fix': k, 'walk': int(round(wv * 100)), 'sp': W_SPACE[k], 'ea': W_EASE[k], 'ne': int(round(ne))}
+    # Collectors (Pinkas, Moshe Dayan, Ben Zvi) are left out: their fix is traffic on the whole axis.
+    # Main-road crossings stay in XCAND. The model: a fixed street joins the environment it touches.
     quiet = np.isclose(cls, 1.0) | np.isclose(cls, 0.33) | np.isclose(cls, 0.83)
     walk_runs = runs((walk < WALK_JOIN) & ~env & (eped != 1) & quiet)
-    nwalk, w0, w1 = rank(wsrc, wmult, WALK_COV, walk_runs, walk_label, extend=True)
+    nwalk, w0, w1 = rank(wsrc, wmult, WALK_COV, walk_runs, walk_axes, extend=True)
 
     # ---- write
     Z.update({'bike': enc_u8(bike), 'f_bike': enc_u8(f_bike), 'b_street': enc_u8(b_street), 'f_b_street': enc_u8(f_b_street),
@@ -334,8 +415,8 @@ def main():
            'park_km': {k: round(float(ew[park == v].sum() / 1000), 1) for k, v in (('none', 0), ('one', 1), ('both', 2), ('unknown_sides', 3), ('not_estimated', 255))},
            'park_src_km': {k: round(float(ew[src == v].sum() / 1000), 1) for k, v in (('municipal', 1), ('ortho', 2), ('estimate', 3))},
            'bike_runs': len(bike_runs), 'walk_runs': len(walk_runs), 'ncov': I['ncov'], 'walk_far': walk_far,
-           'nbike_top10': [(o['n'], o['len'], o['gain'], o['kind'], C['hoods'][o['hood']]['name'] if o['hood'] < len(C['hoods']) else '') for o in nbike[:10]],
-           'nwalk_top10': [(o['n'], o['len'], o['gain'], o['fix'], o['walk'], C['hoods'][o['hood']]['name'] if o['hood'] < len(C['hoods']) else '') for o in nwalk[:10]]}
+           'nbike_top10': [(o['n'], o['len'], o['gain'], o['kind'], o['sp'], o['ea'], o['ne'], o['sc'], o['lost'], C['hoods'][o['hood']]['name'] if o['hood'] < len(C['hoods']) else '') for o in nbike[:10]],
+           'nwalk_top10': [(o['n'], o['len'], o['gain'], o['fix'], o['walk'], o['sp'], o['ea'], o['ne'], o['sc'], C['hoods'][o['hood']]['name'] if o['hood'] < len(C['hoods']) else '') for o in nwalk[:10]]}
     print(json.dumps(rep, ensure_ascii=False, indent=1))
     if a.report:
         with open(a.report, 'w', encoding='utf-8') as f: json.dump(rep, f, ensure_ascii=False, indent=1)

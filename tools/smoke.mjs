@@ -99,13 +99,20 @@ async function run(width) {
   await step('bike views and connections', async () => {
     T.setMode('bike'); if (T.setTab) T.setTab('area'); await new Promise(r => setTimeout(r, 30));
     for (const v of ['0', '1', 's']) { const b = q(`#mbody [data-bnet="${v}"]`); if (!b) throw new Error('bike view button ' + v); b.click(); await new Promise(r => setTimeout(r, 20)); }
-    const t = q('#t-nbr'); if (!t) throw new Error('no connections toggle'); t.click(); await new Promise(r => setTimeout(r, 30));
-    has('#mbody', 'חיבורי שכונה לרשת השבילים'); has('#legend', 'ציון אופניים');
+    const t = q('#t-nbr'); if (!t) throw new Error('no connections toggle'); if (!t.checked) { t.click(); await new Promise(r => setTimeout(r, 30)); }
+    has('#mbody', 'שבילים חסרים: חיבורי שכונה'); has('#legend', 'ציון אופניים');
   });
-  await step('connection cards', () => { if (!T.NBCAND.length || !T.NWCAND.length) throw new Error('no connections in data'); T.nbrCard('nbcand', 0); has('#card', 'תושבים שמתחברים'); T.nbrCard('nwcand', 0); });
-  await step('curb row on a one-way street', () => { T.setMode('bike'); T.segmentCard(T.NBCAND.find(k => k.kind !== 'lane').ed[0]); has('#card', 'רכיבה נגד הכיוון'); });
+  await step('connection cards', () => { if (!T.NBCAND.length || !T.NWCAND.length) throw new Error('no connections in data'); T.nbrCard('nbcand', 0); has('#card', 'תושבים שמתחברים'); has('#card', 'קלות'); T.nbrCard('nwcand', 0); });
+  await step('curb row on a one-way street', () => { T.setMode('bike'); T.segmentCard(T.NBCAND.find(k => ['contraflow', 'contraflow_park', 'contraflow_check'].includes(k.kind)).ed[0]); has('#card', 'רכיבה נגד הכיוון'); });
   await step('neighbourhood fixes', async () => { T.closeCard(); T.setMode('score'); T.selectHood(T.NBCAND[0].hood); await new Promise(r => setTimeout(r, 400)); if (T.setTab) T.setTab('area'); has('#mbody', 'מה יתקן בשכונה'); T.selectHood(-1); });
   await step('street fixes include connections', async () => { T.openStreet(T.ES[T.NBCAND[0].ed[0]]); await new Promise(r => setTimeout(r, 60)); has('#card', 'חיבור שכונה'); });
+  await step('segment cards lead with the active layer', () => {
+    T.closeCard(); T.setMode('walk'); T.segmentCard(1000); has('#card', 'זמן הליכה');
+    T.setMode('rail'); T.segmentCard(1000); has('#card', 'הליכה לתחנת');
+    T.setMode('build'); T.segmentCard(1000); has('#card', 'בנייה ותכנון');
+    T.setMode('bike'); T.segmentCard(T.NBCAND[0].ed[0]); has('#card', 'הקטע הזה בהצעה');
+    T.setMode('score'); T.closeCard();
+  });
   await step('walk lens connections', async () => { T.closeCard(); T.setMode('score'); T.setLens('walk'); if (T.setTab) T.setTab('area'); await new Promise(r => setTimeout(r, 300)); const t = q('#t-nwk'); if (!t) throw new Error('no walk toggle'); t.click(); await new Promise(r => setTimeout(r, 30)); T.setLens(null); });
   await step('close card', () => T.closeCard());
   const mean = k => { let s = 0, n = 0; for (const v of T.LS[k]) if (v === v) { s += v; n++; } return (s / n * 100).toFixed(1); };
