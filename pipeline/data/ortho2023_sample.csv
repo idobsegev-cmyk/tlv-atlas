@@ -350,3 +350,70 @@ sample,edge,street,lon,lat,corr_m,oneway,carriageway_m,parked_sides,free_m,note
 520,16804,עמדן יעקב,34.778728,32.091132,0.0,1,7.0,2,3.0,"rows both sides, narrow; low confidence (tile77)"
 521,18524,גוש חלב,34.775279,32.085307,0.0,1,6.0,1,4.0,"row west side, east red-white (tile78)"
 530,3903,ביירון,34.77261,32.083628,0.0,1,NA,NA,NA,west side in shadow (tile79)
+958,19720,מטלון,34.768688,32.058609,0.0,1,8.0,2,4.0,rows both sides (flor222)
+961,19520,מטלון,34.769149,32.058656,0.0,1,8.0,2,4.0,rows both sides (flor222)
+956,19480,מטלון,34.76953,32.058699,0.0,1,8.5,2,4.5,rows both sides (flor222)
+928,7116,רענן,34.769057,32.058571,0.0,1,6.0,2,2.0,"rows both sides, narrow; low confidence (flor222)"
+930,7438,מרכלת,34.768626,32.058529,0.0,1,NA,NA,NA,parked line side unclear (flor222)
+931,20054,מזרחי,34.769467,32.058618,0.0,1,NA,NA,NA,building shadow (flor222)
+908,20030,פרנקל ידידיה,34.768502,32.057175,0.0,1,8.5,2,4.5,rows both sides (flor223)
+945,20036,פרנקל ידידיה,34.767946,32.057114,0.0,1,8.5,2,4.5,"rows both sides, partly under trees; moderate (flor223)"
+901,7944,אוריאל אקוסטה,34.768458,32.057461,0.0,1,8.0,2,4.0,rows both sides (flor223)
+975,7972,גנני,34.768369,32.057379,0.0,1,6.0,1,4.0,"row east side, west in shadow; moderate (flor223)"
+976,17810,ויטל חיים,34.767853,32.057032,0.0,1,NA,NA,NA,tile edge (flor223)
+905,36372,בן עטר,34.768384,32.056106,0.0,1,7.6,2,3.6,rows both sides; moderate (flor224)
+914,20143,ויטל חיים,34.767836,32.055939,0.0,1,NA,NA,NA,building shadow (flor224)
+903,20059,בנבנישתי,34.768947,32.056127,0.0,1,NA,NA,NA,building shadow (flor224)
+990,7148,וולפסון,34.772331,32.058114,0.0,1,7.0,1,5.0,row south side; moderate (flor225)
+962,7140,וולפסון,34.772529,32.058097,0.0,1,7.0,1,5.0,sparse row one side; moderate (flor225)
+983,7168,וולפסון,34.772902,32.058059,0.0,1,7.0,1,5.0,sparse row north side; moderate (flor225)
+906,7974,זבולון,34.772406,32.058022,0.0,1,7.0,2,3.0,"rows both sides, west in shadow; low confidence (flor225)"
+904,20043,החלוצים,34.772808,32.057982,0.0,1,NA,NA,NA,building shadow (flor225)
+912,7917,השוק,34.77135,32.057111,0.0,1,8.5,2,4.5,rows both sides (flor226)
+973,20052,פרנקל ידידיה,34.771872,32.05711,0.0,1,9.0,1,7.0,"wide, motorcycles/one row south; moderate (flor226)"
+987,20050,פרנקל ידידיה,34.772215,32.05704,0.0,1,9.0,1,7.0,"wide, row south side; moderate (flor226)"
+959,19997,פרנקל ידידיה,34.771429,32.057179,0.0,1,NA,NA,NA,tree canopy (flor226)
+994,20039,פרנקל ידידיה,34.772476,32.056982,0.0,1,7.0,1,5.0,row south side; moderate (flor226)
+913,7908,החלוצים,34.772386,32.05692,0.0,1,NA,NA,NA,building shadow (flor226)
+949,20025,פרנקל ידידיה,34.769661,32.057243,0.0,1,9.0,2,5.0,rows both sides (flor227)
+986,20028,פרנקל ידידיה,34.770169,32.05726,0.0,1,9.0,2,5.0,rows both sides (flor227)
+979,20005,פרנקל ידידיה,34.77045,32.057262,0.0,1,9.0,2,5.0,rows both sides (flor227)
+985,7970,קישון אפרים,34.770079,32.057431,0.0,1,6.5,1,4.5,row west side; moderate (flor227)
+907,7985,קישון אפרים,34.770105,32.057176,0.0,1,NA,NA,NA,building shadow (flor227)
+948,20022,שטרן אברהם (יאיר),34.769577,32.057165,0.0,1,NA,NA,NA,building shadow (flor227)
+917,19475,מזרחי,34.769349,32.059463,0.0,1,6.3,2,2.3,"rows both sides, narrow; moderate (flor228)"
+915,7080,קישון אפרים,34.76977,32.059503,0.0,1,7.6,2,3.6,rows both sides; moderate (flor228)
+916,7111,רענן,34.76892,32.059418,0.0,1,6.8,2,2.8,"rows both sides, west in shadow; low confidence (flor228)"
+918,19497,השוק,34.771546,32.0597,0.0,1,7.6,2,3.6,rows both sides; moderate (flor229)
+920,7471,המשביר,34.771146,32.059656,0.0,1,7.6,2,3.6,"rows both sides, west in shadow; moderate (flor229)"
+921,19492,מרחביה,34.772037,32.059666,0.0,1,7.0,1,5.0,"row west side, east clear in visible part; moderate (flor229)"
+966,19767,מטלון,34.772329,32.058883,0.0,1,7.6,2,3.6,rows both sides; moderate (flor230)
+968,19522,מטלון,34.77273,32.058848,0.0,1,7.6,2,3.6,rows both sides (flor230)
+981,19533,מטלון,34.773096,32.058808,0.0,1,7.6,2,3.6,rows both sides (flor230)
+924,7142,זבולון,34.772613,32.058785,0.0,1,7.6,2,3.6,rows both sides; moderate (flor230)
+925,19524,החלוצים,34.773002,32.058737,0.0,1,NA,NA,NA,building shadow (flor230)
+957,7980,וולפסון,34.769637,32.057967,0.0,1,8.0,2,4.0,rows both sides (flor231)
+954,7127,וולפסון,34.770065,32.058009,0.0,1,8.0,2,4.0,rows both sides (flor231)
+980,7124,וולפסון,34.770503,32.05804,0.0,1,7.0,1,5.0,row south side; moderate (flor231)
+943,7941,קישון אפרים,34.770006,32.057919,0.0,1,6.8,2,2.8,"rows both sides, west in shadow; low confidence (flor231)"
+926,7923,כפר גלעדי,34.770422,32.057953,0.0,1,6.0,1,4.0,row west side; moderate (flor231)
+964,19539,מטלון,34.769999,32.05875,0.0,1,7.0,2,3.0,rows both sides plus middle parked line on part; low confidence (flor232)
+982,19536,מטלון,34.770377,32.058796,0.0,1,7.6,2,3.6,rows both sides; moderate (flor232)
+927,19546,כפר גלעדי,34.770314,32.058713,0.0,1,7.0,2,3.0,"rows both sides, partly in shadow; low confidence (flor232)"
+929,7130,קישון אפרים,34.769907,32.058664,0.0,1,NA,NA,NA,building shadow (flor232)
+902,20068,חצרים,34.767007,32.056281,0.0,1,7.0,1,5.0,scattered cars one side (flor233)
+947,8009,פלורנטין,34.767261,32.056259,0.0,1,7.5,2,3.5,rows both sides in east part; moderate (flor233)
+967,36342,אברבנאל,34.767156,32.056183,0.0,1,6.0,0,6.0,"curved, red-white curbs, no parking (flor233)"
+910,7195,זבולון,34.773056,32.060423,0.0,1,7.6,2,3.6,"rows both sides, west in shadow; moderate (flor234)"
+911,19576,החלוצים,34.773421,32.060358,0.0,1,7.6,2,3.6,rows both sides; moderate (flor234)
+951,7938,וולפסון,34.771123,32.058118,0.0,1,8.0,2,4.0,rows both sides (flor235)
+950,7934,וולפסון,34.771612,32.058155,0.0,1,8.0,2,4.0,rows both sides (flor235)
+909,7928,השוק,34.771513,32.058079,0.0,1,NA,NA,NA,building shadow (flor235)
+936,7101,קישון אפרים,34.769679,32.060095,0.0,1,7.0,2,3.0,"rows both sides, west in shadow; low confidence (flor236)"
+935,19504,כפר גלעדי,34.770079,32.060174,0.0,1,7.0,2,3.0,"rows both sides, west in shadow; low confidence (flor236)"
+944,19517,מזרחי,34.769256,32.059949,0.0,1,NA,NA,NA,building shadow (flor236)
+953,7121,מסילת וולפסון,34.768787,32.057879,0.0,1,9.0,2,5.0,rows both sides (flor237)
+963,7180,מסילת וולפסון,34.76841,32.057833,0.0,1,9.0,2,5.0,rows both sides (flor237)
+977,8041,מסילת וולפסון,34.768073,32.057785,0.0,1,9.0,2,5.0,rows both sides (flor237)
+984,8044,מסילת וולפסון,34.767912,32.05777,0.0,1,9.0,2,5.0,rows both sides (flor237)
+955,7953,גנני,34.768316,32.057758,0.0,1,7.0,2,3.0,rows both sides; low confidence (flor237)
