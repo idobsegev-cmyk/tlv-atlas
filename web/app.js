@@ -1945,6 +1945,28 @@ const PROTO_THUMB=(()=>{const card=document.getElementById('card');
   new MutationObserver(()=>put()).observe(card,{childList:true});
   return {put};})();
 
+/* rethink-2: the street card answers "why" and "what would fix it" (spec 2, 5, 6, 15).
+   A crossing row from the crossing component, and one list of the interventions that touch this street, each in its own unit */
+const PROTO_FIX=(()=>{const card=document.getElementById('card');
+  const pct=v=>Math.round(v*100);
+  const xingRow=r=>{const X=CF.xing;if(!X)return '';let s=0,w=0,weak=0;for(const e of r.edges){const v=X[e];if(v!==v)continue;s+=v*EW[e];w+=EW[e];if(v<0.30)weak+=EW[e];}if(!w)return '';
+    const m=s/w,ws=weak/w;const tone=m<0.4?'bad':m<0.6?'mid':'ok';
+    const why=ws>=0.25?'ב-'+pct(ws)+'% מהאורך החצייה מתחת ל-30, ושם הציון המשולב לא עולה על ציון החצייה ועוד 15.':m<0.5?'קשה לחצות לאורך רוב הרחוב, אבל רק ב-'+pct(ws)+'% ממנו החצייה מתחת ל-30.':ws>0?'רוב האורך אפשר לחצות. ב-'+pct(ws)+'% ממנו החצייה מתחת ל-30.':'אפשר לחצות לכל אורכו.';
+    return '<div class="pf-x '+tone+'" data-tip="ממוצע של רוחב החתך, הרעש והמרווח בין רמזורים, מול התקן לסוג הרחוב"><div class="pf-xh"><span>חציית הרחוב</span><b class="num">'+pct(m)+'</b></div><p>'+why+'</p></div>';};
+  const fixes=r=>{const set=new Set(r.edges),hit=o=>{for(const e of o.ed)if(set.has(e))return true;return false;},L=[];
+    XCAND.forEach((k,i)=>{if(hit(k))L.push({t:'x',i,o:k.score||0,h:'מעבר חצייה',d:'בלוק של '+fmtM(k.len)+' בלי מקום לחצות, מול תקן של '+k.std+' מ׳. '+nice(k.res)+' תושבים עד 300 מ׳.'});});
+    CAND.forEach((k,i)=>{if(hit(k)){const tp=k.len/(k.vp/3.6),t0=k.len/(k.v0/3.6);L.push({t:'b',i,o:1e9,h:'נת״צ',d:fmtM(k.len)+'. בשעת שיא אוטובוס מאבד כאן '+fmtSec(Math.max(0,tp-t0))+' לעומת הבוקר המוקדם.'});}});
+    BCAND.forEach((k,i)=>{if(hit(k))L.push({t:'k',i,o:k.gain||0,h:'שביל אופניים',d:'חוליה של '+fmtM(k.len)+' שמחברת '+fmtM(k.gain)+' שביל קיים לרשת אחת.'});});
+    if(!L.length)return '<section class="pf-fix"><div class="lbl"><span>מה יתקן</span><span>הצעות לפי השפעה</span></div><p class="pf-none">אין כאן הצעה מהרשימות העירוניות של האטלס: נת״צ, חוליות אופניים ומעברי חצייה.</p></section>';
+    return '<section class="pf-fix"><div class="lbl"><span>מה יתקן</span><span>'+(L.length===1?'הצעה אחת':L.length+' הצעות, לפי השפעה')+'</span></div>'+(()=>{const c={},K=L.filter(f=>(c[f.t]=(c[f.t]||0)+1)<=2);const more=L.length-K.length;return K.concat(more?[{t:'',i:-1,h:'',d:'ועוד '+more+' באותו סוג. כולן על המפה בעדשה המתאימה.'}]:[]);})().map(f=>f.i<0?'<p class="pf-none">'+f.d+'</p>':'<button type="button" class="pf-it" data-t="'+f.t+'" data-i="'+f.i+'"><b>'+f.h+'</b><span>'+f.d+'</span></button>').join('')+'</section>';};
+  const put=()=>{if(!(S.ent&&S.ent.t==='road'&&S.prof))return;if(card.querySelector('.pf-fix'))return;const r=S.prof;const crs=card.querySelector('.crs');if(!crs)return;
+    const box=document.createElement('div');box.innerHTML=xingRow(r);if(box.firstChild)crs.after(box.firstChild);
+    const sec=crs.closest('section');const w=document.createElement('div');w.innerHTML=fixes(r);const f=w.firstChild;(sec||crs).after(f);
+    f.querySelectorAll('.pf-it').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(b.dataset.t==='x')crossCard(i);else if(b.dataset.t==='b')candCard(i);else bikeCandCard(i);});
+    card.querySelectorAll('p').forEach(p=>{if(/הפרופיל המלא/.test(p.textContent))p.textContent='לחיצה על האיור בראש הכרטיס פותחת את הפרופיל המלא, עם צמתים, תחנות, עסקים ורעש.';});};
+  new MutationObserver(()=>put()).observe(card,{childList:true});
+  return {put};})();
+
 /* rethink-proto route: the state lives in the address (spec section 15). #s=<street>&e=<edge> or #h=<hood>. Back and Esc go up one level */
 const PROTO_ROUTE=(()=>{let applying=false,last='';
   const cur=()=>{if(S.ent&&S.ent.t==='road'&&S.prof&&S.prof.edges&&S.prof.edges.length){const e=S.prof.edges[0];return 's='+encodeURIComponent(SNAMES[ES[e]])+'&e='+e;}
