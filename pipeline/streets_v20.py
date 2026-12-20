@@ -44,6 +44,7 @@ LANE_BUS = 5.25             # m clear for a bus lane 3.5 + contraflow lane 1.75 
 LANE_MED = 4.75             # m clear for a 3.25 traffic lane + 1.5 contraflow lane
 WALK_JOIN = 0.80            # a quiet street under this walk score is not environment grade
 RUN_MAX = 600.0
+OW_SPLIT = 100.0            # m: a one-way/two-way change this long cuts a bike run
 TOP = int(os.environ.get("V20TOP", 40))   # V20TOP only for inspecting the full ranking
 KEYS = ['bike', 'f_bike', 'b_street', 'f_b_street', 'score', 'f_score']
 CLS = {1.0: 'quiet2', 0.83: 'carfree', 0.33: 'quiet1', 0.5: 'medium', 0.0: 'busy'}
@@ -162,11 +163,15 @@ def main():
     park[road_level] = 1; src[road_level] = 1
     for mask in (eped == 1, buslane, lrt):
         park[mask] = 0; src[mask] = 1
-    meas = {}
+    meas = {}; div_blocks = set()
     with open(os.path.join(ROOT, 'pipeline', 'data', 'ortho2023_sample.csv'), encoding='utf-8') as f:
         for r in csv.DictReader(f):
+            # 'divided': the photo shows two carriageways with a median, though the data maps one one-way line
+            if r['oneway'] == 'divided': div_blocks.add(block[int(r['edge'])])
             if r['parked_sides'] == 'NA': continue
             meas[block[int(r['edge'])]] = (int(r['parked_sides']), float(r['free_m']), float(r['carriageway_m']))
+    divided = np.isin(block, list(div_blocks))
+    oneway = oneway & ~divided
     free = np.full(m, np.nan)
     for e in range(m):
         k = meas.get(block[e])
@@ -178,7 +183,7 @@ def main():
 
     # ---- 2. contraflow class on quiet one-way streets without a path
     cf = np.zeros(m, np.uint8)
-    q1 = np.isclose(cls, 0.33) & ~has_path
+    q1 = np.isclose(cls, 0.33) & ~has_path & ~divided
     cf[q1] = 4
     side_free = q1 & (park == 0)
     cf[side_free] = 1
@@ -227,10 +232,12 @@ def main():
     for o in N['wnet']: env[dec(o['edges'], np.int32)] = True
     wsrc = np.unique(E2[env].ravel())
 
-    def runs(mask):
+    def runs(mask, split_ow=False):
         """Stretches of one street over edges in mask, cut at about RUN_MAX metres. Short edges of the same
         street outside the mask (a junction, a crossing path, under 40 m) bridge two stretches, so a street is
-        not cut into pieces at every corner; the bridge edges themselves are not part of the run."""
+        not cut into pieces at every corner; the bridge edges themselves are not part of the run. With split_ow,
+        a run is cut where the street changes between one-way and two-way for OW_SPLIT metres or more (Frishman
+        is one-way west of Dizengoff only); a shorter stretch stays inside the run."""
         keep = mask
         mask = mask | (ew < 40)
         p2 = np.arange(m)
@@ -246,8 +253,31 @@ def main():
                 else: first[k] = e
         comp = {}
         for e in np.where(keep)[0]: comp.setdefault(f2(e), []).append(int(e))
-        out = []
+        pieces = []
         for es in comp.values():
+            if not split_ow or len(set(bool(oneway[e]) for e in es)) == 1:
+                pieces.append(es); continue
+            pts = mid[es]; c = pts - pts.mean(0)
+            axis = np.linalg.svd(c, full_matrices=False)[2][0]
+            order = [es[k] for k in np.argsort(c @ axis)]
+            segs = []                                   # [one-way flag, edges, metres] along the street
+            for e in order:
+                f = bool(oneway[e])
+                if segs and segs[-1][0] == f: segs[-1][1].append(e); segs[-1][2] += ew[e]
+                else: segs.append([f, [e], float(ew[e])])
+            while len(segs) > 1:      # fold the shortest stretch under OW_SPLIT into a neighbour, middle ones first
+                k = min(range(len(segs)), key=lambda i: (i in (0, len(segs) - 1), segs[i][2]))
+                if segs[k][2] >= OW_SPLIT: break
+                j = k - 1 if k > 0 and (k == len(segs) - 1 or segs[k - 1][2] >= segs[k + 1][2]) else k + 1
+                segs[j][1] += segs[k][1]; segs[j][2] += segs[k][2]; del segs[k]
+                i = 0
+                while i < len(segs) - 1:
+                    if segs[i][0] == segs[i + 1][0]:
+                        segs[i][1] += segs[i + 1][1]; segs[i][2] += segs[i + 1][2]; del segs[i + 1]
+                    else: i += 1
+            pieces += [sg[1] for sg in segs]
+        out = []
+        for es in pieces:
             if sum(ew[e] for e in es) <= RUN_MAX * 1.2:
                 out.append(es); continue
             # cut along the street's main direction into pieces of about RUN_MAX
@@ -339,18 +369,20 @@ def main():
     # need = 50% residents connected (share of the 95th percentile), 30% network value (touching the network
     # at both ends, and the shortcut against today's comfortable route, see net_value), 20% danger today
     # (100 - current bike score).
-    def spaces_lost(r):
-        """Parallel spaces on one side of the run: net curb length / 6 m. Estimate."""
-        L = float(sum(ew[e] * net_share[e] for e in r))
+    def spaces_lost(r, need=None):
+        """Parallel spaces on one side of the run: net curb length / 6 m. Estimate. With need (metres clear),
+        blocks measured wide enough keep their parking; unmeasured blocks are counted, to stay on the safe side."""
+        L = float(sum(ew[e] * net_share[e] for e in r if need is None or not (free[e] >= need)))
         return int(round(L / SPACE_M))
     def park_ease(lost): return max(20.0, 90.0 - 1.5 * lost)
     bscore = np.nan_to_num(g('bike'), nan=0.0)
     def bike_axes(r, gshare, link):
         rr = np.asarray(r)
-        q = np.isclose(cls[rr], 0.33).mean() > 0.5
+        q = (np.isclose(cls[rr], 0.33) & ~divided[rr]).mean() > 0.5
+        qd = divided[rr].mean() > 0.5
         med = np.isclose(cls[rr], 0.5).mean() > 0.5
         ow = oneway[rr].mean() > 0.5
-        mmask = src[rr] == 2
+        mmask = (src[rr] == 2) & (oneway[rr] == ow)   # a reading counts only on a block of the run's own kind
         fr = float(np.nanmin(free[rr][mmask])) if mmask.any() else np.nan
         pk = int(park[rr][mmask].max()) if mmask.any() else -1
         lost, est_lost = 0, False
@@ -358,23 +390,24 @@ def main():
             if fr == fr and (fr >= CF_YES or pk == 0): kind, sp, ea = 'contraflow', 100, 100
             elif fr == fr and fr >= CF_MIN: kind, sp, ea = 'contraflow', 60, 95
             elif fr == fr:
-                kind, sp = 'contraflow_park', 80; lost = spaces_lost(r); ea = park_ease(lost)
+                kind, sp = 'contraflow_park', 80; lost = spaces_lost(r, CF_MIN); ea = park_ease(lost)
             else:
                 kind, sp, ea = 'contraflow_check', 50, 75; lost = spaces_lost(r); est_lost = True
         elif ow:                                # medium or main one-way street: a marked lane against traffic
             need_w = LANE_BUS if not med else LANE_MED
             if fr == fr and fr >= need_w: kind, sp, ea = 'contraflow_lane', 100, (80 if med else 70)
             elif fr == fr and fr + PARK_W >= need_w:
-                kind, sp = 'contraflow_lane_park', 75; lost = spaces_lost(r); ea = min(70.0, park_ease(lost))
+                kind, sp = 'contraflow_lane_park', 75; lost = spaces_lost(r, need_w); ea = min(70.0, park_ease(lost))
             elif fr == fr: kind, sp, ea = 'contraflow_lane', 30, 50
             else: kind, sp, ea = 'contraflow_lane', 50, (65 if med else 55)
-        elif med: kind, sp, ea = 'lane', 50, 80   # two-way medium street: painted lanes
+        elif med or qd: kind, sp, ea = 'lane', 50, 80   # two-way medium street or quiet divided road: paint
         else: kind, sp, ea = 'protected', 40, 25  # two-way main road: a protected lane takes a lane or parking
         danger = 1.0 - float(np.clip(np.nanmean(bscore[rr]), 0, 1))
         ne = 100.0 * (0.5 * gshare + 0.3 * link + 0.2 * danger)
         return {'kind': kind, 'sp': int(round(sp)), 'ea': int(round(ea)), 'ne': int(round(ne)),
                 'lost': int(lost), 'lost_est': bool(est_lost or (lost > 0)), 'meas': bool(mmask.any())}
-    bike_runs = runs(~has_path & ((q1 & (cf != 1)) | np.isclose(cls, 0.5) | busy) & (eped != 1))
+    bike_runs = runs(~has_path & ((q1 & (cf != 1)) | np.isclose(cls, 0.5) | busy | divided) & (eped != 1),
+                     split_ow=True)
     nbike, b0, b1 = rank(bsrc, bmult, BIKE_COV, bike_runs, bike_axes)
 
     # ---- 3b. walking: quiet streets inside neighbourhoods that touch a walking environment

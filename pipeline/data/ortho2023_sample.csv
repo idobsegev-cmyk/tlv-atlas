@@ -71,3 +71,27 @@ sample,edge,street,lon,lat,corr_m,oneway,carriageway_m,parked_sides,free_m,note
 132,4889,ארנון,34.770796,32.084876,,1,7.2,2,3.2,"c-c method. low confidence, canopy; read south end"
 200,18682,פרישמן,34.771047,32.079876,,1,9.3,1,7.3,"c-c method. Frishman test case: westbound arrows, parking south side only, one wide lane"
 201,18825,פרישמן,34.768887,32.079906,,1,10.0,2,6.0,"c-c method. low confidence: two westbound lanes with a queue, rows hard to tell apart"
+300,15623,פרישמן,34.779026,32.079548,0.0,0,NA,NA,NA,junction with Ibn Gvirol: two directions with turn lanes
+301,5279,פרישמן,34.777309,32.079594,0.0,1,NA,NA,NA,tree canopy
+302,22190,פרישמן,34.77552,32.079678,0.0,1,NA,NA,NA,tree canopy; one row north and centre dashes visible at the west end
+303,18679,פרישמן,34.774258,32.07972,0.0,1,7.7,0,7.7,"just east of Dizengoff, westbound arrows, north edge under canopy; low confidence"
+304,3739,ארלוזורוב,34.782616,32.085094,0.0,0,NA,NA,NA,Purple Line works across the street in the 2023 photo
+305,21240,ארלוזורוב,34.780289,32.085629,0.0,1,NA,NA,NA,works and tree canopy
+308,4495,גורדון יהודה ליב,34.776333,32.081345,0.0,1,NA,NA,NA,tree canopy
+309,4531,גורדון יהודה ליב,34.777622,32.081104,0.0,1,6.8,2,2.8,rows both sides east of Dizengoff
+310,5426,גורדון יהודה ליב,34.779194,32.080799,0.0,1,NA,NA,NA,tree canopy
+311,4599,גורדון יהודה ליב,34.769772,32.082516,0.0,1,6.5,1,4.5,"one row south, north kerb marked no parking"
+312,3955,גורדון יהודה ליב,34.771404,32.082214,0.0,1,8.5,2,4.5,rows both sides east of Ben Yehuda
+313,4542,גורדון יהודה ליב,34.772892,32.081974,0.0,1,7.0,1,5.0,"one row south, north kerb marked no parking"
+314,4025,גורדון יהודה ליב,34.774544,32.08165,0.0,1,7.5,2,3.5,rows both sides
+315,39,"מזא""ה",34.772381,32.0672,0.0,1,7.3,1,5.3,"one row south, north kerb marked no parking"
+316,87,"מזא""ה",34.773991,32.066906,0.0,1,7.8,2,3.8,north row in a bay plus a south row
+317,6941,"מזא""ה",34.775547,32.066448,0.0,1,7.2,2,3.2,north row; south row on the east half only
+318,6937,"מזא""ה",34.777054,32.066013,0.0,1,6.1,0,6.1,"approach to Rothschild, two marked lanes, no parking"
+319,3178,ז'בוטינסקי,34.780445,32.088474,0.0,1,8.0,1,6.0,three eastbound lanes west of Ibn Gvirol; one row north east of it; low confidence
+320,3249,ז'בוטינסקי,34.786083,32.087429,0.0,0,NA,NA,NA,"divided road, three lanes each way at the junction"
+321,18323,בזל,34.776577,32.090225,0.0,1,7.0,2,3.0,rows both sides
+323,24012,בזל,34.779793,32.08984,0.0,1,7.3,1,5.3,"by Basel square, one row south"
+325,4467,הדסה,34.780529,32.083042,0.0,0,11.7,2,7.7,"wide, marked lane line; direction not read"
+133,3889,ארנון,34.770203,32.08385,0.0,1,7.1,2,3.1,rows both sides
+134,22577,דפנה,34.78973,32.078404,0.0,divided,NA,NA,NA,"divided road: two carriageways with a tree median, mapped as one one-way line"
