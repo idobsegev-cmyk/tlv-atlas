@@ -1,6 +1,6 @@
 # Checks on every push and pull request. No secrets, no deploy.
 #   smoke    the app boots in jsdom at 1440 and 390 px and walks every state without errors
-#   lens     pipeline/lens_v18.py reproduces data/lens.json byte for byte
+#   lens     pipeline/streets_v20.py reproduces data/lens.json and data/int.json byte for byte
 #   parity   dist/ matches the live artifact (tools/live-manifest.txt). Required on main;
 #            on other branches it only lists which files differ, since an intended change differs.
 name: check
@@ -68,8 +68,14 @@ jobs:
       - name: Install pipeline requirements
         run: python -m pip install -r requirements.txt
 
-      - name: Pipeline reproduces data/lens.json
+      - name: Pipeline reproduces data/lens.json and data/int.json
+        # The last step of the chain (lens_v18 -> bike_v19 -> streets_v20) keeps the earlier values
+        # under v18_*/v19_* keys and always starts from them, so rerunning it on a copy must give the
+        # same bytes. lens_v18 alone no longer reproduces lens.json since bike_v19 changed it.
         run: |
-          python pipeline/lens_v18.py --out "$RUNNER_TEMP/lens.json"
+          cp data/lens.json "$RUNNER_TEMP/lens.json"
+          cp data/int.json "$RUNNER_TEMP/int.json"
+          python pipeline/streets_v20.py --lens "$RUNNER_TEMP/lens.json" --int "$RUNNER_TEMP/int.json" > /dev/null
           cmp data/lens.json "$RUNNER_TEMP/lens.json"
-          echo 'lens.json reproduced byte for byte'
+          cmp data/int.json "$RUNNER_TEMP/int.json"
+          echo 'lens.json and int.json reproduced byte for byte'

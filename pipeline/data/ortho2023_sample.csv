@@ -1,0 +1,38 @@
+sample,edge,street,lon,lat,corr_m,oneway,carriageway_m,parked_sides,free_m,note
+0,20829,בצרון,34.798653,32.070415,47.0,1,7.5,1,5.5,"one row west side, near junction"
+1,3580,שרת משה,34.792271,32.087597,21.0,1,7.5,1,5.5,"one row south side, bus-stop markings"
+2,43017,השרון,34.778202,32.061108,81.0,1,11.5,1,9.5,"wide one-way, one row west"
+3,8472,מימון שלמה,34.777512,32.049107,13.0,1,6.6,1,4.6,one row north; corr 13 is right (no setback)
+4,14915,שמעון התרסי,34.779022,32.094543,71.0,1,6.0,1,4.0,"split carriageway, one row per side"
+5,8240,המנור,34.771656,32.053337,13.0,1,6.0,1,4.0,one row east; low confidence (shadow)
+6,37054,חנינא בן דוסא,34.758549,32.054089,10.0,1,7.5,2,3.5,"Jaffa diagonal, two rows"
+7,16845,וורמיזה,34.779057,32.087059,16.0,1,6.4,2,2.7,"Vormaiza, two rows, gap 2.6-3.0"
+8,3553,ויסוצקי,34.794605,32.087669,27.0,1,7.0,1,5.0,one row east
+9,2145,קהילת לבוב,34.820763,32.111767,10.0,1,7.5,2,3.5,rows both sides in parts; low confidence
+10,14719,תבואות הארץ,34.828403,32.111889,30.0,1,8.9,1,6.9,dashed centre line: looks two-way although data says one-way
+11,4751,זמנהוף,34.776058,32.077713,80.0,1,7.7,2,3.7,two rows
+12,18709,פרוג,34.773136,32.081844,25.0,1,NA,NA,NA,canopy hides the street
+13,4362,צייטלין,34.786228,32.079136,29.0,1,7.0,2,2.6,"two rows, centre spacing 4.8 m; zoom check (2 cm/px): gap between rows 2.6 m"
+14,9588,לבנדובסקי אליעזר,34.779747,32.041496,28.0,1,6.5,1,4.5,one row NE side
+15,18757,בר גיורא,34.776409,32.076092,17.0,1,7.0,2,2.8,"Bar Giora, two rows"
+16,11739,מרגולין,34.79319,32.058487,31.0,1,7.0,2,3.0,"two rows on the west part, one row east part"
+17,16450,אשכנזי ישראל,34.832016,32.113914,19.0,1,6.4,1,4.4,one row east
+18,7996,פלורנטין,34.768665,32.056198,11.0,1,7.4,2,3.0,"corr 11 is right: carriageway 7.4, sidewalks ~1.8; zoom check (2 cm/px): gap between rows 3.0 m"
+19,33626,המצביאים,34.833698,32.119987,16.0,1,8.3,2,4.3,"rows both sides, intermittent"
+20,8965,אבן שושן אברהם,34.75362,32.050804,13.0,1,8.5,2,4.5,east row in a bay at sidewalk level; low confidence
+21,20434,התיבונים,34.778927,32.050583,7.0,1,4.0,0,4.0,"short lane, no parking; low confidence on which street"
+22,18387,מוסנזון בן-ציון דר',34.783195,32.088192,19.0,1,6.5,1,4.5,cars on both sides but staggered
+23,3034,מנדלשטם,34.776562,32.091526,16.0,1,7.0,1,5.0,one row south
+24,33472,די רוסי,34.780949,32.046661,13.0,1,7.0,1,5.0,one row south
+25,7342,כנרת,34.767044,32.063156,6.0,1,6.4,1,4.4,"narrow Jaffa street, one row; corr 6 underestimates (~10 m)"
+26,20139,פוריה,34.763481,32.055084,10.0,1,10.0,1,8.0,"industrial, dashed centre line: looks two-way although data says one-way"
+27,20908,מרגולין,34.791004,32.05854,113.0,1,8.0,2,4.0,"rows both sides on east part, one row west"
+28,8705,רבנו חננאל,34.767262,32.053734,49.0,1,10.0,2,6.0,"wide, rows both sides far apart"
+29,36390,קישון אפרים,34.770168,32.055347,10.0,1,7.5,2,3.6,"two rows, cars half on the sidewalk"
+30,11393,החותרים,34.788002,32.055733,29.0,0,4.5,0,4.5,"two-way narrow lane, no parking"
+31,35919,סמדר,34.790657,32.049168,5.0,0,5.5,0,5.5,"two-way, narrow, no parking (off-street lot east)"
+32,10835,הספינה,34.749645,32.046585,6.0,0,6.0,1,4.0,"two-way, sparse one row; low confidence"
+33,27828,הזוהר,34.795753,32.093018,28.0,0,12.0,2,6.0,"two-way, rows both sides plus cars in the middle; low confidence"
+34,5224,בית החיים,34.770153,32.075996,14.0,0,7.0,1,5.0,"two-way, one row west"
+35,26281,מאיר מרדכי,34.814598,32.123482,34.0,0,9.0,0,9.0,"two-way by a roundabout, no parking"
+36,14880,גור (מוטה) מרדכי,34.808502,32.119232,16.0,0,8.0,1,6.0,"two-way, one row south"

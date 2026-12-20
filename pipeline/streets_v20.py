@@ -1,0 +1,314 @@
+"""Section 20 of the spec (20.12.2026): street parking, contraflow cycling on one-way streets, and
+neighbourhood connections (bike and walking) ranked by the residents they connect.
+
+Post-processing on data/lens.json (after lens_v18.py and bike_v19.py) and data/int.json.
+
+1. Parking, per street edge, as street space taken (spec 9). There is no open curb-parking layer, so:
+   - derived from municipal layers: no parking on car-free streets, bus lanes, at-grade light rail,
+     and one side less where a bike lane is at road level;
+   - measured: segments read on the municipal 2023 orthophoto (pipeline/data/ortho2023_sample.csv),
+     applied to the whole block (junction to junction, same street);
+   - everything else: parking assumed present, number of sides unknown (estimate).
+2. Contraflow on a quiet one-way street without a bike path, from the free width left between parked
+   cars (Belgian circular of 30.10.1998 on "sens unique limité": 3.0 m is enough, 2.60 m the exceptional
+   minimum): free >= 3.0 m = yes, 2.6-3.0 = marginal, < 2.6 = no. Only measured blocks get a class; the
+   rest stay "unknown". Bike points for such a street: yes 55 (as a quiet two-way street), marginal 45,
+   no 30, unknown 40 (unchanged from section 19b). Combined score recomputed with the weak-link rule.
+3. Neighbourhood connections. Residents (municipal population estimate per address) are scored by
+   coverage: network distance to the connected bike network (components of 2 km and more), weighted
+   by how rideable each street is, 250 m = 1, 500 m = 0 (CROW, as the coverage component). A candidate
+   is a stretch of one street (up to ~600 m) that is a quiet one-way street without contraflow or a
+   medium street without a path. Its value is the coverage gained by residents if it became rideable
+   both ways (contraflow lane, or a lane), chosen greedily so each pick counts after the earlier ones.
+   Walking does the same towards the walking environments of section 16 (400 m = 1, 800 m = 0), with
+   streets weighted by the walking lens, and a candidate is a stretch of a non-main street scoring under 60.
+
+Run:  python3 pipeline/streets_v20.py [--lens data/lens.json] [--int data/int.json] [--report path]
+Idempotent: section-19 values are kept under 'v19_*' on the first run, and every run starts from them.
+"""
+import argparse, base64, csv, heapq, json, os, sys
+import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lens_v18 import ROOT, load, dec, u8, enc_u8, WEAK_XING
+
+CF_YES, CF_MIN = 3.0, 2.6                   # m free width (Belgian circular 1998)
+PTS = {1: 55, 2: 45, 3: 30, 4: 40}           # contraflow class -> bike street points (no path)
+STREET_MAX, COMF, CAP = 55.0, 0.10, 0.15     # as section 19b
+JUNCTION_CLEAR = 12.0                        # m without parking at each junction end (estimate)
+BIKE_COV = (250.0, 500.0)
+WALK_COV = (400.0, 800.0)
+RUN_MAX = 600.0
+TOP = 40
+KEYS = ['bike', 'f_bike', 'b_street', 'f_b_street', 'score', 'f_score']
+CLS = {1.0: 'quiet2', 0.83: 'carfree', 0.33: 'quiet1', 0.5: 'medium', 0.0: 'busy'}
+
+
+def b64(a, dt):
+    return base64.b64encode(np.asarray(a, dt).tobytes()).decode('ascii')
+
+
+class Graph:
+    def __init__(self, n, edges, ew):
+        self.n = n; self.E = edges.reshape(-1, 2); self.ew = ew
+        self.adj = [[] for _ in range(n)]
+        for e, (a, b) in enumerate(self.E):
+            self.adj[a].append((b, e)); self.adj[b].append((a, e))
+
+    def dist(self, sources, mult, limit):
+        d = np.full(self.n, np.inf); pq = []
+        for s in sources:
+            if d[s] > 0: d[s] = 0.0; pq.append((0.0, int(s)))
+        heapq.heapify(pq)
+        while pq:
+            du, u = heapq.heappop(pq)
+            if du > d[u]: continue
+            for v, e in self.adj[u]:
+                nd = du + self.ew[e] * mult[e]
+                if nd < d[v] and nd <= limit:
+                    d[v] = nd; heapq.heappush(pq, (nd, v))
+        return d
+
+    def improve(self, d0, cand_edges, mult, newmult, limit):
+        """Distances after cand_edges get newmult; only nodes that improve are returned (dict)."""
+        cs = set(int(e) for e in cand_edges)
+        nd = {}; pq = []
+        get = lambda u: nd.get(u, d0[u])
+        for e in cs:
+            for u in self.E[e]:
+                u = int(u)
+                if get(u) < np.inf: pq.append((get(u), u))
+        heapq.heapify(pq)
+        while pq:
+            du, u = heapq.heappop(pq)
+            if du > get(u): continue
+            for v, e in self.adj[u]:
+                m = newmult if e in cs else mult[e]
+                c = du + self.ew[e] * m
+                if c < get(v) - 1e-9 and c <= limit:
+                    nd[v] = c; heapq.heappush(pq, (c, v))
+        return nd
+
+
+def cov(d, good, bad):
+    return np.clip((bad - d) / (bad - good), 0.0, 1.0)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--lens', default=os.path.join(ROOT, 'data', 'lens.json'))
+    ap.add_argument('--int', dest='intf', default=os.path.join(ROOT, 'data', 'int.json'))
+    ap.add_argument('--report', default='')
+    a = ap.parse_args()
+    C, Z, V, X, MO, N, I = (load(k) for k in ('core', 'lens', 'v3', 'extra', 'more', 'net', 'int'))
+    nxy = dec(C['nodes'], np.float32).astype(np.float64).reshape(-1, 2)
+    edges = dec(C['edges'], np.int32).astype(np.int64); E2 = edges.reshape(-1, 2)
+    ew = dec(C['ew'], np.float32).astype(np.float64); m = len(ew); n = len(nxy)
+    est = dec(C['e_street'], np.uint16); names = C['snames']
+    etype = dec(V['edge_type'], np.uint8); eped = dec(V['edge_ped'], np.uint8)
+    oneway = (etype & 8) > 0
+    if 'v19_bike' not in Z:
+        for k in KEYS: Z['v19_' + k] = Z[k]
+    g = lambda k: u8(Z['v19_' + k])
+    cls = np.round(u8(Z['v18_b_street']), 2)
+    bpath = u8(Z['b_path']); has_path = ~np.isnan(bpath)
+    bq = u8(Z['bq']); road_level = has_path & np.isclose(np.nan_to_num(bq), 0.10)
+    buslane = dec(MO['gtfs']['edge_buslane'], np.uint8) > 0
+    lrt = dec(N['red'], np.uint8) == 1
+    ecomp = dec(I['edge_bcomp'], np.uint8)
+    deg = np.bincount(edges, minlength=n)
+
+    # ---- blocks: edges of one street between junctions
+    par = np.arange(m)
+    def find(i):
+        while par[i] != i: par[i] = par[par[i]]; i = par[i]
+        return i
+    inc = [[] for _ in range(n)]
+    for e, (p, q) in enumerate(E2): inc[p].append(e); inc[q].append(e)
+    for v in range(n):
+        if deg[v] == 2 and len(inc[v]) == 2:
+            e1, e2 = inc[v]
+            if est[e1] == est[e2]: par[find(e1)] = find(e2)
+    block = np.array([find(e) for e in range(m)])
+    blen = np.bincount(block, weights=ew, minlength=m)
+
+    # ---- 1. parking: 0 none, 1 one side, 2 both sides, 3 present (sides unknown), 255 not estimated
+    park = np.full(m, 3, np.uint8); src = np.full(m, 3, np.uint8)    # src: 1 municipal-derived, 2 orthophoto, 3 estimate
+    busy = np.isclose(cls, 0.0)
+    park[busy] = 255; src[busy] = 0
+    park[road_level] = 1; src[road_level] = 1
+    for mask in (eped == 1, buslane, lrt):
+        park[mask] = 0; src[mask] = 1
+    meas = {}
+    with open(os.path.join(ROOT, 'pipeline', 'data', 'ortho2023_sample.csv'), encoding='utf-8') as f:
+        for r in csv.DictReader(f):
+            if r['parked_sides'] == 'NA': continue
+            meas[block[int(r['edge'])]] = (int(r['parked_sides']), float(r['free_m']), float(r['carriageway_m']))
+    free = np.full(m, np.nan)
+    for e in range(m):
+        k = meas.get(block[e])
+        if k: park[e] = k[0]; src[e] = 2; free[e] = k[1]
+    # net curb length per block side (12 m clear at each junction end), estimate
+    ends = np.zeros(m)
+    for e, (p, q) in enumerate(E2): ends[block[e]] += (deg[p] >= 3) + (deg[q] >= 3)
+    net_share = np.clip((blen - JUNCTION_CLEAR * ends) / np.maximum(blen, 1), 0, 1)[block]
+
+    # ---- 2. contraflow class on quiet one-way streets without a path
+    cf = np.zeros(m, np.uint8)
+    q1 = np.isclose(cls, 0.33) & ~has_path
+    cf[q1] = 4
+    side_free = q1 & (park == 0)
+    cf[side_free] = 1
+    mm = q1 & (src == 2)
+    cf[mm & (free >= CF_YES)] = 1
+    cf[mm & (free >= CF_MIN) & (free < CF_YES)] = 2
+    cf[mm & (free < CF_MIN)] = 3
+
+    comf = np.nan_to_num(u8(Z['b_comf']))
+    walk, transit, f_transit, xing = u8(Z['walk']), u8(Z['transit']), u8(Z['f_transit']), u8(Z['w_xing'])
+    def redo(bike, bs, path_key):
+        nop = q1 & np.isnan(u8(Z[path_key])) & (cf != 4)
+        nb, ns = bike.copy(), bs.copy()
+        pts = np.array([PTS.get(int(c), np.nan) for c in cf[nop]])
+        nb[nop] = pts / 100.0 + COMF * comf[nop]
+        ns[nop] = pts / STREET_MAX
+        return nb, ns, nop
+    bike, b_street, ch = redo(g('bike'), g('b_street'), 'b_path')
+    f_bike, f_b_street, f_ch = redo(g('f_bike'), g('f_b_street'), 'f_b_path')
+    def combined(w, b, t):
+        s = (w + b + t) / 3.0
+        return np.where(xing < WEAK_XING, np.minimum(s, xing + CAP), s)
+    # recompute only where the bike score moved: the stored score comes from unrounded components,
+    # so recomputing everywhere would shift ~1,400 edges by one point through rounding alone
+    score = np.where(ch, combined(walk, bike, transit), g('score'))
+    f_score = np.where(f_ch, combined(walk, f_bike, f_transit), g('f_score'))
+
+    # ---- 3. neighbourhood connections
+    G = Graph(n, edges, ew)
+    pop = np.zeros(n)
+    np.add.at(pop, dec(C['a_node'], np.int32), dec(X['a_pop'], np.float32).astype(np.float64))
+    mid = (nxy[E2[:, 0]] + nxy[E2[:, 1]]) / 2
+    nhood = dec(X['node_hood'], np.uint8); ehood = nhood[E2[:, 0]]
+
+    bmult = np.full(m, 2.0)
+    bmult[np.isclose(cls, 1.0) | np.isclose(cls, 0.83)] = 1.0
+    bmult[np.isclose(cls, 0.5)] = 3.0; bmult[busy] = 8.0
+    bmult[q1] = np.select([cf[q1] == 1, cf[q1] == 2, cf[q1] == 3], [1.0, 1.3, 2.0], 1.6)
+    bmult[has_path] = 1.0
+    bsrc = np.unique(E2[(ecomp == 0) | (ecomp == 1)].ravel())
+
+    wsc = walk.copy()
+    wmult = np.where(np.isnan(wsc), 1.5, np.where(wsc >= 0.6, 1.0, 1.0 + np.clip((0.6 - wsc) / 0.3, 0, 2)))
+    wmult[eped == 1] = 1.0
+    env = np.zeros(m, bool)
+    for o in N['wnet']: env[dec(o['edges'], np.int32)] = True
+    wsrc = np.unique(E2[env].ravel())
+
+    def runs(mask):
+        """Stretches of one street over edges in mask, cut at about RUN_MAX metres."""
+        p2 = np.arange(m)
+        def f2(i):
+            while p2[i] != i: p2[i] = p2[p2[i]]; i = p2[i]
+            return i
+        for v in range(n):
+            es = [e for e in inc[v] if mask[e]]
+            for i in range(1, len(es)):
+                if est[es[i]] == est[es[0]]: p2[f2(es[i])] = f2(es[0])
+        comp = {}
+        for e in np.where(mask)[0]: comp.setdefault(f2(e), []).append(int(e))
+        out = []
+        for es in comp.values():
+            if sum(ew[e] for e in es) <= RUN_MAX * 1.2:
+                out.append(es); continue
+            left = set(es); nodes_of = {}
+            for e in es:
+                for u in E2[e]: nodes_of.setdefault(int(u), []).append(e)
+            while left:
+                start = min(left, key=lambda e: min(len([x for x in nodes_of[int(u)] if x in left]) for u in E2[e]))
+                chunk, L, stack = [], 0.0, [start]
+                while stack and L < RUN_MAX:
+                    e = stack.pop()
+                    if e not in left: continue
+                    left.discard(e); chunk.append(e); L += ew[e]
+                    for u in E2[e]:
+                        stack += [x for x in nodes_of[int(u)] if x in left]
+                out.append(chunk)
+        return [r for r in out if sum(ew[e] for e in r) >= 40]
+
+    def rank(srcn, mult, covr, cand_runs, label):
+        d0 = G.dist(srcn, mult, covr[1])
+        c0 = cov(d0, *covr)
+        mult = mult.copy()
+        def gain(r):
+            nd = G.improve(d0, r, mult, 1.0, covr[1])
+            if not nd: return 0.0, nd
+            idx = np.fromiter(nd.keys(), int); dv = np.fromiter(nd.values(), float)
+            return float((pop[idx] * (cov(dv, *covr) - c0[idx])).sum()), nd
+        heap = []
+        for i, r in enumerate(cand_runs):
+            gv, _ = gain(r); heap.append((-gv, i))
+        heapq.heapify(heap); picks = []
+        base = float((pop * c0).sum())
+        while heap and len(picks) < TOP:
+            ng, i = heapq.heappop(heap)
+            gv, nd = gain(cand_runs[i])
+            if heap and gv < -heap[0][0] - 1e-6:
+                heapq.heappush(heap, (-gv, i)); continue
+            if gv < 50: break
+            for u, dv in nd.items():
+                d0[u] = dv; c0[u] = cov(dv, *covr)
+            for e in cand_runs[i]: mult[e] = 1.0
+            picks.append((i, gv))
+        after = float((pop * c0).sum())
+        out = []
+        for i, gv in picks:
+            r = cand_runs[i]; L = float(sum(ew[e] for e in r))
+            j = r[len(r) // 2]
+            out.append(label(r, {'gain': int(round(gv)), 'len': int(round(L)), 'x': round(float(mid[j, 0]), 1), 'y': round(float(mid[j, 1]), 1),
+                                 'n': names[est[j]], 'hood': int(ehood[j]), 'edges': b64(sorted(r), np.int32)}))
+        return out, base, after
+
+    def bike_label(r, o):
+        c = np.isclose(cls[r], 0.33).mean() > 0.5
+        known = {int(x) for x in cf[r] if x}
+        o['kind'] = ('contraflow' if (c and known <= {2}) else 'contraflow_park' if c and 3 in known else 'contraflow_check' if c else 'lane')
+        return o
+    bike_runs = runs(~has_path & (q1 & (cf != 1) | np.isclose(cls, 0.5)) & (eped != 1))
+    nbike, b0, b1 = rank(bsrc, bmult, BIKE_COV, bike_runs, bike_label)
+
+    # what a street fix can change; active frontage is left out on purpose (not a street works item)
+    comp = {'wid': u8(Z['w_wid']), 'shade': u8(Z['w_shade']), 'noise': u8(Z['w_noise']), 'xing': xing, 'lot': u8(Z['w_lot'])}
+    def walk_label(r, o):
+        vals = {k: np.nanmean(v[r]) if np.any(~np.isnan(v[r])) else np.nan for k, v in comp.items()}
+        k = min((v, k) for k, v in vals.items() if v == v)[1] if any(v == v for v in vals.values()) else 'wid'
+        o['fix'] = k; o['walk'] = int(round(np.nanmean(walk[r]) * 100)); return o
+    walk_runs = runs((walk < 0.6) & ~env & (eped != 1) & ~busy)   # inside neighbourhoods; main-road crossings stay in XCAND
+    nwalk, w0, w1 = rank(wsrc, wmult, WALK_COV, walk_runs, walk_label)
+
+    # ---- write
+    Z.update({'bike': enc_u8(bike), 'f_bike': enc_u8(f_bike), 'b_street': enc_u8(b_street), 'f_b_street': enc_u8(f_b_street),
+              'score': enc_u8(score), 'f_score': enc_u8(f_score),
+              'park': b64(park, np.uint8), 'park_src': b64(src, np.uint8), 'park_net': enc_u8(net_share),
+              'cf': b64(cf, np.uint8), 'cf_free': b64(np.where(np.isnan(free), 255, np.clip(np.round(free * 10), 0, 254)), np.uint8),
+              'v20': {'cf_yes_m': CF_YES, 'cf_min_m': CF_MIN, 'points': {'yes': 55, 'marginal': 45, 'no': 30, 'unknown': 40},
+                      'junction_clear_m': JUNCTION_CLEAR, 'measured_blocks': len(meas)}})
+    with open(a.lens, 'w', encoding='utf-8') as f:
+        json.dump(Z, f, ensure_ascii=False, separators=(',', ':'))
+    I.update({'nbike': nbike, 'nwalk': nwalk,
+              'ncov': {'bike_before': round(b0), 'bike_after': round(b1), 'walk_before': round(w0), 'walk_after': round(w1),
+                       'pop': round(float(pop.sum())), 'bike_cov': BIKE_COV, 'walk_cov': WALK_COV, 'top': TOP}})
+    with open(a.intf, 'w', encoding='utf-8') as f:
+        json.dump(I, f, ensure_ascii=False, separators=(',', ':'))
+    rep = {'edges_changed': int(ch.sum()), 'edges_changed_2031': int(f_ch.sum()),
+           'cf_km': {k: round(float(ew[cf == v].sum() / 1000), 1) for k, v in (('yes', 1), ('marginal', 2), ('no', 3), ('unknown', 4))},
+           'park_km': {k: round(float(ew[park == v].sum() / 1000), 1) for k, v in (('none', 0), ('one', 1), ('both', 2), ('unknown_sides', 3), ('not_estimated', 255))},
+           'park_src_km': {k: round(float(ew[src == v].sum() / 1000), 1) for k, v in (('municipal', 1), ('ortho', 2), ('estimate', 3))},
+           'bike_runs': len(bike_runs), 'walk_runs': len(walk_runs), 'ncov': I['ncov'],
+           'nbike_top10': [(o['n'], o['len'], o['gain'], o['kind'], C['hoods'][o['hood']]['name'] if o['hood'] < len(C['hoods']) else '') for o in nbike[:10]],
+           'nwalk_top10': [(o['n'], o['len'], o['gain'], o['fix'], o['walk'], C['hoods'][o['hood']]['name'] if o['hood'] < len(C['hoods']) else '') for o in nwalk[:10]]}
+    print(json.dumps(rep, ensure_ascii=False, indent=1))
+    if a.report:
+        with open(a.report, 'w', encoding='utf-8') as f: json.dump(rep, f, ensure_ascii=False, indent=1)
+
+
+if __name__ == '__main__':
+    main()

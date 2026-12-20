@@ -94,6 +94,19 @@ async function run(width) {
   await step('street in 2031', () => T.openStreet(find('אבן גבירול')));
   await step('2031 off', () => T.setFuture(false));
   for (const m of ['score', 'walk', 'bike', 'bus', 'rail', 'shade', 'car']) await step('mode ' + m, () => T.setMode(m));
+  // section 20: bike views, neighbourhood-connection stage, curb row, neighbourhood fixes
+  const q = sel => w.document.querySelector(sel), has = (sel, txt) => { const el = q(sel); if (!el || !el.textContent.includes(txt)) throw new Error(`missing "${txt}" in ${sel}`); };
+  await step('bike views and connections', async () => {
+    T.setMode('bike'); if (T.setTab) T.setTab('area'); await new Promise(r => setTimeout(r, 30));
+    for (const v of ['0', '1', 's']) { const b = q(`#mbody [data-bnet="${v}"]`); if (!b) throw new Error('bike view button ' + v); b.click(); await new Promise(r => setTimeout(r, 20)); }
+    const t = q('#t-nbr'); if (!t) throw new Error('no connections toggle'); t.click(); await new Promise(r => setTimeout(r, 30));
+    has('#mbody', 'חיבורי שכונה לרשת השבילים'); has('#legend', 'ציון אופניים');
+  });
+  await step('connection cards', () => { if (!T.NBCAND.length || !T.NWCAND.length) throw new Error('no connections in data'); T.nbrCard('nbcand', 0); has('#card', 'תושבים שמתחברים'); T.nbrCard('nwcand', 0); });
+  await step('curb row on a one-way street', () => { T.setMode('bike'); T.segmentCard(T.NBCAND.find(k => k.kind !== 'lane').ed[0]); has('#card', 'רכיבה נגד הכיוון'); });
+  await step('neighbourhood fixes', async () => { T.closeCard(); T.setMode('score'); T.selectHood(T.NBCAND[0].hood); await new Promise(r => setTimeout(r, 400)); if (T.setTab) T.setTab('area'); has('#mbody', 'מה יתקן בשכונה'); T.selectHood(-1); });
+  await step('street fixes include connections', async () => { T.openStreet(T.ES[T.NBCAND[0].ed[0]]); await new Promise(r => setTimeout(r, 60)); has('#card', 'חיבור שכונה'); });
+  await step('walk lens connections', async () => { T.closeCard(); T.setMode('score'); T.setLens('walk'); if (T.setTab) T.setTab('area'); await new Promise(r => setTimeout(r, 300)); const t = q('#t-nwk'); if (!t) throw new Error('no walk toggle'); t.click(); await new Promise(r => setTimeout(r, 30)); T.setLens(null); });
   await step('close card', () => T.closeCard());
   const mean = k => { let s = 0, n = 0; for (const v of T.LS[k]) if (v === v) { s += v; n++; } return (s / n * 100).toFixed(1); };
   const out = { width, score: mean('score'), walk: mean('walk'), bike: mean('bike'), transit: mean('transit') };
