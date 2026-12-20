@@ -60,7 +60,7 @@ Vercel is not connected, and the live version is still the Claude artifact.
 ## What is and isn't here
 
 The import was taken from the live artifact, version `1797715477-aa22`, on 20.12.2026 (commit 1367b97).
-Section 18 went live as artifact version `1797790537-8198` and section 19 (street hierarchy, one lens bar, address state, card illustration) as `1797791814-f74c`, and 19א (crossing row, "what would fix it") as `1797792217-51fd`, all on 20.12.2026; `tools/live-manifest.txt`
+Section 18 went live as artifact version `1797790537-8198` and section 19 (street hierarchy, one lens bar, address state, card illustration) as `1797791814-f74c`, and 19א (crossing row, "what would fix it") as `1797792217-51fd`, and the lens layers (old modes inside their lens, no driver comfort) as `1797792615-14a5`, all on 20.12.2026; `tools/live-manifest.txt`
 holds its sha256 for every file, so `npm run parity` on `main` must pass.
 
 Not here, because they only existed in the working folder of the claude.ai build chat
