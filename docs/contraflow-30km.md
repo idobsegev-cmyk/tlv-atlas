@@ -15,3 +15,7 @@ How the data was rebuilt (sections 22-24 run on stored baselines, so section 20 
    this command reproduces lens.json byte for byte.
 
 CI now checks the chain by rerunning section 24 (noise_v24.py, map mode) and comparing lens.json byte for byte.
+
+Since 993af65 (21.12) `pipeline/streets_v20.py` on main differs from 2a0ace6 in the walking ranking only (residents
+only, no bus routes). For step 1, copy main's `pipeline/streets_v20.py` and the CSV into the 2a0ace6 worktree; its
+lens.json output is unchanged by that edit, only int.json's nwalk.
