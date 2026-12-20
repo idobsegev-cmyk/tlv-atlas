@@ -110,7 +110,7 @@ async function run(width) {
     T.closeCard(); T.setMode('walk'); T.segmentCard(1000); has('#card', 'זמן הליכה');
     T.setMode('rail'); T.segmentCard(1000); has('#card', 'הליכה לתחנת');
     T.setMode('build'); T.segmentCard(1000); has('#card', 'בנייה ותכנון');
-    T.setMode('bike'); T.segmentCard(T.NBCAND[0].ed[0]); has('#card', 'הקטע הזה בהצעה');
+    T.setMode('bike'); T.segmentCard(T.NBCAND[0].ed[0]); has('#card', 'המקטע הזה בהצעה');
     T.setMode('score'); T.closeCard();
   });
   await step('walk lens connections', async () => { T.closeCard(); T.setMode('score'); T.setLens('walk'); if (T.setTab) T.setTab('area'); await new Promise(r => setTimeout(r, 300)); const t = q('#t-nwk'); if (!t) throw new Error('no walk toggle'); t.click(); await new Promise(r => setTimeout(r, 30)); T.setLens(null); });
