@@ -81,6 +81,15 @@ async function run(width) {
   await step('station card', () => T.stationCard(0));
   await step('destination card', () => T.destCard(0));
   for (const l of [null, 'walk', 'bike', 'transit']) await step('lens ' + (l || 'combined'), () => T.setLens(l));
+  for (const l of ['walk', 'transit']) {
+    await step(`segment card, ${l} lens`, () => { T.setLens(l); T.segmentCard(2000); });
+    await step(`street card, ${l} lens, every criterion`, async () => {
+      T.openStreet(find('אבן גבירול')); await new Promise(r => setTimeout(r, 30));
+      const cks = [...w.document.querySelectorAll('#card [data-ck]')]; console.log(`    criteria clicked: ${cks.map(c => c.dataset.ck).join(' ')}`);
+      for (const el of cks) { el.click(); await new Promise(r => setTimeout(r, 10)); el.click(); }
+    });
+  }
+  await step('lens combined', () => T.setLens(null));
   await step('2031 on', () => T.setFuture(true));
   await step('street in 2031', () => T.openStreet(find('אבן גבירול')));
   await step('2031 off', () => T.setFuture(false));
