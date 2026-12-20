@@ -26,7 +26,8 @@ npm install          # jsdom, for the smoke test only
 npm run build        # web/ + data/ -> dist/ (flat, as the page serves it)
 npm run parity       # dist/ byte-identical to the live artifact? (tools/live-manifest.txt)
 npm run smoke        # boots the app headless at 1440 and 390 px and walks every state
-python3 pipeline/lens_v18.py   # section 18 index (branch index-v18 only)
+python3 pipeline/lens_v18.py   # section 18 index, rewrites data/lens.json from the v17_* baseline keys
+python3 pipeline/compare_lens.py BEFORE.json AFTER.json   # before/after table and deciles
 ```
 
 Local preview: `npm run build && python3 -m http.server -d dist 8000`.
@@ -38,8 +39,9 @@ Vercel is not connected, and the live version is still the Claude artifact.
 
 ## What is and isn't here
 
-The import was taken from the live artifact, version `1797715477-aa22`, on 20.12.2026. All 17 files
-match its sha256 (`tools/live-manifest.txt`).
+The import was taken from the live artifact, version `1797715477-aa22`, on 20.12.2026 (commit 1367b97).
+Section 18 went live as artifact version `1797790537-8198` on 20.12.2026; `tools/live-manifest.txt`
+holds its sha256 for every file, so `npm run parity` on `main` must pass.
 
 Not here, because they only existed in the working folder of the claude.ai build chat
 ("תל אביב ברגל: מרחקים לצרכים") and were never saved as files:
