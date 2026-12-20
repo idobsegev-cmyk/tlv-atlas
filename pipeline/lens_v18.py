@@ -6,6 +6,9 @@ existing component is already stored per edge in lens.json, so this script keeps
 only (a) adds the new components from data already in data/, (b) re-weights the walking and transit
 lenses and (c) recomputes the combined score, today and in 2031.
 
+Weak link (Ido, 20.12.2026, after the acceptance test failed with walk + 0): where crossing < 30,
+the combined score is capped at crossing + 15.
+
 Run:  python3 pipeline/lens_v18.py [--cap 15] [--in data/lens.json] [--out data/lens.json] [--report path.json]
 Needs: numpy.  Reads lens, core, v3, more, extra.  Writes lens.json (new keys listed in KEYS_OUT).
 Idempotent: the inputs it reads from lens.json are the original keys, kept under 'v17_*' after the
@@ -134,11 +137,11 @@ def lot_component(nxy, edges, ew, lots):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--cap', type=float, default=15, help='weak-link cap: combined <= walk + cap (points)')
+    ap.add_argument('--cap', type=float, default=15, help='weak-link cap in points: combined <= (crossing or walk) + cap')
     ap.add_argument('--xing-agg', choices=['mean', 'min'], default='mean',
                     help='how the three crossing measures combine (section 18: mean)')
-    ap.add_argument('--cap-base', choices=['walk', 'xing'], default='walk',
-                    help='weak-link ceiling: walk + cap (section 18) or crossing + cap')
+    ap.add_argument('--cap-base', choices=['walk', 'xing'], default='xing',
+                    help='weak-link ceiling: crossing + cap (Ido, 20.12.2026) or walk + cap (the first section 18 draft)')
     ap.add_argument('--out', default=os.path.join(ROOT, 'data', 'lens.json'))
     ap.add_argument('--report', default=None)
     a = ap.parse_args()
