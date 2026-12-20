@@ -1,0 +1,14 @@
+# Planned geo stack for rebuilding the data pipeline from raw sources (see docs/STACK.md).
+# Not installed in CI and not needed for anything in the repo yet.
+# Pinned to the current stable releases on PyPI, 20.12.2026. Python >= 3.12.
+-r requirements.txt
+pandas==3.1.2
+shapely==2.2.0
+pyproj==3.8.0
+pyogrio==0.13.0
+geopandas==1.2.1
+networkx==3.7
+osmnx==2.2.0
+h3==4.5.1
+# r5py runs the R5 routing engine on the JVM: it needs a Java 21 runtime installed separately.
+r5py==1.1.7

@@ -14,7 +14,10 @@ web/        the UI: index.html, app.js (one bundled IIFE), fonts.css
 data/       precomputed data the UI reads (14 JSON files, base64 typed arrays)
 pipeline/   Python that writes data/ (see "What is and isn't here")
 tools/      build, byte parity against the live page, headless smoke test
-docs/       ARCHITECTURE.md, RESEARCH.md
+docs/       ARCHITECTURE.md, RESEARCH.md, STACK.md (planned libraries)
+.claude/    design and data skills from Anthropic's public repos (.claude/skills/VENDORED.md)
+.github/    CI on every push and PR: build, smoke, parity, pipeline reproducibility
+CLAUDE.md   standing rules for any Claude Code session on this repo
 ```
 
 Data is computed ahead of time and the UI only reads it. A visual fix never reruns the pipeline.
@@ -31,6 +34,23 @@ python3 pipeline/compare_lens.py BEFORE.json AFTER.json   # before/after table a
 ```
 
 Local preview: `npm run build && python3 -m http.server -d dist 8000`.
+
+Python: `python3 -m pip install -r requirements.txt` (numpy) is all `pipeline/` needs today.
+`requirements-geo.txt` is the planned geo stack (docs/STACK.md), not needed yet.
+
+## Starting a Claude Code session here
+
+1. Open the session on this repo. Claude Code loads `CLAUDE.md` and the skills in `.claude/skills/`
+   by itself; nothing to install.
+2. First message: say which part you are working on (a lens, a card, the illustration, the index,
+   mobile) and paste the relevant section of the spec Doc if the change rests on it.
+3. Work on a branch, never on `main`. Before the change, Claude maps what can break; after it,
+   `npm run check` and the pipeline check in `CLAUDE.md` must pass, and a browser look at
+   1440 and 390 px.
+4. For design work ask for `/frontend-design` before building and `/design-critique` or
+   `/accessibility-review` on a screenshot after. For index or data changes ask for
+   `/validate-data` and a before/after table (`pipeline/compare_lens.py`).
+5. Open a pull request; CI runs the same checks. Merge and publish only after you have looked.
 
 ## Deploy
 

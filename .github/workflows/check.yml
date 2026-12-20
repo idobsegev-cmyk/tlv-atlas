@@ -1,0 +1,75 @@
+# Checks on every push and pull request. No secrets, no deploy.
+#   smoke    the app boots in jsdom at 1440 and 390 px and walks every state without errors
+#   lens     pipeline/lens_v18.py reproduces data/lens.json byte for byte
+#   parity   dist/ matches the live artifact (tools/live-manifest.txt). Required on main;
+#            on other branches it only lists which files differ, since an intended change differs.
+name: check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install (jsdom for the smoke test)
+        run: npm ci --ignore-scripts
+
+      - name: Build
+        run: node tools/build.mjs
+
+      - name: Smoke test (1440 and 390 px)
+        run: node tools/smoke.mjs
+
+      - name: Parity with the live artifact
+        id: parity
+        continue-on-error: ${{ github.ref != 'refs/heads/main' }}
+        run: |
+          set -o pipefail
+          node tools/parity.mjs | tee parity.txt
+      - name: Parity summary
+        if: always()
+        run: |
+          {
+            echo '### Parity with the live artifact'
+            if [ "${{ steps.parity.outcome }}" = success ]; then
+              echo 'dist/ is byte-identical to the live artifact.'
+            else
+              echo 'Files that differ from the live artifact (expected on a branch with an intended change):'
+              echo '```'
+              grep -v '^same' parity.txt || true
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install pipeline requirements
+        run: python -m pip install -r requirements.txt
+
+      - name: Pipeline reproduces data/lens.json
+        run: |
+          python pipeline/lens_v18.py --out "$RUNNER_TEMP/lens.json"
+          cmp data/lens.json "$RUNNER_TEMP/lens.json"
+          echo 'lens.json reproduced byte for byte'
