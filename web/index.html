@@ -26,6 +26,9 @@ button{font-family:inherit}
 .modes button{flex:none;font:600 14px/1 var(--sans);padding:12px 12px;border:1px solid var(--rule);background:#fff;color:var(--ink);border-radius:999px;cursor:pointer;transition:background .15s,border-color .15s}
 .modes button:hover{border-color:var(--ink)}
 .modes button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+/* rethink-proto: one segmented control for the lenses, then the year */
+.modes{align-items:center;gap:16px}.lensbar{display:flex;border:1px solid var(--ink);border-radius:999px;overflow:hidden;flex:none}.lensbar button{border:0;border-radius:0;border-inline-start:1px solid var(--rule);padding:11px 16px}.lensbar button:first-child{border-inline-start:0}
+@media (max-width:760px){.modes{flex-wrap:wrap;gap:8px}#t3d,#tins{width:44px;height:44px;padding:0;justify-content:center}#t3d span,#tins span{display:none}.lensbar button{padding:10px 11px;font-size:13px}}
 .ex-grid{display:grid;grid-template-columns:360px 1fr;height:calc(100vh - 128px);min-height:600px;max-height:980px;border:1px solid var(--ink);background:var(--land)}
 .panel{border-left:1px solid var(--ink);background:#fff;position:relative;min-height:0}
 #pbody{height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
@@ -307,8 +310,8 @@ svg.strip{width:100%;height:36px;display:block;border:1px solid var(--rule-2)}
       <canvas id="cv" aria-label="מפת רחובות תל אביב-יפו"></canvas>
       <div class="ctrl">
         <div class="zoom"><button id="zin" aria-label="התקרבות" data-tip="התקרבות">+</button><button id="zout" aria-label="התרחקות" data-tip="התרחקות">−</button><button id="zfit" aria-label="כל העיר" data-tip="חזרה לכל העיר">⤢</button></div>
-        <button class="tbtn big" id="t3d" aria-pressed="false" data-tip="הטיית המפה והקמת המבנים לפי מספר הקומות. נראה הכי טוב בזום של שכונה ורחוב"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 1.8 15.5 5.4v7.2L9 16.2 2.5 12.6V5.4z"/><path d="M2.5 5.4 9 9l6.5-3.6M9 9v7.2"/></svg><span>תלת־ממד</span></button>
-        <button class="tbtn" id="tins" aria-pressed="false" data-tip="כשהמצב דלוק: ריחוף מעל רחוב מציג את הנתונים שלו, ולחיצה פותחת כרטיס מלא של הקטע"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/><path d="M7 5v4M5 7h4"/></svg><span>בדיקת רחוב</span></button>
+        <button class="tbtn big" id="t3d" aria-label="תלת-ממד" aria-pressed="false" data-tip="הטיית המפה והקמת המבנים לפי מספר הקומות. נראה הכי טוב בזום של שכונה ורחוב"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 1.8 15.5 5.4v7.2L9 16.2 2.5 12.6V5.4z"/><path d="M2.5 5.4 9 9l6.5-3.6M9 9v7.2"/></svg><span>תלת־ממד</span></button>
+        <button class="tbtn" id="tins" aria-label="בדיקת רחוב" aria-pressed="false" data-tip="כשהמצב דלוק: ריחוף מעל רחוב מציג את הנתונים שלו, ולחיצה פותחת כרטיס מלא של הקטע"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/><path d="M7 5v4M5 7h4"/></svg><span>בדיקת רחוב</span></button>
       </div>
       <div class="hint" id="hint"></div>
       <button class="cta3d" id="cta3d" data-tip="הטיית המפה והקמת המבנים לפי מספר הקומות"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 1.8 15.5 5.4v7.2L9 16.2 2.5 12.6V5.4z"/><path d="M2.5 5.4 9 9l6.5-3.6M9 9v7.2"/></svg>הצגת הבניינים בתלת־ממד</button>
