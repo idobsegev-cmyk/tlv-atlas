@@ -21,7 +21,8 @@ const sumE=(ed,fn)=>{let s=0;for(const e of ed)if(fn(e))s+=EW[e];return s;};
 
 /* design tokens: every colour that carries meaning, and the ramps. CSS tokens live in template.html :root */
 /* ---------- colours: one diverging ramp, red = weak, green = strong ---------- */
-const RG=[[0,[226,74,51]],[0.18,[240,122,70]],[0.36,[248,172,92]],[0.52,[246,220,125]],[0.66,[168,210,138]],[0.82,[60,150,110]],[1,[0,84,66]]];
+/* colour-blind-safe (21.12.2026): red to sand to teal-green, made in OKLCH; ends and steps 0.3 apart stay >= 8 dE (OKLab x100) under deutan, protan and tritan simulation (the old ramp: 4) */
+const RG=[[0,[158,20,30]],[0.25,[223,116,33]],[0.5,[234,220,150]],[0.75,[41,160,119]],[1,[0,86,87]]];
 function ramp(t,st){if(t<=st[0][0])return st[0][1];for(let i=1;i<st.length;i++){if(t<=st[i][0]){const[a,ca]=st[i-1],[b,cb]=st[i];const u=(t-a)/(b-a);return ca.map((v,k)=>Math.round(v+(cb[k]-v)*u));}}return st[st.length-1][1];}
 const rgb=a=>'rgb('+a.join(',')+')';
 const colRG=t=>rgb(ramp(clamp(t,0,1),RG));
