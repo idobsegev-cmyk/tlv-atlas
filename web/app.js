@@ -125,6 +125,8 @@ const ROADS=X.roads.map((r,i)=>({i,sid:SNAMES.indexOf(r.raw),raw:r.raw,ax:r.ax,n
 /* position of each axis edge along the street (chainage, metres), as 50 m bins */
 const roadBin=(r,k)=>clamp(Math.floor(r.pos[k]/50),0,r.bins.length-1);
 const ROADSID=new Set(ROADS.map(r=>SNAMES.indexOf(r.raw)));
+/* rethink-proto: 1 = edge on a main axis (drawn wide), 0 = local */
+const PROTO_MAIN=new Uint8Array(M);for(let e=0;e<M;e++)PROTO_MAIN[e]=ROADSID.has(ES[e])?1:0;
 for(const r of ROADS){for(const e of r.edges)EROAD[e]=r.i;for(const e of r.link)if(EROAD[e]<0)EROAD[e]=r.i;}
 const SLEN=new Float32Array(SNAMES.length);for(let e=0;e<M;e++)SLEN[ES[e]]+=EW[e];
 /* lenses (scripts/lenses.py): raw measures behind the components, and crash counts shown as a flag only */
@@ -225,7 +227,7 @@ const NOISE_DB=['אין נתון','עד '+LRI('55 dB'),LRI('55–60 dB'),LRI('60
 /* the map shows the open lens, or the combined score (mean of the three) when none is open */
 function computeComps(){computeScore();}
 function computeScore(){const src=LS[S.lens||'score'];for(let e=0;e<M;e++){const v=src[e];SCORE[e]=v===v?v:0.5;}}
-function setLens(k){S.lens=S.lens===k?null:k;computeScore();recolor();updateLegend();}
+function setLens(k){S.lens=S.lens===k?null:k;computeScore();recolor();updateLegend();if(typeof protoLensSync==='function')protoLensSync();}
 const lensName=()=>S.lens?LENS[S.lens].label:'משולב';
 /* scores are measured against fixed standards (0 poor, 100 good), so colours are absolute, not stretched across the city */
 const scoreT=v=>clamp(v,0,1);
@@ -352,10 +354,14 @@ function renderScene(){
   const lw=V.s<0.16?Math.max(1.1,0.85+V.s*4):Math.min(5.5,Math.max(1.05,0.75+V.s*2.6));
   const[X0,Y0,X1,Y1]=viewRect(40/V.s);
   if(muted){strokeEdges(c,()=>true,MUTED,Math.max(0.8,lw*0.7));}
-  else{for(let b=NBK;b>=0;b--){const s0=bstart[b],s1=bstart[b+1];if(s1<=s0)continue;c.strokeStyle=b===NBK?MUTED:PAL[b];c.lineWidth=lw;c.beginPath();let q=0;
-      for(let t=s0;t<s1;t++){const e=order[t],a=E[2*e],d=E[2*e+1];const ax=NXY[2*a],ay=NXY[2*a+1],dx=NXY[2*d],dy=NXY[2*d+1];
+  else{/* rethink-proto: street hierarchy. Main axes draw 2.2x wider and on top; local streets draw thinner and lighter at city zoom, so the default view reads as a network of axes, not a speckle */
+    const far=V.s<0.5,lwL=far?Math.max(0.7,lw*0.62):lw*0.85,lwM=Math.max(2.4,lw*2.2);
+    for(const pass of [0,1]){if(pass===0&&far)c.globalAlpha=0.55;
+      for(let b=NBK;b>=0;b--){const s0=bstart[b],s1=bstart[b+1];if(s1<=s0)continue;c.strokeStyle=b===NBK?MUTED:PAL[b];c.lineWidth=pass?lwM:lwL;c.beginPath();let q=0;
+      for(let t=s0;t<s1;t++){const e=order[t];if(PROTO_MAIN[e]!==pass)continue;const a=E[2*e],d=E[2*e+1];const ax=NXY[2*a],ay=NXY[2*a+1],dx=NXY[2*d],dy=NXY[2*d+1];
         if((ax<X0&&dx<X0)||(ax>X1&&dx>X1)||(ay<Y0&&dy<Y0)||(ay>Y1&&dy>Y1))continue;c.moveTo(sx(ax),sy(ay));c.lineTo(sx(dx),sy(dy));if(++q>=1500){c.stroke();c.beginPath();q=0;}}
-      c.stroke();}}
+      c.stroke();}
+      c.globalAlpha=1;}}
   drawModeOverlays(c,lw);
   if(t3)draw3D(c);
   if(S.hoodLines&&!S.origin){c.beginPath();for(const h of HOODS)hoodPath(c,h);c.strokeStyle='rgba(18,18,18,.22)';c.lineWidth=0.8;c.setLineDash([3,3]);c.stroke();c.setLineDash([]);}
@@ -1234,7 +1240,7 @@ function streetVal(k,ed){
   return '';}
 function roadBusBins(r){const nb=r.bins.length,peak=new Float32Array(nb),lane=new Uint8Array(nb);
   r.edges.forEach((e,k)=>{const b=roadBin(r,k);peak[b]=Math.max(peak[b],EBUSP[e]/2);if(EBL[e])lane[b]=1;});return{peak,lane};}
-function openProfile(r,fit){S.prof=r;S.road=r.i;renderDrawer();drawerEl.classList.add('on');profileCard(r);
+function openProfile(r,fit){S.prof=r;S.road=r.i;renderDrawer();drawerEl.classList.remove('on');profileCard(r);
   if(fit!==false){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const e of r.edges){x0=Math.min(x0,EMX[e]);x1=Math.max(x1,EMX[e]);y0=Math.min(y0,EMY[e]);y1=Math.max(y1,EMY[e]);}
     setTimeout(()=>{const t=fitBB([x0-120,y0-120,x1+120,y1+120],30);flyTo(t.cx,t.cy,Math.min(t.s,r.i>=0?1.2:Math.max(V.s,0.6)));},40);}dirty=true;}
 function openRoad(i){openProfile(ROADS[i]);}
@@ -1314,7 +1320,7 @@ function renderDrawer(){const r=S.prof;if(!r)return;const w=Math.max(320,mapEl.c
   }
   s+='<line id="dcur" x1="0" x2="0" y1="0" y2="'+HH+'" stroke="#d4220f" stroke-width="1.5" visibility="hidden"/></svg>';
   drawerEl.innerHTML='<div class="dh"><div><h4>'+esc(r.name)+'</h4><small class="num">'+(r.len/1000).toFixed(r.len<1000?2:1)+' ק"מ'+(S.future?' · <b class="futtag">2031</b>':'')+' · צל '+Math.round(meanE(r.edges,e=>SH[e]))+'% · שביל אופניים ב-'+Math.round(shareE(r.edges,e=>EBK[e]))+'% מהאורך'+dlt(shareE(r.edges,e=>EBK[e]),shareE(r.edges,e=>EBIKE[e]),1,'%')+' · עד '+Math.round(Math.max(0,...BB.peak))+' אוטובוסים בשעת שיא</small></div><div style="display:flex;gap:8px;align-items:center"><small id="dval" style="min-width:180px;text-align:left"></small><div class="seg2" role="group" aria-label="סוג התצוגה"><button data-v="chart" aria-pressed="'+(S.dview==='chart')+'" data-tip="כל נתון בשורה משלו, לאורך הרחוב">גרפים</button><button data-v="ill" aria-pressed="'+(S.dview!=='chart')+'" data-tip="מבט מלמעלה על הרחוב כולו: עצים, שטחים ירוקים, שביל אופניים, נת״צ ואוטובוסים">איור</button></div><button class="x" id="d-x" aria-label="סגירת הפרופיל">×</button></div></div>'+s;
-  $('#d-x').onclick=closeRoad;drawerEl.querySelectorAll('.seg2 button').forEach(b=>b.onclick=()=>{S.dview=b.dataset.v;renderDrawer();});
+  $('#d-x').onclick=()=>{drawerEl.classList.remove('on');dirty=true;};drawerEl.querySelectorAll('.seg2 button').forEach(b=>b.onclick=()=>{S.dview=b.dataset.v;renderDrawer();});
   const svg=$('#dsvg');svg.addEventListener('pointermove',ev=>{const rc=svg.getBoundingClientRect();const x=(ev.clientX-rc.left)/rc.width*w;let best=null,bd=1e9;bins.forEach(b=>{if(!b)return;const d=Math.abs(X(b[0])-x);if(d<bd){bd=d;best=b;}});if(!best)return;
     const cur=$('#dcur');cur.setAttribute('x1',X(best[0]));cur.setAttribute('x2',X(best[0]));cur.setAttribute('visibility','visible');S.cursor=best[1];dirty=true;
     const kk=bins.indexOf(best);const PL=pointLens(r)[kk],P0=S.future?pointLens(r,true)[kk]:null;$('#dval').innerHTML=(PL?'<span class="ptsc">'+[['score','ציון כאן'],['walk','הליכה'],['bike','אופניים'],['transit','תח״צ']].map(([k,l])=>'<span><i style="background:'+colRG(PL[k])+';color:'+(PL[k]>0.3&&PL[k]<0.75?'#121212':'#fff')+'">'+Math.round(PL[k]*100)+'</i>'+l+(P0?dlt(PL[k],P0[k]):'')+'</span>').join('')+'</span>':'')+'<b>'+(best[0]/1000).toFixed(2)+' ק"מ</b> · צל '+best[2]+'% · '+best[3]+' עסקים · '+Math.round(BB.peak[kk])+' אוטובוסים/ש׳'+(BB.lane[kk]?' (נת"צ)':'');});
@@ -1636,9 +1642,11 @@ function clickAt(px,py){const hit=hitTest(px,py);if(hit){openEntity(hit);return;
   if(ZB()<=1&&!S.inspect){const h=hoodAt(x,y);if(h)pickHood(h.i);}}
 
 /* ================= modes ================= */
-function buildModeBar(){$('#modes').innerHTML=MODES.map(m=>'<button data-m="'+m.k+'" aria-pressed="'+(S.mode===m.k)+'" data-tip="'+esc(m.tip)+'">'+m.label+'</button>').join('')+
+const PROTO_LENSES=[[null,'משולב','שלוש העדשות יחד, מול תקן קבוע'],['walk','הליכה','נוח ובטוח ללכת כאן?'],['bike','אופניים','הרשת רציפה ובטוחה?'],['transit','תחבורה ציבורית','כמה מהר ותכוף?']];
+function protoLensSync(){$$('#modes button[data-l]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.l||null)===S.lens)));}
+function buildModeBar(){$('#modes').innerHTML='<div class="lensbar" role="group" aria-label="עדשה">'+PROTO_LENSES.map(([k,l,t])=>'<button data-l="'+(k||'')+'" aria-pressed="'+(S.lens===k)+'" data-tip="'+esc(t)+'">'+l+'</button>').join('')+'</div>'+
     '<div id="yr" class="yr" role="group" aria-label="מתי"><button data-y="0" aria-pressed="'+(!S.future)+'" data-tip="המצב היום">היום</button><button data-y="1" aria-pressed="'+(!!S.future)+'" data-tip="אותה מפה בעוד חמש שנים: רק מה שבביצוע או בתכנית העבודה, עם מועד ומקור. הקו הסגול והירוק, שבילי אופניים ובנייה מאושרת">עוד 5 שנים · 2031</button></div>';
-  $$('#modes button[data-m]').forEach(b=>b.onclick=()=>setMode(b.dataset.m));$$('#yr button').forEach(b=>b.onclick=()=>setFuture(+b.dataset.y===1));}
+  $$('#modes button[data-l]').forEach(b=>b.onclick=()=>{const k=b.dataset.l||null;if(S.mode!=='score')setMode('score',true);if(S.lens!==k)setLens(k);protoLensSync();});$$('#yr button').forEach(b=>b.onclick=()=>setFuture(+b.dataset.y===1));}
 function setMode(k,keepCard){if(S.origin)clearOrigin(true);S.mode=k;if(!keepCard&&$('#card').innerHTML)closeCard(true);if(!keepCard){S.selRoutes=null;S.routeFocus=-1;}
   $$('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===k));recolor();updateLegend();if($('#panel').dataset.tab!=='sel')setTab('area');else renderPanel();updateHint();}
 function updateHint(){const m=$('#hint');let t='';
@@ -1925,6 +1933,34 @@ function boot(){const t0=performance.now();
   $('#loading').classList.add('off');requestAnimationFrame(loop);}
 window.addEventListener('resize',()=>{const r=mapEl.getBoundingClientRect();if(Math.abs(r.width-W)>1||Math.abs(r.height-H)>1){const c={...V};resize();Object.assign(V,c);dirty=true;if(S.prof)renderDrawer();}});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>setTimeout(boot,30));else setTimeout(boot,30);
-window.__T={SNAMES,LS,setLens,binAgg,EPED,setFuture,futBikeCard,FST,clearOrigin,openStreet,streetProfile,get PROF(){return S.prof;},candCard,EROAD,ES,get PLACED(){return PLACED;},get dbg(){return {stopsWithin,dijkstra,BUSSTOPS,snapXY,NSTOP,stopRoutes};},S,V,setMode,selectHood,openRoad,setOrigin,flyTo,HOODS,ROADS,stationCard,destCard,segmentCard,stopCard,lotCard,bump,fitBB,FIT,get AREA(){return AREA;},SCORE,CF,DEST,P,M,EMX,EMY,EBUSP,nearestEdgeAt,hoverAt,clickAt,routesAtEdge,closeCard,get OB(){return OB;}};
+
+/* rethink-proto: the street card opens with a thumbnail of the street illustration (spec 3, 15). A press opens the full drawer */
+const PROTO_THUMB=(()=>{const card=document.getElementById('card');
+  const put=()=>{if(!(S.ent&&S.ent.t==='road'&&S.prof))return;if(card.querySelector('.illthumb'))return;const ch=card.querySelector('.ch');const sv=drawerEl.querySelector('svg');if(!ch||!sv)return;
+    const b=document.createElement('button');b.type='button';b.className='illthumb';b.setAttribute('aria-label','פתיחת איור הרחוב המלא');b.setAttribute('aria-expanded',String(drawerOpen()));
+    const c=sv.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));c.setAttribute('preserveAspectRatio','xMidYMid meet');{const vb=(sv.getAttribute('viewBox')||'').split(/[ ,]+/).map(Number);if(vb.length===4&&vb[3]>60)c.setAttribute('viewBox',vb[0]+' '+(vb[1]+18)+' '+vb[2]+' '+(vb[3]-58));}c.style.cssText='display:block;width:100%;height:auto;max-height:140px';c.removeAttribute('width');c.removeAttribute('height');c.setAttribute('aria-hidden','true');
+    const cap=document.createElement('span');cap.className='illcap';cap.textContent=drawerOpen()?'האיור פתוח מתחת למפה':'איור הרחוב · לחצו להגדלה';
+    b.append(c,cap);b.onclick=()=>{const on=!drawerOpen();if(on){renderDrawer();drawerEl.classList.add('on');}else drawerEl.classList.remove('on');dirty=true;b.setAttribute('aria-expanded',String(on));cap.textContent=on?'האיור פתוח מתחת למפה':'איור הרחוב · לחצו להגדלה';};
+    ch.after(b);};
+  new MutationObserver(()=>put()).observe(card,{childList:true});
+  return {put};})();
+
+/* rethink-proto route: the state lives in the address (spec section 15). #s=<street>&e=<edge> or #h=<hood>. Back and Esc go up one level */
+const PROTO_ROUTE=(()=>{let applying=false,last='';
+  const cur=()=>{if(S.ent&&S.ent.t==='road'&&S.prof&&S.prof.edges&&S.prof.edges.length){const e=S.prof.edges[0];return 's='+encodeURIComponent(SNAMES[ES[e]])+'&e='+e;}
+    if(S.selHood>=0)return 'h='+encodeURIComponent(HOODS[S.selHood].name);return '';};
+  const write=()=>{if(applying)return;const h=cur();if(h===last)return;last=h;history.pushState(null,'',location.pathname+location.search+(h?'#'+h:''));};
+  const apply=()=>{applying=true;try{const q=new URLSearchParams(location.hash.slice(1));
+      if(q.has('s')){const sid=SNAMES.indexOf(q.get('s'));const e=q.has('e')?+q.get('e'):NaN;if(sid>=0)openStreet(sid,Number.isFinite(e)&&ES[e]===sid?e:undefined);}
+      else if(q.has('h')){const i=HOODS.findIndex(h=>h.name===q.get('h'));if(S.ent)closeCard(true);if(i>=0)selectHood(i,true);}
+      else{if(S.ent)closeCard();if(S.selHood>=0)selectHood(-1);}}finally{applying=false;last=cur();}};
+  const up=()=>{if(S.ent)closeCard();else if(S.selHood>=0)selectHood(-1);write();};
+  new MutationObserver(()=>setTimeout(write,0)).observe(document.getElementById('card'),{childList:true});
+  setInterval(write,400);
+  addEventListener('popstate',apply);
+  addEventListener('keydown',ev=>{if(ev.key!=='Escape')return;if(ev.target&&ev.target.id==='q')return;up();});
+  if(location.hash.length>1)setTimeout(apply,300);
+  return {apply,up,write,cur};})();
+window.__T={PROTO_ROUTE,SNAMES,LS,setLens,binAgg,EPED,setFuture,futBikeCard,FST,clearOrigin,openStreet,streetProfile,get PROF(){return S.prof;},candCard,EROAD,ES,get PLACED(){return PLACED;},get dbg(){return {stopsWithin,dijkstra,BUSSTOPS,snapXY,NSTOP,stopRoutes};},S,V,setMode,selectHood,openRoad,setOrigin,flyTo,HOODS,ROADS,stationCard,destCard,segmentCard,stopCard,lotCard,bump,fitBB,FIT,get AREA(){return AREA;},SCORE,CF,DEST,P,M,EMX,EMY,EBUSP,nearestEdgeAt,hoverAt,clickAt,routesAtEdge,closeCard,get OB(){return OB;}};
 
 })();
