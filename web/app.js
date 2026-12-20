@@ -1240,7 +1240,7 @@ function streetVal(k,ed){
   return '';}
 function roadBusBins(r){const nb=r.bins.length,peak=new Float32Array(nb),lane=new Uint8Array(nb);
   r.edges.forEach((e,k)=>{const b=roadBin(r,k);peak[b]=Math.max(peak[b],EBUSP[e]/2);if(EBL[e])lane[b]=1;});return{peak,lane};}
-function openProfile(r,fit){S.prof=r;S.road=r.i;renderDrawer();drawerEl.classList.add('on');profileCard(r);
+function openProfile(r,fit){S.prof=r;S.road=r.i;renderDrawer();drawerEl.classList.remove('on');profileCard(r);
   if(fit!==false){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const e of r.edges){x0=Math.min(x0,EMX[e]);x1=Math.max(x1,EMX[e]);y0=Math.min(y0,EMY[e]);y1=Math.max(y1,EMY[e]);}
     setTimeout(()=>{const t=fitBB([x0-120,y0-120,x1+120,y1+120],30);flyTo(t.cx,t.cy,Math.min(t.s,r.i>=0?1.2:Math.max(V.s,0.6)));},40);}dirty=true;}
 function openRoad(i){openProfile(ROADS[i]);}
@@ -1320,7 +1320,7 @@ function renderDrawer(){const r=S.prof;if(!r)return;const w=Math.max(320,mapEl.c
   }
   s+='<line id="dcur" x1="0" x2="0" y1="0" y2="'+HH+'" stroke="#d4220f" stroke-width="1.5" visibility="hidden"/></svg>';
   drawerEl.innerHTML='<div class="dh"><div><h4>'+esc(r.name)+'</h4><small class="num">'+(r.len/1000).toFixed(r.len<1000?2:1)+' ק"מ'+(S.future?' · <b class="futtag">2031</b>':'')+' · צל '+Math.round(meanE(r.edges,e=>SH[e]))+'% · שביל אופניים ב-'+Math.round(shareE(r.edges,e=>EBK[e]))+'% מהאורך'+dlt(shareE(r.edges,e=>EBK[e]),shareE(r.edges,e=>EBIKE[e]),1,'%')+' · עד '+Math.round(Math.max(0,...BB.peak))+' אוטובוסים בשעת שיא</small></div><div style="display:flex;gap:8px;align-items:center"><small id="dval" style="min-width:180px;text-align:left"></small><div class="seg2" role="group" aria-label="סוג התצוגה"><button data-v="chart" aria-pressed="'+(S.dview==='chart')+'" data-tip="כל נתון בשורה משלו, לאורך הרחוב">גרפים</button><button data-v="ill" aria-pressed="'+(S.dview!=='chart')+'" data-tip="מבט מלמעלה על הרחוב כולו: עצים, שטחים ירוקים, שביל אופניים, נת״צ ואוטובוסים">איור</button></div><button class="x" id="d-x" aria-label="סגירת הפרופיל">×</button></div></div>'+s;
-  $('#d-x').onclick=closeRoad;drawerEl.querySelectorAll('.seg2 button').forEach(b=>b.onclick=()=>{S.dview=b.dataset.v;renderDrawer();});
+  $('#d-x').onclick=()=>{drawerEl.classList.remove('on');dirty=true;};drawerEl.querySelectorAll('.seg2 button').forEach(b=>b.onclick=()=>{S.dview=b.dataset.v;renderDrawer();});
   const svg=$('#dsvg');svg.addEventListener('pointermove',ev=>{const rc=svg.getBoundingClientRect();const x=(ev.clientX-rc.left)/rc.width*w;let best=null,bd=1e9;bins.forEach(b=>{if(!b)return;const d=Math.abs(X(b[0])-x);if(d<bd){bd=d;best=b;}});if(!best)return;
     const cur=$('#dcur');cur.setAttribute('x1',X(best[0]));cur.setAttribute('x2',X(best[0]));cur.setAttribute('visibility','visible');S.cursor=best[1];dirty=true;
     const kk=bins.indexOf(best);const PL=pointLens(r)[kk],P0=S.future?pointLens(r,true)[kk]:null;$('#dval').innerHTML=(PL?'<span class="ptsc">'+[['score','ציון כאן'],['walk','הליכה'],['bike','אופניים'],['transit','תח״צ']].map(([k,l])=>'<span><i style="background:'+colRG(PL[k])+';color:'+(PL[k]>0.3&&PL[k]<0.75?'#121212':'#fff')+'">'+Math.round(PL[k]*100)+'</i>'+l+(P0?dlt(PL[k],P0[k]):'')+'</span>').join('')+'</span>':'')+'<b>'+(best[0]/1000).toFixed(2)+' ק"מ</b> · צל '+best[2]+'% · '+best[3]+' עסקים · '+Math.round(BB.peak[kk])+' אוטובוסים/ש׳'+(BB.lane[kk]?' (נת"צ)':'');});
@@ -1933,6 +1933,17 @@ function boot(){const t0=performance.now();
   $('#loading').classList.add('off');requestAnimationFrame(loop);}
 window.addEventListener('resize',()=>{const r=mapEl.getBoundingClientRect();if(Math.abs(r.width-W)>1||Math.abs(r.height-H)>1){const c={...V};resize();Object.assign(V,c);dirty=true;if(S.prof)renderDrawer();}});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>setTimeout(boot,30));else setTimeout(boot,30);
+
+/* rethink-proto: the street card opens with a thumbnail of the street illustration (spec 3, 15). A press opens the full drawer */
+const PROTO_THUMB=(()=>{const card=document.getElementById('card');
+  const put=()=>{if(!(S.ent&&S.ent.t==='road'&&S.prof))return;if(card.querySelector('.illthumb'))return;const ch=card.querySelector('.ch');const sv=drawerEl.querySelector('svg');if(!ch||!sv)return;
+    const b=document.createElement('button');b.type='button';b.className='illthumb';b.setAttribute('aria-label','פתיחת איור הרחוב המלא');b.setAttribute('aria-expanded',String(drawerOpen()));
+    const c=sv.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));c.setAttribute('preserveAspectRatio','xMidYMid meet');{const vb=(sv.getAttribute('viewBox')||'').split(/[ ,]+/).map(Number);if(vb.length===4&&vb[3]>60)c.setAttribute('viewBox',vb[0]+' '+(vb[1]+18)+' '+vb[2]+' '+(vb[3]-58));}c.style.cssText='display:block;width:100%;height:auto;max-height:140px';c.removeAttribute('width');c.removeAttribute('height');c.setAttribute('aria-hidden','true');
+    const cap=document.createElement('span');cap.className='illcap';cap.textContent=drawerOpen()?'האיור פתוח מתחת למפה':'איור הרחוב · לחצו להגדלה';
+    b.append(c,cap);b.onclick=()=>{const on=!drawerOpen();if(on){renderDrawer();drawerEl.classList.add('on');}else drawerEl.classList.remove('on');dirty=true;b.setAttribute('aria-expanded',String(on));cap.textContent=on?'האיור פתוח מתחת למפה':'איור הרחוב · לחצו להגדלה';};
+    ch.after(b);};
+  new MutationObserver(()=>put()).observe(card,{childList:true});
+  return {put};})();
 
 /* rethink-proto route: the state lives in the address (spec section 15). #s=<street>&e=<edge> or #h=<hood>. Back and Esc go up one level */
 const PROTO_ROUTE=(()=>{let applying=false,last='';
