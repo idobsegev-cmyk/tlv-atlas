@@ -1970,8 +1970,11 @@ $('#q').addEventListener('input',e=>{const q=norm(e.target.value),box=$('#sugg')
   HOODS.forEach(h=>{if(HPOP[h.i]>=50&&norm(h.name).includes(q))sugg.push({t:'h',i:h.i,l:h.name,s:'שכונה'});});
   ROADS.forEach(r=>{const rv=String(r.raw).split(/\s+/).reverse().join(' '),al=[r.name,r.raw,rv,String(r.name).replace(/^(דרך|שדרות|שד׳|שד')\s+/,'')].map(norm);if(al.some(x=>x.includes(q)))sugg.push({t:'r',i:r.i,l:r.name,s:'ציר ראשי'});});
   const m=q.match(/^(.*?)\s*(\d+)?\s*([א-ת])?$/),stn=(m&&m[1]||q).trim(),num=m&&m[2];
+  /* any street (not only the main axes): opens its profile along the street */
+  if(stn&&!num){const roadIds=new Set(ROADS.map(r=>r.sid)),hits=[];SNAMES.forEach((n,sid)=>{if(!goodName(n)||roadIds.has(sid)||!(SLEN[sid]>=60))return;const s=norm(n),rv=s.split(' ').reverse().join(' ');if(s.startsWith(stn)||rv.startsWith(stn))hits.push([0,s.length,sid]);else if(s.includes(stn)||rv.includes(stn))hits.push([1,s.length,sid]);});
+    hits.sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,4).forEach(h=>sugg.push({t:'st',i:h[2],l:SNAMES[h[2]],s:'רחוב · '+(SLEN[h[2]]>=1000?(SLEN[h[2]]/1000).toFixed(1)+' ק״מ':Math.round(SLEN[h[2]]/10)*10+' מ׳')}));}
   if(stn){const starts=[],inc=[];SN.forEach((s,i)=>{const rv=s.split(' ').reverse().join(' ');if(s.startsWith(stn)||rv.startsWith(stn))starts.push(i);else if(s.includes(stn)||rv.includes(stn))inc.push(i);});const streets=starts.sort((a,b)=>SN[a].length-SN[b].length).concat(inc).slice(0,5);
-    for(const si of streets){let list=byStreet[si];if(num){list=list.filter(j=>String(ANUM[j]).startsWith(num));const ex=list.filter(j=>String(ANUM[j])===num);if(ex.length)list=ex;}for(const j of list.slice(0,num?5:2)){sugg.push({t:'a',i:j,l:alabel(j),s:AHOOD[j]<255?HOODS[AHOOD[j]].name:'כתובת'});if(sugg.length>=12)break;}if(sugg.length>=12)break;}}
+    for(const si of streets){let list=byStreet[si];if(num){list=list.filter(j=>String(ANUM[j]).startsWith(num));const ex=list.filter(j=>String(ANUM[j])===num);if(ex.length)list=ex;}for(const j of list.slice(0,num?8:3)){const l=alabel(j);if(sugg.some(g=>g.t==='a'&&g.l===l))continue;sugg.push({t:'a',i:j,l,s:AHOOD[j]<255?HOODS[AHOOD[j]].name:'כתובת'});if(sugg.length>=12)break;}if(sugg.length>=12)break;}}
   sugg=sugg.slice(0,12);sel=sugg.length?0:-1;
   box.innerHTML=sugg.length?sugg.map((g,i)=>'<div role="option" data-i="'+i+'" class="'+(i===sel?'on':'')+'"><span>'+esc(g.l)+'</span><small>'+esc(g.s)+'</small></div>').join(''):'<div><small>לא נמצא</small></div>';box.style.display='block';
   box.querySelectorAll('[data-i]').forEach(el=>el.onmousedown=ev=>{ev.preventDefault();pick(sugg[+el.dataset.i]);});});
@@ -1980,7 +1983,7 @@ $('#q').addEventListener('keydown',e=>{const box=$('#sugg');if(!sugg.length)retu
 $('#q').addEventListener('blur',()=>setTimeout(()=>$('#sugg').style.display='none',150));
 function pick(g){$('#sugg').style.display='none';$('#q').value='';$('#q').blur();
   if(g.t==='d')destCard(g.i);else if(g.t==='s'){const st=P.rail_future;flyTo(st.xy[2*g.i],st.xy[2*g.i+1],Math.max(V.s,0.7));stationCard(g.i);}
-  else if(g.t==='h')selectHood(g.i,true);else if(g.t==='r')openRoad(g.i);
+  else if(g.t==='h')selectHood(g.i,true);else if(g.t==='r')openRoad(g.i);else if(g.t==='st')openStreet(g.i);
   else{const x=AXY[2*g.i],y=AXY[2*g.i+1];setOrigin(x,y,g.l,ANODE[g.i],AOFF[g.i]);flyTo(x,y,Math.max(V.s,0.45));}
   if(window.innerWidth<=980)mapEl.scrollIntoView({behavior:'smooth',block:'start'});}
 
