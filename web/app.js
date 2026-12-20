@@ -125,6 +125,11 @@ const ROADS=X.roads.map((r,i)=>({i,sid:SNAMES.indexOf(r.raw),raw:r.raw,ax:r.ax,n
 /* position of each axis edge along the street (chainage, metres), as 50 m bins */
 const roadBin=(r,k)=>clamp(Math.floor(r.pos[k]/50),0,r.bins.length-1);
 const ROADSID=new Set(ROADS.map(r=>SNAMES.indexOf(r.raw)));
+/* rethink-4: buses per hour at peak per direction, length-median over the street's edges that have buses */
+function protoBusMed(ed){const a=Array.from(ed).filter(e=>EBUSP[e]>0).map(e=>[EBUSP[e]/2,EW[e]]).sort((x,y)=>x[0]-y[0]);if(!a.length)return 0;const T=a.reduce((t,x)=>t+x[1],0);let c=0;for(const[v,w] of a){c+=w;if(c>=T/2)return v/2;}return a[a.length-1][0]/2;}
+
+/* rethink-4: display name of a street id: the main axis name where there is one, else the registry name */
+const PROTO_DISP=new Map(ROADS.map(r=>[SNAMES.indexOf(r.raw),r.name]));const protoDisp=sid=>PROTO_DISP.get(sid)||SNAMES[sid];
 /* rethink-proto: 1 = edge on a main axis (drawn wide), 0 = local */
 const PROTO_MAIN=new Uint8Array(M);for(let e=0;e<M;e++)PROTO_MAIN[e]=ROADSID.has(ES[e])?1:0;
 for(const r of ROADS){for(const e of r.edges)EROAD[e]=r.i;for(const e of r.link)if(EROAD[e]<0)EROAD[e]=r.i;}
@@ -1286,7 +1291,7 @@ function streetProfile(sid,e0){const all=streetEdges(sid);if(!all.length)return 
   // rail stations within 180 m
   const st=[],SP=P.rail_future;for(let i=0;i<SP.n.length;i++){let bd=Infinity,bj=-1;ed.forEach((e,j)=>{const d=Math.hypot(EMX[e]-SP.xy[2*i],EMY[e]-SP.xy[2*i+1]);if(d<bd){bd=d;bj=j;}});if(bd<180)st.push([pos[bj],SP.n[i],SP.l[i]]);}st.sort((p,q)=>p[0]-q[0]);
   const hc=new Map();for(const e of ed){const h=EHOOD[e];if(h<255)hc.set(h,(hc.get(h)||0)+EW[e]);}
-  const r={i:-1,sid,name:SNAMES[sid],raw:SNAMES[sid],len:Math.max(len,1),dir:vert?'ns':'we',bins,xs:chosen.map(c=>[c[0],c[1]]),st,hoods:[...hc.entries()].sort((p,q)=>q[1]-p[1]).slice(0,4).map(([h])=>HOODS[h].name),edges:Int32Array.from(ed),pos,link:new Int32Array(0)};
+  const r={i:-1,sid,name:protoDisp(sid),raw:SNAMES[sid],len:Math.max(len,1),dir:vert?'ns':'we',bins,xs:chosen.map(c=>[c[0],c[1]]),st,hoods:[...hc.entries()].sort((p,q)=>q[1]-p[1]).slice(0,4).map(([h])=>HOODS[h].name),edges:Int32Array.from(ed),pos,link:new Int32Array(0)};
   if(!PROFC.has(sid))PROFC.set(sid,[]);PROFC.get(sid).push(r);return r;}
 /* per 50 m stretch of the open street, from its edges: bike path share and best quality, car-free share, one-way share */
 function binAgg(r){if(r._agg)return r._agg;const nb=r.bins.length,a=Array.from({length:nb},()=>({w:0,bike:0,q:0,ped:0,ow:0,two:0}));
@@ -1528,7 +1533,7 @@ function profileCard(r){S.ent={t:'road',i:r.i,sid:r.sid};bump();const ed=r.edges
   const L=r.len;showCard(head(r.name,(r.i>=0?'ציר ראשי':'רחוב')+' · '+(L/1000).toFixed(L<1000?2:1)+' ק״מ'+(r.hoods&&r.hoods.length?' · '+esc(r.hoods.slice(0,3).join(', ')):''),colRG(tot))+
     '<section><div class="pillrow"><div class="pill" style="background:'+colRG(tot)+'" data-tip="ממוצע שלוש העדשות, כל אחת מול תקן קבוע: 100 = עומד ביעד, 0 = רחוק ממנו">'+Math.round(tot*100)+'</div><p class="pill-t">ציון משולב לאורך כל הרחוב'+(S.future?' ב-2031':'')+', מתוך 100 '+dlt(tot,tot0)+'</p></div><div class="crs">'+rows+'</div></section>'+
     '<section>'+lbl('ציון '+lensName()+' לאורך הרחוב','כל פס: 50 מ׳')+strip+'<div class="dist-t"><span>'+ends[0]+'</span><span>'+ends[1]+'</span></div></section><section id="cdet" hidden></section>'+(S.future?futureStreet(r):'')+
-    '<section>'+tiles([[Math.round(shd)+'%','מוצל','לפי סקר חופות העצים 2024',colRG(clamp((shd-15)/45,0,1))],[Math.round(shareE(ed,e=>EBK[e]))+'%'+dlt(shareE(ed,e=>EBK[e]),shareE(ed,e=>EBIKE[e]),1,'%'),'עם שביל אופניים','אחוז מאורך הרחוב, כולל שביל שעובר לצד הכביש'],[Math.round(bmax),'אוטובוסים לשעה בשיא','בקטע העמוס ביותר, שני הכיוונים']])+
+    '<section>'+tiles([[Math.round(shd)+'%','מוצל','לפי סקר חופות העצים 2024',colRG(clamp((shd-15)/45,0,1))],[Math.round(shareE(ed,e=>EBK[e]))+'%'+dlt(shareE(ed,e=>EBK[e]),shareE(ed,e=>EBIKE[e]),1,'%'),'עם שביל אופניים','אחוז מאורך הרחוב, כולל שביל שעובר לצד הכביש'],[Math.round(protoBusMed(ed)),'אוטובוסים לשעה בשיא, לכל כיוון','חציון לאורך הרחוב לפי לוח הזמנים הרשמי. בקטע העמוס ביותר, בדרך כלל בצומת: '+Math.round(bmax)+' בשני הכיוונים יחד']])+
     '<p class="note">הפרופיל המלא, עם צמתים, תחנות, עסקים ורעש, מוצג בתחתית המפה. רחפו עליו כדי לראות כל נקודה.</p></section>'+
     '<section class="foot">'+src('מקורות: GIS עיריית תל אביב-יפו; GTFS משרד התחבורה; Open Bus; תאונות: הלמ״ס. הספים והמשקלות: עמוד המתודולוגיה. ממוצעים לפי אורך.')+'</section>',
     p=>bindRows(p,r));}
@@ -1558,7 +1563,7 @@ function focusComp(r,k){const el=$('#cdet');if(!el)return;if(S.cfocus&&S.cfocus.
       (bi>=0?'<p class="note">הכי מוצל: '+nearXs(r,bi*50+50)+'. הכי חשוף: '+nearXs(r,wi*50+50)+' ('+Math.round(ww[wi])+'% צל).</p>':'');F.edge=e=>colRG(Math.min(1,SH[e]/60));}
   else if(k==='freq'){const st=nearStreet(r,NSTOP,(i,a)=>BUSSTOPS.xy[2*i+a],35);const lines=new Set();for(const[i] of st)for(const q of stopRoutes(i))lines.add(q);let bmax=0;for(const e of ed)bmax=Math.max(bmax,EBUSP[e]/2);
     const colB=x=>rgb(ramp(Math.min(1,x/120),[[0,[214,222,245]],[1,[24,52,128]]]));strip=stripC(e=>EBUSP[e]/2,colB,'אוטובוסים בשעת שיא בכל 50 מ׳, שני הכיוונים');const okE=ed.filter(e=>obOK(e));
-    h=tiles([[st.length,'תחנות על הרחוב'],[lines.size,'קווים שעוצרים בהן'],[Math.round(bmax),'אוטובוסים לשעה בשיא','בקטע העמוס ביותר'],[Math.round(shareE(ed,e=>EBL[e]))+'%','עם נת״צ','לפי שכבת הנת״צים העירונית']])+
+    h=tiles([[st.length,'תחנות על הרחוב'],[lines.size,'קווים שעוצרים בהן'],[Math.round(protoBusMed(ed)),'אוטובוסים לשעה בשיא, לכל כיוון','חציון לאורך הרחוב. בקטע העמוס ביותר, בדרך כלל בצומת: '+Math.round(bmax)+' בשני הכיוונים יחד'],[Math.round(shareE(ed,e=>EBL[e]))+'%','עם נת״צ','לפי שכבת הנת״צים העירונית']])+
       (okE.length>2?'<p class="note">מהירות ממוצעת בפועל בשעת שיא: '+Math.round(okE.reduce((a,e)=>a+EW[e],0)/okE.reduce((a,e)=>a+EW[e]/OBV[e],0))+' קמ״ש (Open Bus).</p>':'')+
       (st.length?lbl('התחנות לאורך הרחוב','יציאות בשעת שיא')+'<div class="xfer">'+st.map(([i])=>'<button data-stop="'+i+'"><i style="background:#1d3f8f"></i>'+esc(BUSSTOPS.n[i])+'<em>'+Math.round(BUSSTOPS.peak[i]/2)+'</em></button>').join('')+'</div>':'');
     F.stops=st.map(([i])=>i);F.edge=e=>colB(EBUSP[e]/2);}
@@ -1868,9 +1873,9 @@ $('#q').addEventListener('input',e=>{const q=norm(e.target.value),box=$('#sugg')
   sugg=[];DEST.forEach((o,i)=>{if(norm(o.n).includes(q))sugg.push({t:'d',i,l:o.n,s:DICON[DCAT[i]].l});});
   const st=P.rail_future;const seenSt=new Set();st.n.forEach((n,i)=>{if(norm(n).includes(q)&&!seenSt.has(n)){seenSt.add(n);sugg.push({t:'s',i,l:'תחנת '+n,s:st.l[i]==='rail'?'רכבת':'קו '+st.l[i]});}});
   HOODS.forEach(h=>{if(HPOP[h.i]>=50&&norm(h.name).includes(q))sugg.push({t:'h',i:h.i,l:h.name,s:'שכונה'});});
-  ROADS.forEach(r=>{if(norm(r.name).includes(q))sugg.push({t:'r',i:r.i,l:r.name,s:'ציר ראשי'});});
+  ROADS.forEach(r=>{const rv=String(r.raw).split(/\s+/).reverse().join(' '),al=[r.name,r.raw,rv,String(r.name).replace(/^(דרך|שדרות|שד׳|שד')\s+/,'')].map(norm);if(al.some(x=>x.includes(q)))sugg.push({t:'r',i:r.i,l:r.name,s:'ציר ראשי'});});
   const m=q.match(/^(.*?)\s*(\d+)?\s*([א-ת])?$/),stn=(m&&m[1]||q).trim(),num=m&&m[2];
-  if(stn){const starts=[],inc=[];SN.forEach((s,i)=>{if(s.startsWith(stn))starts.push(i);else if(s.includes(stn))inc.push(i);});const streets=starts.sort((a,b)=>SN[a].length-SN[b].length).concat(inc).slice(0,5);
+  if(stn){const starts=[],inc=[];SN.forEach((s,i)=>{const rv=s.split(' ').reverse().join(' ');if(s.startsWith(stn)||rv.startsWith(stn))starts.push(i);else if(s.includes(stn)||rv.includes(stn))inc.push(i);});const streets=starts.sort((a,b)=>SN[a].length-SN[b].length).concat(inc).slice(0,5);
     for(const si of streets){let list=byStreet[si];if(num){list=list.filter(j=>String(ANUM[j]).startsWith(num));const ex=list.filter(j=>String(ANUM[j])===num);if(ex.length)list=ex;}for(const j of list.slice(0,num?5:2)){sugg.push({t:'a',i:j,l:alabel(j),s:AHOOD[j]<255?HOODS[AHOOD[j]].name:'כתובת'});if(sugg.length>=12)break;}if(sugg.length>=12)break;}}
   sugg=sugg.slice(0,12);sel=sugg.length?0:-1;
   box.innerHTML=sugg.length?sugg.map((g,i)=>'<div role="option" data-i="'+i+'" class="'+(i===sel?'on':'')+'"><span>'+esc(g.l)+'</span><small>'+esc(g.s)+'</small></div>').join(''):'<div><small>לא נמצא</small></div>';box.style.display='block';
