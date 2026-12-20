@@ -95,3 +95,143 @@ sample,edge,street,lon,lat,corr_m,oneway,carriageway_m,parked_sides,free_m,note
 325,4467,הדסה,34.780529,32.083042,0.0,0,11.7,2,7.7,"wide, marked lane line; direction not read"
 133,3889,ארנון,34.770203,32.08385,0.0,1,7.1,2,3.1,rows both sides
 134,22577,דפנה,34.78973,32.078404,0.0,divided,NA,NA,NA,"divided road: two carriageways with a tree median, mapped as one one-way line"
+400,19650,שבזי,34.765101,32.062301,0.0,1,7.4,2,3.4,rows both sides
+401,21373,שבזי,34.768285,32.063546,0.0,1,5.0,0,5.0,"no parked cars, narrow paved street"
+402,17285,ביאליק,34.770486,32.072174,0.0,1,5.0,1,3.0,one row east side; close to the 3.0 line
+403,15607,יהואש,34.769162,32.081643,0.0,1,7.2,2,3.2,rows both sides
+404,21316,רופין,34.769901,32.081295,0.0,1,NA,NA,NA,tree canopy
+405,22221,רופין,34.771486,32.084511,0.0,1,7.3,2,3.3,"rows both sides, diagonal street; moderate confidence"
+406,23266,שלוש,34.76561,32.059228,0.0,1,5.2,1,3.2,one row north side; width varies; low confidence
+407,19638,שלוש,34.764177,32.062038,0.0,1,4.5,1,2.5,"one row SW side, NE kerb marked no parking; low confidence"
+408,19461,החרמון,34.764867,32.062631,0.0,1,6.9,2,2.9,rows both sides
+409,6432,החרמון,34.767326,32.064009,0.0,1,NA,NA,NA,edges not readable (shade and roofs)
+410,43170,עין יעקב,34.765373,32.064063,0.0,1,5.7,1,3.7,one row SE side; moderate confidence
+411,7046,עין יעקב,34.762922,32.061424,0.0,1,4.0,0,4.0,"no parked cars, narrow"
+412,27490,אמזלג,34.765021,32.059865,0.0,1,5.0,0,5.0,"no parked cars, edges marked no parking"
+414,4550,הוז דב,34.772432,32.081639,0.0,1,6.7,1,4.7,"one row west side in shadow, east kerb marked no parking; moderate confidence"
+415,4651,הוז דב,34.772232,32.07941,0.0,1,6.9,2,2.9,rows both sides
+416,7283,דגניה,34.764784,32.062926,0.0,1,NA,NA,NA,edges unclear under trees
+418,18703,פרוג,34.773035,32.080883,0.0,1,NA,NA,NA,building shadow hides the west half
+419,22369,פרוג,34.773241,32.07874,0.0,1,6.9,2,2.9,rows both sides north of the junction (3.4 south of it); low confidence
+420,19340,בר כוכבא,34.77369,32.076509,0.0,1,6.4,1,4.4,"one row SE side, NW kerb marked no parking; low confidence"
+421,4715,מנדלי מוכר ספרים,34.769903,32.079121,0.0,1,7.1,2,3.1,rows both sides
+422,2846,סוקולוב,34.778621,32.093988,0.0,1,7.6,2,3.6,"rows both sides, partly under trees"
+423,7258,אחווה,34.764583,32.062311,0.0,1,4.5,0,4.5,"no parked cars, narrow"
+424,5202,מאפו,34.770948,32.080583,0.0,1,7.3,2,3.3,rows both sides
+425,18267,יוחנן הורקנוס,34.780132,32.093871,0.0,1,7.5,2,3.5,rows both sides
+426,18740,חובבי ציון,34.770998,32.077589,0.0,1,6.9,2,2.9,rows both sides
+427,24006,בזל,34.778864,32.08996,0.0,1,NA,NA,NA,angled bays on the south side; free width between rows unclear (about 2.5-3.0)
+428,18291,עובדיה מברטנורה,34.779932,32.091411,0.0,1,7.9,2,3.9,rows both sides
+429,3171,אמסטרדם,34.778412,32.086757,0.0,1,6.9,2,2.9,rows both sides
+430,11269,שמרלינג,34.763264,32.060629,0.0,1,3.8,0,3.8,"narrow, no parked row (one car)"
+431,43219,מחנה יוסף,34.765551,32.063508,0.0,1,7.0,1,5.0,one row south side; moderate confidence
+432,3706,עמנואל הרומי,34.781264,32.087248,0.0,1,NA,NA,NA,shade and trees
+433,22025,שלמה המלך,34.7768,32.078711,0.0,1,6.4,1,4.4,"one row east side, west kerb marked no parking; moderate confidence"
+434,21860,יחזקאל,34.777334,32.094309,0.0,1,5.8,1,3.8,"one row north side, south kerb marked no parking"
+435,4455,הקליר,34.779423,32.084316,0.0,1,6.5,2,2.5,rows both sides
+436,11260,ברנט,34.763298,32.059965,0.0,1,5.8,1,3.8,"one row east side, partly under trees; low confidence"
+437,13507,עמוס,34.780226,32.092607,0.0,1,6.5,1,4.5,one row south side
+438,3089,ויתקין,34.773411,32.090734,0.0,1,NA,NA,NA,tree canopy
+439,5451,השופטים,34.779185,32.0765,0.0,1,7.1,2,3.1,north row; south row only at the west end (4.7 m free elsewhere)
+440,18649,זלטופולסקי הלל,34.772758,32.089134,0.0,1,NA,NA,NA,west side in building shadow
+442,28801,אלכסנדר ינאי,34.782411,32.093019,0.0,1,NA,NA,NA,tree canopy
+444,21228,בן עזרא,34.780109,32.084159,0.0,1,6.4,2,2.4,"rows both sides, narrow"
+445,39173,שטנד,34.777432,32.078219,0.0,1,7.2,2,3.2,rows both sides
+446,3977,גוטליב,34.775211,32.082407,0.0,1,6.8,2,2.8,rows both sides
+447,28814,נחום הנביא,34.774404,32.093654,0.0,1,5.5,1,3.5,one row west side; moderate confidence
+450,18345,מיכה,34.775854,32.093824,0.0,1,6.9,2,2.9,rows both sides
+452,28830,"מנדלשטם עמנואל ד""ר",34.7767,32.09106,0.0,1,5.8,1,3.8,"one row west side, east kerb marked no parking"
+458,22348,מוצקין,34.775113,32.090785,0.0,1,NA,NA,NA,tree canopy over the west half
+463,17400,ספיר אליהו,34.778074,32.07502,0.0,1,7.6,2,3.6,rows both sides
+464,21185,זכריה,34.776508,32.096007,0.0,1,NA,NA,NA,building shadow
+466,18611,הפרדס,34.780736,32.083999,0.0,1,NA,NA,NA,tree canopy
+468,18259,הושע,34.773511,32.094921,0.0,1,7.1,2,3.1,rows both sides
+469,16832,לוי יצחק,34.776557,32.087537,0.0,1,6.7,1,4.7,one row west side; moderate confidence
+470,18672,ישראליס,34.774573,32.08085,0.0,1,6.6,2,2.6,rows both sides
+472,18274,יהושע בן נון,34.781466,32.093343,0.0,1,6.7,2,2.7,"rows both sides south of the junction, east row only north of it; low confidence"
+473,3187,הר נבו,34.781422,32.089055,0.0,1,6.5,2,2.5,rows both sides
+474,17164,ברנשטיין אדוארד,34.772176,32.086441,0.0,1,6.8,1,4.8,"one row west side, east kerb marked no parking"
+475,15055,אהרון דוד גורדון,34.771537,32.086769,0.0,1,NA,NA,NA,building shadow
+482,18372,קלונימוס,34.78052,32.087032,0.0,1,NA,NA,NA,tree canopy
+500,19657,שבזי,34.765761,32.062534,0.0,1,7.0,1,5.0,sparse row north side; moderate confidence
+501,19646,שבזי,34.764601,32.062015,0.0,1,6.0,0,6.0,no parked cars
+502,19672,שבזי,34.76751,32.063092,0.0,1,6.5,0,6.5,no parked row
+504,19674,שבזי,34.767839,32.063265,0.0,1,6.5,0,6.5,no parked row (read on the 502 image)
+503,19641,שבזי,34.764241,32.061737,0.0,1,6.0,0,6.0,no parked row (read on the 501 image)
+505,19451,שבזי,34.763867,32.061449,0.0,1,6.0,0,6.0,no parked row (wide image)
+506,19453,שבזי,34.763592,32.061298,0.0,1,6.0,0,6.0,no parked row (wide image)
+507,20620,שבזי,34.763099,32.061063,0.0,1,6.0,0,6.0,no parked row (wide image)
+508,11276,שבזי,34.762738,32.060906,0.0,1,6.0,0,6.0,no parked row (wide image)
+517,28088,פרנקפורט,34.77475,32.088646,0.0,1,6.8,1,4.8,one row east side; moderate confidence (tile)
+524,3814,פראג,34.774223,32.088727,0.0,1,6.5,1,4.5,"one row west side, shade; low confidence (tile)"
+671,19603,כפר סבא,34.766671,32.061373,0.0,1,6.0,1,4.0,sparse row north side; moderate confidence (tile)
+675,7230,שטיין,34.766766,32.061173,0.0,1,6.5,1,4.5,sparse row south side (tile)
+721,7251,שרעבי,34.766561,32.061584,0.0,1,6.5,1,4.5,row south side (tile)
+809,7247,נוה צדק,34.766175,32.061364,0.0,1,NA,NA,NA,"short stretch, edges unclear (tile)"
+676,6403,דגניה,34.766921,32.063966,0.0,1,5.5,1,3.5,one row west side (tile)
+724,43201,מחנה יוסף,34.766622,32.064216,0.0,1,5.5,1,3.5,one row west side (tile)
+741,43174,כנרת,34.766286,32.064065,0.0,1,NA,NA,NA,"hidden by trees, sparse view"
+804,43194,כנרת,34.766512,32.063836,0.0,1,NA,NA,NA,hidden by trees
+771,21587,תחכמוני,34.767294,32.063748,0.0,1,5.5,1,3.5,one row west side; moderate confidence (tile)
+742,7354,נוה שלום,34.765277,32.061898,0.0,1,5.0,0,5.0,no parking most of block (tile3)
+791,19685,אחווה,34.764892,32.061968,0.0,1,5.7,1,3.7,marked bays one side (tile3)
+826,19687,אחווה,34.765037,32.061712,0.0,1,6.3,1,4.3,one row east side (tile3)
+803,7358,נוה שלום,34.764798,32.06169,0.0,1,5.7,1,3.7,one row north side (tile3)
+745,19624,אלרואי,34.765624,32.061715,0.0,1,8.9,2,4.9,rows both sides (tile3)
+704,19281,יבנאל,34.767675,32.064122,0.0,1,6.0,0,6.0,"red-white curb, almost no parking (tile4)"
+785,19278,יבנאל,34.767157,32.06428,0.0,1,6.0,1,4.0,one row north side (tile4)
+727,7308,רבי יהודה חסיד,34.767611,32.063926,0.0,1,5.0,0,5.0,"red-white curb, single cars only (tile4)"
+773,6377,החרמון,34.76744,32.064283,0.0,1,5.0,0,5.0,mostly no parking (tile4)
+763,19668,תחכמוני,34.767937,32.063866,0.0,1,6.0,1,4.0,one row (tile4)
+790,6397,דגניה,34.767097,32.064372,0.0,1,5.5,1,3.5,"one row, edge of tile; moderate (tile4)"
+672,19710,אמזלג,34.766143,32.0604,0.0,1,7.5,0,7.5,"wide, no parking along block (tile5)"
+759,7420,אמזלג,34.76565,32.060191,0.0,1,6.5,0,6.5,no parking visible (tile5)
+725,19700,רוקח שמעון,34.766207,32.060686,0.0,1,7.0,1,5.0,one row north side (tile5)
+786,19703,רוקח שמעון,34.76554,32.060403,0.0,1,6.0,1,4.0,one row north side (tile5)
+801,7417,אחווה,34.765775,32.060443,0.0,1,5.0,0,5.0,"short, single car at corner (tile5)"
+708,7244,שרעבי,34.765679,32.061219,0.0,1,NA,NA,NA,under tree canopy (tile6)
+837,7241,אחווה,34.765301,32.061261,0.0,1,6.0,1,4.0,one row west side (tile6)
+839,7239,אחווה,34.76543,32.061049,0.0,1,6.0,1,4.0,one row west side (tile6)
+806,7255,בוסתנאי,34.765066,32.061234,0.0,1,6.6,2,2.6,cars both sides; low confidence (tile6)
+715,7236,כפר סבא,34.7658,32.061011,0.0,1,7.5,2,3.5,rows both sides (tile6)
+788,7032,מגדל,34.763852,32.061759,0.0,1,6.3,1,4.3,one row NE side (tile7)
+846,7043,עין יעקב,34.763325,32.061848,0.0,1,5.5,0,5.5,no parking along site wall; moderate (tile7)
+797,7041,"חברת ש""ס",34.763601,32.061545,0.0,1,6.5,0,6.5,"red-white curb, no parking (tile7)"
+831,19643,שלוש,34.764462,32.061805,0.0,1,5.7,0,5.7,"red-white curb, no parking (tile7)"
+819,7052,נוה שלום,34.764411,32.061513,0.0,1,NA,NA,NA,"tile edge, sides unclear (tile7)"
+808,7379,אלעזר (רוקח),34.762668,32.061857,0.0,1,6.5,0,6.5,"beside 2023 construction site, two cars only (tile8)"
+853,7393,המרד,34.762179,32.061922,0.0,1,8.0,0,8.0,"wide, no parking on this block (tile8)"
+821,7057,"חברת ש""ס",34.763041,32.061952,0.0,1,5.5,0,5.5,"red-white curb, no parking (tile8)"
+849,7037,עין יעקב,34.763127,32.061645,0.0,1,5.5,0,5.5,"short, no parking (tile8)"
+723,43186,דגניה,34.765677,32.063254,0.0,1,6.5,1,4.5,"one row north side, partly under trees; moderate (tile9)"
+768,19665,החרמון,34.766062,32.063042,0.0,1,6.5,1,4.5,one row north side (tile9)
+832,43208,נוה צדק,34.765121,32.06327,0.0,1,NA,NA,NA,"shadow, sides unclear (tile9)"
+815,19457,נוה צדק,34.765249,32.063013,0.0,1,NA,NA,NA,tree cover (tile9)
+516,4910,גרץ,34.773902,32.085828,0.0,1,8.5,2,4.5,"rows both sides north, one row south; moderate (tile10)"
+543,4574,"רנ""ק",34.773444,32.085668,0.0,1,NA,NA,NA,"tree shadow, width unclear (tile10)"
+713,7368,בוסתנאי,34.766438,32.061802,0.0,1,8.0,2,4.0,rows both sides (tile11)
+716,19598,אלרואי,34.766329,32.062006,0.0,1,6.5,1,4.5,one row north side (tile11)
+824,7214,פינס,34.766879,32.06192,0.0,1,7.0,1,5.0,one row west side; moderate (tile11)
+528,2991,אלקלעי,34.77983,32.090849,0.0,1,NA,NA,NA,"perpendicular bays south, north side under trees (tile12)"
+686,2987,"השל""ה",34.779304,32.090698,0.0,1,7.8,2,3.8,rows both sides (tile12)
+622,18316,אשתורי הפרחי,34.780357,32.091015,0.0,1,8.5,2,4.5,rows both sides; moderate (tile12)
+800,27484,אמזלג,34.764191,32.059443,0.0,1,6.5,1,4.5,"one row north side, east end under trees; moderate (tile13)"
+838,11245,ברנט,34.76372,32.059388,0.0,1,6.0,1,4.0,one row north side (tile13)
+851,11240,באר יעקב,34.763646,32.059617,0.0,1,NA,NA,NA,tree cover (tile13)
+850,11235,באר יעקב,34.763971,32.05968,0.0,1,5.5,0,5.5,no parking on street; moderate (tile13)
+586,18557,"ש""ץ",34.775068,32.083359,0.0,1,9.0,2,5.0,"rows north, partial south; moderate (tile14)"
+651,18631,"ש""ץ",34.774584,32.083562,0.0,1,7.0,1,5.0,"row north, red-white curb south (tile14)"
+595,3983,גוטליב,34.775591,32.083396,0.0,1,8.7,2,4.7,rows both sides; moderate (tile14)
+616,18837,טבריה,34.770971,32.076776,0.0,1,7.0,1,5.0,one row east side (tile15)
+710,18717,דרויאנוב,34.771191,32.076974,0.0,1,9.0,2,5.0,rows both sides (tile15)
+706,18719,דרויאנוב,34.771539,32.076886,0.0,1,9.0,2,5.0,rows both sides; moderate (tile15)
+660,18735,חובבי ציון,34.770398,32.076998,0.0,1,7.0,1,5.0,"one row, partly under trees; moderate (tile15)"
+519,18594,הקליר,34.778999,32.083215,0.0,1,NA,NA,NA,middle under canopy (tile16)
+550,18599,שמואל הנגיד,34.779586,32.083468,0.0,1,7.8,2,3.8,"rows both sides, tile corner; moderate (tile16)"
+578,15084,אלחריזי,34.779953,32.085003,0.0,1,9.2,2,5.2,rows both sides (tile17)
+645,15077,אלחריזי,34.779461,32.085121,0.0,1,8.5,2,4.5,rows both sides (tile17)
+621,15088,בן עזרא,34.780439,32.085158,0.0,1,8.7,2,4.7,rows both sides; moderate (tile17)
+509,17142,כהן הרמן,34.776657,32.080514,0.0,1,NA,NA,NA,most of block under canopy (tile18)
+580,14928,שמעון התרסי,34.781381,32.0946,0.0,1,9.5,2,5.5,rows both sides (tile19)
+752,22854,שמעון התרסי,34.781756,32.094657,0.0,1,9.0,1,7.0,"north row, south bays off carriageway; moderate (tile19)"
+602,3267,היל,34.781743,32.094448,0.0,1,8.7,2,4.7,"rows both sides, in shadow; moderate (tile19)"
