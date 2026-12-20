@@ -309,7 +309,7 @@ const cv=$('#cv'),ctx=cv.getContext('2d'),mapEl=$('#map');
 let W=0,H=0,DPR=1;const V={cx:0,cy:0,s:0.06,tk:1};let FIT=null;
 {const xy=BL.city.xy;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<xy.length;i+=2){x0=Math.min(x0,xy[i]);x1=Math.max(x1,xy[i]);y0=Math.min(y0,xy[i+1]);y1=Math.max(y1,xy[i+1]);}FIT=[x0,y0,x1,y1];}
 const sx=x=>W/2+(x-V.cx)*V.s,sy=y=>H/2-(y-V.cy)*V.s*V.tk,wx=px=>V.cx+(px-W/2)/V.s,wy=py=>V.cy-(py-H/2)/(V.s*V.tk);
-function fitBB(bb,pad){pad=pad||30;const occ=(drawerOpen()?drawerH():0)+(window.innerWidth<=980?($('#panel').offsetHeight||0):0);const oc=Math.min(occ,H-2*pad-110);const s=Math.min((W-2*pad)/(bb[2]-bb[0]),(H-2*pad-oc)/((bb[3]-bb[1])*V.tk));return{cx:(bb[0]+bb[2])/2,cy:(bb[1]+bb[3])/2-oc/2/(s*V.tk),s};}/* on a phone the sheet and the drawer can cover most of the map: keep at least 110 px to fit into */
+function fitBB(bb,pad){pad=pad||30;const occ=(drawerOpen()?drawerH():0)+(window.innerWidth<=980?($('#panel').offsetHeight||0):0);const oc=Math.min(occ,H-2*pad-110);const lg=document.getElementById('legend');const top=W<640&&lg&&lg.offsetHeight?Math.min(lg.offsetHeight+12,Math.max(0,H-2*pad-oc-110)):0;const s=Math.min((W-2*pad)/(bb[2]-bb[0]),(H-2*pad-oc-top)/((bb[3]-bb[1])*V.tk));return{cx:(bb[0]+bb[2])/2,cy:(bb[1]+bb[3])/2-(oc-top)/2/(s*V.tk),s};}/* on a phone the legend sits over the top of the map: keep the fitted shape below it *//* on a phone the sheet and the drawer can cover most of the map: keep at least 110 px to fit into */
 const scene=document.createElement('canvas'),sctx=scene.getContext('2d');let sceneKey=null,sceneTimer=null,VER=1,dirty=true;
 function bump(){VER++;dirty=true;}
 function resize(){const r=mapEl.getBoundingClientRect();DPR=Math.min(window.devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);scene.width=cv.width;scene.height=cv.height;sceneKey=null;dirty=true;}
@@ -343,7 +343,7 @@ const SANS=()=>getComputedStyle(document.body).getPropertyValue('--sans');
 const is3D=()=>S.tilt&&V.s>=0.42;
 function strokeEdges(c,test,color,width){c.strokeStyle=color;c.lineWidth=width;c.beginPath();let q=0;const[X0,Y0,X1,Y1]=viewRect(40/V.s);
   for(let e=0;e<M;e++){if(!test(e))continue;const a=E[2*e],d=E[2*e+1];const ax=NXY[2*a],ay=NXY[2*a+1],dx=NXY[2*d],dy=NXY[2*d+1];if((ax<X0&&dx<X0)||(ax>X1&&dx>X1)||(ay<Y0&&dy<Y0)||(ay>Y1&&dy>Y1))continue;c.moveTo(sx(ax),sy(ay));c.lineTo(sx(dx),sy(dy));if(++q>=1500){c.stroke();c.beginPath();q=0;}}c.stroke();}
-function renderScene(){
+let sceneMs=999;function renderScene(){const _t0=performance.now();
   const c=sctx;c.setTransform(DPR,0,0,DPR,0,0);c.lineCap='round';c.lineJoin='round';
   const t3=is3D(),muted=streetKind()==='muted';CLUSTERS=[];
   c.fillStyle='#e9e5db';c.fillRect(0,0,W,H);
@@ -380,7 +380,7 @@ function renderScene(){
   drawModePoints(c);
   drawPOIs(c);
   drawLabels(c,t3);
-  sceneKey={cx:V.cx,cy:V.cy,s:V.s,tk:V.tk,ver:VER};
+  sceneKey={cx:V.cx,cy:V.cy,s:V.s,tk:V.tk,ver:VER};sceneMs=performance.now()-_t0;
   scheduleVP();}
 
 /* ---------- mode overlays (lines) ---------- */
@@ -528,9 +528,10 @@ function draw3D(c){const{xy,st,ex}=BL.bld;const[x0,y0,x1,y1]=viewRect(80/V.s);co
 function render(){if(!W)return;ctx.setTransform(DPR,0,0,DPR,0,0);
   if(!sceneKey||sceneKey.ver!==VER||sceneKey.tk!==V.tk){renderScene();}
   if(sceneKey.cx===V.cx&&sceneKey.cy===V.cy&&sceneKey.s===V.s)ctx.drawImage(scene,0,0,W,H);
+  else if((V.s/sceneKey.s>1.35||V.s/sceneKey.s<0.74)&&sceneMs<40){renderScene();ctx.drawImage(scene,0,0,W,H);}
   else{const k=V.s/sceneKey.s;ctx.fillStyle='#e9e5db';ctx.fillRect(0,0,W,H);const dx=W/2-W/2*k+(sceneKey.cx-V.cx)*V.s,dy=H/2-H/2*k-(sceneKey.cy-V.cy)*V.s*V.tk;ctx.drawImage(scene,dx,dy,W*k,H*k);scheduleScene();}
   drawOverlay(ctx);drawScale();cta3d();}
-function scheduleScene(){if(sceneTimer)return;const snap=V.cx+','+V.cy+','+V.s;sceneTimer=setTimeout(()=>{sceneTimer=null;if(snap!==V.cx+','+V.cy+','+V.s){scheduleScene();return;}sceneKey=null;renderScene();dirty=true;},130);}
+window.__sceneMs=()=>sceneMs;function scheduleScene(){if(sceneTimer)return;const snap=V.cx+','+V.cy+','+V.s;sceneTimer=setTimeout(()=>{sceneTimer=null;if(snap!==V.cx+','+V.cy+','+V.s){scheduleScene();return;}sceneKey=null;renderScene();dirty=true;},130);}
 function drawOverlay(c){c.lineCap='round';c.lineJoin='round';
   if(S.hover&&S.hover.hood&&S.hover.hood.i!==S.selHood){c.beginPath();hoodPath(c,S.hover.hood);c.strokeStyle='rgba(18,18,18,.7)';c.lineWidth=1.6;c.stroke();}
   if(S.hover&&S.hover.e!=null){const e=S.hover.e,a=E[2*e],b=E[2*e+1];c.beginPath();c.moveTo(sx(NXY[2*a]),sy(NXY[2*a+1]));c.lineTo(sx(NXY[2*b]),sy(NXY[2*b+1]));c.strokeStyle='rgba(18,18,18,.85)';c.lineWidth=Math.max(5,V.s*10);c.stroke();}
