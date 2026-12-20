@@ -290,7 +290,7 @@ def main():
 
     def rank(srcn, mult, covr, cand_runs, axes, extend=False):
         """Score every run on three axes (space, ease, need; 0-100 each, equal weights) and keep the
-        best TOP. need uses the residents a run connects on its own (coverage gain); the coverage
+        best TOP; the overall score is (space + ease + 2 x need) / 4. need uses the residents a run connects on its own (coverage gain); the coverage
         'after' total applies the kept runs one after another, so overlaps are not counted twice."""
         d0 = G.dist(srcn, mult, covr[1])
         c0 = cov(d0, *covr)
@@ -315,7 +315,7 @@ def main():
             link = net_value(r, d0, mult)
             if gv < MIN_GAIN and link < 0.5: continue
             o = axes(r, min(1.0, gv / g95), link)
-            o['sc'] = int(round((o['sp'] + o['ea'] + o['ne']) / 3))
+            o['sc'] = int(round((o['sp'] + o['ea'] + 2 * o['ne']) / 4))   # need counts double (Ido, 20.12)
             scored.append((o['sc'], gv, i, o))
         scored.sort(key=lambda t: (-t[0], -t[1]))
         out = []
