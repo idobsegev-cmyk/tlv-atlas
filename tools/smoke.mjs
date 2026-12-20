@@ -102,7 +102,7 @@ async function run(width) {
     const t = q('#t-nbr'); if (!t) throw new Error('no connections toggle'); if (!t.checked) { t.click(); await new Promise(r => setTimeout(r, 30)); }
     has('#mbody', 'שבילים חסרים: חיבורי שכונה'); has('#legend', 'ציון אופניים');
   });
-  await step('connection cards', () => { if (!T.NBCAND.length || !T.NWCAND.length) throw new Error('no connections in data'); T.nbrCard('nbcand', 0); has('#card', 'תושבים שמתחברים'); has('#card', 'קלות'); T.nbrCard('nwcand', 0); });
+  await step('connection cards', () => { if (!T.NBCAND.length || !T.NWCAND.length) throw new Error('no connections in data'); T.nbrCard('nbcand', 0); has('#card', 'תושבים שמתחברים'); has('#card', 'קלות'); T.nbrCard('nwcand', 0); has('#card', 'הרעש ברחוב מגיע מ'); });
   await step('curb row on a one-way street', () => { T.setMode('bike'); T.segmentCard(T.NBCAND.find(k => ['contraflow', 'contraflow_park', 'contraflow_check'].includes(k.kind)).ed[0]); has('#card', 'רכיבה נגד הכיוון'); });
   await step('neighbourhood fixes', async () => { T.closeCard(); T.setMode('score'); T.selectHood(T.NBCAND[0].hood); await new Promise(r => setTimeout(r, 400)); if (T.setTab) T.setTab('area'); has('#mbody', 'מה יתקן בשכונה'); T.selectHood(-1); });
   await step('street fixes include connections', async () => { T.openStreet(T.ES[T.NBCAND[0].ed[0]]); await new Promise(r => setTimeout(r, 60)); has('#card', 'חיבור שכונה'); });

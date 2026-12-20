@@ -37,6 +37,7 @@ STREET_MAX, COMF, CAP = 55.0, 0.10, 0.15     # as section 19b
 JUNCTION_CLEAR = 12.0                        # m without parking at each junction end (estimate)
 BIKE_COV = (250.0, 500.0)
 WALK_COV = (400.0, 800.0)
+NOISE_SRC_M = 60.0          # m; a busy road this close is the source of a quiet street's noise (21.12)
 WALK_BUS_MAX = 50.0         # buses a weekday; a walking candidate with more is a bus route (21.12)
 MIN_GAIN = 50.0             # residents; a run that connects fewer is not a candidate
 SPACE_M = 6.0               # m of curb per parallel parking space (estimate)
@@ -415,14 +416,38 @@ def main():
     # ---- 3b. walking: quiet streets inside neighbourhoods that touch a walking environment
     # what a street fix can change; active frontage is left out on purpose (not a street works item)
     comp = {'wid': u8(Z['w_wid']), 'shade': u8(Z['w_shade']), 'noise': u8(Z['w_noise']), 'xing': xing, 'lot': u8(Z['w_lot'])}
-    W_SPACE = {'noise': 80, 'xing': 80, 'shade': 70, 'wid': 40, 'lot': 30}   # room for the fix in the street as it is
-    W_EASE = {'noise': 75, 'xing': 70, 'shade': 70, 'wid': 35, 'lot': 15}    # calming and crossings are cheap; widening takes parking
+    W_SPACE = {'noise': 80, 'xing': 80, 'shade': 70, 'wid': 40, 'lot': 30, 'noise_src': 40}   # room for the fix in the street as it is
+    W_EASE = {'noise': 75, 'xing': 70, 'shade': 70, 'wid': 35, 'lot': 15, 'noise_src': 30}    # calming and crossings are cheap; widening takes parking; work on a main road is hard
+    # Noise on a quiet street comes from a busy road next to it, not from its own traffic: calming the street
+    # itself does not lower it (21.12). Where a busy road lies within NOISE_SRC_M of the run, noise is left out
+    # of the street fixes and the source road is named; the fix is the next-weakest component, or, when every
+    # other component is already good (>= 0.8), the fix is at the source road ('noise_src').
+    busy_idx = np.where(busy)[0]
+    def noise_source(r):
+        rr = np.asarray(r)
+        d = np.sqrt(((mid[busy_idx][None, :, :] - mid[rr][:, None, :]) ** 2).sum(-1)).min(0)
+        near = busy_idx[d < NOISE_SRC_M]
+        if not len(near): return None
+        own = {int(est[e]) for e in rr}
+        order = near[np.argsort(d[d < NOISE_SRC_M])]
+        other = [int(est[e]) for e in order if int(est[e]) not in own]
+        sid = other[0] if other else int(est[order[0]])
+        nm = str(names[sid])
+        return nm if not nm.strip().isdigit() else 'כביש ראשי סמוך'
     def walk_axes(r, gshare, link):
         vals = {k: np.nanmean(v[r]) if np.any(~np.isnan(v[r])) else np.nan for k, v in comp.items()}
         k = min((v, k) for k, v in vals.items() if v == v)[1] if any(v == v for v in vals.values()) else 'wid'
+        nsrc = None
+        if k == 'noise':
+            nsrc = noise_source(r)
+            if nsrc is not None:
+                rest = [(v, kk) for kk, v in vals.items() if kk != 'noise' and v == v]
+                k = min(rest)[1] if rest and min(rest)[0] < 0.8 else 'noise_src'
         wv = float(np.nanmean(walk[r]))
         ne = 100.0 * (0.7 * gshare + 0.3 * (1.0 - wv))
-        return {'fix': k, 'walk': int(round(wv * 100)), 'sp': W_SPACE[k], 'ea': W_EASE[k], 'ne': int(round(ne))}
+        o = {'fix': k, 'walk': int(round(wv * 100)), 'sp': W_SPACE[k], 'ea': W_EASE[k], 'ne': int(round(ne))}
+        if nsrc is not None: o['nsrc'] = nsrc
+        return o
     # Collectors (Pinkas, Moshe Dayan, Ben Zvi) are left out: their fix is traffic on the whole axis.
     # Main-road crossings stay in XCAND. The model: a fixed street joins the environment it touches.
     quiet = np.isclose(cls, 1.0) | np.isclose(cls, 0.33) | np.isclose(cls, 0.83)
