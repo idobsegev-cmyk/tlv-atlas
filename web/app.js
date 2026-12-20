@@ -721,6 +721,7 @@ function crossCard(i){const k=XCAND[i];S.ent={t:'xcand',i};bump();
 
 /* five years ahead (2031): the same map with what is under construction or in the work plan — light rail, bike paths, approved housing */
 const futMeta=(planned,i)=>(planned?FUT.bike_planned:FUT.bike_committed).meta[i];
+const FUTK=()=>S.future&&S.lens==='bike'?'<div class="lg-k lg-fut"><span><i class="ln" style="border-top-color:'+TOK.fut+'"></i>שביל חדש עם מועד, בציון</span><span><i class="ln dot"></i>מתוכנן בלי מועד, לא בציון</span></div>':'';
 const FUT_KIND=['תוואי אופניים','שביל חד-סטרי חדש','שביל דו-סטרי חדש','רחוב משולב עם מיתון תנועה'];
 const futWhen=(yr,mk,planned)=>planned?'בתכנון, בלי מועד בתכנית העבודה':yr===1?'בביצוע עכשיו':yr?'בתכנית העבודה העירונית ל-'+yr:esc(mk||'');
 
@@ -770,7 +771,7 @@ function futureSection(ed){const s0=meanN(ed,e=>LST.score[e]),s1=meanN(ed,e=>LSF
   let h='<section class="futbox">'+lbl('עוד 5 שנים · 2031','רק מה שבביצוע או בתכנית העבודה')+'<div class="tgl">'+tog('t-delta',!!S.showDelta,'הצג רק מה שמשתפר','צובע רק קטעים שהציון שלהם עולה ב-'+DIMP+' נקודות ומעלה')+'</div>'+
     tiles([[Math.round(s1*100)+dlt(s1,s0),'ציון משולב ב-2031','ממוצע לפי אורך. החץ: השינוי לעומת היום'],[Math.round(imp)+'%','מהרחובות משתפרים','עלייה של '+DIMP+' נקודות ומעלה'],[nb.toFixed(1),'ק״מ שביל חדש','ברחובות שאין בהם שביל היום'],[ns,'תחנות רק״ל חדשות']])+
     '<ul class="flist"><li><b>הקו הסגול:</b> פתיחה מתוכננת ביוני 2028, רכבת כל 4 דקות בשיא (נת״ע).</li><li><b>הקו הירוק:</b> החלק הדרומי עד לוינסקי ב-2028, הקו כולו ב-2030 (נת״ע ומשרד התחבורה). תדירות: בהנחה שכמו הקו הסגול.</li>'+
-    '<li><b>שבילי אופניים:</b> '+FUT.bike_committed.n+' קטעים בביצוע או בתכנית העבודה 2026–2027. רשת השבילים הרציפה: '+FUT.main_km[0]+' → '+FUT.main_km[1]+' ק״מ. תוכניות בלי מועד מסומנות בנקודות ולא נכנסות לציון.</li>'+
+    '<li><b>שבילי אופניים:</b> '+FUT.bike_committed.n+' קטעים בביצוע או בתכנית העבודה 2026–2027. רשת השבילים הרציפה: '+FUT.main_km[0]+' → '+FUT.main_km[1]+' ק״מ. תוכניות בלי מועד (כ-150 ק״מ) מסומנות בקו מנוקד בעדשת האופניים ולא נכנסות לציון.</li>'+
     '<li><b>דיור:</b> '+nice(FUT.units)+' יחידות דיור בהיתר או בבנייה. עד כ-'+nice(Math.round(FUT.units*FUT.hh/1000)*1000)+' תושבים, לפי '+FUT.hh+' נפשות למשק בית (שנתון העירייה 2025). זה גבול עליון: הנתון לא מפחית דירות שנהרסות בפינוי-בינוי ובתמ״א 38.</li></ul>'+
     '<p class="note warn">לא נכלל, כי אין שכבה פתוחה עם מועד: נת״צים חדשים, רחובות שהופכים למדרחוב, הרחבות מדרכה, והשינויים בקווי האוטובוס שיבואו עם הרק״ל. התאריכים של הרק״ל נדחו כבר כמה פעמים.</p></section>';
   const rk=streetRank(ed,e=>LSF.score[e]-LST.score[e],150).filter(o=>o.v>=DIMP/100-1e-9).sort((a,b)=>b.v-a.v).slice(0,5);
@@ -1739,8 +1740,8 @@ function updateLegend(){const L=$('#legend'),k=streetKind();let h='';
   const MINk=(t)=>'<b>'+t+'</b>'+grad(t=>colMin(t*20))+'<div class="lg-t"><span>0 דק׳</span><span>10</span><span>20+</span></div>';
   if(k==='iso')h=MINk('דקות הליכה מהכתובת');
   else if(k==='delta')h='<b data-tip="ההפרש בין הציון בעוד חמש שנים לציון היום, רק בקטעים שמשתפרים ב-'+DIMP+' נקודות ומעלה">כמה הרחוב ישתפר עד 2031</b>'+grad(f=>DELTA_COL(f))+'<div class="lg-t"><span>+'+DIMP+'</span><span>+15</span><span>+30</span></div>';
-  else if(k==='score'&&S.showCand&&S.lens&&!S.origin)h='<b>ציון '+lensName()+(S.future?' ב-2031':'')+', מול תקן</b>'+RGk('0','50','100')+'<div class="lg-k"><span><i style="background:'+CAND_COL+';border-radius:'+(S.lens==='walk'?'50%':'1px')+'"></i>'+({walk:'מעבר חצייה מוצע (אמצע הבלוק)',bike:'חוליה חסרה בשבילים',transit:'הצעה לנת״צ'})[S.lens]+'</span>'+((S.lens==='bike'&&S.showNbr)||(S.lens==='walk'&&S.showNwk)?'<span><i style="background:repeating-linear-gradient(90deg,'+CAND_COL+' 0 3px,transparent 3px 6px)"></i>'+(S.lens==='bike'?'שביל חסר: חיבור שכונה':'חיבור שכונה להליכה')+'</span>':'')+'</div>';
-  else if(k==='score')h='<b data-tip="'+(S.lens?esc(LENS[S.lens].tip):'ממוצע עדשות ההליכה, האופניים והתחבורה הציבורית')+' הציון נמדד מול תקן קבוע, לא יחסית לעיר.">ציון '+lensName()+(S.future?' ב-2031':'')+', מול תקן</b>'+RGk('0','50','100');
+  else if(k==='score'&&S.showCand&&S.lens&&!S.origin)h='<b>ציון '+lensName()+(S.future?' ב-2031':'')+', מול תקן</b>'+RGk('0','50','100')+'<div class="lg-k"><span><i style="background:'+CAND_COL+';border-radius:'+(S.lens==='walk'?'50%':'1px')+'"></i>'+({walk:'מעבר חצייה מוצע (אמצע הבלוק)',bike:'חוליה חסרה בשבילים',transit:'הצעה לנת״צ'})[S.lens]+'</span>'+((S.lens==='bike'&&S.showNbr)||(S.lens==='walk'&&S.showNwk)?'<span><i style="background:repeating-linear-gradient(90deg,'+CAND_COL+' 0 3px,transparent 3px 6px)"></i>'+(S.lens==='bike'?'שביל חסר: חיבור שכונה':'חיבור שכונה להליכה')+'</span>':'')+'</div>'+FUTK();
+  else if(k==='score')h='<b data-tip="'+(S.lens?esc(LENS[S.lens].tip):'ממוצע עדשות ההליכה, האופניים והתחבורה הציבורית')+' הציון נמדד מול תקן קבוע, לא יחסית לעיר.">ציון '+lensName()+(S.future?' ב-2031':'')+', מול תקן</b>'+RGk('0','50','100')+FUTK();
   else if(k==='walk')h=MINk('הליכה '+(S.svc==='basket'?'לכל 7 הצרכים':'ל'+esc(CAT[S.svc].one)));
   else if(k==='railiso')h=MINk('הליכה לתחנת רכבת או רק״ל');
   else if(k==='shade')h='<b>אחוז מהקטע בצל עצים</b>'+RGk('0','30%','60%+');
