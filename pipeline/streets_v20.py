@@ -37,6 +37,7 @@ STREET_MAX, COMF, CAP = 55.0, 0.10, 0.15     # as section 19b
 JUNCTION_CLEAR = 12.0                        # m without parking at each junction end (estimate)
 BIKE_COV = (250.0, 500.0)
 WALK_COV = (400.0, 800.0)
+WALK_BUS_MAX = 50.0         # buses a weekday; a walking candidate with more is a bus route (21.12)
 MIN_GAIN = 50.0             # residents; a run that connects fewer is not a candidate
 SPACE_M = 6.0               # m of curb per parallel parking space (estimate)
 PARK_W = 2.0                # m a parked row takes
@@ -138,6 +139,7 @@ def main():
     bpath = u8(Z['b_path']); has_path = ~np.isnan(bpath)
     bq = u8(Z['bq']); road_level = has_path & np.isclose(np.nan_to_num(bq), 0.10)
     buslane = dec(MO['gtfs']['edge_buslane'], np.uint8) > 0
+    bus_day = dec(MO['gtfs']['edge_day'], np.uint16).astype(np.float64)   # scheduled buses per weekday on the edge
     lrt = dec(N['red'], np.uint8) == 1
     ecomp = dec(I['edge_bcomp'], np.uint8)
     deg = np.bincount(edges, minlength=n)
@@ -318,7 +320,7 @@ def main():
         ratio = (da[b] / L) if np.isfinite(da[b]) else 4.0
         return 0.25 * on + 0.5 * float(np.clip((ratio - 1.0) / 2.0, 0, 1))
 
-    def rank(srcn, mult, covr, cand_runs, axes, extend=False):
+    def rank(srcn, mult, covr, cand_runs, axes, extend=False, need_gain=False):
         """Score every run on three axes (space, ease, need; 0-100 each, equal weights) and keep the
         best TOP; the overall score is (space + ease + 2 x need) / 4. need uses the residents a run connects on its own (coverage gain); the coverage
         'after' total applies the kept runs one after another, so overlaps are not counted twice."""
@@ -343,7 +345,7 @@ def main():
         for i, r in enumerate(cand_runs):
             gv = gains[i]
             link = net_value(r, d0, mult)
-            if gv < MIN_GAIN and link < 0.5: continue
+            if gv < MIN_GAIN and (need_gain or link < 0.5): continue   # walking: residents only (no network bonus)
             o = axes(r, min(1.0, gv / g95), link)
             o['sc'] = int(round((o['sp'] + o['ea'] + 2 * o['ne']) / 4))   # need counts double (Ido, 20.12)
             scored.append((o['sc'], gv, i, o))
@@ -424,8 +426,10 @@ def main():
     # Collectors (Pinkas, Moshe Dayan, Ben Zvi) are left out: their fix is traffic on the whole axis.
     # Main-road crossings stay in XCAND. The model: a fixed street joins the environment it touches.
     quiet = np.isclose(cls, 1.0) | np.isclose(cls, 0.33) | np.isclose(cls, 0.83)
-    walk_runs = runs((walk < WALK_JOIN) & ~env & (eped != 1) & quiet)
-    nwalk, w0, w1 = rank(wsrc, wmult, WALK_COV, walk_runs, walk_axes, extend=True)
+    # A street with a scheduled bus line every ~20 minutes or more (50+ a weekday) is a bus route, not a
+    # quiet neighbourhood street: its walking fix belongs to the bus corridor (HaKeshet, Sokolov, Melchett, 21.12).
+    walk_runs = [r for r in runs((walk < WALK_JOIN) & ~env & (eped != 1) & quiet) if np.median(bus_day[r]) < WALK_BUS_MAX]
+    nwalk, w0, w1 = rank(wsrc, wmult, WALK_COV, walk_runs, walk_axes, extend=True, need_gain=True)
 
     # ---- write
     Z.update({'bike': enc_u8(bike), 'f_bike': enc_u8(f_bike), 'b_street': enc_u8(b_street), 'f_b_street': enc_u8(f_b_street),
