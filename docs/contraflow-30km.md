@@ -10,9 +10,8 @@ How the data was rebuilt (sections 22-24 run on stored baselines, so section 20 
 2. `python3 pipeline/carry_v20.py OLD_LENS NEW_LENS NEW_INT .` writes the changed section-20 bike values into the
    v22_* baselines (it asserts the baseline equals the old section-20 value on every edge it touches, and that no
    touched edge is a renovated one), replaces the curb keys, and replaces nbike/nwalk/ncov in int.json.
-3. `python3 tools/run_v24_noscipy.py . --noise map --weight 0.3 --xweight 1 --calm 15` reruns section 24 with
-   Ido's settings (map mode never calls scipy; the stub only satisfies the import). On the data before this change
+3. `python3 pipeline/noise_v24.py --noise map --weight 0.3 --xweight 1 --calm 15` reruns section 24 with
+   Ido's settings (map mode needs no scipy). On the data before this change
    this command reproduces lens.json byte for byte.
 
-Note: the CI step that reruns streets_v20.py on the current lens.json fails on main since sections 22-24
-(they keep their own baselines); it needs a chain-aware check.
+CI now checks the chain by rerunning section 24 (noise_v24.py, map mode) and comparing lens.json byte for byte.

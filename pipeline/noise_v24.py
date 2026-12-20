@@ -25,7 +25,6 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lens_v18 import ROOT, load, dec, u8, enc_u8, wmean, lin, W_WALK_OLD, W_XING, W_LOT, PED_FLOOR, WEAK_XING
 from width_v22 import stretches, R, CAP
-from noise_proxy import estimate_db
 
 DIR_SCORE = {'quiet': 0.85, 'carfree': 0.85, 'medium': 0.40, 'busy': 0.0}
 PTS = {('quiet', False): 55, ('quiet', True): 40, ('carfree', False): 55, ('carfree', True): 55, ('medium', False): 15, ('medium', True): 15, ('busy', False): 0, ('busy', True): 0}
@@ -68,6 +67,7 @@ def main():
     wn_old = g('w_noise')
 
     if a.noise == 'proxy':
+        from noise_proxy import estimate_db   # scipy is needed for the proxy only
         db = estimate_db(E, ew, len(N), ped, axis, bph, ow, dec(Z['major_m'], np.uint16).astype(float), corr)
         wn = np.clip((70.0 - db) / 17.0, 0, 1); cls_new = cls_of(db)
     else:
