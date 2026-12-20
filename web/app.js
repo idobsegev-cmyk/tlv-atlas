@@ -309,7 +309,7 @@ const cv=$('#cv'),ctx=cv.getContext('2d'),mapEl=$('#map');
 let W=0,H=0,DPR=1;const V={cx:0,cy:0,s:0.06,tk:1};let FIT=null;
 {const xy=BL.city.xy;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<xy.length;i+=2){x0=Math.min(x0,xy[i]);x1=Math.max(x1,xy[i]);y0=Math.min(y0,xy[i+1]);y1=Math.max(y1,xy[i+1]);}FIT=[x0,y0,x1,y1];}
 const sx=x=>W/2+(x-V.cx)*V.s,sy=y=>H/2-(y-V.cy)*V.s*V.tk,wx=px=>V.cx+(px-W/2)/V.s,wy=py=>V.cy-(py-H/2)/(V.s*V.tk);
-function fitBB(bb,pad){pad=pad||30;const occ=(drawerOpen()?drawerH():0)+(window.innerWidth<=980?($('#panel').offsetHeight||0):0);const oc=Math.min(occ,H-2*pad-110);const lg=document.getElementById('legend');const top=W<640&&lg&&lg.offsetHeight?Math.min(lg.offsetHeight+12,Math.max(0,H-2*pad-oc-110)):0;const s=Math.min((W-2*pad)/(bb[2]-bb[0]),(H-2*pad-oc-top)/((bb[3]-bb[1])*V.tk));return{cx:(bb[0]+bb[2])/2,cy:(bb[1]+bb[3])/2-(oc-top)/2/(s*V.tk),s};}/* on a phone the legend sits over the top of the map: keep the fitted shape below it *//* on a phone the sheet and the drawer can cover most of the map: keep at least 110 px to fit into */
+function fitBB(bb,pad){pad=pad||30;const occ=(drawerOpen()?drawerH():0)+(window.innerWidth<=980?($('#panel').offsetHeight||0):0);const oc=Math.min(occ,H-2*pad-110);const lg=document.getElementById('legend');const top=W<640&&bb!==FIT&&lg&&lg.offsetHeight?Math.min(lg.offsetHeight+12,Math.max(0,H-2*pad-oc-110)):0;const s=Math.min((W-2*pad)/(bb[2]-bb[0]),(H-2*pad-oc-top)/((bb[3]-bb[1])*V.tk));return{cx:(bb[0]+bb[2])/2,cy:(bb[1]+bb[3])/2-(oc-top)/2/(s*V.tk),s};}/* on a phone the legend sits over the top of the map: keep the fitted shape below it *//* on a phone the sheet and the drawer can cover most of the map: keep at least 110 px to fit into */
 const scene=document.createElement('canvas'),sctx=scene.getContext('2d');let sceneKey=null,sceneTimer=null,VER=1,dirty=true;
 function bump(){VER++;dirty=true;}
 function resize(){const r=mapEl.getBoundingClientRect();DPR=Math.min(window.devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);scene.width=cv.width;scene.height=cv.height;sceneKey=null;dirty=true;}
@@ -500,7 +500,7 @@ function drawLabels(c,t3){const z=ZB(),C=[],rl=S.mode==='rail';const font12=w=>w
   // points already drawn on the map (clusters) also block labels
   for(const cl of CLUSTERS){const X=sx(cl.x),Y=sy(cl.y);taken.push([X-cl.r,Y-cl.r,X+cl.r,Y+cl.r]);}
   // map controls and the legend sit on top of the canvas: labels keep out from under them
-  {const cr=c.canvas.getBoundingClientRect();for(const el of document.querySelectorAll('#legend,.ctrl,#t3d,#tins')){const r=el.getBoundingClientRect();if(!r.width||!r.height||getComputedStyle(el).display==='none')continue;taken.push([r.left-cr.left-4,r.top-cr.top-4,r.right-cr.left+4,r.bottom-cr.top+4]);}}
+  {const cr=cv.getBoundingClientRect();for(const el of document.querySelectorAll('#legend,.ctrl,#t3d,#tins')){const r=el.getBoundingClientRect();if(!r.width||!r.height||getComputedStyle(el).display==='none')continue;taken.push([r.left-cr.left-4,r.top-cr.top-4,r.right-cr.left+4,r.bottom-cr.top+4]);}}
   for(const it of C){if(it.force||free(it.r)){taken.push(it.r);out.push(it);if(it.id){const P_=PLACED[it.id[0]];P_ instanceof Map?P_.set(it.id[1],it.r):P_.add(it.id[1]);}}}
   out.sort((a,b)=>a.layer-b.layer);for(const it of out)it.draw();}
 /* ---------- user-chosen places (layers tab) ---------- */
@@ -1790,7 +1790,9 @@ function updateLegend(){const L=$('#legend'),k=streetKind();let h='';
   h+=connLegend();
   L.innerHTML=h;L.style.display=h?'block':'none';
   /* on a phone the legend shows its scale only; a tap opens the rest */
-  L.classList.toggle('more',[...L.children].some(e=>!e.matches('b,.lg-bar,.lg-t')));if(!L.dataset.tap){L.dataset.tap=1;L.addEventListener('click',()=>{if(innerWidth<=640)L.classList.toggle('open');});}}
+  L.classList.toggle('more',[...L.children].some(e=>!e.matches('b,.lg-bar,.lg-t')));if(!L.dataset.tap){L.dataset.tap=1;L.addEventListener('click',()=>{if(innerWidth<=640){L.classList.toggle('open');legendMoved();}});}legendMoved();}
+/* map labels keep out from under the legend, so a legend that changes size redraws them */
+function legendMoved(){const L=$('#legend');const z=L.offsetWidth+'x'+L.offsetHeight;if(z!==L.dataset.sz){L.dataset.sz=z;VER++;dirty=true;}}
 
 /* ================= area statistics (what is on screen, or the chosen neighbourhood) ================= */
 let AREA=null,vpTimer=null,vpKey='';
@@ -1842,8 +1844,8 @@ function renderPanel(){if(!AREA)computeArea();const mb=$('#mbody');let h=areaTit
       h+='<section>'+lbl('שטח ירוק בשכונה','גנים ופארקים ציבוריים')+tiles([[q.res_green300_pct==null?'—':Math.round(q.res_green300_pct)+'%','מהתושבים עד 300 מ׳ מגן','גן או פארק ציבורי של חצי דונם ומעלה (5 דקות הליכה). היעד המקובל באירופה: כולם'],[q.green_pct_area==null?'—':q.green_pct_area+'%','משטח השכונה','גנים ופארקים בלבד. רצועות ירק בכבישים לא נספרות'],[q.green_m2_per_res==null?'—':nice(q.green_m2_per_res),'מ״ר לתושב','גנים ופארקים בתוך השכונה']])+
         (pos>=0?'<p class="note">ציון ההליכה של השכונה: '+Math.round(q.walk)+', מקום '+(pos+1)+' מתוך '+all.length+' שכונות עם 2,000 תושבים ומעלה.</p>':'')+'</section>';}
     if(S.selHood>=0){const nb=NBCAND.map((k,i)=>({k,i})).filter(o=>o.k.hood===S.selHood).slice(0,3),nw=NWCAND.map((k,i)=>({k,i})).filter(o=>o.k.hood===S.selHood).slice(0,3);const row=(o,a,t)=>'<button data-'+a+'="'+o.i+'"><i class="rk rko" style="color:'+CAND_COL+';border-color:'+CAND_COL+'">'+(o.i+1)+'</i><span>'+esc(o.k.n)+' <small class="num">'+t+' · '+fmtM(o.k.len)+'</small></span><b class="num">'+nice(o.k.gain)+'</b></button>';if(nb.length||nw.length)h+='<section>'+lbl('מה יתקן בשכונה','תושבים שמתחברים')+'<div class="srank">'+nb.map(o=>row(o,'nb','אופניים: '+NB_KIND[o.k.kind])).join('')+nw.map(o=>row(o,'nw','הליכה: '+NW_FIX[o.k.fix])).join('')+'</div><p class="note">חיבורי שכונה: רחובות בתוך השכונה שיחברו הכי הרבה תושבים לרשת השבילים או לסביבת הליכה. המספר בעיגול הוא המקום בדירוג העירוני. הערכה.</p></section>';}
-    const rk=streetRank(ed,e=>SCORE[e],150);if(rk.length>=6){const best=[...rk].sort((a,b)=>b.v-a.v).slice(0,3),worst=[...rk].sort((a,b)=>a.v-b.v).slice(0,3);
-      const R0=S.future?new Map(streetRank(ed,e=>LST[S.lens||'score'][e],150).map(o=>[o.sid,o.v])):null;const rv=o=>Math.round(o.v*100)+(R0&&R0.has(o.sid)?dlt(o.v,R0.get(o.sid)):'');
+    const mL=ed.length>20000?500:ed.length>4000?300:150;/* a city or district list of 150 m alleys says little: longer floor over larger areas */const rk=streetRank(ed,e=>SCORE[e],mL);if(rk.length>=6){const best=[...rk].sort((a,b)=>b.v-a.v||b.len-a.len).slice(0,3),worst=[...rk].sort((a,b)=>a.v-b.v||b.len-a.len).slice(0,3);
+      const R0=S.future?new Map(streetRank(ed,e=>LST[S.lens||'score'][e],mL).map(o=>[o.sid,o.v])):null;const rv=o=>Math.round(o.v*100)+(R0&&R0.has(o.sid)?dlt(o.v,R0.get(o.sid)):'');
     h+='<section>'+lbl('הרחובות הטובים כאן','ציון '+lensName())+streetRows(best,rv,o=>colScore(o.v))+lbl('הרחובות החלשים כאן','ציון '+lensName())+streetRows(worst,rv,o=>colScore(o.v))+'</section>';}
   }
   else if(m==='walk'){
