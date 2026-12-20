@@ -1,6 +1,6 @@
 # Contraflow readings, Old North and Neve Tzedek (20.12.2026)
 
-Rows 400-497 (round 1), 500-852 (rounds 2-3) of `pipeline/data/ortho2023_sample.csv`: one point per block on the longest unmeasured quiet
+Rows 400-497 (round 1), 500-852 (rounds 2-5, Old North and Neve Tzedek), 900-994 (Florentin pilot) of `pipeline/data/ortho2023_sample.csv`: one point per block on the longest unmeasured quiet
 one-way blocks, read on the 2023 municipal orthophoto (same method as rows 100-137 and 300-325).
 
 How the data was rebuilt (sections 22-24 run on stored baselines, so section 20 cannot be rerun on top):
