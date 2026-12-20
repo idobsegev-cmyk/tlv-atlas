@@ -13,6 +13,10 @@ Noise also decides how busy a street is for cycling. With the proxy, a street's 
 no-path street points move only where that class changes. The second direction of a one-direction path is
 scored from the same class (section 23).
 
+Calm streets (--calm, Ido 20.12.2026: 15): a quiet two-way street or a car-free street without a bike path
+gets that many points more, up to --calm-max (80). The no-path ceiling of 65 stays for every other street.
+
+Ido's pick, 20.12.2026: --noise map --weight 0.3 --xweight 1 --calm 15.
 Runs after stale_v23.py and starts from the section-22 values it keeps ('v22_*').
   python3 pipeline/noise_v24.py --noise proxy --weight 0.3
 """
@@ -39,6 +43,8 @@ def main():
     ap.add_argument('--noise', choices=['map', 'proxy'], default='proxy')
     ap.add_argument('--weight', type=float, default=1.0)
     ap.add_argument('--xweight', type=float, default=None, help='weight of noise inside crossing (default: --weight)')
+    ap.add_argument('--calm', type=float, default=0.0, help='points added to a quiet two-way or car-free street without a path (Ido: 15)')
+    ap.add_argument('--calm-max', type=float, default=80.0)
     ap.add_argument('--out', default=os.path.join(ROOT, 'data', 'lens.json'))
     a = ap.parse_args()
     Z = load('lens'); C = load('core'); V3 = load('v3'); X = load('extra'); MO = load('more'); NET = load('net')
@@ -131,6 +137,8 @@ def main():
                      (pts - pts0) / 100.0 + COMF_NOPATH * (comf - comf0))
         nb = np.clip(bike0 + np.nan_to_num(d), 0, 1)
         nb = np.where(onp, nb, np.minimum(nb, np.maximum(NOPATH_MAX, bike0)))
+        calm = ~onp & np.isclose(pts, 55) & ~np.isnan(bs0)
+        nb = np.where(calm, np.minimum(nb + a.calm / 100.0, max(a.calm_max / 100.0, 0)), nb)
         out[pre + 'bike'] = np.where(np.isnan(bike0), np.nan, nb)
         out[pre + 'b_path'] = bp; out[pre + 'b_street'] = np.where(np.isnan(bs0), np.nan, pts / STREET_MAX)
 
@@ -146,7 +154,7 @@ def main():
 
     Z.update({k: enc_u8(v) for k, v in out.items()})
     Z['noise_db'] = base64.b64encode(np.where(np.isnan(db), 255, np.clip(np.round(db), 0, 254)).astype(np.uint8).tobytes()).decode('ascii')
-    Z['v24'] = {'noise': a.noise, 'weight': wt, 'crossing_weight': wx, 'classes': 'busy: 20+ bus/h or 70 dB+; medium: 65-70 dB or 6+ bus/h'}
+    Z['v24'] = {'noise': a.noise, 'weight': wt, 'crossing_weight': wx, 'calm_points': a.calm, 'calm_max': a.calm_max, 'classes': 'busy: 20+ bus/h or 70 dB+; medium: 65-70 dB or 6+ bus/h'}
     with open(a.out, 'w', encoding='utf-8') as f:
         json.dump(Z, f, ensure_ascii=False, separators=(',', ':'))
     print(json.dumps({'noise': a.noise, 'weight': wt, 'class_moved_km': float(ew[moved].sum() / 1000)}))
