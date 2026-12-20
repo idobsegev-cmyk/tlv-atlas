@@ -23,7 +23,7 @@ Sections 13, 16 and 18 hold the approved index (thresholds, weights, sources); 6
   tiles with a hover explanation. **Every new screen is built from these parts.** No new card types.
 - Clicking another object swaps the card without closing first. Back / Esc goes up one level and
   keeps the zoom. State lives in the URL (`#h=<neighbourhood>`, `#s=<street>`, `#s=<street>&p=<m>`);
-  the spec requires it, but `web/app.js` does not write or read the hash yet.
+  `web/app.js` writes and reads `#s=<street>&e=<edge>` and `#h=<neighbourhood>` (PROTO_ROUTE); `&p=` is not in yet.
 - Opening a lens dims the rest of the map. Hover explains every clickable thing and every number.
   Street-segment data on hover only in "street check" mode.
 - Quiet default: coloured streets, neighbourhood names, blue sea, the Ramat Gan / Givatayim outline.
