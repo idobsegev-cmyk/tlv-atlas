@@ -83,7 +83,7 @@ def main():
     xing = g('w_xing')
     xw_old = lin(np.where(median, corr / 2, corr), *XING_WID)
     xw_new = lin(np.where(median, cm / 2, cm), *XING_WID)
-    nmeas = sum((~np.isnan(v)).astype(int) for v in (xw_old, u8(Z['w_noise']), u8(Z['w_cross'])))
+    nmeas = sum((~np.isnan(v)).astype(int) for v in (xw_old, u8(Z.get('v22_w_noise', Z['w_noise'])), u8(Z['w_cross'])))
     dx = np.where(np.isnan(xw_old) | np.isnan(xw_new), 0.0, (xw_new - xw_old) / np.maximum(nmeas, 1))
     xing_new = np.where(np.isnan(xing), np.nan, np.clip(xing + dx, 0, 1))
 
