@@ -37,6 +37,7 @@ STREET_MAX, COMF, CAP = 55.0, 0.10, 0.15     # as section 19b
 JUNCTION_CLEAR = 12.0                        # m without parking at each junction end (estimate)
 BIKE_COV = (250.0, 500.0)
 WALK_COV = (400.0, 800.0)
+WALK_JOIN = 0.80            # a quiet street under this walk score is not environment grade
 RUN_MAX = 600.0
 TOP = 40
 KEYS = ['bike', 'f_bike', 'b_street', 'f_b_street', 'score', 'f_score']
@@ -67,6 +68,24 @@ class Graph:
                 if nd < d[v] and nd <= limit:
                     d[v] = nd; heapq.heappush(pq, (nd, v))
         return d
+
+    def seed(self, d0, nodes, mult, limit):
+        """Distances after nodes become sources (distance 0); only nodes that improve are returned (dict)."""
+        nd = {}; pq = []
+        get = lambda u: nd.get(u, d0[u])
+        for u in nodes:
+            u = int(u)
+            if d0[u] > 0: nd[u] = 0.0
+            pq.append((0.0, u))
+        heapq.heapify(pq)
+        while pq:
+            du, u = heapq.heappop(pq)
+            if du > get(u): continue
+            for v, e in self.adj[u]:
+                c = du + self.ew[e] * mult[e]
+                if c < get(v) - 1e-9 and c <= limit:
+                    nd[v] = c; heapq.heappush(pq, (c, v))
+        return nd
 
     def improve(self, d0, cand_edges, mult, newmult, limit):
         """Distances after cand_edges get newmult; only nodes that improve are returned (dict)."""
@@ -234,12 +253,17 @@ def main():
                 out.append(chunk)
         return [r for r in out if sum(ew[e] for e in r) >= 40]
 
-    def rank(srcn, mult, covr, cand_runs, label):
+    def rank(srcn, mult, covr, cand_runs, label, extend=False):
         d0 = G.dist(srcn, mult, covr[1])
         c0 = cov(d0, *covr)
         mult = mult.copy()
         def gain(r):
-            nd = G.improve(d0, r, mult, 1.0, covr[1])
+            if extend:   # the street joins a walking environment it touches: its nodes become sources
+                nodes = np.unique(E2[r].ravel())
+                if not np.any(d0[nodes] == 0): return 0.0, {}
+                nd = G.seed(d0, nodes, mult, covr[1])
+            else:
+                nd = G.improve(d0, r, mult, 1.0, covr[1])
             if not nd: return 0.0, nd
             idx = np.fromiter(nd.keys(), int); dv = np.fromiter(nd.values(), float)
             return float((pop[idx] * (cov(dv, *covr) - c0[idx])).sum()), nd
@@ -264,7 +288,7 @@ def main():
             r = cand_runs[i]; L = float(sum(ew[e] for e in r))
             j = r[len(r) // 2]
             out.append(label(r, {'gain': int(round(gv)), 'len': int(round(L)), 'x': round(float(mid[j, 0]), 1), 'y': round(float(mid[j, 1]), 1),
-                                 'n': names[est[j]], 'hood': int(ehood[j]), 'edges': b64(sorted(r), np.int32)}))
+                                 'n': (names[est[j]] if not str(names[est[j]]).strip().isdigit() else 'רחוב בלי שם'), 'hood': int(ehood[j]), 'edges': b64(sorted(r), np.int32)}))
         return out, base, after
 
     def bike_label(r, o):
@@ -281,8 +305,13 @@ def main():
         vals = {k: np.nanmean(v[r]) if np.any(~np.isnan(v[r])) else np.nan for k, v in comp.items()}
         k = min((v, k) for k, v in vals.items() if v == v)[1] if any(v == v for v in vals.values()) else 'wid'
         o['fix'] = k; o['walk'] = int(round(np.nanmean(walk[r]) * 100)); return o
-    walk_runs = runs((walk < 0.6) & ~env & (eped != 1) & ~busy)   # inside neighbourhoods; main-road crossings stay in XCAND
-    nwalk, w0, w1 = rank(wsrc, wmult, WALK_COV, walk_runs, walk_label)
+    # Inside neighbourhoods only: quiet streets (two-way, one-way or car-free class from section 19b) that
+    # are not yet part of a walking environment, score under 80 and touch one. Collectors (Pinkas, Moshe
+    # Dayan, Ben Zvi) are left out: their fix is traffic on the whole axis. Main-road crossings stay in XCAND.
+    # The model: a fixed street joins the environment it touches, so residents near it come within 400 m.
+    quiet = np.isclose(cls, 1.0) | np.isclose(cls, 0.33) | np.isclose(cls, 0.83)
+    walk_runs = runs((walk < WALK_JOIN) & ~env & (eped != 1) & quiet)
+    nwalk, w0, w1 = rank(wsrc, wmult, WALK_COV, walk_runs, walk_label, extend=True)
 
     # ---- write
     Z.update({'bike': enc_u8(bike), 'f_bike': enc_u8(f_bike), 'b_street': enc_u8(b_street), 'f_b_street': enc_u8(f_b_street),
@@ -298,11 +327,13 @@ def main():
                        'pop': round(float(pop.sum())), 'bike_cov': BIKE_COV, 'walk_cov': WALK_COV, 'top': TOP}})
     with open(a.intf, 'w', encoding='utf-8') as f:
         json.dump(I, f, ensure_ascii=False, separators=(',', ':'))
+    dw = G.dist(wsrc, wmult, 1e9)
+    walk_far = {k: int(round(float(pop[(dw > lo) & (dw <= hi)].sum()))) for k, lo, hi in (('le400', -1, 400), ('400_800', 400, 800), ('800_1500', 800, 1500), ('gt1500', 1500, 1e18))}
     rep = {'edges_changed': int(ch.sum()), 'edges_changed_2031': int(f_ch.sum()),
            'cf_km': {k: round(float(ew[cf == v].sum() / 1000), 1) for k, v in (('yes', 1), ('marginal', 2), ('no', 3), ('unknown', 4))},
            'park_km': {k: round(float(ew[park == v].sum() / 1000), 1) for k, v in (('none', 0), ('one', 1), ('both', 2), ('unknown_sides', 3), ('not_estimated', 255))},
            'park_src_km': {k: round(float(ew[src == v].sum() / 1000), 1) for k, v in (('municipal', 1), ('ortho', 2), ('estimate', 3))},
-           'bike_runs': len(bike_runs), 'walk_runs': len(walk_runs), 'ncov': I['ncov'],
+           'bike_runs': len(bike_runs), 'walk_runs': len(walk_runs), 'ncov': I['ncov'], 'walk_far': walk_far,
            'nbike_top10': [(o['n'], o['len'], o['gain'], o['kind'], C['hoods'][o['hood']]['name'] if o['hood'] < len(C['hoods']) else '') for o in nbike[:10]],
            'nwalk_top10': [(o['n'], o['len'], o['gain'], o['fix'], o['walk'], C['hoods'][o['hood']]['name'] if o['hood'] < len(C['hoods']) else '') for o in nwalk[:10]]}
     print(json.dumps(rep, ensure_ascii=False, indent=1))
