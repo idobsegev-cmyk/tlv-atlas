@@ -1,0 +1,92 @@
+# ARCHITECTURE: the Tel Aviv-Yafo urban atlas
+
+Adapted on 20.12.2026 from the ARCHITECTURE.md written in the claude.ai build chat (19.12.2026),
+for this repo. For product decisions, the spec Doc takes precedence.
+
+## 1. Overview
+
+A single static page with no server and no runtime API calls.
+
+```
+raw/ (municipal GIS, MOT GTFS, Open Bus, canopy survey)      <- not in this repo yet
+   │  scripts/*.py  (numpy, scipy, shapely)                   <- not in this repo yet
+   ▼
+data/*.json   precomputed data, base64 typed arrays           <- in the repo (from the live page)
+   │  pipeline/lens_v18.py (section 18, post-processing on data/lens.json)
+   ▼
+web/index.html + web/app.js + web/fonts.css                   <- in the repo
+   │  tools/build.mjs
+   ▼
+dist/   flat: index.html, app.js, fonts.css, 14 × *.json      -> Vercel / Claude artifact
+```
+
+`index.html` fetches the 14 JSON files, writes each into a `<script type="application/json" id="d-…">`
+tag, then loads `app.js`. Rule: data is computed in advance and the UI only reads it.
+
+## 2. Front-end (web/app.js)
+
+`app.js` is the build output of the 15 modules listed in `web/modules.txt` in the build chat,
+concatenated into one IIFE. Function declarations hoist across the whole file; `const` does not, so a
+top-level statement may only use what is defined above it. Module markers in the file:
+
+| Line (live import) | Module | Responsibility |
+|---|---|---|
+| 2 | util | DOM helpers, base64 decoding, formatting, length-weighted means |
+| 43 | data (+ tokens, graph) | Decodes the JSON once into typed arrays; colour ramps; Dijkstra, point-in-ring |
+| 170 | model | State `S`, `LENSES`, `COMP` (components, weights, tips), `CF`/`LS` (component and lens scores per edge), 2031 swap (`setFuture`) |
+| 290 | map (+ bus) | View transform, cached scene, overlays, label engine, 3D, frame loop; Open Bus speeds |
+| 598 | interventions | Missing bike links, bus-lane continuity, mid-block crossings, ranked by network effect |
+| 989 | cards (+ profile, streetcard) | Hit testing, card shell, every entity card, street profile, clickable criteria |
+| 1281 | drawer | The drawer under the map: illustration or charts |
+| 1318 | illustration | The street drawn from above |
+| 1581 | ui | Tooltips, hover and click, modes, legend, area panel, mobile sheet |
+| 1839 | search (+ findings) | Search; findings below the map and the methods note |
+| 1907 | boot | First render once fonts are ready; `window.__T` for testing |
+
+### How the index reaches the screen
+
+`data/lens.json` holds, per street edge (44,142 edges, Uint8 0–100, 255 = not measured):
+the combined `score`, the three lenses `walk` `bike` `transit`, and every component
+(`w_*` walking, `b_*` cycling, `t_*` transit), plus the 2031 versions (`f_*`). `app.js` maps each
+entry of `COMP` to its array through the `CK` table in the model module, and `LSF`/`CFF` swap in the
+2031 arrays. The UI never recomputes a lens: weights in `COMP` are labels for the card and the
+methods note. **A weight change is a data change**: it happens in the pipeline and must be mirrored
+in `COMP` (weight and tip).
+
+## 3. Data files
+
+All geometry is in a local projection in metres: `x=(lon-lon0)·kx`, `y=(lat-lat0)·ky` (`core.proj`).
+
+| File | Produced by (build chat) | Contents |
+|---|---|---|
+| core.json | process.py | Walking network (nodes, edges, lengths, street ids → `snames`), daily-needs POIs, rail stations now/2031, addresses, neighbourhoods |
+| base.json | basemap.py | Base layers: buildings, green, beach, city boundary, bike paths, roads, light rail |
+| shade.json | shade.py | Canopy share per edge and per neighbourhood (canopy survey 2024) |
+| extra.json | process2.py | Noise class, businesses, trees, intersections, population per address, main roads, business points |
+| more.json | process3.py | Destinations, GTFS summary (departures per edge at peak ×2, bus lanes), parking, bike attributes |
+| v3.json | process4.py + edge_types.py | Pedestrian streets, open parking lots, signals, accessibility, edge type bits |
+| routes.json | gtfs2.py | Route shapes and stops |
+| obus.json | openbus_*.py | Observed peak bus speed per edge, bus-lane candidates |
+| lbl.json | labels_prep.py | Labels, gardens, canopy crowns, places |
+| lens.json | lenses.py | The index (see above) |
+| int.json, net.json | interventions / networks scripts | Proposals ranked by network effect; walking and cycling networks |
+| fut.json | future scripts | 2031: committed bike paths, LRT stations and works, housing units |
+| ctx.json | context script | Sea and neighbouring cities, context labels |
+
+## 4. Checks before any change
+
+1. `npm run build && npm run parity`: on `main` this must say byte-identical to the live page.
+   On a branch with an intended change, it lists exactly the files you meant to change.
+2. `npm run smoke`: boots the app in jsdom at 1440 and 390 px and walks default, neighbourhood,
+   three streets, segment, station, destination, all lenses, 2031 on and off, and all map modes.
+   Fails on any runtime error. Drawing is mocked, so it does not catch visual regressions: look at
+   the default view, a neighbourhood, a street, a station, a destination and mobile in a browser.
+3. Before publishing to the artifact: `list_files` on it and compare the live `app.js` sha256 with
+   `tools/live-manifest.txt`. If they differ, someone edited the page: pull and diff first.
+
+## 5. Known gaps
+
+- The 15 source modules, the pipeline scripts and `raw/` are not in the repo (see README).
+- No open layer for crosswalks, lane counts, carriageway width or speed limits. Width is estimated
+  from building fronts (`corr_m`), crossing from junctions and signals.
+- Building and arcade shade are not measured.

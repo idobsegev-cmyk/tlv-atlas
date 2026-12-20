@@ -1,0 +1,53 @@
+# tlv-atlas: למי שייך הרחוב
+
+The Tel Aviv-Yafo urban atlas. Every street segment in the city is scored against fixed standards
+through three lenses (walking, cycling, public transport), with a combined score, a "2031" view of
+approved and under-construction plans, and street, neighbourhood and station cards.
+
+The product spec is the Claude Doc "אפיון: האטלס העירוני של תל אביב-יפו"
+(https://claude.ai/artifact/KyqjWcRT2RtufCXK5k4Bgt). It wins over this repo on any product question.
+
+## Layout
+
+```
+web/        the UI: index.html, app.js (one bundled IIFE), fonts.css
+data/       precomputed data the UI reads (14 JSON files, base64 typed arrays)
+pipeline/   Python that writes data/ (see "What is and isn't here")
+tools/      build, byte parity against the live page, headless smoke test
+docs/       ARCHITECTURE.md, RESEARCH.md
+```
+
+Data is computed ahead of time and the UI only reads it. A visual fix never reruns the pipeline.
+
+## Commands
+
+```bash
+npm install          # jsdom, for the smoke test only
+npm run build        # web/ + data/ -> dist/ (flat, as the page serves it)
+npm run parity       # dist/ byte-identical to the live artifact? (tools/live-manifest.txt)
+npm run smoke        # boots the app headless at 1440 and 390 px and walks every state
+python3 pipeline/lens_v18.py   # section 18 index (branch index-v18 only)
+```
+
+Local preview: `npm run build && python3 -m http.server -d dist 8000`.
+
+## Deploy
+
+`vercel.json` builds with `node tools/build.mjs` and serves `dist/`. Nothing is deployed yet:
+Vercel is not connected, and the live version is still the Claude artifact.
+
+## What is and isn't here
+
+The import was taken from the live artifact, version `1797715477-aa22`, on 20.12.2026. All 17 files
+match its sha256 (`tools/live-manifest.txt`).
+
+Not here, because they only existed in the working folder of the claude.ai build chat
+("תל אביב ברגל: מרחקים לצרכים") and were never saved as files:
+
+- `web/src/*.js` and `web/modules.txt`: the 15 source modules. `web/app.js` is their concatenation,
+  and the module boundaries are still marked by a `/* name: ... */` comment at the top of each one.
+- `scripts/*.py`: the original pipeline (process.py … lenses.py, gtfs2.py, openbus_*.py, build3.py,
+  parity.py, pixdiff.py) and `raw/` (municipal GIS layers, MOT GTFS, Open Bus extracts, canopy survey 2024).
+
+Until those are recovered, `data/*.json` is the source of truth for the data, and new index work is
+done as a post-processing step on top of it (`pipeline/lens_v18.py`).

@@ -1,0 +1,14 @@
+{
+  "name": "tlv-atlas",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "parity": "node tools/build.mjs && node tools/parity.mjs",
+    "smoke": "node tools/build.mjs && node tools/smoke.mjs",
+    "check": "node tools/build.mjs && node tools/parity.mjs && node tools/smoke.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "^25.0.1"
+  }
+}
