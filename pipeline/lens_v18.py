@@ -31,6 +31,7 @@ RAPID_M = (500, 1000)        # walk on the network to a rail or LRT station
 LOT_BUF, LOT_SHARE0 = 20.0, 0.30   # share of the block within 20 m of an open lot: 0% = 100, 30% = 0
 LOT_MIN_AREA = 500           # m², public open lots (section 16)
 WEAK_XING = 0.30             # weak link: crossing below 30 ...
+LRT_STOP_REACH = 100.0       # m: half the 200 m spacing standard for a main road or boulevard
 PED_FLOOR = 0.80             # car-free street keeps its floor of 80 in the walking lens
 
 
@@ -161,12 +162,29 @@ def main():
     corr = dec(Z['corr_m'], np.uint8).astype(np.float64); corr[(corr == 0) | (corr == 255)] = np.nan
 
     # ---- 1. crossing the street (walking, 15): mean of width, noise and crossing spacing
+    # Two-stage crossings (20.12.2026, after checking Sderot Yerushalayim): where the middle of the street
+    # is a place a pedestrian can stand (a walkable boulevard median, or an at-grade LRT track with its
+    # platforms), the street is crossed in two halves, so the width that counts is half the section.
+    # An at-grade LRT stop is a signalised crossing, so segments within half the spacing standard of one
+    # meet the spacing standard.
+    NET = load('net')
+    red = dec(NET['red'], np.uint8)              # 1 = Red Line at street level, 2 = in tunnel
+    wblvd = dec(Z['edge_wblvd'], np.uint8)
+    median = (wblvd == 1) | (red == 1)
     w_noise = g('w_noise')                       # (70 - dB) / (70 - 53), from the noise map
     db = 70.0 - 17.0 * w_noise
-    x_wid = lin(corr, *XING_WID)
+    x_wid = lin(np.where(median, corr / 2.0, corr), *XING_WID)
     x_db = np.where(w_noise >= 0.999, 1.0, lin(db, *XING_DB))   # 53 dB or less
     x_db[np.isnan(w_noise)] = np.nan
-    x_gap = g('w_cross')                         # block between crossings vs the standard; 2x = 0
+    x_gap = g('w_cross').copy()                  # block between crossings vs the standard; 2x = 0
+    E2 = edges.reshape(-1, 2); P = nxy.reshape(-1, 2).astype(np.float64)
+    mid = (P[E2[:, 0]] + P[E2[:, 1]]) / 2.0
+    st = dec(C['pois']['rail_now']['xy'], np.float32).reshape(-1, 2).astype(np.float64)
+    surf_mid = mid[red == 1]
+    lrt_surf = [q for q in st if len(surf_mid) and np.hypot(*(surf_mid - q).T).min() <= 50]
+    for q in lrt_surf:
+        near_stop = (red == 1) & (np.hypot(*(mid - q).T) <= LRT_STOP_REACH)
+        x_gap[near_stop] = np.fmax(x_gap[near_stop], 1.0)
     if a.xing_agg == 'mean':
         xing, _ = wmean([(x_wid, 1.0), (x_db, 1.0), (x_gap, 1.0)])
     else:
@@ -231,7 +249,7 @@ def main():
     with open(a.out, 'w', encoding='utf-8') as f:
         json.dump(Z, f, ensure_ascii=False, separators=(',', ':'))
 
-    rep = {'cap': a.cap, 'xing_agg': a.xing_agg, 'cap_base': a.cap_base, 'lots_used': nlots, 'edges': int(m),
+    rep = {'lrt_surface_stops': len(lrt_surf), 'median_km': float(ew[median].sum() / 1000), 'cap': a.cap, 'xing_agg': a.xing_agg, 'cap_base': a.cap_base, 'lots_used': nlots, 'edges': int(m),
            'weak_link_km': float(ew[weak].sum() / 1000), 'xing_measured_share': float((~np.isnan(xing)).mean())}
     if a.report:
         with open(a.report, 'w', encoding='utf-8') as f: json.dump(rep, f, ensure_ascii=False, indent=1)
