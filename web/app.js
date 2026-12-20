@@ -1643,10 +1643,15 @@ function clickAt(px,py){const hit=hitTest(px,py);if(hit){openEntity(hit);return;
 
 /* ================= modes ================= */
 const PROTO_LENSES=[[null,'משולב','שלוש העדשות יחד, מול תקן קבוע'],['walk','הליכה','נוח ובטוח ללכת כאן?'],['bike','אופניים','הרשת רציפה ובטוחה?'],['transit','תחבורה ציבורית','כמה מהר ותכוף?']];
-function protoLensSync(){$$('#modes button[data-l]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.l||null)===S.lens)));}
-function buildModeBar(){$('#modes').innerHTML='<div class="lensbar" role="group" aria-label="עדשה">'+PROTO_LENSES.map(([k,l,t])=>'<button data-l="'+(k||'')+'" aria-pressed="'+(S.lens===k)+'" data-tip="'+esc(t)+'">'+l+'</button>').join('')+'</div>'+
+const PROTO_SUB={walk:[['walk','דקות לצרכים ומסלולים'],['shade','צל עצים'],['car','חניונים ותנועה']],bike:[['bike','שבילים לפי איכות']],transit:[['bus','אוטובוסים ומהירות'],['rail','רכבת ורק״ל']]};
+function protoSubSync(){const el=$('#sublayers');if(!el)return;const L=PROTO_SUB[S.lens]||[];
+  if(!L.length){el.innerHTML='';el.hidden=true;return;}el.hidden=false;
+  el.innerHTML='<span class="sl-t">שכבות בעדשה</span>'+L.map(([k,l])=>'<button data-sm="'+k+'" aria-pressed="'+(S.mode===k)+'">'+l+'</button>').join('');
+  el.querySelectorAll('button[data-sm]').forEach(bt=>bt.onclick=()=>{const k=bt.dataset.sm;setMode(S.mode===k?'score':k,true);protoLensSync();});}
+function protoLensSync(){$$('#modes button[data-l]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.l||null)===S.lens)));protoSubSync();}
+function buildModeBar(){$('#modes').innerHTML='<div class="lensbar" role="group" aria-label="עדשה">'+PROTO_LENSES.map(([k,l,t])=>'<button data-l="'+(k||'')+'" aria-pressed="'+(S.lens===k)+'" data-tip="'+esc(t)+'">'+l+'</button>').join('')+'</div>'+'<div id="sublayers" class="sublayers" role="group" aria-label="שכבות בעדשה" hidden></div>'+
     '<div id="yr" class="yr" role="group" aria-label="מתי"><button data-y="0" aria-pressed="'+(!S.future)+'" data-tip="המצב היום">היום</button><button data-y="1" aria-pressed="'+(!!S.future)+'" data-tip="אותה מפה בעוד חמש שנים: רק מה שבביצוע או בתכנית העבודה, עם מועד ומקור. הקו הסגול והירוק, שבילי אופניים ובנייה מאושרת">עוד 5 שנים · 2031</button></div>';
-  $$('#modes button[data-l]').forEach(b=>b.onclick=()=>{const k=b.dataset.l||null;if(S.mode!=='score')setMode('score',true);if(S.lens!==k)setLens(k);protoLensSync();});$$('#yr button').forEach(b=>b.onclick=()=>setFuture(+b.dataset.y===1));}
+  $$('#modes button[data-l]').forEach(b=>b.onclick=()=>{const k=b.dataset.l||null;if(S.mode!=='score')setMode('score',true);if(S.lens!==k)setLens(k);protoLensSync();});protoSubSync();$$('#yr button').forEach(b=>b.onclick=()=>setFuture(+b.dataset.y===1));}
 function setMode(k,keepCard){if(S.origin)clearOrigin(true);S.mode=k;if(!keepCard&&$('#card').innerHTML)closeCard(true);if(!keepCard){S.selRoutes=null;S.routeFocus=-1;}
   $$('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===k));recolor();updateLegend();if($('#panel').dataset.tab!=='sel')setTab('area');else renderPanel();updateHint();}
 function updateHint(){const m=$('#hint');let t='';
