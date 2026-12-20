@@ -323,3 +323,30 @@ sample,edge,street,lon,lat,corr_m,oneway,carriageway_m,parked_sides,free_m,note
 527,4501,פילון,34.777138,32.082178,0.0,1,7.5,2,3.5,"row east side, red-white west; south part rows both sides; moderate (tile62)"
 599,16192,אמזלג,34.766973,32.060645,0.0,1,6.5,1,4.5,row along park side only (tile63)
 781,7422,נוה צדק,34.766516,32.060747,0.0,1,NA,NA,NA,trees and shadow (tile63)
+639,22354,גריזים,34.776449,32.090029,0.0,1,NA,NA,NA,west side in shadow (tile64)
+696,18329,בזל,34.776228,32.09027,0.0,1,8.5,2,4.5,rows both sides (tile64)
+610,17177,רוזנבאום,34.781232,32.074338,0.0,1,7.5,1,5.5,"row north side (bays on west part), south mostly clear; moderate (tile65)"
+750,4969,יוסף אליהו,34.780696,32.074201,0.0,1,NA,NA,NA,trees and shadow (tile65)
+611,16821,"חת""ם סופר",34.776349,32.088564,0.0,1,7.5,1,5.5,"row north side, south red-white; moderate (tile66)"
+694,3133,"מהר""ל",34.776149,32.088811,0.0,1,NA,NA,NA,west side in shadow (tile66)
+612,4695,אסתר המלכה,34.775426,32.079017,0.0,1,7.5,1,5.5,"row south side, north red-white with few cars; moderate (tile67)"
+664,4704,שולמית,34.775666,32.07874,0.0,1,NA,NA,NA,shadow (tile67)
+654,3899,קורולנקו,34.773165,32.084054,0.0,1,7.0,1,5.0,"row north side, south red-white; east end bays; moderate (tile68)"
+670,3913,זולא אמיל,34.773504,32.084207,0.0,1,NA,NA,NA,building shadow (tile68)
+579,2853,עמוס,34.778981,32.09343,0.0,1,7.0,1,5.0,"row south side, north red-white (tile69)"
+646,3270,עמוס,34.779332,32.093161,0.0,1,NA,NA,NA,trees and shadow (tile69)
+529,2885,יחזקאל,34.777844,32.09381,0.0,1,6.5,1,4.5,"row east side, red-white west (tile70)"
+712,23197,שלוש,34.765841,32.059692,0.0,1,5.5,0,5.5,"bridge over park path, no parking (tile71)"
+767,19713,שלוש,34.766101,32.059438,0.0,1,7.0,1,5.0,"row west side, east lot entrances; moderate (tile71)"
+798,19662,החרמון,34.76639,32.063161,0.0,1,7.0,1,5.0,"row south side, north mostly clear; moderate (tile72)"
+779,7334,החרמון,34.766765,32.063024,0.0,1,NA,NA,NA,building shadow (tile72)
+810,7298,פינס,34.766344,32.063072,0.0,1,NA,NA,NA,building shadow (tile72)
+541,4761,עין חרוד,34.775769,32.07669,0.0,1,NA,NA,NA,tree canopy (tile73)
+564,4745,יעל,34.776214,32.078392,0.0,1,8.5,2,4.5,"rows both sides in west part, east under canopy; moderate (tile74)"
+746,4706,יעל,34.775687,32.078492,0.0,1,8.0,1,6.0,"row south side, north kerb clear; moderate (tile74)"
+617,15072,ליברמן,34.778578,32.08534,0.0,1,7.5,2,3.5,"rows both sides west part, east under canopy; moderate (tile75)"
+662,3759,ליברמן,34.778056,32.085465,0.0,1,8.0,2,4.0,rows both sides (tile75)
+816,19692,ברנט,34.762286,32.061105,0.0,1,NA,NA,NA,park canopy over west side (tile76)
+520,16804,עמדן יעקב,34.778728,32.091132,0.0,1,7.0,2,3.0,"rows both sides, narrow; low confidence (tile77)"
+521,18524,גוש חלב,34.775279,32.085307,0.0,1,6.0,1,4.0,"row west side, east red-white (tile78)"
+530,3903,ביירון,34.77261,32.083628,0.0,1,NA,NA,NA,west side in shadow (tile79)
