@@ -124,6 +124,17 @@ async function run(width) {
     T.setMode('score'); T.closeCard();
   });
   // section 29: chains and gateways, walking and cycling
+  await step('neighbourhood profile in words, with links to the map', async () => {
+    T.closeCard(); T.setMode('score'); T.setLens(null); if (T.setTab) T.setTab('area');
+    for (const nm of ['פלורנטין', 'רמת-אביב', 'אוניברסיטת', 'נמל תל']) {
+      const H = T.HOODS.find(h => h.name.includes(nm)); T.selectHood(H.i); await new Promise(r => setTimeout(r, 60));
+      const p = q('#mbody .hp-txt'); if (!p || p.textContent.length < 120) throw new Error('no profile text for ' + nm);
+      if (/NaN|undefined|null/.test(p.textContent)) throw new Error('bad value in profile of ' + nm + ': ' + p.textContent.slice(0, 200));
+      const a = q('#mbody .hp-txt a.ml'); if (!a) throw new Error('no links in the profile of ' + nm); a.click(); await new Promise(r => setTimeout(r, 30)); if (T.S.ent && T.S.ent.t) { T.closeCard(); T.selectHood(H.i); }
+    }
+    T.setFuture(true); await new Promise(r => setTimeout(r, 60)); if (!q('#mbody .hp-txt')) throw new Error('no profile in 2031'); T.setFuture(false);
+    T.selectHood(-1);
+  });
   await step('chains and gateways', async () => {
     T.closeCard(); for (let k = 0; k < 12; k++) { const g = T.GATES.filter(x => x.mode === 'walk')[k]; Object.assign(T.V, { cx: g.mx, cy: g.my, s: 0.25 }); T.setMode('score'); T.setMode('walk'); if (T.setTab) T.setTab('area'); else q('#ptabs [data-tab="area"]').click(); await new Promise(r => setTimeout(r, 200));
       const wn = q('#mbody [data-wn="1"]'); if (!wn) throw new Error('no walking-environments button'); wn.click(); await new Promise(r => setTimeout(r, 60)); if (/מעברים בין רצפים/.test(q('#mbody').textContent)) break; }
