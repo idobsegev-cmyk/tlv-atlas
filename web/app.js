@@ -2439,12 +2439,14 @@ const NARR=(()=>{
     else if(F.act>=10)s1=central?pick(sd,['אחד הרחובות המסחריים המרכזיים בעיר, מלא חנויות ובתי קפה','רחוב מסחר מרכזי של העיר, עם חנויות ובתי קפה לאורכו']):pick(sd,['רחוב מסחרי חי','רחוב של חנויות ובתי קפה']);
     else if(F.veh<3000&&F.act<4)s1=pick(sd,['רחוב מגורים שקט','רחוב מגורים קטן ושקט']);
     else s1=word;
-    let half='';if(r&&r.len>=1500&&r.pos){const mid=r.len/2,A0=[],B0=[];r.edges.forEach((e,j)=>(r.pos[j]<mid?A0:B0).push(e));
+    let half='';if(r&&r.len>=1500&&r.pos){const xs0=crossings(r).filter(x=>x[0]>r.len*0.3&&x[0]<r.len*0.7).sort((p,q)=>Math.abs(p[0]-r.len/2)-Math.abs(q[0]-r.len/2));const cx0=xs0[0]||null,mid=cx0?cx0[0]:r.len/2,A0=[],B0=[];r.edges.forEach((e,j)=>(r.pos[j]<mid?A0:B0).push(e));
       const Fa=facts(A0,null),Fb=facts(B0,null),en=ends(r);
       const kw=f=>f.blvd>0.5?'שדרה של ממש, עם שביל הליכה באמצע':f.veh>=15000?'כביש עמוס':f.act>=10?'רחוב מסחרי חי':f.veh<4000?'רחוב שקט':'רחוב עירוני';
       let ka=kw(Fa),kb=kw(Fb);const BL='שדרה של ממש, עם שביל הליכה באמצע';
       if(pdO&&/^שדרות/.test(r.name)&&pdO[0]>=300){const dd=ed=>{let d=1e9;for(const e of ed)d=Math.min(d,Math.hypot(EMX[e]-pdO[1],EMY[e]-pdO[2]));return d;};if(dd(A0)<dd(B0))ka=BL;else kb=BL;F._prom=true;}
-      if(ka!==kb){const la=ML('בחלק '+en[0],{ed:A0}),lb=ML('בחלק '+en[1],{ed:B0});half=la+' '+(fem?'היא ':'הוא ')+ka+', ו'+lb+' '+kb+'.';
+      if(ka!==kb){const TO={'הצפוני':'צפונה','הדרומי':'דרומה','המזרחי':'מזרחה','המערבי':'מערבה'};const pr=fem?'היא ':'הוא ';
+        const la=cx0?ML('מהקצה '+en[0]+' ועד '+cx0[1],{ed:A0}):ML('בחלק '+en[0],{ed:A0}),lb=cx0?ML('מ'+cx0[1]+' '+TO[en[1]],{ed:B0}):ML('בחלק '+en[1],{ed:B0});
+        half=la+' '+pr+ka+', ו'+lb+' '+pr+kb+'.';
         F._half=true;}}
     if(F._half&&!bar&&s1===word)s1='';
     if(F.etb>=0.5&&F.blvd<0.3&&!ped&&!F._half)s1=pick(sd+1,['שדרה רק בשם: ','רשום כשדרה, אבל בפועל '])+s1;
