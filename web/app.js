@@ -1901,6 +1901,7 @@ function renderPanel(){if(!AREA)computeArea();const mb=$('#mbody');let h=areaTit
       h+='<section>'+lbl('שטח ירוק בשכונה','גנים ופארקים ציבוריים')+tiles([[q.res_green300_pct==null?'—':Math.round(q.res_green300_pct)+'%','מהתושבים עד 300 מ׳ מגן','גן או פארק ציבורי של חצי דונם ומעלה (5 דקות הליכה). היעד המקובל באירופה: כולם'],[q.green_pct_area==null?'—':q.green_pct_area+'%','משטח השכונה','גנים ופארקים בלבד. רצועות ירק בכבישים לא נספרות'],[q.green_m2_per_res==null?'—':nice(q.green_m2_per_res),'מ״ר לתושב','גנים ופארקים בתוך השכונה']])+
         (pos>=0?'<p class="note">בציון ההליכה: מקום '+(pos+1)+' מתוך '+all.length+' שכונות עם 2,000 תושבים ומעלה.</p>':'')+'</section>';}
     if(S.selHood>=0){const nb=NBCAND.map((k,i)=>({k,i})).filter(o=>o.k.hood===S.selHood).slice(0,3),nw=NWCAND.map((k,i)=>({k,i})).filter(o=>o.k.hood===S.selHood).slice(0,3);const row=(o,a,t)=>'<button data-'+a+'="'+o.i+'"><i class="rk rko" style="color:'+CAND_COL+';border-color:'+CAND_COL+'">'+(o.i+1)+'</i><span>'+esc(o.k.n)+' <small class="num">'+t+' · '+fmtM(o.k.len)+'</small></span><b class="num">'+nice(o.k.gain)+'</b></button>';if(nb.length||nw.length)h+='<section>'+lbl('מה יתקן בשכונה','תושבים שמתחברים')+'<div class="srank">'+nb.map(o=>row(o,'nb','אופניים: '+NB_KIND[o.k.kind])).join('')+nw.map(o=>row(o,'nwc','הליכה: '+NW_FIX[o.k.fix])).join('')+'</div><p class="note">חיבורי שכונה: רחובות בתוך השכונה שיחברו הכי הרבה תושבים לרשת השבילים או לסביבת הליכה. המספר בעיגול הוא המקום בדירוג העירוני. הערכה.</p></section>';}
+    if(S.selHood>=0)h+='<section id="hfix">'+lbl('עוד תיקונים ברחובות השכונה','מקום, קלות וצורך')+'<div class="srank"></div></section>';
     const mL=ed.length>20000?500:ed.length>4000?300:150;/* a city or district list of 150 m alleys says little: longer floor over larger areas */const rk=streetRank(ed,e=>SCORE[e],mL);if(rk.length>=6){const best=[...rk].sort((a,b)=>b.v-a.v||b.len-a.len).slice(0,3),worst=[...rk].sort((a,b)=>a.v-b.v||b.len-a.len).slice(0,3);
       const R0=S.future?new Map(streetRank(ed,e=>LST[S.lens||'score'][e],mL).map(o=>[o.sid,o.v])):null;const rv=o=>Math.round(o.v*100)+(R0&&R0.has(o.sid)?dlt(o.v,R0.get(o.sid)):'');
     h+='<section>'+lbl('הרחובות הטובים כאן','ציון '+lensName())+streetRows(best,rv,o=>colScore(o.v))+lbl('הרחובות החלשים כאן','ציון '+lensName())+streetRows(worst,rv,o=>colScore(o.v))+'</section>';}
@@ -1961,7 +1962,7 @@ function renderLayers(){const lb=$('#lbody');if(!AREA)computeArea();
   lb.innerHTML=h;
   $('#l-hood').onchange=e=>{S.hoodLines=e.target.checked;bump();};$('#l-can').onchange=e=>{S.canopy=e.target.checked;bump();};$('#l-3d').onchange=()=>$('#t3d').click();$('#l-ins').onchange=()=>$('#tins').click();
   lb.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const k=b.dataset.p;S.pois.has(k)?S.pois.delete(k):S.pois.add(k);bump();renderLayers();});}
-function bindPanel(mb){const x=$('#hood-x');if(x)x.onclick=()=>selectHood(-1);
+function bindPanel(mb){const x=$('#hood-x');if(x)x.onclick=()=>selectHood(-1);if(typeof FIX!=='undefined'&&FIX.hoodSection)FIX.hoodSection(mb);
   mb.querySelectorAll('.cr.click[data-lens]').forEach(el=>{const go=()=>{setLens(el.dataset.lens);renderPanel();if(S.ent&&S.ent.t==='road'&&S.prof)profileCard(S.prof);else if(S.ent&&S.ent.t==='seg')segmentCard(S.ent.e);};el.onclick=go;el.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go();}};});
   mb.querySelectorAll('[data-svc]').forEach(b=>b.onclick=()=>{S.svc=b.dataset.svc;recolor();updateLegend();renderPanel();});
   mb.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>{S.access=b.dataset.acc==='1';S.wnet=false;if(S.ent&&S.ent.t==='wnw')closeCard(true);recolor();updateLegend();renderPanel();});
@@ -2634,7 +2635,24 @@ const FIX=(()=>{
   function list(fx,max){const c={},K=fx.filter(f=>(c[f.type]=(c[f.type]||0)+1)<=2).slice(0,max||8);const more=fx.length-K.length;
     return K.map(f=>'<button type="button" class="pf-it fx-it" data-fix="'+f.i+'"><b>'+esc(titleOf(f))+'</b><span>'+esc((f.story||'').split('. ')[0])+'.</span><em>'+(FIX_TYPES[f.type]?esc(SCALE[f.scale||2]):'')+(f.gain?' · '+nice(f.gain.v)+' '+esc(f.gain.unit)+' '+esc(f.gain.label):'')+'</em></button>').join('')+
       (more>0?'<p class="pf-none">ועוד '+more+' הצעות. כולן על המפה בעדשה המתאימה.</p>':'');}
-  return {fromLists,onStreet,card,list,titleOf,where,blockOf};})();
+  /* the neighbourhood's own ranked list: every named street that runs through it, run through onStreet in small slices
+     so the panel never freezes, cached per neighbourhood and year */
+  const HC={};
+  function hoodFixes(h,done){const key=h+':'+S.future;const c=HC[key];if(c){if(c.fx)return c.fx;c.cb=done;return null;}
+    const sids=new Set();for(let e=0;e<M;e++)if(EHOOD[e]===h&&ES[e]>=0)sids.add(ES[e]);const q=[...sids],got=new Map();HC[key]={cb:done};
+    const inHood=f=>{let n=0;for(const e of f.ed)if(EHOOD[e]===h)n++;return n*2>=f.ed.length;};
+    const step=()=>{const t=performance.now();while(q.length&&performance.now()-t<30){const sid=q.pop();let r=null;try{r=streetProfile(sid);}catch(e){r=null;}if(!r)continue;
+        let fx=[];try{fx=onStreet(r);}catch(e){fx=[];}for(const f of fx)if(f&&/^cat-/.test(f.id)&&inHood(f))got.set(f.id,f);}
+      if(q.length){setTimeout(step,0);return;}const L=f=>{let s=0;for(const e of f.ed)s+=EW[e];return s;},K=f=>(f.rank||0)+Math.min(20,L(f)/50);const fx=[...got.values()].filter(f=>f.type==='stop_move'||L(f)>=80).sort((a,b)=>K(b)-K(a));HC[key].fx=fx;const cb=HC[key].cb;if(cb)cb(fx);};
+    setTimeout(step,0);return null;}
+  function hoodHTML(fx){if(!fx)return '<p class="pf-none">בודק את הרחובות של השכונה…</p>';if(!fx.length)return '<p class="pf-none">אין ברחובות השכונה הצעה שהנתונים מצביעים עליה.</p>';
+    const c={},K=fx.filter(f=>(c[f.type]=(c[f.type]||0)+1)<=2).slice(0,6);
+    return K.map(f=>'<button type="button" class="pf-it fx-it" data-fix="'+f.i+'"><b>'+esc(titleOf(f))+'</b><span>'+esc((f.story||'').split('. ')[0])+'.</span><em>'+esc(SCALE[f.scale||2])+'</em></button>').join('')+
+      '<p class="note">'+(fx.length>K.length?nice(fx.length)+' הצעות ברחובות השכונה; כאן המובילות, עד שתיים מכל סוג. ':'')+'הדירוג: מקום, קלות ביצוע וצורך, כמו בחיבורי השכונה, וגם האורך; קטעים קצרים מ-80 מ׳ לא נכנסים. כל רחוב מראה את כל ההצעות שלו בכרטיס שלו.</p>';}
+  function hoodSection(mb){const el=mb.querySelector('#hfix');if(!el)return;const h=S.selHood,bind=()=>el.querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>card(+b.dataset.fix));
+    const fx=hoodFixes(h,f=>{const x=document.querySelector('#hfix');if(x&&S.selHood===h){x.querySelector('.srank').innerHTML=hoodHTML(f);x.querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>card(+b.dataset.fix));}});
+    el.querySelector('.srank').innerHTML=hoodHTML(fx);bind();}
+  return {fromLists,onStreet,card,list,titleOf,where,blockOf,hoodSection};})();
 function fixCard(i){FIX.card(i);}
 /* the map: the open fix bold, and what it connects lit in the strong end of the scale */
 function fixOverlay(c){if(!(S.ent&&S.ent.t==='fix'))return;const f=FIXES[S.ent.i];if(!f)return;const lw=Math.max(5,V.s*12);
