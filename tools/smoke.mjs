@@ -120,7 +120,15 @@ async function run(width) {
     q('#card .wk-open').click(); await new Promise(r => setTimeout(r, 80)); if (!T.EYE.on) throw new Error('eye level did not start'); if (!q('#drawer .eyeplan')) throw new Error('no plan in the drawer');
     for (const md of ['walk', 'bike']) for (const f of [0.1, 0.5, 0.9]) T.EYE.seek(r.len * f, md, f - 0.5);
     T.EYE.seek(5, 'walk', 0); await new Promise(r => setTimeout(r, 60)); const n = q('#wk-next'); if (n) n.click(); await new Promise(r => setTimeout(r, 30));
-    q('#eyehud [data-m="bike"]').click(); q('#eyehud [data-s="4"]').click(); await new Promise(r => setTimeout(r, 60));
+    q('#eyehud .eh-mode').click(); if (T.EYE.mode !== 'bike') throw new Error('mode button did not switch to riding'); q('#eyehud .eh-spd').click(); await new Promise(r => setTimeout(r, 60));
+    q('#eyehud .eh-back').click(); if (T.EYE.dir !== -1) throw new Error('turn around did not reverse'); T.EYE.seek(r.len * 0.5, 'walk', 0, -1); if (/NaN|undefined/.test(q('#eyehud').textContent)) throw new Error('bad value in the controls');
+    if (q('#drawer .eyx') && /NaN|undefined/.test(q('#drawer .wk-txt').textContent)) throw new Error('bad value in the area text');
+    /* a junction with a named cross street: its name over the picture, and a tap on its arrow walks into it */
+    const J = T.EYE.junctions().find(j => j.n > 0 && j.c > 30 && j.c < r.len - 30); let turned = false;
+    for (const dir of [1, -1]) { if (turned || !J) break; T.EYE.seek(J.c - dir * 20, 'walk', 0, dir); const jj = T.EYE.junction(); if (!jj || !(jj.R.length || jj.L.length)) continue;
+      if (!q('#eyej .ej-b') || !q('#eyej .ej-t')) throw new Error('junction name or arrow missing'); const nm = (jj.R[0] || jj.L[0]); q('#eyej .ej-t').click(); await new Promise(r => setTimeout(r, 60));
+      if (!T.EYE.on || !T.PROF || T.PROF.name !== nm) throw new Error('turn did not walk into ' + nm + ' (now ' + (T.PROF && T.PROF.name) + ')'); turned = true; }
+    if (!turned) throw new Error('no named junction to turn at on ' + r.name);
     w.document.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); if (T.EYE.on) throw new Error('Esc did not leave eye level');
     if (!q('#drawer .xsec')) throw new Error('section not back'); q('#wk-eye').click(); if (!T.EYE.on) throw new Error('toggle did not start'); T.closeCard(); if (T.EYE.on) throw new Error('eye level stayed after close'); delete m.getBoundingClientRect; });
   await step('stories', async () => { const t = q('#ptabs [data-tab="story"]'); if (!t) throw new Error('no stories tab'); t.click(); await new Promise(r => setTimeout(r, 30)); const c = q('#stbody .st-card'); if (!c) throw new Error('no story list'); for (const k of [0, 1, 2, 3]) { const s = q('#stbody .st-card[data-s="' + k + '"]') || q('#st-back'); if (q('#st-back')) q('#st-back').click(); q('#stbody .st-card[data-s="' + k + '"]').click(); await new Promise(r => setTimeout(r, 30)); has('#stbody', '/'); } q('#ptabs [data-tab="area"]').click(); await new Promise(r => setTimeout(r, 30)); if (T.S.future) throw new Error('story left 2031 on');  await new Promise(r => setTimeout(r, 900)); Object.assign(T.V, T.__v0); });
