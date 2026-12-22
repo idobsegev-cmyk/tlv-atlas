@@ -1,7 +1,8 @@
 # STACK: planned libraries
 
 Versions are the current stable releases on PyPI and npm as of 20.12.2026. Nothing on this page is
-installed or used by the code yet. Each entry says what it would do for the atlas and what to watch.
+installed or used by the code yet, except three.js 0.188.0 (MIT) with esbuild 0.28.2, which since 22.12.2026 draw the street
+view (`street3d/`, bundled into `web/street3d.js`). Each entry says what it would do for the atlas and what to watch.
 
 ## Data pipeline (Python, `requirements-geo.txt`)
 

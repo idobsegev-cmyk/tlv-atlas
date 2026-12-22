@@ -15,9 +15,10 @@ data/*.json   precomputed data, base64 typed arrays           <- in the repo (fr
    │  pipeline/lens_v18.py (section 18, post-processing on data/lens.json)
    ▼
 web/index.html + web/app.js + web/fonts.css                   <- in the repo
+street3d/src/*.js  --npm run build:3d-->  web/street3d.js      <- the street view's 3D engine, loaded on first use
    │  tools/build.mjs
    ▼
-dist/   flat: index.html, app.js, fonts.css, 14 × *.json      -> Vercel / Claude artifact
+dist/   flat: index.html, app.js, street3d.js, fonts.css, *.json      -> Vercel / Claude artifact
 ```
 
 `index.html` fetches the 14 JSON files, writes each into a `<script type="application/json" id="d-…">`
@@ -95,8 +96,31 @@ One block in `web/app.js` between `/* story-modules: begin */` and `/* story-mod
 | `NARR` | The street and segment cards in words: a lead under the score, one sentence under each lens row, the crossing and noise boxes, located with "בין X ל-Y" from the cross streets. Score arithmetic moves to the hover. |
 | `SEC` | The section at eye level: blocks between named cross streets (≤300 m), a model per block (measured width, storeys, trees and shops by side, bike path and side, bus lane, LRT, parking where derived or measured; lanes by the drawing's rule), `apply(model, ops)` for a fix, and the SVG. |
 | `FIXES`, `FIX_TYPES`, `FIX_VIS`, `fixAdd`, `fixesFor`, `FIX` | One fix format for every producer. The pipeline lists (x-, b-, k-, nb-, nw-) are loaded on first use; `FIX.onStreet(r)` adds the catalogue (cat-) for a street from data triggers. The fix card draws before/after (`visual:"xsec"`), a plan (`"plan"`) or a producer's own drawing (`FIX_VIS[visual]`). Other producers (the gateways, `gw-`) add their block after the end marker and call `fixAdd`. |
-| `WALK` | The drawer's third view, "הליכה": the street as a ribbon of blocks, the section of the block, what changed since the last block. Arrows, keys and the wheel step; the map follows. |
+| `WSTREET` | The street in metres, for walking it: one smooth centre line from the street's own edges (detours cut, forks replaced by the longest way through), the strips of `SEC.model` laid along it and narrowed where they would run into a wall, the real distance to the buildings on both sides, curb cuts at side streets, signals, stops, names, trees, and the lines a walker and a rider follow. `u` = metres from the centre line, right of the walking direction positive. `chunk(W,s0,s1)` returns the outlines, side streets, trees and shopfronts of a stretch. |
+| `WPLAN` | One block from above (SVG) from `WSTREET`: start on the right, right-hand side on top, with the mark of where you stand and look. |
+| `WSTAGE` | The eye-level view over the map area: loads `street3d.js` on first use, the controls (go / stop, walk / ride, other side, x3), and the way back. Falls back to the old section drawer when the browser has no WebGL2. |
+| `WALK` | The drawer's third view, "הליכה": the street as a ribbon of blocks, the block from above (`WPLAN`; the section of `SEC` without WebGL) and what changed since the last block. Opening it goes down to the street (`WSTAGE`); moving there moves the mark and the block here. Left / right arrows step a block, up / down move, space stops, Esc closes. `leave()` runs whenever the drawer closes; `aside()` when a link in the text points at the map. |
 | `STORY` | The panel's "סיפורים" tab: four guided stories whose steps set the lens, the year, the framing and the highlighted edges as they scroll into view. |
+
+### Street view (22.12.2026)
+
+"ללכת לאורך הרחוב" on a street card goes down to eye level. The scene is drawn from the same record as the plan in the drawer, so
+nothing can stand in two places. `street3d/src/` (three.js, MIT) is bundled by `npm run build:3d` into `web/street3d.js`, which is
+committed: `npm run build` only copies it, so CI needs no bundler. After a change in `street3d/src`, run `build:3d` and commit both.
+
+| File | What |
+|---|---|
+| `world.js` | A 100 m stretch of street as merged meshes, built ahead of the walker and dropped behind: ground and strips, buildings to their real floors, trees at their real crowns, signals, stops, signs, parked cars |
+| `life.js` | What moves: cars, buses, trams, cyclists, people. Counts from the block (vehicles a day, buses an hour, open businesses); who and where is a simulation |
+| `props.js`, `geom.js`, `materials.js` | The objects, small mesh helpers, the facade / ground / leaf shaders |
+| `index.js` | Camera, walking and riding, light, sky, `window.STREET3D.mount(canvas, W, WSTREET, options)` |
+
+From data: building outlines and floors, width between fronts, bike paths, bus lanes, parking, trees and crowns, stops, signals, open
+businesses, names. Estimated: the number of lanes (`SEC.model`). Drawn only as illustration: facades, lamps, cars, people. A crossing
+is drawn only at a signal. There is no verified shoreline near the promenade, so the sea is not shown from it. The tooltip on
+"מה אמיתי כאן" and the methods page say this to the reader; keep both in step with the code.
+Speed: a slow machine first gets fewer pixels, then shadows refreshed every fourth frame. `python3 tools/ui-tests/street_walk.py dist`
+walks it in a real browser (software WebGL).
 
 ## 3. Data files
 

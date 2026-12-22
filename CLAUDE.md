@@ -81,7 +81,7 @@ Sections 13, 16 and 18 hold the approved index (thresholds, weights, sources); 6
 ## Layout
 
 ```
-web/        index.html, app.js (one bundled IIFE), fonts.css
+web/        index.html, app.js (one bundled IIFE), fonts.css, street3d.js (built from street3d/)
 data/       14 precomputed JSON files (base64 typed arrays), the UI's only input
 pipeline/   Python that writes data/ (lens_v18.py, compare_lens.py); needs numpy (requirements.txt)
 tools/      build.mjs, parity.mjs + live-manifest.txt, smoke.mjs (jsdom)
