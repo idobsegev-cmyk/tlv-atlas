@@ -1152,10 +1152,10 @@ const NAV={stack:[],cur:null,src:'map',quiet:false,m0:null,m1:null};
   document.addEventListener('pointerdown',from,true);document.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' ')from(ev);},true);
   document.addEventListener('click',()=>{clearTimeout(uitT);uit.style.display='none';},true);}
 function navKey(){const e=S.ent;return !e?'?':e.t==='road'?'road:'+(S.prof?S.prof.i+'/'+S.prof.sid+'/'+S.prof.edges[0]:''):e.t==='seg'?'seg:'+e.e:e.t==='point'?'point':e.t+':'+e.i;}
-function hoodRelease(){if(S.selHood<0||!S.ent)return;const e=S.ent,xy=e.t==='point'?S.origin&&[S.origin.x,S.origin.y]:entXY(e);let inside=true;
-  if(e.t==='road')inside=S.prof.edges.some(q=>EHOOD[q]===S.selHood);else if(e.t==='seg')inside=EHOOD[e.e]===S.selHood;else if(xy){const h=hoodAt(xy[0],xy[1]);inside=!!h&&h.i===S.selHood;}
-  if(!inside){S.selHood=-1;AREA=null;vpKey='';computeArea();bump();}}
-function navOpen(q){const e=q.ent;if(e.t==='road')openProfile(q.prof,false);else if(e.t==='seg')segmentCard(e.e);else if(e.t==='point')setOrigin(q.o.x,q.o.y,q.o.label,q.o.n,q.o.o);else openEntity({t:e.t,i:e.i});}
+function entIn(h){const e=S.ent,xy=e.t==='point'?S.origin&&[S.origin.x,S.origin.y]:entXY(e);if(e.t==='road')return S.prof.edges.some(q=>EHOOD[q]===h);if(e.t==='seg')return EHOOD[e.e]===h;if(!xy)return true;const o=hoodAt(xy[0],xy[1]);return !!o&&o.i===h;}
+function hoodRelease(){if(S.selHood<0||!S.ent)return;const h=S.selHood;if(!NAV.quiet&&!NAV.stack.length&&entIn(h))NAV.stack.push({hood:h,key:'hood:'+h,title:HOODS[h].name,top:$('#panel').dataset.tab==='area'?$('#pbody').scrollTop:0,v:{cx:V.cx,cy:V.cy,s:V.s},mode:S.mode,m0:null,m1:null});
+  S.selHood=-1;AREA=null;vpKey='';computeArea();bump();}
+function navOpen(q){if(q.hood!=null){selectHood(q.hood);return;}const e=q.ent;if(e.t==='road')openProfile(q.prof,false);else if(e.t==='seg')segmentCard(e.e);else if(e.t==='point')setOrigin(q.o.x,q.o.y,q.o.label,q.o.n,q.o.o);else openEntity({t:e.t,i:e.i});}
 function keepTop(t){const b=$('#pbody');b.scrollTop=t;requestAnimationFrame(()=>{b.scrollTop=t;});}
 function navBack(){const q=NAV.stack.pop();if(!q)return false;NAV.quiet=true;try{navOpen(q);if(q.cf&&S.prof)focusComp(S.prof,q.cf);if(S.mode!==q.mode)setMode(q.mode,true);protoLensSync();}finally{NAV.quiet=false;}
   NAV.m0=q.m0;NAV.m1=q.m1;keepTop(q.top);flyTo(q.v.cx,q.v.cy,q.v.s);return true;}
@@ -1167,12 +1167,12 @@ function openStreetAt(e){if(EROAD[e]>=0)openRoad(EROAD[e]);else if(goodName(SNAM
 /* the open card follows the lens chosen above the map */
 function cardLens(){if(!S.ent||!$('#card').innerHTML)return;const q=NAV.quiet;NAV.quiet=true;try{if(S.ent.t==='road'&&S.prof)profileCard(S.prof);else if(S.ent.t==='seg')segmentCard(S.ent.e);}finally{NAV.quiet=q;}}
 function showCard(html,after){const t=S.ent&&S.ent.t,key=navKey(),open=!!$('#card').innerHTML&&NAV.cur,same=open&&NAV.cur.key===key,top=same?$('#pbody').scrollTop:0;
-  if(!same&&!NAV.quiet){if(open&&NAV.src==='card'&&$('#panel').dataset.tab==='sel'){const at=NAV.stack.findIndex(q=>q.key===key);if(at>=0)NAV.stack.length=at;else{NAV.stack.push({...NAV.cur,cf:NAV.src==='card'&&$('#cdet')&&!$('#cdet').hidden&&$('#cdet').previousElementSibling?$('#cdet').previousElementSibling.dataset.ck:null,top:$('#pbody').scrollTop,v:{cx:V.cx,cy:V.cy,s:V.s},mode:S.mode,m0:NAV.m0,m1:NAV.m1});if(NAV.stack.length>12)NAV.stack.shift();}}else NAV.stack.length=0;}
+  if(!same&&!NAV.quiet){if(open&&NAV.src==='card'&&$('#panel').dataset.tab==='sel'){const at=NAV.stack.findIndex(q=>q.key===key);if(at>=0)NAV.stack.length=at;else{NAV.stack.push({...NAV.cur,cf:NAV.src==='card'&&$('#cdet')&&!$('#cdet').hidden&&$('#cdet').previousElementSibling?$('#cdet').previousElementSibling.dataset.ck:null,top:$('#pbody').scrollTop,v:{cx:V.cx,cy:V.cy,s:V.s},mode:S.mode,m0:NAV.m0,m1:NAV.m1});if(NAV.stack.length>12)NAV.stack.shift();}}else{const b=NAV.stack[0];NAV.stack.length=0;if(b&&b.hood!=null&&S.selHood<0&&entIn(b.hood))NAV.stack.push(b);}}
   if(!same&&!NAV.quiet&&open)modeBack();
   if(t!=='dest')S.dest=-1;if(S.selRoutes){S.selRoutes=null;S.routeFocus=-1;}if(t!=='road'&&S.prof)closeRoad(true);
   if(S.origin&&t!=='point'){S.origin=null;S.odist=null;S.nearest=null;recolor();updateLegend();renderPanel();updateHint();}
   hoodRelease();const p=$('#card');p.innerHTML=html;const h3=p.querySelector('.ch h3');NAV.cur={key,ent:{...S.ent},prof:t==='road'?S.prof:null,o:t==='point'?{...S.origin}:null,title:h3?h3.textContent:''};
-  if(NAV.stack.length){const b=document.createElement('button');b.type='button';b.className='navb';b.textContent='→ חזרה אל '+NAV.stack[NAV.stack.length-1].title;b.onclick=()=>navBack();p.prepend(b);}
+  if(NAV.stack.length){const b=document.createElement('button');b.type='button';b.className='navb';const q=NAV.stack[NAV.stack.length-1];b.textContent=(q.hood!=null?'→ חזרה לשכונה: ':'→ חזרה אל ')+q.title;b.onclick=()=>navBack();p.prepend(b);}
   if(!same||!NAV.quiet)setTab('sel');keepTop(top);const x=$('#c-close');if(x)x.onclick=()=>closeCard();if(after)after(p);if(isMobile()&&sheetLevel()===0)setSheet(1);}
 function closeCard(silent){const wasRoad=S.ent&&S.ent.t==='road';S.ent=null;S.dest=-1;if(S.selRoutes){S.selRoutes=null;S.routeFocus=-1;}$('#card').innerHTML='';NAV.stack.length=0;NAV.cur=null;if(wasRoad)closeRoad(true);bump();if(!silent||$('#panel').dataset.tab==='sel')setTab('area');modeBack();}
 const head=(t,sub,col)=>'<div class="ch"'+(col?' style="--c:'+col+'"':'')+'><div><h3>'+esc(t)+'</h3>'+(sub?'<div class="sub">'+sub+'</div>':'')+'</div><button class="x" id="c-close" aria-label="סגירה" data-tip="סגירת הכרטיס וחזרה לנתוני האזור">×</button></div>';
@@ -1981,7 +1981,7 @@ function bindPanel(mb){const x=$('#hood-x');if(x)x.onclick=()=>selectHood(-1);
   mb.querySelectorAll('[data-cand]').forEach(b=>b.onclick=()=>candCard(+b.dataset.cand));bindInterventions(mb);
   const ts=$('#t-speed');if(ts)ts.onchange=()=>{S.busSpeed=ts.checked;bump();updateLegend();};
   bindStreetRows(mb);}
-function selectHood(i,fly){S.selHood=i;AREA=null;vpKey='';bump();computeArea();setTab('area');if(i>=0&&fly){const t=fitBB(HOODS[i].bb,40);flyTo(t.cx,t.cy,Math.min(t.s,1.4));}}
+function selectHood(i,fly){if(i>=0&&$('#card').innerHTML){if(S.origin)clearOrigin();else closeCard(true);}S.selHood=i;AREA=null;vpKey='';bump();computeArea();setTab('area');if(i>=0&&fly){const t=fitBB(HOODS[i].bb,40);flyTo(t.cx,t.cy,Math.min(t.s,1.4));}}
 
 /* ================= mobile: the panel is a draggable bottom sheet ================= */
 const isMobile=()=>window.innerWidth<=980;
@@ -2149,16 +2149,16 @@ const PROTO_FIX=(()=>{const card=document.getElementById('card');
 /* rethink-proto route: the state lives in the address (spec section 15). #s=<street>&e=<edge> or #h=<hood>. Back and Esc go up one level */
 const PROTO_ROUTE=(()=>{let applying=false,last='';
   const cur=()=>{if(S.ent&&S.ent.t==='road'&&S.prof&&S.prof.edges&&S.prof.edges.length){const e=S.prof.edges[0];return 's='+encodeURIComponent(SNAMES[ES[e]])+'&e='+e;}
-    if(S.selHood>=0)return 'h='+encodeURIComponent(HOODS[S.selHood].name);return '';};
+    const b=NAV.stack[0],hb=S.selHood>=0?S.selHood:b&&b.hood!=null?b.hood:-1;return hb>=0?'h='+encodeURIComponent(HOODS[hb].name):'';};
   const mark=()=>cur()+'|'+(S.ent&&$('#card').innerHTML?navKey():'');
   const write=()=>{if(applying)return;const m=mark();if(m===last)return;last=m;const h=cur();history.pushState(null,'',location.pathname+location.search+(h?'#'+h:''));};
-  const apply=()=>{applying=true;try{const q=new URLSearchParams(location.hash.slice(1));
+  const apply=()=>{applying=true;NAV.src='map';try{const q=new URLSearchParams(location.hash.slice(1));
       if(q.has('s')){let sid=SNAMES.indexOf(q.get('s'));const e=q.has('e')?+q.get('e'):NaN;if(sid<0)sid=SNAMES0.indexOf(q.get('s'));if(sid>=0){if(Number.isFinite(e)&&e<M)openStreetAt(e);else{const ed=streetEdges(sid);if(ed.length)openStreetAt(ed[ed.length>>1]);}}}
-      else if(q.has('h')){const i=HOODS.findIndex(h=>h.name===q.get('h'));if(S.ent)closeCard(true);if(i>=0)selectHood(i,true);}
-      else{if(S.ent)closeCard();if(S.selHood>=0)selectHood(-1);}}finally{applying=false;last=mark();}};
+      else if(q.has('h')){const i=HOODS.findIndex(h=>h.name===q.get('h'));if(i>=0)selectHood(i,true);}
+      else{if(S.origin)clearOrigin();else if(S.ent)closeCard();if(S.selHood>=0)selectHood(-1);}}finally{applying=false;last=mark();}};
   /* one step up: the large drawing, the open detail, the card this one was opened from, the card, the neighbourhood */
   const up=()=>{if(drawerOpen())setDrawer(false);else if(S.cfocus&&S.prof)focusComp(S.prof,S.cfocus.k);else if(navBack());else if(S.origin)clearOrigin();else if(S.ent)closeCard();else if(S.selHood>=0)selectHood(-1);write();};
-  const pop=()=>{const has=/(^#|&)s=/.test(location.hash);if(drawerOpen())setDrawer(false);if(NAV.stack.length||(S.ent&&!has)){applying=true;try{if(!navBack()){if(S.origin)clearOrigin();else closeCard();}}finally{applying=false;last=mark();}}else apply();};
+  const pop=()=>{const has=/(^#|&)s=/.test(location.hash);if(drawerOpen())setDrawer(false);const tp=NAV.stack[NAV.stack.length-1];if(tp?!(tp.hood!=null&&has):S.ent&&!has&&!/(^#|&)h=/.test(location.hash)){applying=true;try{if(!navBack()){if(S.origin)clearOrigin();else closeCard();}}finally{applying=false;last=mark();}}else apply();};
   new MutationObserver(()=>setTimeout(write,0)).observe(document.getElementById('card'),{childList:true});
   setInterval(write,400);
   addEventListener('popstate',pop);

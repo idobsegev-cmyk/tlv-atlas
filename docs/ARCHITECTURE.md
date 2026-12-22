@@ -73,6 +73,8 @@ proposals (`int.json: nwalk`); the cycling ones are kept, because a rerun drops 
 One card at a time. `showCard` is the only way to open one; `NAV` (card shell, top of the cards module) keeps the way back:
 - opened from inside a card: the previous card goes on `NAV.stack` with its scroll, open detail, view and mode, and a back line shows on top;
 - opened from the map, the panel or the search: the stack is cleared;
+- one mark on the map at a time: opening anything releases the chosen neighbourhood (`hoodRelease`), which stays as the bottom entry of the stack
+  while the open object lies inside it; choosing a neighbourhood closes the card;
 - Esc closes, in order: the large drawing, the open detail, one card back, the card, the neighbourhood. The browser's back button does the same;
 - × closes the card and everything under it. A mode that a card switched on (`cardMode`) goes back when it closes.
 A street always opens through `openStreetAt(edge)`; `segmentCard` is only for "street check" and for the bus mode, and links to the street.

@@ -25,10 +25,19 @@ with sync_playwright() as p:
         J("()=>{const h=__T.HOODS.find(h=>h.name.includes('פלורנטין'));__T.selectHood(h.i,true)}");W(1500)
         n=J("document.querySelectorAll('#mbody .srank button[data-s]').length");print('   lists',n)
         if n:
-            nmx=J("document.querySelector('#mbody .srank button[data-s] span').textContent");click('#mbody .srank button[data-s]');W();s=st();chk('list -> street card',s['ent']=='road' and s['tab']=='sel' and s['n']==0,s);chk('same street',nmx.split(' ')[0] in s['t'],(nmx,s['t']))
+            nmx=J("document.querySelector('#mbody .srank button[data-s] span').textContent");click('#mbody .srank button[data-s]');W();s=st();chk('list -> street card',s['ent']=='road' and s['tab']=='sel' and s['n']==1 and 'לשכונה' in s['back'],s);chk('same street',nmx.split(' ')[0] in s['t'],(nmx,s['t']))
             # all lists in the neighbourhood
-            J("()=>document.querySelector('#c-close').click()");W();s=st();chk('x -> area',s['tab']=='area' and s['ent'] is None and s['hood']>=0,s)
-            seg=J("()=>{let bad=[];const n=document.querySelectorAll('#mbody .srank button[data-s]').length;for(let i=0;i<n;i++){const b=document.querySelectorAll('#mbody .srank button[data-s]')[i];b.click();if(__T.S.ent.t!=='road')bad.push(document.querySelector('#card h3').textContent);document.querySelector('#c-close').click();}return bad}");chk('every list row -> street card',not seg,seg)
+            J("()=>document.querySelector('#c-close').click()");W();s=st();chk('x -> nothing marked',s['tab']=='area' and s['ent'] is None and s['hood']<0,s);J("()=>{const h=__T.HOODS.find(h=>h.name.includes('פלורנטין'));__T.selectHood(h.i,true)}");W(900)
+            seg=J("()=>{let bad=[];const n=document.querySelectorAll('#mbody .srank button[data-s]').length;for(let i=0;i<n;i++){const b=document.querySelectorAll('#mbody .srank button[data-s]')[i];b.click();if(__T.S.ent.t!=='road')bad.push(document.querySelector('#card h3').textContent);if(__T.S.selHood>=0)bad.push('hood still marked');document.querySelector('.navb').click();if(__T.S.selHood<0||__T.S.ent)bad.push('no way back');}return bad}");chk('every list row -> street card',not seg,seg)
+        # one mark at a time, the neighbourhood one step back
+        J("()=>{__T.NAV.src='map';__T.openStreetAt(__T.ES.indexOf(__T.SNAMES.indexOf('פלורנטין')))}");W(900);s=st();chk('street releases its hood',s['ent']=='road' and s['hood']<0 and 'פלורנטין' in s['back'],s)
+        J("()=>{__T.NAV.src='map';__T.openStreetAt(__T.ES.indexOf(__T.SNAMES.indexOf('הנגרים')))}");W(900);s=st();chk('next street in the hood keeps the way back',s['ent']=='road' and s['n']==1 and 'פלורנטין' in s['back'],s)
+        pg.go_back();W(900);s=st();chk('browser back -> first street',s['ent']=='road' and s['t'].startswith('פלורנטין') and s['hood']<0,s)
+        pg.go_back();W(900);s=st();chk('browser back -> hood',s['ent'] is None and s['hood']>=0,s)
+        pg.go_forward();W(900);s=st();chk('browser forward -> street',s['ent']=='road' and s['hood']<0,s)
+        pg.keyboard.press('Escape');W();s=st();chk('Esc -> hood',s['ent'] is None and s['hood']>=0,s)
+        J("()=>{__T.NAV.src='map';__T.stationCard(3)}");W(900);s=st();chk('place outside: no way back to the hood',s['ent']=='station' and s['hood']<0 and s['n']==0,s)
+        J("()=>{const h=__T.HOODS.find(h=>h.name.includes('פלורנטין'));__T.selectHood(h.i,true)}");W(900);s=st();chk('hood closes the card',s['ent'] is None and s['hood']>=0 and s['tab']=='area',s)
         # 2 search street, detail, drawer, Esc chain
         srch('דיזנגוף');s=st();chk('search -> street',s['ent']=='road' and 'דיזנגוף' in s['t'] and '#s=' in s['hash'],s)
         click('#card [data-lens=walk]');click('#card .cr.sub.click');s=st();chk('detail open',s['cf'],s)
@@ -74,7 +83,7 @@ with sync_playwright() as p:
             pg.goto('about:blank');pg.goto('http://localhost:8797/index.html'+u);pg.wait_for_timeout(5000);s=st();chk('link '+u,(ex in s['t'] and s['ent']=='road') if ex else s['hood']>=0,s)
         # 9 segment card
         J("()=>{__T.NAV.src='map';__T.segmentCard(20000)}");W();chk('segment link',J("!!document.querySelector('#seg-road')"));
-        if J("!!document.querySelector('#seg-road')"): click('#seg-road');s=st();chk('segment -> street',s['ent']=='road' and s['n']==1,s)
+        if J("!!document.querySelector('#seg-road')"): click('#seg-road');s=st();chk('segment -> street',s['ent']=='road' and 'חזרה אל' in s['back'],s)
         # 10 address point
         J("()=>{__T.NAV.src='map';__T.setOrigin(100,-400)}");W(1500);s=st();chk('point',s['ent']=='point',s);pg.keyboard.press('Escape');W();s=st();chk('Esc closes point',s['ent'] is None,s)
         print('   errors',er);bad+=len(er);ctx.close()
