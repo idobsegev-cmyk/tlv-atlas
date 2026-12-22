@@ -17,10 +17,15 @@ What changes
 3. How busy a street is for cycling: busy = 20+ buses/h or more than 6,000 vehicles a day (NACTO: protected lanes only);
    medium = 6+ buses/h or more than 3,000 (Boston BLTS); else quiet. The median of the street within 150 m decides, so
    one odd edge does not flip.
-   Error margin (2 and 3 only): a count decides as it is. Where traffic is an estimate, the earlier reading stands unless
-   the estimate contradicts it by more than its own error: a factor of 1.5 with a count elsewhere on the street, 2 with
-   none (held-out error 1.9 dB, and about 3 dB on streets unlike the counted ones).
-4. Neighbourhood averages of walk, bike and combined are recomputed.
+   Where traffic is an estimate, the cut-off depends on what the city's old map said (CLS_EST): these are the cut-offs that
+   best separate the 1,601 counted streets when their own counts are hidden (91% and 89% right; the old map alone 89%, 83%),
+   except that an estimate alone downgrades a street the old map had as quiet only at twice the threshold.
+   In crossing an estimate moves the old term only as far as its own error (MARGIN: 1.5 with a count elsewhere on the
+   street, 2 with none), so that an estimate alone does not cap a street.
+4. Car-free is one rule (Ido, 22.12.2026, consistency pass): crossing is not measured on a street, promenade or path without
+   cars, and the walking floor of 80 (before the noise points) holds for footpaths and promenades as for pedestrian streets.
+   Before this the city's promenade scored 43 in walking because the road next to it was "hard to cross".
+5. Neighbourhood averages of walk, bike and combined are recomputed.
 
 Starts from the section-22 values ('v22_*') like noise_v24.py and replaces its output. Idempotent.
   python3 pipeline/noise_v27.py [--out data/lens.json]
@@ -36,6 +41,7 @@ DB_X, DB_P = (50.0, 55.0, 60.0, 75.0), (10.0, 0.0, 0.0, -30.0)
 BAR = (50.0, 75.0)                 # the 0-100 bar of the component: 50 dB = 100, 75 dB = 0
 XING_VEH = (8000.0, 16000.0)
 CLS_VEH = (3000.0, 6000.0)
+CLS_EST = ((6000.0, 2250.0, 1900.0), (12000.0, 6500.0, 4700.0))   # by the old class quiet / medium / busy
 MARGIN = {2: 1.0, 1: 1.5, 0: 2.0, 3: 1.0}   # by source of the traffic figure
 CALM, CALM_MAX = 15.0, 0.80        # section 24
 b64 = lambda a, t: base64.b64encode(np.asarray(a, t).tobytes()).decode('ascii')
@@ -75,6 +81,9 @@ def main():
     rest = xing0 * nmeas - np.nan_to_num(xd0); nrest = nmeas - (~np.isnan(xd0)).astype(int)
     xing = np.where(np.isnan(xing0), np.nan, np.clip((rest + xd1) / (nrest + 1.0), 0, 1))
 
+    nocar = ped | (dec(NZ['src'], np.uint8) == 3); foot = (et & 4) > 0
+    xing = np.where(nocar, np.nan, xing)
+
     # ---- walking: the section-16 block without noise, then the noise points
     comps = {k: (wn_old if k == 'noise' else u8(Z['w_' + k])) for k in W_WALK_OLD}
     def block(W):
@@ -90,6 +99,7 @@ def main():
     walk0 = g('walk')
     walk = walk0 + (walk_of(v17 + (b1 - b0), den1, xing) - walk_of(v17, den0, xing0))
     walk_base = np.where(np.isnan(walk0), np.nan, np.clip(walk, 0, 1))
+    walk_base = np.where(foot & ~np.isnan(walk_base), np.maximum(walk_base, PED_FLOOR), walk_base)
     walk = np.clip(walk_base + pw / 100.0, 0, 1)
 
     # ---- bike comfort without its noise quarter
@@ -103,24 +113,30 @@ def main():
         if ped[e] or len(w) < 3: continue
         q = np.array([veh[f] for f in w]); l = np.array([ew[f] for f in w]); o = np.argsort(q); cw = np.cumsum(l[o])
         vm[e] = q[o][np.searchsorted(cw, cw[-1] / 2.0)]
-    klass = lambda b, m: np.where(ped, 'carfree', np.where((bph >= 20) | b, 'busy', np.where((bph >= 6) | m, 'medium', 'quiet')))
+    klass = lambda b, m: np.where(nocar, 'carfree', np.where((bph >= 20) | b, 'busy', np.where((bph >= 6) | m, 'medium', 'quiet')))
     stale = dec(Z['stale'], np.uint8) > 0; c24 = despike(np.where(stale, 0, nz_old), ES, E, ew, ped, a.window)   # the class as section 24 left it
     was = np.where(c24 >= 5, 2, np.where(c24 == 4, 1, 0))
-    top = (vm * mg > CLS_VEH[0]).astype(int) + (vm * mg > CLS_VEH[1]); low = (vm / mg > CLS_VEH[0]).astype(int) + (vm / mg > CLS_VEH[1])
-    now = np.where(c24 == 0, (vm > CLS_VEH[0]).astype(int) + (vm > CLS_VEH[1]), np.clip(was, low, top))
+    counted = dec(NZ['src'], np.uint8) == 2
+    t0, t1 = (np.where(counted | (c24 == 0), CLS_VEH[k], np.array(CLS_EST[k])[was]) for k in (0, 1))
+    now = (vm > t0).astype(int) + (vm > t1)
     k0 = klass(nz_old >= 5, nz_old == 4); k24 = klass(was == 2, was == 1); k1 = klass(now == 2, now == 1)
     other = np.vectorize(DIR_SCORE.get)(k1).astype(float); moved = k1 != k0
+    # one rule for every street without a path, so that a medium one-way street scores as a medium two-way one (until now
+    # 34 km of them kept the 40 points of a quiet one-way street from section 19)
+    cf = dec(Z['cf'], np.uint8)
     pts_new = np.array([PTS[(k, bool(o))] for k, o in zip(k1, ow)], float)
+    q1 = (k1 == 'quiet') & ow
+    for c_, v_ in ((1, 55.0), (2, 45.0), (3, 30.0)): pts_new[q1 & (cf == c_)] = v_
+    for e in np.where(q1 & (cf == 0))[0]:            # no reading here: what its street's quiet neighbours were measured at
+        nb = [pts_new[f] for f in win[e] if f != e and q1[f] and cf[f] in (1, 2, 3)]
+        if nb: pts_new[e] = float(np.median(nb))
 
     out = {'w_xing': xing, 'walk': walk, 'b_comf': comf, 'w_noise': np.clip((BAR[1] - db) / (BAR[1] - BAR[0]), 0, 1)}
     for pre in ('', 'f_'):
         bp0 = g(pre + 'b_path'); bd = dec(Z[pre + 'bdirs'], np.uint8); bq = dec(Z[pre + 'bq'], np.uint8) / 10.0
         onp = ~np.isnan(bp0); bp = np.where((bd == 1) & onp, (bq + other) / 2.0, bp0)
-        bs0 = g(pre + 'b_street'); pts0 = bs0 * STREET_MAX; pn = pts_new.copy()
-        for e in np.where(moved & (k1 == 'quiet'))[0]:   # a street that is quiet now takes what its quiet neighbours have (contraflow readings)
-            nb = [f for f in win[e] if f != e and k1[f] == 'quiet' and ow[f] == ow[e] and not moved[f] and not np.isnan(pts0[f])]
-            if nb: pn[e] = float(np.median(pts0[nb]))
-        pts = np.where(moved & ~np.isnan(bs0), pn, pts0)
+        bs0 = g(pre + 'b_street'); pts0 = bs0 * STREET_MAX
+        pts = np.where(np.isnan(bs0), pts0, pts_new)
         bike0 = g(pre + 'bike')
         d = np.where(onp, 0.6 * (bp - bp0) + COMF_PATH * (comf - comf0), (pts - pts0) / 100.0 + COMF_NOPATH * (comf - comf0))
         nb = np.clip(bike0 + np.nan_to_num(d), 0, 1)
@@ -151,8 +167,9 @@ def main():
             q = wavg(u8(Z[v]), i)
             if q == q: o[k] = round(float(q) * 100, 1)
 
+    Z['bclass'] = b64(np.vectorize({'quiet': 0, 'medium': 1, 'busy': 2, 'carfree': 3}.get)(k1), np.uint8)
     Z['noise_db'] = NZ['db']; Z['veh'] = NZ['veh']; Z['veh_src'] = NZ['src']
-    Z['v27'] = {'db': DB_X, 'points': DB_P, 'bike': a.bike, 'xing_veh': XING_VEH, 'class_veh': CLS_VEH, 'window_m': a.window, 'margin': {str(k): v for k, v in MARGIN.items()}}
+    Z['v27'] = {'db': DB_X, 'points': DB_P, 'bike': a.bike, 'xing_veh': XING_VEH, 'class_veh': CLS_VEH, 'class_est': CLS_EST, 'window_m': a.window, 'margin': {str(k): v for k, v in MARGIN.items()}}
     with open(a.out, 'w', encoding='utf-8') as f: json.dump(Z, f, ensure_ascii=False, separators=(',', ':'))
     km = lambda m: round(float(ew[m].sum() / 1000), 1)
     rank = {'carfree': 0, 'quiet': 1, 'medium': 2, 'busy': 3}; a0, a1 = (np.vectorize(rank.get)(k) for k in (k24, k1))

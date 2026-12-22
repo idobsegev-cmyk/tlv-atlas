@@ -76,7 +76,7 @@ async function run(width) {
   const find = name => { const i = T.SNAMES.findIndex(s => s === name); return i >= 0 ? i : T.SNAMES.findIndex(s => s.includes(name)); };
   await step('default view', () => {});
   await step('neighbourhood', () => T.selectHood(Math.min(5, T.HOODS.length - 1)));
-  for (const st of ['דיזנגוף', 'אבן גבירול', 'אשכול לוי']) await step('street ' + st, () => { const i = find(st); if (i < 0) throw new Error('street not found: ' + st); T.openStreet(i); });
+  for (const st of ['דיזנגוף', 'אבן גבירול', 'לוי אשכול']) await step('street ' + st, () => { const i = find(st); if (i < 0) throw new Error('street not found: ' + st); T.openStreet(i); });
   await step('segment card', () => T.segmentCard(1000));
   await step('station card', () => T.stationCard(0));
   await step('destination card', () => T.destCard(0));
@@ -100,9 +100,16 @@ async function run(width) {
     T.setMode('bike'); if (T.setTab) T.setTab('area'); await new Promise(r => setTimeout(r, 30));
     for (const v of ['0', '1', 's']) { const b = q(`#mbody [data-bnet="${v}"]`); if (!b) throw new Error('bike view button ' + v); b.click(); await new Promise(r => setTimeout(r, 20)); }
     const t = q('#t-nbr'); if (!t) throw new Error('no connections toggle'); if (!t.checked) { t.click(); await new Promise(r => setTimeout(r, 30)); }
-    has('#mbody', 'שבילים חסרים: חיבורי שכונה'); has('#legend', 'ציון אופניים');
+    has('#mbody', 'חיבורי שכונה לאופניים'); has('#legend', 'ציון אופניים');
   });
-  await step('connection cards', () => { if (!T.NBCAND.length || !T.NWCAND.length) throw new Error('no connections in data'); T.nbrCard('nbcand', 0); has('#card', 'תושבים שמתחברים'); has('#card', 'קלות'); T.nbrCard('nwcand', 0); has('#card', 'הרעש ברחוב מגיע מ'); });
+  await step('connection cards', () => { if (!T.NBCAND.length || !T.NWCAND.length) throw new Error('no connections in data'); T.nbrCard('nbcand', 0); has('#card', 'תושבים שמתחברים'); has('#card', 'קלות'); T.nbrCard('nwcand', 0); has('#card', 'מה צריך'); const src = T.NWCAND.findIndex(k => k.nsrc); if (src >= 0) { T.nbrCard('nwcand', src); has('#card', 'הרעש ברחוב מגיע מ'); } });
+  await step('a street in a list opens its card, a card in a card leads back', async () => {
+    T.closeCard(); T.setMode('score'); if (T.setTab) T.setTab('area'); await new Promise(r => setTimeout(r, 60));
+    const row = q('#mbody .srank button[data-s]'); if (!row) throw new Error('no street list'); row.click(); await new Promise(r => setTimeout(r, 40));
+    if (T.S.ent.t !== 'road') throw new Error('opened ' + T.S.ent.t); has('#card', 'רעש ברחוב'); const first = q('#card .ch h3').textContent;
+    q('#card .ch').dispatchEvent(new w.Event('pointerdown', { bubbles: true })); T.stationCard(3); if (!q('.navb')) throw new Error('no way back'); q('.navb').click(); await new Promise(r => setTimeout(r, 40));
+    if (q('#card .ch h3').textContent !== first) throw new Error('back led to ' + q('#card .ch h3').textContent);
+  });
   await step('curb row on a one-way street', () => { T.setMode('bike'); T.segmentCard(T.NBCAND.find(k => ['contraflow', 'contraflow_park', 'contraflow_check'].includes(k.kind)).ed[0]); has('#card', 'רכיבה נגד הכיוון'); });
   await step('neighbourhood fixes', async () => { T.closeCard(); T.setMode('score'); T.selectHood(T.NBCAND[0].hood); await new Promise(r => setTimeout(r, 400)); if (T.setTab) T.setTab('area'); has('#mbody', 'מה יתקן בשכונה'); T.selectHood(-1); });
   await step('street fixes include connections', async () => { T.openStreet(T.ES[T.NBCAND[0].ed[0]]); await new Promise(r => setTimeout(r, 60)); has('#card', 'חיבור שכונה'); });

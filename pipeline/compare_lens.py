@@ -3,8 +3,8 @@ Usage: python3 pipeline/compare_lens.py BEFORE.json AFTER.json"""
 import base64, json, os, sys
 import numpy as np
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-STREETS = [('לוי אשכול', 'אשכול לוי'), ('נמיר', 'נמיר מרדכי'), ('בגין', 'בגין מנחם'), ('אבן גבירול', 'אבן גבירול'),
-           ('רוטשילד', 'רוטשילד'), ('דיזנגוף', 'דיזנגוף')]
+STREETS = [('לוי אשכול', 'לוי אשכול'), ('נמיר', 'דרך נמיר'), ('בגין', 'דרך בגין'), ('אבן גבירול', 'אבן גבירול'),
+           ('רוטשילד', 'שדרות רוטשילד'), ('דיזנגוף', 'דיזנגוף')]
 def u8(s):
     a = np.frombuffer(base64.b64decode(s), np.uint8).astype(float); a[a == 255] = np.nan; return a
 C = json.load(open(os.path.join(ROOT, 'data/core.json'), encoding='utf-8'))
@@ -27,7 +27,7 @@ for label, nm in STREETS:
     xing = u8(A['w_xing'])[sel] if 'w_xing' in A else None
     r['weak_share'] = float(ew[sel][xing < 30].sum() / ew[sel].sum()) if xing is not None else None
     rows.append(r)
-print('| רחוב | ק״מ | משולב לפני → אחרי | הליכה | תחב״צ | תחב״צ 2031 | חציית הרחוב | חוליה חלשה |')
+print('| רחוב | ק״מ | משולב לפני → אחרי | הליכה | תחב״צ | תחב״צ 2031 | חציית הרחוב | חצייה מתחת ל-30 |')
 print('|---|---|---|---|---|---|---|---|')
 for r in rows:
     t = lambda k: f(r[k][0]) + ' → ' + f(r[k][1])

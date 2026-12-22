@@ -53,7 +53,7 @@ entry of `COMP` to its array through the `CK` table in the model module, and `LS
 methods note. **A weight change is a data change**: it happens in the pipeline and must be mirrored
 in `COMP` (weight and tip).
 
-### Noise and traffic (section 27, proposed 22.12.2026)
+### Noise and traffic (section 27, live 22.12.2026)
 
 `noise_db` (dB on the sidewalk, 06:00-20:00), `veh` (Uint16, hundreds of vehicles a day, both directions) and
 `veh_src` (2 counted on this stretch, 1 counted on the street, 0 model only, 3 no cars) replace `extra.edge_noise`
@@ -63,7 +63,25 @@ Crossing and the busy/medium/quiet class of a street read vehicles a day.
 `pipeline/noise_model/` builds `pipeline/data/noise27.json`: counts -> `noise_counts.py`, traffic model ->
 `noise_traffic.py`, emission `noise_phys.py`, propagation `noise_model.py` + `prop.c`, test `noise_test.py`, `export.py`.
 It needs the raw layers of the build workspace, so it does not run from the repo alone.
-Not yet recomputed with the new scores: walking environments (`net.json`) and proposals (`int.json`).
+It is shown once, as a box in the street overview (`noiseRow`, `COMP` entry with `lens:'street'`), not inside a lens.
+Walking environments (`net.json`) use the walking score before noise points. `pipeline/proposals_v27.py` recomputes the walking
+proposals (`int.json: nwalk`); the cycling ones are kept, because a rerun drops 16 contraflow openings that still need a sign.
+`pipeline/buses_v28.py` (before `noise_v27.py`) moves the bus lines that had been matched to the seafront promenade to Herbert Samuel.
+
+### Cards and navigation (22.12.2026)
+
+One card at a time. `showCard` is the only way to open one; `NAV` (card shell, top of the cards module) keeps the way back:
+- opened from inside a card: the previous card goes on `NAV.stack` with its scroll, open detail, view and mode, and a back line shows on top;
+- opened from the map, the panel or the search: the stack is cleared;
+- Esc closes, in order: the large drawing, the open detail, one card back, the card, the neighbourhood. The browser's back button does the same;
+- × closes the card and everything under it. A mode that a card switched on (`cardMode`) goes back when it closes.
+A street always opens through `openStreetAt(edge)`; `segmentCard` is only for "street check" and for the bus mode, and links to the street.
+Type sizes are 12, 14, 16 and 24, 40; `onCol()` picks dark or light text on a ramp colour; bars and accents that carry no score are grey or ink.
+
+### Names
+
+`core.snames` holds street names in spoken order (about 750 differ from the municipal register, which writes the surname first);
+`core.snames0` keeps the register's order for the search and for old `#s=` links. ״ and ׳ are used everywhere.
 
 ## 3. Data files
 
