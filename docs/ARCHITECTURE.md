@@ -85,6 +85,19 @@ Type sizes are 12, 14, 16 and 24, 40; `onCol()` picks dark or light text on a ra
 `core.snames` holds street names in spoken order (about 750 differ from the municipal register, which writes the surname first);
 `core.snames0` keeps the register's order for the search and for old `#s=` links. ״ and ׳ are used everywhere.
 
+
+### Sections 29–31 (branch `story`, 22.12.2026)
+
+One block in `web/app.js` between `/* story-modules: begin */` and `/* story-modules: end */`, just before `window.__T`:
+
+| Module | What it does |
+|---|---|
+| `NARR` | The street and segment cards in words: a lead under the score, one sentence under each lens row, the crossing and noise boxes, located with "בין X ל-Y" from the cross streets. Score arithmetic moves to the hover. |
+| `SEC` | The section at eye level: blocks between named cross streets (≤300 m), a model per block (measured width, storeys, trees and shops by side, bike path and side, bus lane, LRT, parking where derived or measured; lanes by the drawing's rule), `apply(model, ops)` for a fix, and the SVG. |
+| `FIXES`, `FIX_TYPES`, `FIX_VIS`, `fixAdd`, `fixesFor`, `FIX` | One fix format for every producer. The pipeline lists (x-, b-, k-, nb-, nw-) are loaded on first use; `FIX.onStreet(r)` adds the catalogue (cat-) for a street from data triggers. The fix card draws before/after (`visual:"xsec"`), a plan (`"plan"`) or a producer's own drawing (`FIX_VIS[visual]`). Other producers (the gateways, `gw-`) add their block after the end marker and call `fixAdd`. |
+| `WALK` | The drawer's third view, "הליכה": the street as a ribbon of blocks, the section of the block, what changed since the last block. Arrows, keys and the wheel step; the map follows. |
+| `STORY` | The panel's "סיפורים" tab: four guided stories whose steps set the lens, the year, the framing and the highlighted edges as they scroll into view. |
+
 ## 3. Data files
 
 All geometry is in a local projection in metres: `x=(lon-lon0)·kx`, `y=(lat-lat0)·ky` (`core.proj`).
