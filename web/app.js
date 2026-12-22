@@ -2816,7 +2816,7 @@ const WALK=(()=>{let cur=null,lastWheel=0;
   function render(){const c=ensure();if(!c)return;const r=c.r,b=c.B[c.i],M=SEC.model(r,b);const w=Math.max(320,mapEl.clientWidth);const mob=w<700;
     const secW=mob?w-24:Math.min(760,Math.round(w*0.58)),txt=story(r,c.i),eye=EYE.on;
     drawerEl.innerHTML='<div class="dh"><div><h4>'+esc(r.name)+'</h4><small>הליכה לאורך הרחוב, בלוק אחרי בלוק'+(S.future?' · <b class="futtag">2031</b>':'')+'</small></div><div style="display:flex;gap:8px;align-items:center"><div class="seg2" role="group" aria-label="סוג התצוגה"><button data-v="chart" aria-pressed="false" data-tip="כל נתון בשורה משלו, לאורך הרחוב">גרפים</button><button data-v="ill" aria-pressed="false" data-tip="מבט מלמעלה על הרחוב כולו">איור</button><button data-v="walk" aria-pressed="true" data-tip="חתך הרחוב בגובה העיניים, בלוק אחרי בלוק">הליכה</button></div><button class="x" id="d-x" aria-label="סגירת הפרופיל">×</button></div></div>'+
-      '<div class="wk">'+ribbon(r,w-24)+'<div class="wk-main"><div class="wk-sec" data-tip="'+esc(SEC.tip(M))+'">'+(eye?EYE.planSVG(r,b,{w:secW,h:mob?200:236,label:'הבלוק '+b.where+' מלמעלה, עם המקום שבו את/ה עומד/ת ומה שרואים'}):SEC.draw(M,{w:secW,h:mob?200:236,label:'חתך הרחוב '+b.where}))+'</div>'+
+      '<div class="wk">'+ribbon(r,w-24)+'<div class="wk-main"><div class="wk-sec" data-tip="'+esc(SEC.tip(M))+'">'+(eye?EYE.planSVG(r,b,{w:secW,h:mob?180:210,label:'הבלוק '+b.where+' מלמעלה, עם המקום שבו את/ה עומד/ת ומה שרואים'}):SEC.draw(M,{w:secW,h:mob?200:236,label:'חתך הרחוב '+b.where}))+'</div>'+
       '<div class="wk-txt"><h5>'+esc(b.where)+(b.of>1?' <small>חלק '+b.part+' מתוך '+b.of+'</small>':'')+'</h5><p class="wk-s">'+mlHTML(txt)+'</p><p class="wk-f">'+factsLine(M)+'</p>'+
       '<div class="wk-nav"><button type="button" class="go" id="wk-prev"'+(c.i===0?' disabled':'')+' aria-label="הבלוק הקודם">→ הקודם</button><button type="button" class="go" id="wk-next"'+(c.i===c.B.length-1?' disabled':'')+' aria-label="הבלוק הבא">הבא ←</button><button type="button" class="go wk-eye" id="wk-eye" aria-pressed="'+eye+'" data-tip="'+(eye?'המפה חוזרת למבט מלמעלה, והאיור כאן לחתך בגובה העיניים':'המפה הופכת לרחוב בגובה העיניים, והאיור כאן למבט מלמעלה')+'">'+(eye?'המפה מלמעלה':'בגובה העיניים')+'</button></div>'+
       '<p class="wk-h">'+(eye?'האיור מראה את הבלוק מלמעלה: הנקודה האדומה היא את/ה, והמשולש הוא מה שרואים. חיצים במקלדת זזים בלוק.':'חיצים במקלדת או גלילה מעל החתך זזים בלוק.')+'</p></div></div></div>';
@@ -2978,7 +2978,7 @@ const EYE=(()=>{
   function standAt(M){const Ls=lay(M),tot=Ls.tot;
     if(M.ped||M.part)return tot*(mode==='bike'?0.05:0.2);
     const med=Ls.find(o=>o.q.k==='median');
-    if(mode==='walk'){if(med&&med.q.walk)return(med.u0+med.u1)/2;const s=Ls[Ls.length-1];if(s.q.k==='sw'){const bw=s.q.bike?s.q.bike.w:0;return(s.u0+bw+s.u1)/2;}return tot/2-1.5;}
+    if(mode==='walk'){if(med&&med.q.walk)return(med.u0+med.u1)/2;const s=Ls[Ls.length-1];if(s.q.k==='sw'){const kb=s.u0+(s.q.bike?s.q.bike.w:0);return kb+clamp((s.u1-kb)*0.45,0.9,3.2);}return tot/2-1.5;}
     let b=Ls.find(o=>o.q.k==='bike'&&(o.q.side===1||o.q.two));if(!b)b=Ls.find(o=>o.q.k==='bike');if(b)return(b.u0+b.u1)/2;
     const sb=Ls.find(o=>o.q.k==='sw'&&o.q.bike&&(o.q.side===1||o.q.bike.two));if(sb)return sb.q.side===1?sb.u0+sb.q.bike.w/2:sb.u1-sb.q.bike.w/2;
     if(med&&med.q.bike)return(med.u0+med.u1)/2;
@@ -3060,7 +3060,7 @@ const EYE=(()=>{
   function box(o,d,items){/* oriented box: centre x,y, heading hx,hy, len, w, z0..z1, colour; optional window band */
     const{x,y,hx:ax,hy:ay,len,w,z0,z1,col}=o,lx=ax*len/2,ly=ay*len/2,wx=ay*w/2,wy=-ax*w/2;
     const C=[[x-lx-wx,y-ly-wy],[x+lx-wx,y+ly-wy],[x+lx+wx,y+ly+wy],[x-lx+wx,y-ly+wy]];const base=hx(col);
-    items.push({d,draw:()=>{const faces=[];for(let i=0;i<4;i++){const A=C[i],B=C[(i+1)%4],ex=B[0]-A[0],ey=B[1]-A[1],nx=ey,ny=-ex;
+    items.push({d,draw:()=>{const faces=[];for(let i=0;i<4;i++){const A=C[i],B=C[(i+1)%4],ex=B[0]-A[0],ey=B[1]-A[1],nx=-ey,ny=ex;
         const mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2;if((cam.x-mx)*nx+(cam.y-my)*ny<=0)continue;const nl=Math.hypot(nx,ny)||1;faces.push([A,B,Math.hypot(cam.x-mx,cam.y-my),0.8+0.2*((nx*-0.6+ny*-0.8)/nl)]);}
       faces.sort((p,q)=>q[2]-p[2]);
       for(const[A,B,dd,sh] of faces){poly3([[A[0],A[1],z0],[B[0],B[1],z0],[B[0],B[1],z1],[A[0],A[1],z1]],mix(base,d,sh));
@@ -3070,7 +3070,7 @@ const EYE=(()=>{
     if(o.bus){box({...o,len:12,w:2.55,z0:0.3,z1:3.1,col:SC.bus,band:[1.45,2.6],bandCol:'#9fb4d6'},d,items);return;}
     items.push({d:d+0.01,draw:()=>{const C=clipNear([[-1,-2.4],[1,-2.4],[1,2.4],[-1,2.4]].map(([a,b])=>toC(o.x+o.hx*b+o.hy*a,o.y+o.hy*b-o.hx*a,0.02)));if(path(C)){cx.fillStyle='rgba(40,36,30,.22)';cx.fill();}}});
     box({...o,len:4.4,w:1.8,z0:0.28,z1:1.0},d,items);
-    box({x:o.x-o.hx*0.3,y:o.y-o.hy*0.3,hx:o.hx,hy:o.hy,len:2.3,w:1.6,z0:1.0,z1:1.45,col:o.col,band:[1.02,1.4],bandCol:'#55534f'},d-0.02,items);}
+    box({x:o.x-o.hx*0.3,y:o.y-o.hy*0.3,hx:o.hx,hy:o.hy,len:2.4,w:1.62,z0:1.0,z1:1.46,col:o.col,band:[1.06,1.38],bandCol:'#6b7075'},d-0.02,items);}
   function pole(o,d,items){items.push({d,draw:()=>{const rx=cam.rx*o.w/2,ry=cam.ry*o.w/2;poly3([[o.x-rx,o.y-ry,0],[o.x+rx,o.y+ry,0],[o.x+rx,o.y+ry,o.h],[o.x-rx,o.y-ry,o.h]],mix(hx(o.col),d));
     if(o.head){const hw=0.18;poly3([[o.x-cam.rx*hw,o.y-cam.ry*hw,o.h-0.95],[o.x+cam.rx*hw,o.y+cam.ry*hw,o.h-0.95],[o.x+cam.rx*hw,o.y+cam.ry*hw,o.h],[o.x-cam.rx*hw,o.y-cam.ry*hw,o.h]],mix([42,41,39],d));}}});}
   function tree(t,items){const x=CAN.xy[2*t],y=CAN.xy[2*t+1],d=Math.hypot(x-cam.x,y-cam.y);if(d>FAR*0.8)return;const q=toC(x,y,0);if(q[1]<NEAR+0.5)return;if(Math.abs(q[0]/q[1])*cam.f>Wc/2+cam.f*CAN.r[t]/q[1]+40)return;
@@ -3186,11 +3186,11 @@ const EYE=(()=>{
     g.querySelector('.cone').setAttribute('d','M'+X.toFixed(1)+' '+Y.toFixed(1)+'L'+pnt(fl+hf)+'L'+pnt(fl-hf)+'Z');}
 
   /* ---------- on and off ---------- */
-  function start(r_,i,keep){grids();build();const B=SEC.blocks(r_);const same=r===r_;r=r_;if(!keep||!same){c=B[i||0]?B[i||0].a+(i?1:0):0;u=null;yawOff=0;mode=S.lens==='bike'?'bike':'walk';t=0;}
+  function start(r_,i,keep){grids();build();const B=SEC.blocks(r_);const same=r===r_;r=r_;if(!keep||!same){c=B[i||0]?B[i||0].a+(i?2:6):0;u=null;yawOff=0;mode=S.lens==='bike'?'bike':'walk';t=0;}
     on=true;want=true;gKey='';mapEl.classList.add('eyeon');cv.style.display='block';hud.style.display='block';play=true;last=0;hudSync();WALK.render();size();kick();}
   function stop(){if(!on)return;on=false;if(raf)cancelAnimationFrame(raf);raf=0;last=0;mapEl.classList.remove('eyeon');if(cv){cv.style.display='none';hud.style.display='none';}if(typeof bump==='function')bump();}
   /* the walk drawer moved to block i (buttons, ribbon, keys): stand at its start */
-  function jump(i){if(!on)return;const B=SEC.blocks(r);c=B[i]?B[i].a+(i?1:0):c;u=null;kick();}
+  function jump(i){if(!on)return;const B=SEC.blocks(r);c=B[i]?B[i].a+(i?2:6):c;u=null;kick();}
   function sync(){const ok=S.dview==='walk'&&drawerOpen()&&WALK.cur&&WALK.cur.r===S.prof;if(!ok){stop();return;}if(on&&r!==WALK.cur.r)start(WALK.cur.r,WALK.cur.i);}
   window.__eyeSync=sync;
   window.addEventListener('keydown',ev=>{if(!on)return;const tg=ev.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'))return;
