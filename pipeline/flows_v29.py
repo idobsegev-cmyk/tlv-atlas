@@ -244,6 +244,7 @@ class G:
         self.nxy = np.array(nodes)
         self.N = len(self.nxy)
         self.add_links()
+        self.add_gardens()
         pe = np.array(self.pe, dtype=float).reshape(-1, 3)
         self.PE = pe[:, :2].astype(int); self.pw = pe[:, 2]
         self.MP = self.M + len(self.PE)
@@ -300,6 +301,32 @@ class G:
                     tmp[a].append((b, d)); tmp[b].append((a, d)); added += 1
         self.links = added
 
+    def add_gardens(self):
+        """The walking shortcuts through gardens (conn.json, section 21) as path edges: Gan London is the
+        one that takes you from the promenade up to Herbert Samuel. A garden not open to bikes is
+        walking-only, so a bike gateway through it means getting off the bike."""
+        ng = collections.defaultdict(list)
+        for i, (x, y) in enumerate(self.nxy): ng[(int(x // 25), int(y // 25))].append(i)
+        def near(x, y):
+            best = (1e9, -1)
+            for i in range(int(x // 25) - 1, int(x // 25) + 2):
+                for j in range(int(y // 25) - 1, int(y // 25) + 2):
+                    for n in ng.get((i, j), ()):
+                        d = math.hypot(self.nxy[n, 0] - x, self.nxy[n, 1] - y)
+                        if d < best[0]: best = (d, n)
+            return best
+        self.garden_wo = set(); self.garden_name = {}; added = 0
+        for gd in self.CONN['gardens']:
+            p = gd.get('p')
+            if not p or len(p) < 4: continue
+            (d0, a), (d1, b) = near(p[0], p[1]), near(p[2], p[3])
+            if a < 0 or b < 0 or a == b or d0 > 30 or d1 > 30: continue
+            L = max(float(gd.get('d') or math.hypot(p[2] - p[0], p[3] - p[1])), 1.0)
+            if not gd.get('bike'): self.garden_wo.add(len(self.pe))
+            self.garden_name[len(self.pe)] = garden_label(gd) if gd.get('n') else None
+            self.pe.append((a, b, L)); self.pq.append('garden'); added += 1
+        self.gardens = added
+
     # per-edge, network or path
     def is_path(self, e): return e >= self.M
     def carfree(self, e): return e >= self.M or self.bclass[e] == CARFREE or self.ped[e] == 1
@@ -309,8 +336,10 @@ class G:
         return 'כביש בלי שם' if not n or n.strip().isdigit() else n
     def wq(self, e): return 80.0 if e >= self.M else self.walk[e]        # park/promenade path: see doc
     def bq(self, e): return 80.0 if e >= self.M else self.bike[e]
-    def has_bike_path(self, e): return e >= self.M or self.ebike[e] > 0
-    def walk_only(self, e): return e < self.M and (self.wonly[e] > 0 or self.ped[e] == 1) and self.ebike[e] == 0
+    def has_bike_path(self, e): return (e >= self.M and (e - self.M) not in self.garden_wo) or (e < self.M and self.ebike[e] > 0)
+    def walk_only(self, e):
+        if e >= self.M: return (e - self.M) in self.garden_wo
+        return (self.wonly[e] > 0 or self.ped[e] == 1) and self.ebike[e] == 0
 
 
 # ---------------------------------------------------------------- chains
@@ -377,7 +406,7 @@ def free_name(g, ed):
         if gd.get('a', 0) < 5000: continue
         dd = np.hypot(P[:, 0] - gd['x'], P[:, 1] - gd['y']).min()
         if dd < 120 and (best is None or gd['a'] > best['a']): best = gd
-    if best: return [(best.get('t') or 'גן') + ' ' + best['n']]
+    if best: return [garden_label(best)]
     return st[:2] if st else ['שביל ' + (h or '').split(' - ')[0].split(',')[0]]
 
 
@@ -537,7 +566,7 @@ def entries(g, chains, mode, start_idx=0):
         src = chain_nodes[ci]
         d, dl, pr = dijkstra(g, src, cost, 500.0, np.zeros(g.MP, bool))
         tg = sorted((v, n) for n, v in d.items() if node_ok[n] and n not in any_chain)
-        picked = []; cap = max(2, int(c['len'] // 400))
+        picked = []; cap = max(2, int(c['len'] // 250))
         for v, n in tg:
             if len(picked) >= cap: break
             if any(math.hypot(*(g.nxy[n] - g.nxy[q[1]])) < APART for q in picked): continue
@@ -557,6 +586,38 @@ def entries(g, chains, mode, start_idx=0):
                 named = [g.street(e) for e in pe if g.street(e) not in ('שביל', 'כביש בלי שם')]
                 bn = named[0] if named else 'העיר'
             res.append({'a': ci, 'b': -1, 'bn': bn, 'nodes': pn[::-1], 'edges': pe[::-1]})
+        # every garden shortcut that starts on this spine is an entry of its own (Gan London from the
+        # promenade): the shortest search above can skip it for a flatter street 200 m away, and the
+        # garden is the way people actually take
+        used = {e for r in res if r['a'] == ci for e in r['edges']}
+        block = np.zeros(g.MP, bool); block[np.array(c['ed'])] = True
+        for k in range(g.MP - g.M):
+            e = g.M + k
+            if g.pq[k] != 'garden' or e in used or not g.garden_name.get(k): continue
+            a, b = int(g.EA[e, 0]), int(g.EA[e, 1])
+            best = None
+            for s0, t0 in ((a, b), (b, a)):
+                if s0 not in src: continue
+                bl = block.copy(); bl[e] = True
+                d2, _, pr2 = dijkstra(g, {t0}, cost, 600.0, bl)
+                tg2 = [(v, n) for n, v in d2.items() if node_ok[n] and n not in any_chain]
+                if not tg2 and t0 not in any_chain and node_ok[t0]: tg2 = [(0.0, t0)]
+                if not tg2: continue
+                v, n = min(tg2)
+                pn = [n]; pe = []; u = n
+                while u in pr2:
+                    u, e2 = pr2[u]; pe.append(e2); pn.append(u)
+                pn = pn[::-1]; pe = pe[::-1]
+                if best is None or v < best[0]: best = (v, [s0] + pn, [e] + pe, n)
+            if not best: continue
+            v, pn, pe, n = best
+            here = [e2 for _, e2 in g.adj[n] if good[e2]]
+            bn = g.street(max(here, key=lambda e2: g.WA[e2])) if here else 'העיר'
+            if bn in ('שביל', 'כביש בלי שם'):
+                named = [g.street(e2) for e2 in pe if g.street(e2) not in ('שביל', 'כביש בלי שם')]
+                bn = named[0] if named else 'העיר'
+            res = [r for r in res if not (r['a'] == ci and math.hypot(*(g.nxy[r['nodes'][-1]] - g.nxy[n])) < 60)]
+            res.append({'a': ci, 'b': -1, 'bn': bn, 'nodes': pn, 'edges': pe, 'garden': g.garden_name[k]})
     return res
 
 
@@ -687,14 +748,32 @@ def ends(g, gw, chains):
     return chain_label(a), chain_label(chains[gw['b']])
 
 
+def to(B):
+    """' ללונדון' / ' לעיר' (not 'להעיר')."""
+    return ' לעיר' if B == 'העיר' else f' ל{B}'
+
+
+def between(A, B):
+    return f'בין שני חלקי {A}' if A == B else f'בין {A}{to(B)}'
+
+
+def garden_label(gd):
+    """'גן לונדון', but 'פארק ראול ולנברג' and not 'גן פארק ראול ולנברג'."""
+    t, n = (gd.get('t') or 'גן').strip(), gd['n'].strip()
+    return n if n.split()[0] in ('גן', 'גינת', 'פארק', 'שדרות', 'כיכר', 'חורשת', 'רחבת', 'מתחם') else f'{t} {n}'
+
+
 def landmark(g, gw):
     """A named garden on the gateway (within 120 m), so the story names the spot people know."""
+    if gw.get('garden'): return gw['garden']
+    for e in gw['edges']:                                  # a garden the path itself goes through
+        if e >= g.M and g.garden_name.get(e - g.M): return g.garden_name[e - g.M]
     P = g.nxy[gw['nodes']]
     best = None
     for gd in load('lbl')['gardens']:
         if gd.get('a', 0) < 1500: continue
         dd = np.hypot(P[:, 0] - gd['x'], P[:, 1] - gd['y']).min()
-        if dd < 120 and (best is None or gd['a'] > best[0]): best = (gd['a'], (gd.get('t') or 'גן') + ' ' + gd['n'])
+        if dd < 120 and (best is None or gd['a'] > best[0]): best = (gd['a'], garden_label(gd))
     return best and best[1]
 
 
@@ -728,7 +807,8 @@ def story(g, gw, d, mode, chains):
     """One or two sentences about this place: where it is, what it makes you do, worst first."""
     A, B = ends(g, gw, chains)
     lm = landmark(g, gw)
-    where = f'מ{A} ל{B}' + (f', ליד {lm}' if lm and lm not in (A, B) else '')
+    thru = bool(gw.get('garden')) or any(e >= g.M and g.garden_name.get(e - g.M) for e in gw['edges'])
+    where = (f'בין שני חלקי {A}' if A == B else f'מ{A}{to(B)}') + (f', {"דרך" if thru else "ליד"} {lm}' if lm and lm not in (A, B) else '')
     ps = phrases(d, mode)
     how = 'ברגל' if mode == 'walk' else 'באופניים'
     if not ps:
@@ -756,10 +836,10 @@ def fixes_for(g, gw, d, mode, chains, idx):
         if c['cls'] == BUSY and not c['sig']:
             gain = 35 - (8 if mode == 'walk' else 12)
             rec(len(out), type='crossing', scale=2, x=c['x'], y=c['y'], edges=b64(edges, np.int32),
-                title=f'מעבר מרומזר על {c["st"]}, בין {A} ל{B}',
+                title=f'מעבר מרומזר על {c["st"]}, {between(A, B)}',
                 story=f'היום חוצים את {c["st"]} כאן בלי רמזור, ' + (f'מול כ-{c["veh"]:,} כלי רכב ביום. ' if c['veh'] else '')
                       + f'מעבר מרומזר ישיר, על קו ' + ('ההליכה' if mode == 'walk' else 'הרכיבה, עם חצייה לאופניים,')
-                      + f' בין {A} ל{B}, הופך את שני הצדדים לדרך אחת.',
+                      + f' {between(A, B)}, הופך את שני הצדדים לדרך אחת.',
                 effect=[['ציון המעבר', d['score'], min(100, d['score'] + gain)]],
                 gain={'v': round(joined, 1), 'unit': 'ק״מ', 'label': 'רצף שמתחבר'},
                 basis='חצייה של כביש סואן בלי רמזור על המעבר (שכבת הרמזורים העירונית, ספירות התנועה)',
@@ -775,8 +855,8 @@ def fixes_for(g, gw, d, mode, chains, idx):
         rec(len(out), type='ramp', scale=2 if need <= 300 else 3,
             x=float(g.nxy[gw['nodes'][len(gw['nodes']) // 2], 0]), y=float(g.nxy[gw['nodes'][len(gw['nodes']) // 2], 1]),
             edges=b64(edges, np.int32),
-            title=('רמפה לאופניים' if mode == 'bike' else 'רמפה נגישה') + f' בין {A} ל{B}',
-            story=(f'בין {A} ל{B} עולים כ-{int(round(big))} מ׳' + (f' בשיפוע של עד {int(round(d["g60"]))}%' if d['g60'] >= 4 else '')
+            title=('רמפה לאופניים' if mode == 'bike' else 'רמפה נגישה') + f' {between(A, B)}',
+            story=(f'{between(A, B)} עולים כ-{int(round(big))} מ׳' + (f' בשיפוע של עד {int(round(d["g60"]))}%' if d['g60'] >= 4 else '')
                    + f'. רמפה ב-{lim:g}% שמתפתלת במדרון צריכה כ-{he_m(need)} של שביל, '
                    + ('והיא מאפשרת לרכוב את העלייה בלי לרדת מהאופניים.' if mode == 'bike' else 'והיא פותחת את המעבר לכיסא גלגלים ולעגלות.')
                    + ' לאטלס אין נתון על מדרגות ורמפות קיימות, אז כדאי לבדוק בשטח מה יש שם היום.'),
@@ -792,7 +872,7 @@ def fixes_for(g, gw, d, mode, chains, idx):
         mid = g.nxy[gw['nodes'][0]] * 0.5 + g.nxy[gw['nodes'][-1]] * 0.5
         rec(len(out), type='passage', scale=1 if d['straight'] <= 120 else 2, x=float(mid[0]), y=float(mid[1]),
             edges=b64(edges, np.int32),
-            title=f'מעבר ישיר בין {A} ל{B}',
+            title=f'מעבר ישיר {between(A, B)}',
             story=f'בקו ישר {he_m(d["straight"])}, אבל הדרך ברשת היא {he_m(d["len"])}. מעבר ישיר '
                   + ('להולכי רגל' if mode == 'walk' else 'לאופניים')
                   + ' (פתיחת גדר, שביל בין מגרשים או מעבר חצייה במקום הנכון) חוסך כ-' + he_m(save)
@@ -804,8 +884,8 @@ def fixes_for(g, gw, d, mode, chains, idx):
     if mode == 'bike' and d['dismount'] > 15:
         rec(len(out), type='path_upgrade', scale=1, x=float(g.nxy[gw['nodes'][0], 0]), y=float(g.nxy[gw['nodes'][0], 1]),
             edges=b64([e for e in gw['edges'] if e < g.M and g.walk_only(e)], np.int32),
-            title=f'לפתוח לרכיבה את המקטע בין {A} ל{B}',
-            story=f'{he_m(d["dismount"])} בדרך מ{A} ל{B} הם שביל או רחוב להולכי רגל בלבד, ושם צריך לרדת מהאופניים. '
+            title=f'לפתוח לרכיבה את המקטע {between(A, B)}',
+            story=f'{he_m(d["dismount"])} בדרך {between(A, B)} הם שביל או רחוב להולכי רגל בלבד, ושם צריך לרדת מהאופניים. '
                   'נתיב רכיבה מסומן ומופרד מההולכים שומר על הרצף.',
             effect=[['ציון המעבר', d['score'], min(100, d['score'] + 30)]],
             gain={'v': d['dismount'], 'unit': 'מ׳', 'label': 'בלי לרדת מהאופניים'},
@@ -815,8 +895,8 @@ def fixes_for(g, gw, d, mode, chains, idx):
         st = collections.Counter(g.street(e) for e in gw['edges'] if e < g.M and not g.has_bike_path(e) and g.bclass[e] == BUSY).most_common(1)[0][0]
         rec(len(out), type='bike_link', scale=2, x=float(g.nxy[gw['nodes'][0], 0]), y=float(g.nxy[gw['nodes'][0], 1]),
             edges=b64([e for e in gw['edges'] if e < g.M and not g.has_bike_path(e) and g.bclass[e] == BUSY], np.int32),
-            title=f'שביל מוגן ב{st} בין {A} ל{B}',
-            story=f'בין {A} ל{B} רוכבים {he_m(d["nopath_busy"])} ב{st} בלי שביל, לצד תנועה כבדה. '
+            title=f'שביל מוגן ב{st} {between(A, B)}',
+            story=f'{between(A, B)} רוכבים {he_m(d["nopath_busy"])} ב{st} בלי שביל, לצד תנועה כבדה. '
                   f'שביל מוגן במקטע הזה מחבר {joined:.1f} ק״מ של רכיבה רציפה.',
             effect=[['ציון המעבר', d['score'], min(100, d['score'] + int(round(50 * d['nopath_busy'] / max(d['len'], 1))))]],
             gain={'v': round(joined, 1), 'unit': 'ק״מ', 'label': 'רצף שמתחבר'},
@@ -902,7 +982,7 @@ def main():
         json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
     if a.report:
         with open(a.report, 'w', encoding='utf-8') as f: f.write('\n'.join(report))
-    print('path edges', len(g.PE), 'km', round(km / 1000, 1), 'links', g.links, '| chains', {k: len(v) for k, v in chains.items()},
+    print('path edges', len(g.PE), 'km', round(km / 1000, 1), 'links', g.links, 'gardens', g.gardens, '| chains', {k: len(v) for k, v in chains.items()},
           '| gates', collections.Counter(x['mode'] for x in out['gates']), '| fixes', len(out['fixes']),
           '| bytes', os.path.getsize(a.out))
 
