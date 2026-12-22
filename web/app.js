@@ -3060,7 +3060,7 @@ const EYE=(()=>{
   let FF=null;const fontF=()=>FF||(FF=(getComputedStyle(document.body).fontFamily||'sans-serif'));
   const h1=n=>{const s=Math.sin(n*12.9898+78.233)*43758.5453;return s-Math.floor(s);};
   const pick=(a,v)=>a[Math.floor(v*a.length)%a.length];
-  let on=false,want=true,r=null,mode='walk',c=0,u=null,dw=1,play=true,spd=2,yawOff=0,t=0,last=0,raf=0,cv=null,cx=null,hud=null,jel=null,Wc=0,Hc=0,DPR=1,dirty=true,drag=null,G=null,gKey='',hint=true,pend=null,vk=0,spin=false,CU={k:'',v:0},PASS=null,jKey='',jArms=[];
+  let on=false,want=true,r=null,mode='walk',c=0,u=null,dw=1,play=true,spd=2,yawOff=0,t=0,last=0,raf=0,cv=null,cx=null,hud=null,jel=null,Wc=0,Hc=0,DPR=1,dirty=true,drag=null,G=null,gKey='',hint=true,pend=null,NEARV=0,snd=false,AU=null,stepAcc=0,vk=0,spin=false,CU={k:'',v:0},PASS=null,jKey='',jArms=[];
 
   /* ---------- the street's centreline and its junctions ---------- */
   const armName=e=>EROAD[e]>=0&&ROADS[EROAD[e]]?ROADS[EROAD[e]].name:SNAMES[ES[e]];
@@ -3172,7 +3172,7 @@ const EYE=(()=>{
       const road=Ls.filter(o=>o.q.k!=='sw'),ru0=road.length?road[0].u0:0,ru1=road.length?road[road.length-1].u1:0,swL=Ls[0],swR=Ls[Ls.length-1];
       for(const j of L.JX){if(!j.sig||j.c<a-8||j.c>b+8||Mo.ped)continue;
         for(const zc of [j.c-j.hw-3.2,j.c+j.hw+3.2]){if(zc<a||zc>b)continue;for(let x=ru0+0.3;x+0.5<ru1;x+=1.0)rib(6,'mark',zc-1.8,zc+1.8,x,x+0.5);}
-        for(const sd of j.sides){const sw=sd>0?swR:swL;if(!sw||sw.q.k!=='sw')continue;const w=Math.max(3,sw.u1-sw.u0),uu0=sd>0?Math.max(ru1,sw.u1-w):sw.u0,uu1=sd>0?sw.u1:Math.min(ru0,sw.u0+w);
+        for(const sd of j.sides){const sw=sd>0?swR:swL;if(!sw||sw.q.k!=='sw')continue;const uu0=sd>0?sw.u0+0.5:Math.max(sw.u0,sw.u1-4.5),uu1=sd>0?Math.min(sw.u1,sw.u0+4.5):sw.u1-0.5;if(uu1-uu0<1.5)continue;
           for(let s=j.c-j.hw+0.3;s+0.5<j.c+j.hw;s+=1.0)rib(6,'mark',s,s+0.5,uu0,uu1);}}});
     out.sort((p,q)=>p.layer-q.layer);return{polys:out,stat};}
 
@@ -3240,11 +3240,11 @@ const EYE=(()=>{
         const nl=Math.hypot(nx,ny,nz)||1;fs.push([i,Math.hypot(cam.x-px,cam.y-py),0.78+0.22*((nx*-0.6+ny*-0.8)/nl)+0.1*nz/nl,a,b,a2,b2]);}
       fs.sort((p,q)=>q[1]-p[1]);for(const[i,dd,sh,a,b,a2,b2] of fs)poly3([[a[0],a[1],za],[b[0],b[1],za],[b2[0],b2[1],zb],[a2[0],a2[1],zb]],mix(gl,d,sh));
       if(zb<cam.z)poly3(Tp.map(p=>[p[0],p[1],zb]),mix(body,d,1.04));}});}
-  function car(o,items){const d=Math.hypot(o.x-cam.x,o.y-cam.y);if(d>FAR*0.75)return;if(o.moving&&d<(o.bus?9:5))return;
+  function car(o,items){const d=Math.hypot(o.x-cam.x,o.y-cam.y);if(o.moving&&d<60)NEARV+=(o.bus?3.5:1)/Math.max(9,d*d);if(d>FAR*0.75)return;if(o.moving&&d<(o.bus?9:5))return;
     if(o.bus){bus(o,d,items);return;}
     items.push({d:d+0.02,draw:()=>{const C=clipNear([[-1,-2.4],[1,-2.4],[1,2.4],[-1,2.4]].map(([a,b])=>toC(o.x+o.hx*b+o.hy*a,o.y+o.hy*b-o.hx*a,0.02)));if(path(C)){cx.fillStyle='rgba(40,36,30,.22)';cx.fill();}}});
     if(d<70)for(const[a,b] of [[1.35,0.8],[1.35,-0.8],[-1.35,0.8],[-1.35,-0.8]])box({x:o.x+o.hx*a+o.hy*b,y:o.y+o.hy*a-o.hx*b,hx:o.hx,hy:o.hy,len:0.64,w:0.24,z0:0,z1:0.64,col:'#2a2826'},d+0.01,items);
-    box({...o,len:4.4,w:1.78,z0:0.3,z1:0.96,front:d<60?{z0:0.66,z1:0.8,col:'#efe9d8',lights:1}:null,back:d<60?{z0:0.7,z1:0.84,col:'#9c2f27',lights:1}:null},d,items);
+    box({...o,len:4.4,w:1.78,z0:0.3,z1:0.96,front:d<60?{z0:0.66,z1:0.8,col:'#efe9d8',lights:1}:null,back:d<60?{z0:0.74,z1:0.84,col:'#9c2f27',lights:1}:null},d,items);
     cabin({x:o.x,y:o.y,hx:o.hx,hy:o.hy,col:o.col,l0:2.6,w0:1.66,off0:-0.2,l1:1.6,w1:1.36,off1:-0.38,z0:0.96,z1:1.46},d-0.01,items);}
   function bus(o,d,items){items.push({d:d+0.02,draw:()=>{const C=clipNear([[-1.4,-6.2],[1.4,-6.2],[1.4,6.2],[-1.4,6.2]].map(([a,b])=>toC(o.x+o.hx*b+o.hy*a,o.y+o.hy*b-o.hx*a,0.02)));if(path(C)){cx.fillStyle='rgba(40,36,30,.24)';cx.fill();}}});
     if(d<90)for(const[a,b] of [[4.1,1.15],[4.1,-1.15],[-3.0,1.15],[-3.0,-1.15]])box({x:o.x+o.hx*a+o.hy*b,y:o.y+o.hy*a-o.hx*b,hx:o.hx,hy:o.hy,len:1.0,w:0.32,z0:0,z1:1.0,col:'#2a2826'},d+0.01,items);
@@ -3315,7 +3315,7 @@ const EYE=(()=>{
               if(sd<0.55&&d<80)poly3([[ax,ay,2.95],[bx,by,2.95],[bx+nx*1.3,by+ny*1.3,2.45],[ax+nx*1.3,ay+ny*1.3,2.45]],mix(hx(pick(AWN,sd*1.8)),d,0.92));}
             if(d<75&&Sy.kind!==3){const f0=shop||Sy.pil?1:0,top=Math.min(fl,14);
               if(Sy.balc){const glass=mix([93,98,102],d,sh),lite=mix(base,d,Math.min(1.14,sh*1.1)),shd=mix(base,d,sh*0.66),ox=nx*0.9,oy=ny*0.9;
-                for(let fz=f0;fz<top;fz++){const z=fz*FL;band(z+1.15,z+2.6,glass,0.06,0.94);
+                for(let fz=Math.max(1,f0);fz<top;fz++){const z=fz*FL;band(z+1.15,z+2.6,glass,0.06,0.94);
                   if(cam.z<z+0.05)poly3([[ax,ay,z+0.05],[bx,by,z+0.05],[bx+ox,by+oy,z+0.05],[ax+ox,ay+oy,z+0.05]],shd);
                   poly3([[ax+ox,ay+oy,z+0.05],[bx+ox,by+oy,z+0.05],[bx+ox,by+oy,z+1.05],[ax+ox,ay+oy,z+1.05]],lite);}}
               else{const wc=Sy.kind===2?mix([104,110,115],d,sh):Sy.kind===4?mix(base,d,sh*0.6):mix(base,d,sh*0.74),ww=Sy.kind===4?0.9:Sy.kind===2?1.6:1.2;const nw=Math.floor(pl/3);if(nw>=1){const off0=(pl-nw*3)/2;
@@ -3343,7 +3343,7 @@ const EYE=(()=>{
         else if(q.k==='paving')strips.push([o.u0+0.5,o.u1-0.5,1]);
         else if(q.k==='bike')strips.push([o.u0+0.35,o.u1-0.35,2,q.two,q.side||1]);}
       strips.forEach((sp,si)=>{const[p0,p1,kind]=sp,seedB=bi*977+si*131;
-        const dens=kind===1?(Mo.ped?3.2:1)*(0.9+0.55*act):0.7;const n=Math.min(48,Math.floor(span/100*dens+h1(seedB)));
+        const dens=kind===1?(Mo.ped?2.6:1)*(1.2+0.95*act):0.8;const n=Math.min(48,Math.floor(span/100*dens+h1(seedB)));
         for(let k=0;k<n;k++){const z=seedB*13+k*7.1,mv=kind===2||h1(z)<0.72,v=kind===2?3.6+h1(z+5)*1.6:1.1+h1(z+1)*0.45,dr=kind===2?(sp[3]?(h1(z+2)<0.5?1:-1):(sp[4]||1)):(h1(z+2)<0.5?1:-1);
           let s=h1(z+3)*span;if(mv){s=(s+dr*v*t)%span;if(s<0)s+=span;}s+=a;if(Math.abs(s-c)>R)continue;if(L.JX.some(j=>Math.abs(s-j.c)<j.hw+1.2))continue;let uu=p0+(p1-p0)*h1(z+4);
           const P=at(L,s);let x=P.x+uu*P.dy,y=P.y-uu*P.dx;if(Math.hypot(x-cam.x,y-cam.y)<1.6)continue;
@@ -3372,17 +3372,40 @@ const EYE=(()=>{
     for(let k=0;k<SIG.length/2;k++){const x=SIG[2*k],y=SIG[2*k+1];if(Math.abs(x-cam.x)>180||Math.abs(y-cam.y)>180)continue;pole({x,y,h:3.9,w:0.14,col:'#4a4844',head:true},Math.hypot(x-cam.x,y-cam.y),items);}
     for(let i=0;i<NSTOP;i++){const x=BUSSTOPS.xy[2*i],y=BUSSTOPS.xy[2*i+1];if(Math.abs(x-cam.x)>180||Math.abs(y-cam.y)>180)continue;const d=Math.hypot(x-cam.x,y-cam.y);const P=at(centre(r),c);
       box({x,y,hx:P.dx,hy:P.dy,len:3.4,w:1.4,z0:0.05,z1:2.5,col:'#b9c6cc',alpha:0.5},d,items);pole({x:x+P.dx*2.2,y:y+P.dy*2.2,h:2.9,w:0.1,col:SC.bus,head:false},d-0.05,items);}
-    traffic(items,bi);crowd(items);
+    NEARV=0;traffic(items,bi);crowd(items);
     for(const[x,y,R_,d] of SHD){const P=[];for(let k=0;k<14;k++){const a=k/14*6.2832;P.push(toC(x+Math.cos(a)*R_,y+Math.sin(a)*R_*0.9,0.015));}const C=clipNear(P);if(!path(C))continue;cx.fillStyle='rgba(38,48,30,'+(0.17*(1-fogK(d))).toFixed(3)+')';cx.fill();}
     items.sort((p,q)=>q.d-p.d);for(const it of items)it.draw();
     if(OVER>0.02){const g=cx.createLinearGradient(0,0,0,Hc*0.42);g.addColorStop(0,'rgba(62,112,56,'+(0.85*Math.min(1,OVER*1.6)).toFixed(2)+')');g.addColorStop(1,'rgba(62,112,56,0)');cx.fillStyle=g;cx.fillRect(0,0,Wc,Hc*0.42);}
-    planMark();hudTick(bi);}
+    planMark();hudTick(bi);sound(bi);}
 
+  /* ---------- the sound of the street: off until asked for. Traffic is a low rumble at the block's noise level (CNOSSOS dB on
+     the sidewalk), tyres hiss louder as cars and buses pass close, birds sing where the street is quiet and shaded, and footsteps
+     (or wind, riding) follow your pace. Built from noise and tones in the browser; nothing is recorded */
+  function auInit(){if(AU)return AU;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;const a=new AC(),sr=a.sampleRate,buf=a.createBuffer(1,sr*2,sr),dd=buf.getChannelData(0);let l=0;
+    for(let i=0;i<dd.length;i++){const w=Math.random()*2-1;l=(l+0.02*w)/1.02;dd[i]=l*3.5;}
+    const wb=a.createBuffer(1,sr*2,sr),wd=wb.getChannelData(0);for(let i=0;i<wd.length;i++)wd[i]=Math.random()*2-1;
+    const mk=(b,type,f,q)=>{const s0=a.createBufferSource();s0.buffer=b;s0.loop=true;const fl=a.createBiquadFilter();fl.type=type;fl.frequency.value=f;if(q)fl.Q.value=q;const g=a.createGain();g.gain.value=0;s0.connect(fl);fl.connect(g);s0.start();return{fl,g};};
+    const master=a.createGain();master.gain.value=0.7;master.connect(a.destination);const rum=mk(buf,'lowpass',520),hiss=mk(wb,'bandpass',2400,0.7),wind=mk(wb,'lowpass',900);
+    rum.g.connect(master);hiss.g.connect(master);wind.g.connect(master);AU={a,master,rum,hiss,wind,nextBird:0,wb};return AU;}
+  function chirp(A,when,f0,f1,dur,vol){const o=A.a.createOscillator(),g=A.a.createGain();o.type='sine';o.frequency.setValueAtTime(f0,when);o.frequency.exponentialRampToValueAtTime(f1,when+dur);
+    g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(vol,when+dur*0.2);g.gain.exponentialRampToValueAtTime(0.0001,when+dur);o.connect(g);g.connect(A.master);o.start(when);o.stop(when+dur+0.02);}
+  function stepSound(A,when,vol){const s0=A.a.createBufferSource();s0.buffer=A.wb;const fl=A.a.createBiquadFilter();fl.type='lowpass';fl.frequency.value=700;const g=A.a.createGain();
+    g.gain.setValueAtTime(vol,when);g.gain.exponentialRampToValueAtTime(0.0001,when+0.09);s0.connect(fl);fl.connect(g);g.connect(A.master);s0.start(when,Math.random()*1.5,0.1);}
+  function sound(bi){if(!snd||!AU)return;const A=AU,now=A.a.currentTime,Mo=SEC.model(r,SEC.blocks(r)[bi]),F=Mo.F||{},db=F.db||55;
+    const base=clamp((db-50)/26,0,1),near=clamp(NEARV*6,0,1);
+    A.rum.g.gain.setTargetAtTime(0.05+0.5*base*base+0.25*near,now,0.4);A.rum.fl.frequency.setTargetAtTime(380+500*base+500*near,now,0.4);
+    A.hiss.g.gain.setTargetAtTime(0.012+0.11*near+0.03*base,now,0.15);
+    A.wind.g.gain.setTargetAtTime(mode==='bike'?0.06*vk*spd/2:0,now,0.3);
+    const quiet=db<60&&(F.shade||0)>=35;if(quiet&&now>A.nextBird){const f=2600+Math.random()*1800,n=2+Math.floor(Math.random()*4);for(let k=0;k<n;k++)chirp(A,now+k*0.13,f*(1+0.08*Math.sin(k)),f*1.25,0.09,0.035*(1-base));A.nextBird=now+1.2+Math.random()*(db<55?2.5:5);}}
+  function soundOn(v){snd=v;if(v){const A=auInit();if(!A){snd=false;return;}if(A.a.state==='suspended')A.a.resume();A.master.gain.setTargetAtTime(0.7,A.a.currentTime,0.2);}
+    else if(AU)AU.master.gain.setTargetAtTime(0,AU.a.currentTime,0.15);}
+  let lastStep=0;
   /* ---------- loop, input ---------- */
   const atEnd=()=>dw>0?c>=r.len-0.01:c<=0.01;
   function loop(ts){raf=0;if(!on)return;const dt=last?Math.min(0.1,(ts-last)/1000):0;last=ts;const vmax=(mode==='bike'?VB:VW)*spd;
     vk+=((play?1:0)-vk)*Math.min(1,dt*2.6);if(vk<0.002&&!play)vk=0;
     if(vk>0){c=clamp(c+dw*vmax*vk*dt,0,r.len);const bi=blockAt(c);if(WALK.cur&&WALK.cur.r===r&&WALK.cur.i!==bi)WALK.follow(bi);if(atEnd()){play=false;vk=0;hudSync();}}
+    if(snd&&AU&&mode==='walk'&&vk>0.25&&Math.abs(c-lastStep)>=0.74){lastStep=c;stepSound(AU,AU.a.currentTime+0.01,0.05*vk);}
     t+=dt;if(!drag&&(play||spin)&&Math.abs(yawOff)>0.001){yawOff*=Math.pow(spin?0.18:0.35,dt);if(spin&&Math.abs(yawOff)<0.01){spin=false;yawOff=0;}}
     if(u!=null){const tu=cam.tu==null?u:cam.tu,stp=vmax*vk*dt*0.45+0.6*dt;u+=clamp(tu-u,-stp,stp);}
     render();raf=requestAnimationFrame(loop);}
@@ -3447,11 +3470,11 @@ const EYE=(()=>{
   function passList(){if(r._epass)return r._epass;const L=centre(r),out=[];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<L.nb;i++){x0=Math.min(x0,L.X[i]);x1=Math.max(x1,L.X[i]);y0=Math.min(y0,L.Y[i]);y1=Math.max(y1,L.Y[i]);}
     const near_=(x,y,R)=>{if(x<x0-R||x>x1+R||y<y0-R||y>y1+R)return null;let b=-1,bd=R*R;for(let i=0;i<L.nb;i+=2){const d=(L.X[i]-x)**2+(L.Y[i]-y)**2;if(d<bd){bd=d;b=i;}}return b<0?null:{s:b*ST,side:((x-L.X[b])*L.DY[b]-(y-L.Y[b])*L.DX[b])>0?1:-1};};
     const add=(x,y,R,label,k)=>{const q=near_(x,y,R);if(q)out.push({s:q.s,side:q.side,label,k});};
-    for(const g of GARDENS||[]){if(!g.n||!goodName(g.n))continue;const rr=Math.sqrt((g.a||0)/Math.PI);add(g.x,g.y,rr+30,(g.t&&!g.n.startsWith(g.t)?g.t+' ':'')+g.n,'g');}
+    for(const g of GARDENS||[]){if(!g.n||!goodName(g.n))continue;const rr=Math.sqrt((g.a||0)/Math.PI);add(g.x,g.y,rr+30,(g.t&&!g.n.startsWith(g.t)&&!/^(כיכר|גן|גינ|פארק|שדר|חורש|טיילת|רחבת)/.test(g.n)?g.t+' ':'')+g.n,'g');}
     const O=(typeof LB!=='undefined'&&LB.osm)||null;if(O&&O.sq)for(const[n,x,y,a] of O.sq)if(n&&!(GARDENS||[]).some(g=>g.n&&n.includes(g.n)))add(x,y,Math.sqrt(a/Math.PI)+25,n,'q');
     for(const o of PLACES||[])add(o.x,o.y,60,o.n,'p');
     const RN=P.rail_now;if(RN)for(let i=0;i<RN.n.length;i++)add(RN.xy[2*i],RN.xy[2*i+1],90,'תחנת '+(RN.l[i]==='rail'?'רכבת':'רק״ל')+' '+RN.n[i],'r');
-    for(let i=0;i<NSTOP;i++)add(BUSSTOPS.xy[2*i],BUSSTOPS.xy[2*i+1],22,'תחנת אוטובוס '+BUSSTOPS.n[i],'b');
+    for(let i=0;i<NSTOP;i++){const n=BUSSTOPS.n[i]||'';add(BUSSTOPS.xy[2*i],BUSSTOPS.xy[2*i+1],22,/^תחנת /.test(n)?'אוטובוס ב'+n:'תחנת אוטובוס '+n,'b');}
     const seen=new Set();return r._epass=out.sort((a,b)=>a.s-b.s).filter(o=>{const k=o.label;if(seen.has(k))return false;seen.add(k);return true;});}
   /* the line over the buttons: where you are, what you pass, and the street you just crossed */
   function passing(){const L=centre(r),here=[];for(const o of passList()){const rel=(o.s-c)*dw;if(rel<-25||rel>45)continue;here.push(o);}
@@ -3463,26 +3486,36 @@ const EYE=(()=>{
   const IC={play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg>',pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" stroke="none"/></svg>',
     again:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg>',walk:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4.5" r="1.8" fill="currentColor" stroke="none"/><path d="M12 8l-2.5 5 3 2.5 1 5M9.5 13l-2.5 6M12 8l3.5 2.5L17 9"/></svg>',
     bike:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-7h5l3 7M10 9l2 7h-6M14 6h2.5"/></svg>',
-    back:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7H5V3M5 7a8 8 0 1 1-1 7"/></svg>',up:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg>'};
+    back:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7H5V3M5 7a8 8 0 1 1-1 7"/></svg>',snd:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',mute:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4zM16 9.5l5 5M21 9.5l-5 5"/></svg>',up:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg>'};
   function hudSync(){if(!hud)return;const end=atEnd();
     hud.innerHTML='<div class="eh-st" aria-live="polite"></div><div class="eh-row" role="toolbar" aria-label="ההליכה">'+
       '<button type="button" class="eh-b eh-play" aria-label="'+(play?'לעצור':end?'מההתחלה':(mode==='bike'?'לרכוב':'ללכת'))+'" data-tip="'+(play?'לעצור (רווח)':end?'מההתחלה':'להמשיך (רווח)')+'">'+(play?IC.pause:end?IC.again:IC.play)+'</button>'+
       '<button type="button" class="eh-b eh-mode" aria-label="'+(mode==='bike'?'לעבור להליכה':'לעבור לרכיבה')+'" data-tip="'+(mode==='bike'?'רכיבה בשביל, ובלי שביל בשולי הנתיב הימני. לחיצה: הליכה':'הליכה על המדרכה. לחיצה: רכיבה')+'">'+(mode==='bike'?IC.bike:IC.walk)+'</button>'+
       '<button type="button" class="eh-b eh-spd" aria-label="מהירות פי '+spd+'" data-tip="'+(spd===1?'בזמן אמת':'פי '+spd+' מהזמן האמיתי')+'. לחיצה משנה">'+(spd===1?'×1':'×'+spd)+'</button>'+
+      '<button type="button" class="eh-b eh-snd" aria-pressed="'+snd+'" aria-label="'+(snd?'להשתיק':'להשמיע את הרחוב')+'" data-tip="'+(snd?'להשתיק':'להשמיע את הרחוב: רעש התנועה לפי הנתונים, רכבים שעוברים, ציפורים ברחוב שקט')+'">'+(snd?IC.snd:IC.mute)+'</button>'+
       '<button type="button" class="eh-b eh-back" aria-label="להסתובב" data-tip="להסתובב וללכת לכיוון השני">'+IC.back+'</button>'+
       '<button type="button" class="eh-b eh-up" aria-label="המפה מלמעלה" data-tip="חזרה למפה מלמעלה (Esc)">'+IC.up+'</button></div>'+
       (hint?'<div class="eh-h">גוררים את התמונה כדי להסתכל לצדדים. בצומת, לוחצים על שם הרחוב כדי לפנות אליו</div>':'');
     hud.querySelector('.eh-play').onclick=()=>{if(atEnd()){c=dw>0?0:r.len;u=null;WALK.follow(blockAt(c));}play=!play;hint=false;hudSync();kick();};
     hud.querySelector('.eh-mode').onclick=()=>{mode=mode==='bike'?'walk':'bike';u=null;CU.k='';hudSync();kick();WALK.render();};
     hud.querySelector('.eh-spd').onclick=()=>{spd=spd===1?2:spd===2?4:1;hudSync();};
-    hud.querySelector('.eh-back').onclick=()=>uturn();
+    hud.querySelector('.eh-back').onclick=()=>uturn();hud.querySelector('.eh-snd').onclick=()=>{soundOn(!snd);hudSync();};
     hud.querySelector('.eh-up').onclick=()=>{want=false;stop();WALK.render();WALK.frame();};
     hudTick(blockAt(c));}
   function uturn(){dw=-dw;u=null;yawOff=Math.PI*0.999;spin=true;gKey='';jKey='';CU.k='';hudSync();WALK.render();kick();}
+  /* the block in a line, as you would feel it: how loud, how shaded, how many shops, and for a rider whether there is a path */
+  function feel(bi){const B=SEC.blocks(r),Mo=SEC.model(r,B[bi]),F=Mo.F||{},db=Math.round(F.db||0),out=[];
+    if(db)out.push(LRI(db+' dB')+', '+(db>=70?'רועש מאוד':db>=65?'רועש':db>=58?'המיה של תנועה':'שקט'));
+    const sh=Math.round(F.shade||0);out.push(sh>=60?'מוצל':sh>=30?'צל חלקי, '+sh+'%':sh<10?'בלי צל':'מעט צל');
+    const a=Math.round(F.act||0);if(a>=12)out.push('חנויות ובתי קפה בכל הדרך');else if(a>=5)out.push(a+' עסקים ב-100 מ׳');else if(!Mo.ped)out.push('כמעט בלי עסקים');
+    if(mode==='bike'){const Ls=lay(Mo);out.push(Ls.some(o=>o.q.k==='bike')?'שביל בגובה הכביש':Ls.some(o=>o.q.k==='sw'&&o.q.bike)?'שביל על המדרכה':Ls.some(o=>o.q.k==='median'&&o.q.bike)?'שביל באמצע השדרה':Mo.ped?'בלי מכוניות':'בלי שביל, בין '+(F.veh>=1000?'כ-'+nice(Math.round(F.veh/1000)*1000):'מעט')+' כלי רכב ביום');}
+    return out.join(' · ');}
+  function ahead(bi){const B=SEC.blocks(r),nx=bi+dw;if(nx<0||nx>=B.length)return '';const rel=dw>0?bEnd(B,bi)-c:c-B[bi].a;if(rel>45)return '';
+    if(dw<0||!WALK.cur||WALK.cur.r!==r)return '';let s='';try{s=mlText(WALK.story(r,nx)||'');}catch(e){s='';}const f=s.split('. ')[0];if(!f||/דומה|בלי שינוי|באותו אופי/.test(f))return '';return 'בבלוק הבא: '+f.replace(/\.$/,'');}
   let stKey='';
   function hudTick(bi){jTick();const el=hud&&hud.querySelector('.eh-st');if(!el)return;const p=passing(),done=dw>0?c:r.len-c;
-    const txt=(p.crossed?'חציתם את '+p.crossed+(p.bits.length?' · ':''):'')+p.bits.join(' · ');const k=r.name+'|'+txt+'|'+Math.round(done/25);if(k===stKey)return;stKey=k;
-    el.innerHTML='<b>'+esc(r.name)+'</b> <span>'+nice(Math.round(done/5)*5)+' מ׳ מתוך '+nice(Math.round(r.len/10)*10)+'</span>'+(txt?'<i>'+esc(txt)+'</i>':'');}
+    const txt=(p.crossed?'חציתם את '+p.crossed+(p.bits.length?' · ':''):'')+p.bits.join(' · '),fe=feel(bi),nx=ahead(bi);const k=r.name+'|'+txt+'|'+fe+'|'+nx+'|'+Math.round(done/25);if(k===stKey)return;stKey=k;
+    el.innerHTML='<b>'+esc(r.name)+'</b> <span>'+nice(Math.round(done/5)*5)+' מ׳ מתוך '+nice(Math.round(r.len/10)*10)+'</span><em>'+esc(fe)+'</em>'+(txt?'<i>'+esc(txt)+'</i>':'')+(nx?'<i class="eh-nx">'+esc(nx)+'</i>':'');}
   /* ---------- the drawer: the same block from above, the area around it, and what would improve it ---------- */
   let PT=null;
   function planSVG(r_,blk,o){const L=centre(r_),Wp=o.w,Hp=o.h,pad=12;const a=blk.a,b=Math.max(blk.a+20,blk.b),P0=at(L,a),P1=at(L,b);let dx=P1.x-P0.x,dy=P1.y-P0.y;const dl=Math.hypot(dx,dy);
@@ -3527,8 +3560,8 @@ const EYE=(()=>{
   function start(r_,i,keep){grids();build();const B=SEC.blocks(r_);const same=r===r_;r=r_;
     if(pend&&pend.r===r_){c=pend.c;dw=pend.dir;mode=pend.mode;u=null;const L2=centre(r_),P=at(L2,c),A=at(L2,clamp(c+10*dw,0,r_.len)),ny=Math.atan2((P.dy+A.dy)*dw,(P.dx+A.dx)*dw);let dy_=pend.yaw0-ny;while(dy_>Math.PI)dy_-=2*Math.PI;while(dy_<-Math.PI)dy_+=2*Math.PI;yawOff=dy_;spin=true;vk=0.6;pend=null;stKey='';CU.k='';}
     else if(!keep||!same){c=B[i||0]?B[i||0].a+(i?2:6):0;dw=1;u=null;yawOff=0;vk=0;spin=false;stKey='';CU.k='';mode=S.lens==='bike'?'bike':'walk';t=0;}
-    on=true;want=true;gKey='';jKey='';mapEl.classList.add('eyeon');cv.style.display='block';hud.style.display='flex';stKey='';jel.style.display='block';play=true;last=0;hudSync();WALK.render();size();setTimeout(()=>{if(on)size();},380);kick();if(hint)setTimeout(()=>{if(on&&hint){hint=false;hudSync();}},8000);}
-  function stop(){if(!on)return;on=false;if(raf)cancelAnimationFrame(raf);raf=0;last=0;mapEl.classList.remove('eyeon');if(cv){cv.style.display='none';hud.style.display='none';jel.style.display='none';jel.innerHTML='';}jKey='';if(typeof bump==='function')bump();}
+    on=true;want=true;gKey='';jKey='';if(snd&&AU)soundOn(true);mapEl.classList.add('eyeon');cv.style.display='block';hud.style.display='flex';stKey='';jel.style.display='block';play=true;last=0;hudSync();WALK.render();size();setTimeout(()=>{if(on)size();},380);kick();if(hint)setTimeout(()=>{if(on&&hint){hint=false;hudSync();}},8000);}
+  function stop(){if(!on)return;on=false;if(AU)AU.master.gain.setTargetAtTime(0,AU.a.currentTime,0.1);if(raf)cancelAnimationFrame(raf);raf=0;last=0;mapEl.classList.remove('eyeon');if(cv){cv.style.display='none';hud.style.display='none';jel.style.display='none';jel.innerHTML='';}jKey='';if(typeof bump==='function')bump();}
   /* the walk drawer moved to block i (buttons, ribbon, keys): stand at its start, in the direction of the walk */
   function jump(i){if(!on)return;const B=SEC.blocks(r);if(!B[i])return;c=dw>0?B[i].a+(i?2:6):bEnd(B,i)-(i===B.length-1?6:2);u=null;kick();}
   function sync(){const ok=S.dview==='walk'&&drawerOpen()&&WALK.cur&&WALK.cur.r===S.prof;if(!ok){stop();return;}if(on&&r!==WALK.cur.r)start(WALK.cur.r,WALK.cur.i);}
