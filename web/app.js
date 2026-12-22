@@ -3062,10 +3062,10 @@ const EYE=(()=>{
     const C=[[x-lx-wx,y-ly-wy],[x+lx-wx,y+ly-wy],[x+lx+wx,y+ly+wy],[x-lx+wx,y-ly+wy]];const base=hx(col);
     items.push({d,draw:()=>{const faces=[];for(let i=0;i<4;i++){const A=C[i],B=C[(i+1)%4],ex=B[0]-A[0],ey=B[1]-A[1],nx=-ey,ny=ex;
         const mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2;if((cam.x-mx)*nx+(cam.y-my)*ny<=0)continue;const nl=Math.hypot(nx,ny)||1;faces.push([A,B,Math.hypot(cam.x-mx,cam.y-my),0.8+0.2*((nx*-0.6+ny*-0.8)/nl)]);}
-      faces.sort((p,q)=>q[2]-p[2]);
+      faces.sort((p,q)=>q[2]-p[2]);if(o.alpha)cx.globalAlpha=o.alpha;
       for(const[A,B,dd,sh] of faces){poly3([[A[0],A[1],z0],[B[0],B[1],z0],[B[0],B[1],z1],[A[0],A[1],z1]],mix(base,d,sh));
         if(o.band){poly3([[A[0],A[1],o.band[0]],[B[0],B[1],o.band[0]],[B[0],B[1],o.band[1]],[A[0],A[1],o.band[1]]],mix(hx(o.bandCol),d,sh));}}
-      if(z1<cam.z)poly3(C.map(p=>[p[0],p[1],z1]),mix(base,d,1.06));}});}
+      if(z1<cam.z)poly3(C.map(p=>[p[0],p[1],z1]),mix(base,d,1.06));cx.globalAlpha=1;}});}
   function car(o,items){const d=Math.hypot(o.x-cam.x,o.y-cam.y);if(d>FAR*0.75)return;
     if(o.bus){box({...o,len:12,w:2.55,z0:0.3,z1:3.1,col:SC.bus,band:[1.45,2.6],bandCol:'#9fb4d6'},d,items);return;}
     items.push({d:d+0.01,draw:()=>{const C=clipNear([[-1,-2.4],[1,-2.4],[1,2.4],[-1,2.4]].map(([a,b])=>toC(o.x+o.hx*b+o.hy*a,o.y+o.hy*b-o.hx*a,0.02)));if(path(C)){cx.fillStyle='rgba(40,36,30,.22)';cx.fill();}}});
@@ -3116,7 +3116,7 @@ const EYE=(()=>{
     for(const o of G.stat){const d=Math.hypot(o.x-cam.x,o.y-cam.y);if(d>FAR*0.8)continue;if(o.k==='car')car(o,items);else pole(o,d,items);}
     for(let k=0;k<SIG.length/2;k++){const x=SIG[2*k],y=SIG[2*k+1];if(Math.abs(x-cam.x)>180||Math.abs(y-cam.y)>180)continue;pole({x,y,h:3.9,w:0.14,col:'#4a4844',head:true},Math.hypot(x-cam.x,y-cam.y),items);}
     for(let i=0;i<NSTOP;i++){const x=BUSSTOPS.xy[2*i],y=BUSSTOPS.xy[2*i+1];if(Math.abs(x-cam.x)>180||Math.abs(y-cam.y)>180)continue;const d=Math.hypot(x-cam.x,y-cam.y);const P=at(centre(r),c);
-      box({x,y,hx:P.dx,hy:P.dy,len:3.4,w:1.4,z0:0,z1:2.5,col:'#c9d3d8'},d,items);pole({x:x+P.dx*2.2,y:y+P.dy*2.2,h:2.9,w:0.1,col:SC.bus,head:false},d-0.05,items);}
+      box({x,y,hx:P.dx,hy:P.dy,len:3.4,w:1.4,z0:0.05,z1:2.5,col:'#b9c6cc',alpha:0.5},d,items);pole({x:x+P.dx*2.2,y:y+P.dy*2.2,h:2.9,w:0.1,col:SC.bus,head:false},d-0.05,items);}
     traffic(items,bi);
     items.sort((p,q)=>q.d-p.d);for(const it of items)it.draw();
     planMark();hudTick(bi);}
