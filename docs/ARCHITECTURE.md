@@ -53,6 +53,18 @@ entry of `COMP` to its array through the `CK` table in the model module, and `LS
 methods note. **A weight change is a data change**: it happens in the pipeline and must be mirrored
 in `COMP` (weight and tip).
 
+### Noise and traffic (section 27, proposed 22.12.2026)
+
+`noise_db` (dB on the sidewalk, 06:00-20:00), `veh` (Uint16, hundreds of vehicles a day, both directions) and
+`veh_src` (2 counted on this stretch, 1 counted on the street, 0 model only, 3 no cars) replace `extra.edge_noise`
+(the city's 2005-07 map), which the UI no longer reads. Noise is not in any weighted mean: `pipeline/noise_v27.py`
+adds points to the walking lens (+10 to -30) and 0.75 of them to cycling, and `noisePts` in `web/app.js` mirrors it.
+Crossing and the busy/medium/quiet class of a street read vehicles a day.
+`pipeline/noise_model/` builds `pipeline/data/noise27.json`: counts -> `noise_counts.py`, traffic model ->
+`noise_traffic.py`, emission `noise_phys.py`, propagation `noise_model.py` + `prop.c`, test `noise_test.py`, `export.py`.
+It needs the raw layers of the build workspace, so it does not run from the repo alone.
+Not yet recomputed with the new scores: walking environments (`net.json`) and proposals (`int.json`).
+
 ## 3. Data files
 
 All geometry is in a local projection in metres: `x=(lon-lon0)·kx`, `y=(lat-lat0)·ky` (`core.proj`).

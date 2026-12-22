@@ -69,13 +69,13 @@ jobs:
         run: python -m pip install -r requirements.txt
 
       - name: Pipeline reproduces data/lens.json
-        # The chain is lens_v18 -> bike_v19 -> streets_v20 -> width_v22 -> stale_v23 -> noise_v24. Each step keeps
+        # The chain is lens_v18 -> bike_v19 -> streets_v20 -> width_v22 -> stale_v23 -> noise_v24 -> noise_v27. Each step keeps
         # the values it started from under v18_*/v19_*/v20_*/v22_* keys and always starts from them, so only the
-        # last step can be rerun on the stored file: noise_v24 with Ido's settings (section 24) must give the same
+        # last step can be rerun on the stored file: noise_v27 (section 27, replaces the output of noise_v24) must give the same
         # bytes. Section 20 can no longer be rerun on the current lens.json (sections 22-24 changed walk and the
         # one-way flag it reads); new section-20 runs are made at its own commit and carried in with
         # pipeline/carry_v20.py, as docs/contraflow-30km.md describes.
         run: |
-          python pipeline/noise_v24.py --noise map --weight 0.3 --xweight 1 --calm 15 --out "$RUNNER_TEMP/lens.json" > /dev/null
+          python pipeline/noise_v27.py --out "$RUNNER_TEMP/lens.json" > /dev/null
           cmp data/lens.json "$RUNNER_TEMP/lens.json"
-          echo 'lens.json reproduced byte for byte by section 24'
+          echo 'lens.json reproduced byte for byte by section 27'
