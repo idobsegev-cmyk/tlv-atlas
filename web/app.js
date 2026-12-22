@@ -2429,6 +2429,18 @@ const NARR=(()=>{
     if(F.lot>=0.2)bad.push({w:1.6,t:'חניונים פתוחים במקום חזית'});
     if(F.db>=66.5&&!ped)bad.push({w:1.4,k:'noise',t:F.bus>=30?pick(sd+4,['הרעש של המכוניות והאוטובוסים מעיק על ההולכים','הרבה רעש, מהמכוניות ומהאוטובוסים']):pick(sd+4,['רעש חזק של תנועה','הרעש מהמכוניות חזק'])});else if(F.db<=57&&!ped)good.push({w:0.8,t:'שקט'});
     if(F.shade>=55)good.push({w:1.2,t:pick(sd+5,['צל טוב','מדרכות מוצלות','צל לאורך הדרך'])});else if(F.shade<=15)bad.push({w:1.1,k:'shade',t:pick(sd+5,['כמעט אין צל','המדרכות חשופות לשמש'])});
+    /* OSM (Geofabrik 22.12.2026): squares and pedestrian areas that the street reaches, and lanes where they are tagged */
+    let place='';if(r&&!ped&&LB.osm){const O=LB.osm;let best=null;
+      for(const q of O.sq){if(q[3]<800)continue;const rad=Math.sqrt(q[3])/2+35;let dm=1e9,act=0;
+        for(const e of r.edges)for(const n of [E[2*e],E[2*e+1]]){const d=Math.hypot(NXY[2*n]-q[1],NXY[2*n+1]-q[2]);if(d<dm)dm=d;if(d<=rad+40)act=Math.max(act,NACT[n]);}
+        if(dm<=rad&&(!best||q[3]>best.q[3]))best={q,act,dm};}
+      if(best){const q=best.q,nm=/^(כיכר|ככר|רחבת)/.test(q[0])?q[0]:'';const L0=ML(nm||(q[3]>=1500?'כיכר רחבה בלי מכוניות':'רחבה בלי מכוניות'),{x:q[1],y:q[2]});
+        place=pick(sd+9,['הרחוב נפתח אל '+L0,'ברחוב יש גם '+L0])+(best.act>=10?', עם עסקים סביבה':'')+'.';}
+      else{const pd=O.ped[r.name];if(pd&&F.ped<0.2&&F.veh<5000&&pd[0]>=40&&pd[0]<=r.len*0.4){let dm=1e9,end=false,act=0;
+        for(const e of r.edges)for(const n of [E[2*e],E[2*e+1]]){const d=Math.hypot(NXY[2*n]-pd[1],NXY[2*n+1]-pd[2]);if(d<dm)dm=d;if(d<=120)act=Math.max(act,NACT[n]);}
+        const cnt=new Map();for(const e of r.edges)for(const n of [E[2*e],E[2*e+1]])cnt.set(n,(cnt.get(n)||0)+1);const eds=[...cnt].filter(x=>x[1]===1).map(x=>Math.hypot(NXY[2*x[0]]-pd[1],NXY[2*x[0]+1]-pd[2]));end=eds.length>0&&Math.min(...eds)<=90;
+        if(dm<=60)place=(end?'בקצה הרחוב יש ':'ברחוב יש ')+ML('קטע בלי מכוניות',{x:pd[1],y:pd[2]})+(act>=10?', עם עסקים סביבו':'')+'.';}}
+      const L=O.lanes[r.name];if(L&&!blvd&&L[0]>=r.len*0.4&&L[3]>=0.6&&F.veh<8000&&!busy)bad.push({w:1.8,k:'wide',t:(F.ow>0.5?'שני נתיבים או יותר בכיוון אחד':'שני נתיבים לכל כיוון')+', ומעט תנועה שצריכה אותם'});}
     if(F.bike>=0.7)good.push({w:1.1,t:'שביל אופניים טוב לכל אורכו'});else if(busy&&F.bike<0.3)bad.push({w:1,t:'אין שביל אופניים'});
     if(F.rail<=500)good.push({w:1,t:'תחנת רכבת קרובה'});
     if(F.transit>=0.8&&F.bus>=10)good.push({w:0.9,t:'אוטובוסים תכופים'});
@@ -2436,6 +2448,7 @@ const NARR=(()=>{
     let s2='';if(G.length&&B.length)s2=pick(sd+6,['יש בו '+and2(G)+', אבל '+and2(B)+'.','יש כאן '+and2(G)+'; מנגד, '+and2(B)+'.']);
     else if(B.length)s2=cap1(and2(B))+'.';else if(G.length)s2='יש בו '+and2(G)+'.';
     if(fem)s2=s2.replace('יש בו ','יש בה ').replace('אין לאורכו','אין לאורכה').replace('לכל אורכו','לכל אורכה');
+    if(place)s2+=(s2?' ':'')+(fem?place.replace('ברחוב יש','בשדרה יש').replace('הרחוב נפתח','השדרה נפתחת').replace('בקצה הרחוב','בקצה השדרה'):place);
     /* the one change that would matter most, from the street's own list of fixes */
     let s3='';if(r&&typeof FIX!=='undefined'){try{FIX.onStreet(r);const L=fixesFor(new Set(r.edges));const nm0=r.name||'',own=L.filter(f=>/^cat-/.test(f.id)||mlText(FIX.titleOf(f)).includes(nm0)),want=!bad[0]?[]:/לחצות/.test(bad[0].t)?['crossing']:bad[0].k==='noise'||bad[0].k==='wide'?['road_diet','sidewalk','bus_lane','bus_paint','reroute']:/עסקים|חנויות|חניונים/.test(bad[0].t)?['lot_front']:bad[0].k==='shade'?['__none']:[];
       const own2=own.filter(f=>f.type!=='trees'),f0=want.length?want.map(t=>own2.find(f=>f.type===t)).find(Boolean):own2[0];if(f0)s3=pick(sd+7,['הצעד הראשון שהנתונים מציעים: ','מה שאפשר לתקן קודם: ','ההצעה שהכי קרובה לבעיה: '])+ML(mlText(FIX.titleOf(f0)),{fix:f0.i})+'.';}catch(e){}}
