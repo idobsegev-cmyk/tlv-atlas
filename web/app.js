@@ -564,7 +564,7 @@ function drawOverlay(c){c.lineCap='round';c.lineJoin='round';storyOverlay(c);foc
     if(S.nearest&&V.s>0.18){c.font='600 12px '+SANS();c.textAlign='center';c.textBaseline='bottom';const placed=[];
       for(const nr of S.nearest){if(!nr||nr.i<0||!DAILY.includes(nr.k))continue;const p=P[nr.k];const px=sx(p.xy[2*nr.i]),py=sy(p.xy[2*nr.i+1]);dot(c,px,py,5,'#fff','#121212',2.2);
         const lb=CAT[nr.k].one+' · '+fmtMin(nr.t),tw=c.measureText(lb).width,rc=[px-tw/2-2,py-21,px+tw/2+2,py-6];if(placed.some(q=>!(rc[2]<q[0]||rc[0]>q[2]||rc[3]<q[1]||rc[1]>q[3])))continue;placed.push(rc);c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.95)';c.strokeText(lb,px,py-8);c.fillStyle='#121212';c.fillText(lb,px,py-8);}}}}
-function drawScale(){const target=110/V.s,p=Math.pow(10,Math.floor(Math.log10(target)));let v=p;for(const m of[1,2,5,10])if(m*p<=target)v=m*p;$('#scale').innerHTML=(v>=1000?(v/1000)+' ק״מ':v+' מ׳')+'<i style="width:'+(v*V.s).toFixed(0)+'px"></i>';}
+function drawScale(){if(!(V.s>0)||!isFinite(V.s))return;const target=110/V.s,p=Math.pow(10,Math.floor(Math.log10(target)));let v=p;for(const m of[1,2,5,10])if(m*p<=target)v=m*p;$('#scale').innerHTML=(v>=1000?(v/1000)+' ק״מ':v+' מ׳')+'<i style="width:'+(v*V.s).toFixed(0)+'px"></i>';}
 function loop(){if(dirty){dirty=false;render();}requestAnimationFrame(loop);}
 
 /* ---------- interaction ---------- */
@@ -584,8 +584,10 @@ cv.addEventListener('pointerleave',()=>{S.hover=null;hideTip();dirty=true;});
 cv.addEventListener('wheel',e=>{e.preventDefault();anim=null;zoomAt(e.offsetX,e.offsetY,Math.exp(-e.deltaY*(e.deltaMode===1?0.05:0.0016)));},{passive:false});
 function clampS(s){return Math.max(0.03,Math.min(8,s));}
 function zoomAt(px,py,k){const x=wx(px),y=wy(py);V.s=clampS(V.s*k);V.cx=x-(px-W/2)/V.s;V.cy=y+(py-H/2)/(V.s*V.tk);dirty=true;}
-function flyTo(cx,cy,s,ms,tk){if(NAV.quiet)return;ms=ms||700;const a={...V},t0=performance.now(),id={};anim=id;const tk1=tk==null?V.tk:tk;
-  const step=now=>{if(anim!==id)return;let u=Math.min(1,(now-t0)/ms);u=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;V.s=Math.exp(Math.log(a.s)+(Math.log(s)-Math.log(a.s))*u);V.cx=a.cx+(cx-a.cx)*u;V.cy=a.cy+(cy-a.cy)*u;V.tk=a.tk+(tk1-a.tk)*u;dirty=true;if(u<1)requestAnimationFrame(step);else{anim=null;sceneKey=null;dirty=true;}};requestAnimationFrame(step);}
+function flyTo(cx,cy,s,ms,tk){if(NAV.quiet)return;ms=ms||700;const a={...V},id={};anim=id;const tk1=tk==null?V.tk:tk;let t0=null;
+  /* the clock starts on the first frame: a frame's timestamp can be earlier than the call (after a heavy card render),
+     and a negative u would run the easing backwards, far past the start: the map jumped away and the scale read 1e+245 km */
+  const step=now=>{if(anim!==id)return;if(t0===null)t0=now;let u=Math.max(0,Math.min(1,(now-t0)/ms));u=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;V.s=Math.exp(Math.log(a.s)+(Math.log(s)-Math.log(a.s))*u);V.cx=a.cx+(cx-a.cx)*u;V.cy=a.cy+(cy-a.cy)*u;V.tk=a.tk+(tk1-a.tk)*u;dirty=true;if(u<1)requestAnimationFrame(step);else{anim=null;sceneKey=null;dirty=true;}};requestAnimationFrame(step);}
 
 /* ---------- projects layer (build mode) ---------- */
 function ringPath(c,r){c.moveTo(sx(r[0]),sy(r[1]));for(let k=2;k<r.length;k+=2)c.lineTo(sx(r[k]),sy(r[k+1]));c.closePath();}
