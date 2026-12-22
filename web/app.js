@@ -3129,7 +3129,7 @@ const EYE=(()=>{
     if(play||dirty||drag){dirty=false;render();}
     if(play||dirty||drag||Math.abs((cam.tu||0)-(u||0))>0.01)raf=requestAnimationFrame(loop);else last=0;}
   const kick=()=>{dirty=true;if(!raf&&on)raf=requestAnimationFrame(loop);};
-  function size(){if(!cv)return;const mr=mapEl.getBoundingClientRect();let h=mr.height;if(drawerOpen()){const dr=drawerEl.getBoundingClientRect();if(dr.height&&dr.top>mr.top)h=dr.top-mr.top;}
+  function size(){if(!cv)return;const mr=mapEl.getBoundingClientRect();let h=mr.height;if(drawerOpen()&&drawerEl.offsetHeight){const top=drawerEl.offsetTop;if(top>40&&top<h)h=top;}
     h=Math.max(120,h);DPR=Math.min(window.devicePixelRatio||1,1.5);Wc=mr.width;Hc=h;cv.style.height=h+'px';cv.width=Math.round(Wc*DPR);cv.height=Math.round(Hc*DPR);hud.style.maxWidth=(Wc-24)+'px';kick();}
   function build(){if(cv)return;cv=document.createElement('canvas');cv.id='eye';cv.setAttribute('role','img');cv.setAttribute('aria-label','הרחוב בגובה העיניים');cx=cv.getContext('2d');
     hud=document.createElement('div');hud.id='eyehud';mapEl.appendChild(cv);mapEl.appendChild(hud);
@@ -3187,7 +3187,7 @@ const EYE=(()=>{
 
   /* ---------- on and off ---------- */
   function start(r_,i,keep){grids();build();const B=SEC.blocks(r_);const same=r===r_;r=r_;if(!keep||!same){c=B[i||0]?B[i||0].a+(i?2:6):0;u=null;yawOff=0;mode=S.lens==='bike'?'bike':'walk';t=0;}
-    on=true;want=true;gKey='';mapEl.classList.add('eyeon');cv.style.display='block';hud.style.display='block';play=true;last=0;hudSync();WALK.render();size();kick();if(hint)setTimeout(()=>{if(on&&hint){hint=false;hudSync();}},8000);}
+    on=true;want=true;gKey='';mapEl.classList.add('eyeon');cv.style.display='block';hud.style.display='block';play=true;last=0;hudSync();WALK.render();size();setTimeout(()=>{if(on)size();},380);kick();if(hint)setTimeout(()=>{if(on&&hint){hint=false;hudSync();}},8000);}
   function stop(){if(!on)return;on=false;if(raf)cancelAnimationFrame(raf);raf=0;last=0;mapEl.classList.remove('eyeon');if(cv){cv.style.display='none';hud.style.display='none';}if(typeof bump==='function')bump();}
   /* the walk drawer moved to block i (buttons, ribbon, keys): stand at its start */
   function jump(i){if(!on)return;const B=SEC.blocks(r);c=B[i]?B[i].a+(i?2:6):c;u=null;kick();}
