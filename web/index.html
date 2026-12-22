@@ -368,6 +368,12 @@ html[dir=rtl] .fb-hov{box-shadow:inset -3px 0 0 var(--rule)}html[dir=rtl] .fb-on
 .fb-st{flex:none;font:600 12px/1 var(--sans);padding:4px 8px;border:1px solid var(--rule);border-radius:999px;color:var(--ink-2)}
 .s-fixed .fb-st{border-color:var(--ink);color:var(--ink)}.s-question .fb-st{background:var(--ink);color:#fff;border-color:var(--ink)}
 .fb-ol small{color:var(--ink-3)}.fb-ol p{margin:4px 0 0}.fb-rep{padding:6px 10px;background:var(--paper-2);font-size:14px}
+.fb-lk{display:inline-flex;align-items:center;gap:2px;margin-inline-start:6px;vertical-align:-3px;white-space:nowrap;line-height:1}
+.fb-v{display:inline-flex;align-items:center;justify-content:center;padding:6px 5px;margin:-6px 0;color:var(--ink-3);opacity:.5;cursor:pointer;border-radius:4px}
+.fb-dn svg{transform:rotate(180deg)}.fb-v:hover,.fb-v:focus-visible{opacity:1;color:var(--ink);outline:none;background:var(--paper-2)}
+.fb-v.on{opacity:1;color:var(--ink)}.fb-v.on svg{fill:currentColor}.fb-v.on svg path{stroke:#fff;stroke-width:1}.fb-v.on svg path:first-child{stroke:currentColor}
+.fb-why{font:500 12px/1 var(--sans);color:var(--ink-2);border-bottom:1px solid currentColor;margin-inline-start:6px;cursor:pointer;padding:6px 0;margin-block:-6px}.fb-why[hidden]{display:none}
+@media (hover:hover) and (pointer:fine){.fb-lk .fb-v{opacity:.3}p:hover>.fb-lk .fb-v,.st-card:hover .fb-v{opacity:.6}}
 @media (max-width:340px){.fb-cats{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:no-preference){.fb-wrap:not(.side) .fb-sheet{animation:fbup .18s ease-out}@keyframes fbup{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}}
 </style>

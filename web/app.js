@@ -3337,7 +3337,8 @@ const FB=(()=>{
       if(e.t==='gate'&&typeof GATES!=='undefined'&&GATES[e.i]){const g=GATES[e.i];c.gate={mode:g.mode,a:g.a,b:g.b,an:g.an,bn:g.bn};}
       if(e.t==='road'||S.prof){const p=S.prof;if(p)c.street={name:p.name,sid:p.sid!=null?p.sid:null,i:p.i};}
       if(e.t==='seg'&&e.e!=null)c.street=Object.assign(c.street||{},{edge:e.e,name:SNAMES[ES[e.e]]||''});}
-    if(scope==='area'){c.hood=S.selHood>=0&&HOODS[S.selHood]?{i:S.selHood,name:HOODS[S.selHood].name}:{i:-1,name:'כל העיר'};}
+    if(scope==='area'){c.hood=S.selHood>=0&&HOODS[S.selHood]?{i:S.selHood,name:HOODS[S.selHood].name}:{i:-1,name:'כל העיר'};
+      const ps=[...root.querySelectorAll('.hp-txt p')].map(p=>cut(p.innerText||p.textContent,800));if(ps.length)c.profile=ps;}
     if(scope==='story'){const st=root.querySelector('article.st');const on=root.querySelector('.st-step.on');c.story={title:st?T((st.querySelector('h3')||{}).textContent||''):'',step:on?+on.dataset.k:null};}
     if(scope==='walk'){const h5=root.querySelector('.wk-txt h5');c.block=h5?T(h5.textContent):'';c.dview=S.dview||'';}
     c.state={lens:S.lens||'',year:S.future?2031:'today',mode:S.mode||'',hash:decodeURIComponent(location.hash||''),view:{cx:Math.round(V.cx),cy:Math.round(V.cy),s:+(+V.s).toFixed(3)},w:innerWidth,h:innerHeight};
@@ -3347,7 +3348,8 @@ const FB=(()=>{
     const fixEl=el.dataset.fix!=null?el:el.querySelector('[data-fix]');if(fixEl&&typeof FIXES!=='undefined'){const f=FIXES[+fixEl.dataset.fix];if(f)ds.fixId=f.id;}
     const tip=el.dataset.tip||((el.querySelector('[data-tip]')||{}).dataset||{}).tip||'';
     const cap=d.k==='drawing'?el.querySelector('.illcap,figcaption'):null;
-    return {kind:d.k,label:d.l,sel:d.sel,text:d.k==='drawing'?(cap?T(cap.textContent):''):cut(el.innerText||el.textContent,1500),tip:cut(tip,600),data:ds};}
+    return {kind:d.k,label:d.l,sel:d.sel,text:d.k==='drawing'?(cap?T(cap.textContent):''):cut(plain(el),1500),tip:cut(tip,600),data:ds};}
+  function plain(el){const lk=el.querySelector('.fb-lk');if(!lk)return el.innerText||el.textContent;const c=el.cloneNode(true);c.querySelectorAll('.fb-lk').forEach(x=>x.remove());return c.textContent;}
   const tkey=(c,t)=>[c.scope,c.title,t.label,cut(t.text,40)].join('|');
 
   /* ---------- the questions ---------- */
@@ -3373,14 +3375,19 @@ const FB=(()=>{
       {id:'what',t:'many',l:'מה הבעיה?',o:['לא מובן','ארוך מדי','מספר בלי הסבר','נשמע כמו תבנית','ניסוח לא טבעי','קישור מוביל למקום אחר']}]},
     map:{l:'בעיה במפה או בתצוגה',h:'קו לא במקום, איור, טעינה, מובייל',free:'מה רואים, ומה היה צריך לראות',q:[
       {id:'what',t:'many',l:'מה קרה?',o:['קו או מקום לא במקומו','האיור לא תואם את הרחוב','משהו לא נטען','עומס על המפה','נראה שבור במובייל','מקרא או צבע מבלבל']}]},
+    rate:{l:'למה אהבתי, או לא',h:'עוד הערות כאלה או פחות, ולמה',free:'מה בדיוק, במשפט',q:[
+      {id:'more',t:'one',l:'רוצה…',o:['עוד כאלה','פחות כאלה']},
+      {id:'why',t:'many',l:'למה?',o:['תובנה שלא ידעתי','קונקרטי ומקומי','משנה איך אני רואה את השכונה','ברור מאליו','יבש, רק מספרים','כללי מדי','לא מדויק','ניסוח מאולץ'],opt:1}]},
     idea:{l:'רעיון או תוספת',h:'מה עוד היה עוזר כאן',free:'הרעיון',q:[
       {id:'for',t:'many',l:'מה זה ישפר?',o:['הליכה','אופניים','תחבורה ציבורית','הבנת הכרטיס','המפה'],opt:1}]}};
   const IMP={id:'weight',t:'one',l:'עד כמה זה משנה?',o:['פרט קטן','משנה את המסקנה','מטעה, חשוב לתקן'],opt:1};
   const ORDER={score:['score','data','fact','text','idea'],lens:['score','data','fact','text','idea'],fix:['fix','fact','data','map','text','idea'],
     drawing:['map','data','fact','idea'],data:['data','fact','map','text','idea'],item:['fact','data','map','text','idea'],note:['fact','data','text','idea'],
     text:['fact','data','text','score','idea','map'],box:['fact','data','score','text','idea'],story:['fact','data','text','map','idea'],card:['score','fact','data','fix','text','map','idea']};
-  function catsFor(kind,root){let o=(ORDER[kind]||ORDER.text).slice();if(kind==='card'){if(!root||!root.querySelector('.pillrow,.cr.lens'))o=o.filter(k=>k!=='score');if(!root||!root.querySelector('.fx-it,.pf-it,.gfix,.srank button,.st-fix')&&curEnt().t!=='fix')o=o.filter(k=>k!=='fix');}
-    for(const k of Object.keys(CATS))if(!o.includes(k))o.push(k);return o;}
+  function catsFor(kind,root){let o=(ORDER[kind]||ORDER.text).slice();const hood=st&&st.scope==='area'&&S.selHood>=0;
+    const t=st&&st.items[st.sel];if(hood&&t&&t.sel==='.hp-txt p')o=['rate'].concat(o);else if(kind==='text'||kind==='story')o=o.concat(['rate']);
+    o=o.filter((k,i)=>o.indexOf(k)===i);if(kind!=='text'&&kind!=='story')o=o.filter(k=>k!=='rate');if(kind==='card'){if(!root||!root.querySelector('.pillrow,.cr.lens'))o=o.filter(k=>k!=='score');if(!root||!root.querySelector('.fx-it,.pf-it,.gfix,.srank button,.st-fix')&&curEnt().t!=='fix')o=o.filter(k=>k!=='fix');}
+    for(const k of Object.keys(CATS))if(!o.includes(k)&&(k!=='rate'||kind==='text'||kind==='story'))o.push(k);return o;}
 
   /* ---------- the sheet ---------- */
   const ICON='<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3.5 4.5h13v8.5h-7l-3.5 3v-3h-2.5z"/><path d="M7 8h6M7 10.5h4" stroke-linecap="round"/></svg>';
@@ -3397,11 +3404,11 @@ const FB=(()=>{
     else{sh.style.top=sh.style.left=sh.style.maxHeight='';}}
   addEventListener('resize',place);
 
-  function open(root,scope,target){if(!root)return;const c=context(root,scope);
+  function open(root,scope,target,pre){if(!root)return;const c=context(root,scope);
     const items=targets(root).map(t=>({el:t,...targetInfo(t)}));const cardRow={el:null,...targetInfo(null)};
     let sel=target?items.findIndex(x=>x.el===target):-1;
     st={root,scope,c,items:[cardRow].concat(items),sel:sel+1,pick:!target,cat:null,a:{},free:'',sent:null,view:'form'};
-    const k=tkey(c,st.items[st.sel]);const d=mem.d[k];if(d){st.cat=d.cat;st.a=d.a||{};st.free=d.free||'';}
+    const k=tkey(c,st.items[st.sel]);const d=mem.d[k];if(d){st.cat=d.cat;st.a=d.a||{};st.free=d.free||'';}if(pre){st.cat=pre.cat;st.a=Object.assign({},st.a,pre.a);st.pick=false;}
     el();box.hidden=false;box.querySelector('.fb-ctx').textContent=c.title?(scope==='area'&&c.hood?'שכונה · ':'')+c.title:'';
     document.documentElement.classList.add('fb-open');render();place();mark();
     if(!N)list().then(r=>{N=r.rows;patch();});
@@ -3423,9 +3430,10 @@ const FB=(()=>{
     const prev=prior();if(prev)h+='<p class="fb-prev">'+esc(prev)+'</p>';
     if(st.cat)h+='<div class="fb-q"><label>איזה סוג משוב?</label><div class="fb-tg"><div><b>'+CATS[st.cat].l+'</b><span>'+CATS[st.cat].h+'</span></div><button type="button" class="backnw" data-act="cats">שינוי</button></div></div>';
     else h+='<div class="fb-q"><label>איזה סוג משוב?</label><div class="fb-cats">'+catsFor(t.kind,st.root).map(k=>'<button type="button" class="fb-cat'+(st.cat===k?' on':'')+'" aria-pressed="'+(st.cat===k)+'" data-cat="'+k+'"><b>'+CATS[k].l+'</b><span>'+CATS[k].h+'</span></button>').join('')+'</div></div>';
-    if(st.cat){const C=CATS[st.cat];h+='<div class="fb-fu">'+C.q.map(qHTML).join('');
+    if(st.cat){const C=CATS[st.cat];const free=()=>'<div class="fb-q fb-free"><label for="fb-free">'+esc(C.free)+'</label><textarea id="fb-free" rows="'+(C.need?5:3)+'" maxlength="4000"'+(C.ph?' placeholder="'+esc(C.ph)+'"':'')+'>'+esc(st.free)+'</textarea></div>';
+      h+='<div class="fb-fu">'+(C.need?free():'')+C.q.map(qHTML).join('');
       if(['fact','data','score','map'].includes(st.cat))h+=qHTML(IMP);
-      h+='<div class="fb-q fb-free"><label for="fb-free">'+esc(C.free)+'</label><textarea id="fb-free" rows="3" maxlength="4000">'+esc(st.free)+'</textarea></div>';
+      if(!C.need)h+=free();
       h+='<p class="fb-err" role="alert"></p><div class="fb-row"><button type="button" class="fb-send" data-act="send">שליחה</button><button type="button" class="backnw" data-act="list">המשובים שלי'+cnt()+'</button></div></div>';}
     else h+='<div class="fb-row"><button type="button" class="backnw" data-act="list">המשובים שלי'+cnt()+'</button></div>';
     b.innerHTML=h;}
@@ -3458,7 +3466,7 @@ const FB=(()=>{
       try{navigator.clipboard.writeText(txt).then(ok,bad);}catch(e){bad();}return;}
     if(a==='send')send();}
   function valid(){const C=CATS[st.cat];const miss=C.q.filter(q=>!q.opt&&(st.a[q.id]==null||st.a[q.id]===''||(Array.isArray(st.a[q.id])&&!st.a[q.id].length)));
-    const hasFree=T(st.free).length>=3;if(st.a.link&&!/^https:\/\//.test(st.a.link))return 'קישור צריך להתחיל ב-https://';
+    const hasFree=T(st.free).length>=3;if(C.need&&T(st.free).length<C.need)return 'כתוב/י את ההערה עצמה בתיבה';if(st.a.link&&!/^https:\/\//.test(st.a.link))return 'קישור צריך להתחיל ב-https://';
     if(st.a.expect!=null&&st.a.expect!==''&&!(+st.a.expect>=0&&+st.a.expect<=100))return 'ציון בין 0 ל-100';
     if(!hasFree&&miss.length)return 'חסר: '+miss.map(q=>q.l.replace(/[?…]$/,'')).join(', ')+', או כמה מילים בתיבת הטקסט';
     if(!hasFree&&!Object.values(st.a).some(v=>v&&(!Array.isArray(v)||v.length)))return 'כמה מילים בתיבת הטקסט יעזרו להבין';return '';}
@@ -3468,7 +3476,7 @@ const FB=(()=>{
     const now=new Date(),id='fb-'+now.getTime().toString(36)+'-'+Math.random().toString(36).slice(2,7);
     const rec={v:1,id,at:now.toISOString(),local:now.toLocaleString('he-IL',{timeZone:'Asia/Jerusalem'}),build:await build(),
       cat:st.cat,catLabel:CATS[st.cat].l,answers:ans,free:T(st.free).slice(0,4000),
-      card:{scope:c.scope,title:c.title,sub:c.sub,ent:c.ent||null,fix:c.fix||null,gate:c.gate||null,street:c.street||null,hood:c.hood||null,story:c.story||null,block:c.block||null},
+      card:{scope:c.scope,title:c.title,sub:c.sub,ent:c.ent||null,fix:c.fix||null,gate:c.gate||null,street:c.street||null,hood:c.hood||null,profile:c.profile||null,story:c.story||null,block:c.block||null},
       target:{kind:t.kind,label:t.label,sel:t.sel||'',text:t.text,tip:t.tip||'',data:t.data||{}},state:c.state,key:tkey(c,t),status:'new',reply:''};
     const k=tkey(c,t);let where='db';
     try{await put(rec);}catch(x){where='local';mem.q.push(rec);}
@@ -3477,12 +3485,32 @@ const FB=(()=>{
     else if(ev.key==='Tab'){const f=[...box.querySelectorAll('button,input,textarea')].filter(x=>!x.disabled&&x.getClientRects().length);if(!f.length)return;const a=f[0],z=f[f.length-1];
       if(ev.shiftKey&&document.activeElement===a){ev.preventDefault();z.focus();}else if(!ev.shiftKey&&document.activeElement===z){ev.preventDefault();a.focus();}}},true);
 
+  /* ---------- like / dislike: one tap on every note, stored with the same context as feedback ---------- */
+  const NOTE='.hp-txt p,p.verdict,p.lsent,.pf-x>p,p.gstory,.st-step>p,article.st>header>p,.wk-s,.gfix>p.note,.st-card>span:last-child';
+  const UP='<svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M6.5 9v7.5h-3V9zM6.5 9l3-5.5c1.2 0 2 .9 1.8 2L10.8 8h4.4c.9 0 1.6.9 1.4 1.8l-1.2 5.4c-.2.7-.8 1.3-1.6 1.3H6.5"/></svg>';
+  const hsh=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36);};
+  mem.l=mem.l||{};
+  function likeRows(){for(const[s]of SCOPES){const r=$(s);if(!r)continue;for(const el of r.querySelectorAll(NOTE)){if(el.querySelector(':scope>.fb-lk')||el.closest('button')||T(el.textContent).length<20)continue;
+      const sp=document.createElement('span');sp.className='fb-lk';sp.innerHTML='<span role="button" tabindex="0" class="fb-v" data-v="1" aria-label="עוד הערות כאלה" data-tip="עוד כאלה">'+UP+'</span><span role="button" tabindex="0" class="fb-v fb-dn" data-v="-1" aria-label="פחות הערות כאלה" data-tip="פחות כאלה">'+UP+'</span><span role="button" tabindex="0" class="fb-why" hidden>למה?</span>';el.appendChild(sp);paint(el);}}}
+  function voteCtx(el){const[root,scope]=scopeOf(el);const c=context(root,scope),t=targetInfo(el);return {root,scope,c,t,key:tkey(c,t)};}
+  function paint(el){const sp=el.querySelector(':scope>.fb-lk');if(!sp)return;const v=mem.l[voteCtx(el).key]||0;
+    for(const b of sp.querySelectorAll('.fb-v')){const on=+b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));}sp.querySelector('.fb-why').hidden=!v;}
+  async function vote(el,v){const x=voteCtx(el);const was=mem.l[x.key]||0;v=was===v?0:v;if(v)mem.l[x.key]=v;else delete mem.l[x.key];save();paint(el);
+    const now=new Date(),c=x.c,t=x.t;
+    const rec={v:1,id:'lk-'+hsh(x.key),at:now.toISOString(),local:now.toLocaleString('he-IL',{timeZone:'Asia/Jerusalem'}),build:await build(),cat:'like',catLabel:v>0?'עוד כאלה':v<0?'פחות כאלה':'בוטל',vote:v,answers:{},free:'',
+      card:{scope:c.scope,title:c.title,sub:c.sub,ent:c.ent||null,fix:c.fix||null,gate:c.gate||null,street:c.street||null,hood:c.hood||null,profile:c.profile||null,story:c.story||null,block:c.block||null},
+      target:{kind:t.kind,label:t.label,sel:t.sel||'',text:t.text,tip:t.tip||'',data:t.data||{}},state:c.state,key:x.key,status:'new',reply:''};
+    try{await put(rec);}catch(e){mem.q=mem.q.filter(r=>r.id!==rec.id);mem.q.push(rec);save();hdr();}}
+  document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('.fb-lk [role=button]');if(!b)return;ev.preventDefault();ev.stopPropagation();const el=b.closest('.fb-lk').parentElement;
+    if(b.classList.contains('fb-why')){const x=voteCtx(el),v=mem.l[x.key]||0;open(x.root,x.scope,el,{cat:'rate',a:{more:v>0?'עוד כאלה':'פחות כאלה'}});return;}vote(el,+b.dataset.v);},true);
+  document.addEventListener('keydown',ev=>{if(ev.key!=='Enter'&&ev.key!==' ')return;const b=ev.target.closest&&ev.target.closest('.fb-lk [role=button]');if(!b)return;ev.preventDefault();b.click();},true);
+
   /* ---------- the header button on every card, and the margin pin on hover ---------- */
   function hdr(){for(const[s,n]of SCOPES){const r=$(s);if(!r)continue;const h=r.querySelector(n==='story'?'article.st>header,.st-list>.lbl':n==='walk'?'.dh':':scope>.ch,:scope>.ctx');if(!h||h.querySelector('.fb-hb'))continue;
       const b=document.createElement('button');b.type='button';b.className='x fb-hb';b.setAttribute('aria-label','משוב על הכרטיס');b.dataset.tip='משוב: על הכרטיס, הציון, פסקה, הצעה או נתון';b.innerHTML=ICON;
       const x=h.querySelector(':scope>.x,:scope>div>.x');if(x&&x.parentElement)x.parentElement.insertBefore(b,x);else h.appendChild(b);}
     const q=mem.q.length;for(const b of document.querySelectorAll('.fb-hb'))b.classList.toggle('fb-pend',q>0);}
-  let hT=0;const mo=new MutationObserver(()=>{if(hT)return;hT=requestAnimationFrame(()=>{hT=0;hdr();if(st&&!document.contains(st.root))close();});});
+  let hT=0;const mo=new MutationObserver(()=>{if(hT)return;hT=requestAnimationFrame(()=>{hT=0;hdr();likeRows();if(st&&!document.contains(st.root))close();});});
   for(const s of ['#pbody','#drawer']){const r=$(s);if(r)mo.observe(r,{childList:true,subtree:true});}
   document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('.fb-hb');if(!b)return;ev.preventDefault();ev.stopPropagation();const[root,scope]=scopeOf(b);open(root,scope,null);},true);
 
@@ -3498,7 +3526,7 @@ const FB=(()=>{
     p.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();const t=cur;if(!t)return;const[root,scope]=scopeOf(t);hide(true);open(root,scope,t);});
     return {hide};})();
 
-  hdr();setTimeout(()=>{db();build();},4000);window.__FB={open,close,targets,list,get state(){return st;}};
+  hdr();likeRows();setTimeout(()=>{db();build();},4000);window.__FB={open,close,targets,list,get state(){return st;}};
   return {open,close,targets,list,flush,get state(){return st;},get queue(){return mem.q;},CATS};})();
 /* feedback: end */
 window.__T={HP,GATES,GCH,gateCard,chainCard,flyTo,gardenCard,GARDENS,nbrCard,get NBCAND(){return NBCAND;},get NWCAND(){return NWCAND;},PROTO_ROUTE,SNAMES,LS,setLens,binAgg,EPED,setFuture,futBikeCard,FST,clearOrigin,openStreet,streetProfile,get PROF(){return S.prof;},candCard,EROAD,ES,get PLACED(){return PLACED;},get dbg(){return {stopsWithin,dijkstra,BUSSTOPS,snapXY,NSTOP,stopRoutes};},S,V,setMode,selectHood,openRoad,setOrigin,flyTo,HOODS,ROADS,stationCard,destCard,segmentCard,stopCard,lotCard,bump,fitBB,FIT,get AREA(){return AREA;},SCORE,CF,DEST,P,M,EMX,EMY,EBUSP,nearestEdgeAt,hoverAt,clickAt,routesAtEdge,closeCard,get OB(){return OB;}};
