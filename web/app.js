@@ -2132,7 +2132,7 @@ const PROTO_FIX=(()=>{const card=document.getElementById('card');
     const eff=!pw&&!pb?'לא משנה את הציון.':(pw>0?'מוסיף '+pw+' נקודות להליכה'+(pb?' ו-'+pb+' לאופניים.':'.'):'מוריד '+(-pw)+' נקודות מההליכה'+(pb?' ו-'+(-pb)+' מהאופניים.':'.'));
     const v=cr.length?Math.round(meanE(cr,e=>EVEH[e]*100)/100)*100:0,cnt=cr.length&&shareE(cr,e=>EVSRC[e]>0)>=50;
     return '<button type="button" class="pf-x pf-n '+(DB>65?'bad':DB>60?'mid':'ok')+'" data-ck="noise" aria-expanded="false" data-tip="'+esc('ברחוב הזה: '+eff+' '+COMP.find(c=>c.k==='noise').tip)+'"><span class="pf-xh"><span>רעש ברחוב</span><b class="num">'+LRI(DB+' dB')+'</b></span><span class="pf-p">'+esc(NARR.noise(NARR.of(r)))+'</span></button>';};
-  /* section 30: one list for every kind of fix, from the shared FIXES (the pipeline's lists, the street's own catalogue, the gateways) */
+  /* section 31: one list for every kind of fix, from the shared FIXES (the pipeline's lists, the street's own catalogue, the gateways) */
   const fixes=r=>{FIX.onStreet(r);const L=fixesFor(new Set(r.edges));
     if(!L.length)return '<section class="pf-fix"><div class="lbl"><span>מה יתקן</span><span>הצעות לפי השפעה</span></div><p class="pf-none">הנתונים לא מראים כאן בעיה שאחת ההצעות של האטלס פותרת.</p></section>';
     return '<section class="pf-fix"><div class="lbl"><span>מה יתקן</span><span>'+(L.length===1?'הצעה אחת':L.length+' הצעות, מהגדולות להשפעה')+'</span></div>'+FIX.list(L,8)+'</section>';};
@@ -2165,7 +2165,7 @@ const PROTO_ROUTE=(()=>{let applying=false,last='';
   if(location.hash.length>1)setTimeout(apply,300);
   return {apply,up,write,cur};})();
 /* story-modules: begin */
-/* story: a street told the way a walker meets it (spec section 29). Every sentence is built from that street's own data:
+/* story: a street told the way a walker meets it (spec section 30). Every sentence is built from that street's own data:
    crossings, width between the buildings, traffic, noise, shade, shops, the bike path, buses and rail. No figure is invented.
    The arithmetic of the score (points, thresholds, caps) stays in the hover text; the sentence says what is there and where */
 const NARR=(()=>{
@@ -2321,7 +2321,7 @@ NARR.of=r=>{const k=S.future?'_nf1':'_nf0';return r[k]||(r[k]=NARR.facts(Array.f
 NARR.dress=(card,F)=>{const vp=card.querySelector('p.verdict');if(vp&&!vp.dataset.narr){vp.dataset.tip=vp.textContent;vp.dataset.narr='1';vp.textContent=NARR.lead(F);}
   card.querySelectorAll('.cr.lens[data-lens]').forEach(row=>{if(row.nextElementSibling&&row.nextElementSibling.classList.contains('lsent'))return;const p=document.createElement('p');p.className='lsent';p.textContent=NARR.lensLine(F,row.dataset.lens);row.after(p);});};
 new MutationObserver(()=>{if(!(S.ent&&S.ent.t==='seg'))return;const card=document.getElementById('card');if(card.querySelector('p.verdict[data-narr]'))return;NARR.dress(card,NARR.facts([S.ent.e],null));}).observe(document.getElementById('card'),{childList:true});
-/* section: the street seen standing in it, facade to facade (spec section 29). One model per block, read from the data:
+/* section: the street seen standing in it, facade to facade (spec section 30). One model per block, read from the data:
    the width between the buildings (corr_m), building heights (floors), trees by side (canopy survey), shops by side (business
    licensing), the bike path and its side (municipal layer), bus lane and buses, light rail on the street, parking where it was
    derived or measured, one-way streets and car-free streets. The number of lanes follows the same rule as the top-down drawing,
@@ -2465,7 +2465,7 @@ const SEC=(()=>{
   function tip(M){const parts=M.st.map(q=>(q.k==='lane'?(q.bus?'נת״צ':'נתיב'):q.k==='sw'?'מדרכה':LBL[q.k]||q.k)+' '+q.w.toFixed(1)+' מ׳');
     return 'החתך מצויר בקנה מידה אחד לרוחב ולגובה. נמדדו: הרוחב בין חזיתות הבניינים, גובה הבניינים בקומות, עצים ועסקים בכל צד, שביל האופניים, נת״צ, רק״ל'+(M.psrc===2?', והחניה (תצלום אוויר 2023)':M.psrc===1?', והחניה (נגזרת מהשכבות)':'')+'. מספר הנתיבים משוער לפי כמות האוטובוסים והרוחב, כי אין שכבה פתוחה של נתיבים, והמדרכות הן מה שנשאר. '+parts.join(' · ');}
   return {blocks,model,apply,draw,tip,sides};})();
-/* fixes: one list of what would fix a place, from small moves to big ones (spec section 30). Every fix has a data trigger and is
+/* fixes: one list of what would fix a place, from small moves to big ones (spec section 31). Every fix has a data trigger and is
    proposed only where the data shows the problem. A record: {id,type,scale,lens,x,y,ed,lt,title,story,effect,basis,src,conf,visual,
    ops,rank,gain}. The chains-and-gateways work adds its gw- records with fixAdd(); this module owns FIXES, FIX_TYPES and the card */
 const FIXES=[],FIX_TYPES={},FIX_VIS={},FIXID=new Map();
@@ -2642,7 +2642,7 @@ function fixOverlay(c){if(!(S.ent&&S.ent.t==='fix'))return;const f=FIXES[S.ent.i
   if(f.lt&&f.lt.length){path(f.lt);c.strokeStyle='#fff';c.lineWidth=lw*0.7+3;c.stroke();c.strokeStyle=colRG(0.95);c.lineWidth=lw*0.7;c.stroke();}
   path(f.ed);c.strokeStyle='#fff';c.lineWidth=lw+5;c.stroke();c.strokeStyle='#121212';c.lineWidth=lw;c.stroke();
   if(f.stop!=null){const x=sx(BUSSTOPS.xy[2*f.stop]),y=sy(BUSSTOPS.xy[2*f.stop+1]);dot(c,x,y,7,'#fff','#121212',2.5);}}
-/* walk: a street block by block, as someone walking it meets it (spec section 29). The drawer under the map shows the section of
+/* walk: a street block by block, as someone walking it meets it (spec section 30). The drawer under the map shows the section of
    the block, a line on what is here and what changed since the last block, and the whole street as a ribbon of blocks.
    Arrows, the keyboard and the mouse wheel step along it; the map follows */
 const WALK=(()=>{let cur=null,lastWheel=0;
@@ -2711,7 +2711,7 @@ function walkOverlay(c){if(S.dview!=='walk'||!drawerOpen()||!WALK.cur||WALK.cur.
   c.beginPath();for(const e of b.ed){const a=E[2*e],q=E[2*e+1];c.moveTo(sx(NXY[2*a]),sy(NXY[2*a+1]));c.lineTo(sx(NXY[2*q]),sy(NXY[2*q+1]));}
   c.strokeStyle='#121212';c.lineWidth=Math.max(9,V.s*18);c.stroke();c.strokeStyle='#fff';c.lineWidth=Math.max(4,V.s*8);c.stroke();
   const m=b.mid,x=sx(EMX[m]),y=sy(EMY[m]);dot(c,x,y,7,'#d4220f','#fff',2.5);}
-/* stories: four guided walks through the data, scrolled in the panel while the map follows (spec section 31). Every number is computed
+/* stories: four guided walks through the data, scrolled in the panel while the map follows (spec section 32). Every number is computed
    here from the same data that draws the map; a claim that rests on something else names its source, and an inference says so */
 const STORY=(()=>{let on=null,io=null,act=-1,saved=null;
   /* a story borrows the lens and the year; leaving it gives them back */

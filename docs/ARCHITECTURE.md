@@ -86,7 +86,7 @@ Type sizes are 12, 14, 16 and 24, 40; `onCol()` picks dark or light text on a ra
 `core.snames0` keeps the register's order for the search and for old `#s=` links. ״ and ׳ are used everywhere.
 
 
-### Sections 29–31 (branch `story`, 22.12.2026)
+### Sections 30–32 (branch `story`, 22.12.2026)
 
 One block in `web/app.js` between `/* story-modules: begin */` and `/* story-modules: end */`, just before `window.__T`:
 
