@@ -358,7 +358,7 @@ let sceneMs=999;function renderScene(){const _t0=performance.now();
   c.beginPath();trace(c,BL.city,null,true);c.fillStyle='#fbfaf7';c.fill();
   c.beginPath();trace(c,BL.beach,null,true);c.fillStyle='#f1e8d2';c.fill();
   c.fillStyle=S.mode==='access'?'#d3e6cf':'#e3ead7';c.beginPath();trace(c,BL.green,null,true,'fill');c.fill();
-  drawConnGardens(c);
+  drawConnGardens(c);drawWater(c);
   c.beginPath();for(let i=0;i<BL.roads.n;i++){if(roadsEx[i]!==1)continue;const a=BL.roads.st[i],b=BL.roads.st[i+1],xy=BL.roads.xy;c.moveTo(sx(xy[a]),sy(xy[a+1]));for(let k=a+2;k<b;k+=2)c.lineTo(sx(xy[k]),sy(xy[k+1]));}
   c.strokeStyle='#d6cfc0';c.lineWidth=Math.max(1.5,V.s*14);c.stroke();
   if(!t3&&V.s>0.05){const{xy,st}=BL.bld;const[x0,y0,x1,y1]=viewRect(60/V.s);c.globalAlpha=V.s<0.15?0.55:1;
@@ -1079,6 +1079,17 @@ function connLegend(){if(!connOn())return '';
 function connTip(){const R=CONN_RULE;return 'גן, גינה או חורשה ציבוריים ('+nice(R.min_area)+' מ״ר ומעלה) שהליכה דרכם בין שני רחובות קצרה לפחות ב-'+R.min_save+' מ׳ מהדרך מסביב ברחובות, ולפחות פי '+R.min_ratio+'. גדרות ושעות פתיחה לא מופיעים בשום שכבה פתוחה, ולכן גינה שננעלת בלילה נספרת.';}
 function connText(i){const g=CONN[GCONN.get(i)];if(!g)return null;const pair=g.s[0]&&g.s[1]&&g.s[0]!==g.s[1]?'בין '+g.s[0]+' ל'+g.s[1]:g.s[0]||g.s[1]?'ליד '+(g.s[0]||g.s[1]):'';
   return{save:g.save,line:(pair?pair+': ':'')+nice(g.d)+' מ׳ דרך הגינה, '+(g.net>=2000?'יותר מ-2 ק״מ':nice(g.net)+' מ׳')+' מסביב ברחובות'+(g.bike?'. שביל אופניים עובר בגינה.':'.')};}
+/* ---------- water and parks the green layer misses (scripts/water_parks.py, conn.json) ----------
+   water: the municipal streams layer (504) — the Yarkon, the Yarkon and Ayalon channel, the Yarkon lake — in the sea's colour.
+   parks: land-use parcels typed public open space or park (layer 514) that the green layer (551) misses, kept where most of the
+   parcel is park on Google Maps (a check, not a tracing), and the western garden of MUZA; they join the green fill. ---------- */
+{const CJ=J('d-conn');BL.water=CJ.water?polys(CJ.water):null;
+  if(CJ.parks){const P2=polys(CJ.parks),G0=BL.green;const cnt=new Uint16Array(G0.n+P2.n);cnt.set(G0.cnt);cnt.set(P2.cnt,G0.n);
+    const xy=new Int16Array(G0.xy.length+P2.xy.length);xy.set(G0.xy);xy.set(P2.xy,G0.xy.length);const st=new Int32Array(cnt.length+1);
+    for(let i=0;i<cnt.length;i++)st[i+1]=st[i]+cnt[i]*2;BL.green={cnt,xy,ex:null,st,n:cnt.length};}
+  if(CJ.muza)GARDENS.push(CJ.muza);}
+const WATER_EDGE='#b9cfdc';
+function drawWater(c){const L=BL.water;if(!L)return;c.beginPath();trace(c,L,null,true,null,false);c.fillStyle=TOK.sea;c.fill('evenodd');c.strokeStyle=WATER_EDGE;c.lineWidth=0.8;c.stroke();}
 /* cards: hit testing, card shell and helpers, every entity card */
 /* ---------- hit testing ---------- */
 function hitTest(px,py){const x=wx(px),y=wy(py),R=11;let best=null,bd=R;const m=S.mode;
@@ -1121,7 +1132,7 @@ function hitLabel(h){const{t,i}=h;const st=P.rail_future;{const r=labelIntervent
   if(t==='constr')return['אתר בנייה פעיל',CONSTR[i].use||''];if(t==='permits'){const r=PERM.rows[i];return[PERM.stages[r[2]],(r[3]?r[3]+' יח״ד · ':'')+'לחצו לפרטים'];}if(t==='taba')return[TABA[i].n||'תכנית','בהליך תכנון'];if(t==='afford')return[AFF[i].n,'דיור בהישג יד'];
   if(t==='cand'){const k=CAND[i];return['הצעה לנת״צ: '+k.n,k.bph+' אוטובוסים לשעה · עד '+fmtSec(k.dps)+' לכל אוטובוס · לחצו לפרטים'];}
   if(t==='place')return[PLACES[i].n,DICON[PLACES[i].c].l+' · לחצו לטווח ההליכה'];
-  if(t==='garden'){const g=GARDENS[i],cn=connOn()&&connText(i);return[g.n,g.t+' · '+nice(g.a)+' מ״ר'+(cn?' · מקצרת הליכה ב-'+nice(cn.save)+' מ׳':'')+' · לחצו לפרטים'];}
+  if(t==='garden'){const g=GARDENS[i],cn=connOn()&&connText(i);return[g.n,g.t+' · '+nice(g.a)+' מ״ר'+(g.hrs?' · '+g.hrs:'')+(cn?' · מקצרת הליכה ב-'+nice(cn.save)+' מ׳':'')+' · לחצו לפרטים'];}
   if(t==='dest')return[DEST[i].n,DICON[DCAT[i]].l+' · לחצו לנגישות ברגל, באופניים, בתחבורה ציבורית וברכב'];
   const s=poiSet(t),why=poiWhy(t,s.xy[2*i],s.xy[2*i+1]);return[(s.n&&s.n[i])||PC[t].label,PC[t].label+(why?' · '+why:'')];}
 
@@ -1164,6 +1175,7 @@ function bindRoutes(p,rs){S.selRoutes=rs.slice(0,40);S.routeFocus=-1;bump();
 function catchCanvas(id,x,y,dist,R){const cv2=document.getElementById(id);if(!cv2)return;const r=cv2.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1),w=r.width,h=r.height;cv2.width=w*dpr;cv2.height=h*dpr;const c=cv2.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
   R=R||1250;const s=Math.min(w,h)/(2*R),X=xx=>w/2+(xx-x)*s,Y=yy=>h/2-(yy-y)*s;c.fillStyle='#f6f4ef';c.fillRect(0,0,w,h);
   const{xy,st}=BL.green;c.fillStyle='#e3ead7';c.beginPath();for(let i=0;i<BL.green.n;i++){const a=st[i];if(Math.abs(xy[a]-x)>R*1.6||Math.abs(xy[a+1]-y)>R*1.6)continue;c.moveTo(X(xy[a]),Y(xy[a+1]));for(let k=a+2;k<st[i+1];k+=2)c.lineTo(X(xy[k]),Y(xy[k+1]));c.closePath();}c.fill();
+  if(BL.water){const W_=BL.water;c.fillStyle=TOK.sea;c.beginPath();for(let i=0;i<W_.n;i++){const a=W_.st[i];c.moveTo(X(W_.xy[a]),Y(W_.xy[a+1]));for(let k=a+2;k<W_.st[i+1];k+=2)c.lineTo(X(W_.xy[k]),Y(W_.xy[k+1]));c.closePath();}c.fill('evenodd');}
   c.lineCap='round';const bands=[[0,5,'#1a7a43',2.6],[5,10,'#5fae5c',2.2],[10,15,'#b7d98b',1.8],[15,1e9,'#dcd7cc',1]];
   for(let bi=3;bi>=0;bi--){const[a0,a1,col,lw]=bands[bi];c.strokeStyle=col;c.lineWidth=lw;c.beginPath();for(let e=0;e<M;e++){const a=E[2*e],b=E[2*e+1];const ax=NXY[2*a],ay=NXY[2*a+1];if(Math.abs(ax-x)>R*1.5||Math.abs(ay-y)>R*1.5)continue;const t=(dist[a]+dist[b])/2/80;if(t<a0||t>=a1)continue;c.moveTo(X(ax),Y(ay));c.lineTo(X(NXY[2*b]),Y(NXY[2*b+1]));}c.stroke();}
   const rs=P.rail_future;for(let i=0;i<rs.n.length;i++){const a2=X(rs.xy[2*i]),b2=Y(rs.xy[2*i+1]);if(a2<-5||a2>w+5||b2<-5||b2>h+5)continue;const col=LINECOL[rs.l[i]]||'#121212';c.beginPath();c.arc(a2,b2,4.2,0,7);c.fillStyle='#fff';c.fill();c.strokeStyle=col;c.lineWidth=2.2;c.stroke();}
@@ -1291,6 +1303,7 @@ function walkPlaceCard(title,sub,col,x,y,extraTiles,source){const nn=nearestNode
     '<section>'+tiles([[nice(cat.p5),'תושבים עד 5 דק׳','אומדן לפי אזורים סטטיסטיים 2022, הליכה ברשת הרחובות'],[nice(cat.p10),'תושבים עד 10 דק׳']].concat(extraTiles||[[st.length?fmtMin(st[0].t):'—','לתחנת מסילה',st.length?'תחנת '+P.rail_future.n[st[0].i]:'אין תחנה עד 15 דקות הליכה']]))+
     '<p class="note">'+nice(bus.peakH)+' יציאות אוטובוס לשעה בשיא מתחנות שעד 300 מ׳.</p></section><section class="foot">'+svLink(x,y)+src(source)+'</section>',()=>catchCanvas('cc',x,y,dist,1100));}
 function gardenCard(i){const g=GARDENS[i];S.ent={t:'garden',i};bump();
+  if(g.muza){walkPlaceCard(g.n,esc(g.t)+' · '+esc(g.hrs),'#2f7d4f',g.x,g.y,g.tiles,g.src);return;}
   const cn=connText(i);walkPlaceCard(g.n,esc(g.t),'#2f7d4f',g.x,g.y,[[nice(g.a),'מ״ר','שטח הגינה לפי השכבה העירונית'+(g.acc?'. מסומנת כנגישה.':'')]].concat(cn?[[nice(cn.save)+' מ׳','קיצור הליכה',cn.line+' '+connTip()]]:[]),'מקור: שכבת השטחים הירוקים והגנים הציבוריים, עיריית תל אביב-יפו; תושבים: אומדן לפי אזורים סטטיסטיים 2022.');}
 function placeCard(i){const o=PLACES[i];S.ent={t:'place',i};bump();walkPlaceCard(o.n,DICON[o.c].l,'#57534e',o.x,o.y,null,'מקור: שכבת שמות המקומות, עיריית תל אביב-יפו; תושבים: אומדן לפי אזורים סטטיסטיים 2022.');}
 function openEntity(hit){const{t,i}=hit;hideTip();
@@ -1585,6 +1598,7 @@ function planContent(T,cx,cy,Rw,ks,thin){let h='';const{side:cSide,road:cRoad,gr
   const poly=(L,i)=>{let p='';for(let k=L.st[i];k<L.st[i+1];k+=2){const[a,b]=T(L.xy[k],L.xy[k+1]);p+=(k===L.st[i]?'M':'L')+a.toFixed(1)+' '+b.toFixed(1);}return p+'Z';};
   if(BL.sea){let sp='';for(let i=0;i<BL.sea.n;i++)sp+=poly(BL.sea,i);h+='<path d="'+sp+'" fill="'+TOK.sea+'"/>';}
     if(!GBB)GBB=polyBB(BL.green);let gp='';for(let i=0;i<BL.green.n;i++){if(GBB[4*i+2]<cx-Rw||GBB[4*i]>cx+Rw||GBB[4*i+3]<cy-Rw||GBB[4*i+1]>cy+Rw)continue;gp+=poly(BL.green,i);}h+='<path d="'+gp+'" fill="'+cGreen+'"/>';
+    if(BL.water){let wp='';for(let i=0;i<BL.water.n;i++)wp+=poly(BL.water,i);h+='<path d="'+wp+'" fill="'+TOK.sea+'" fill-rule="evenodd"/>';}
     let bp='';for(let i=0;i<BL.bld.n;i++){if(Math.hypot(BLD_CX[i]-cx,BLD_CY[i]-cy)>Rw+20)continue;bp+=poly(BL.bld,i);}h+='<path d="'+bp+'" fill="'+TOK.ill.bld+'" stroke="'+TOK.ill.bldEdge+'" stroke-width=".6"/>';
     let rp1='';for(let e=0;e<M;e++){if(Math.abs(EMX[e]-cx)>Rw+40||Math.abs(EMY[e]-cy)>Rw+40)continue;const a=E[2*e],b=E[2*e+1];const[x0,y0]=T(NXY[2*a],NXY[2*a+1]),[x1,y1]=T(NXY[2*b],NXY[2*b+1]);rp1+='M'+x0.toFixed(1)+' '+y0.toFixed(1)+'L'+x1.toFixed(1)+' '+y1.toFixed(1);}
     h+='<path d="'+rp1+'" stroke="'+cSide+'" stroke-width="9" stroke-linecap="round" fill="none"/><path d="'+rp1+'" stroke="'+cRoad+'" stroke-width="5.5" stroke-linecap="round" fill="none"/>';
@@ -2028,6 +2042,7 @@ function findings(){const all=CITY.all;
   $('#method').innerHTML='<h3>איך זה חושב, ומה חסר</h3>'+
    '<div><h4>ציון הרחוב: שלוש עדשות מול תקן</h4><p>כל מקטע רחוב מקבל ציון 0–100 בשלוש עדשות, וכל רכיב נמדד מול תקן קבוע מהמחקר ולא יחסית לעיר: 100 = עומד ביעד, 0 = רחוק ממנו. הציון המשולב הוא ממוצע שלוש העדשות, חוץ מכלל אחד: מקטע שקשה לחצות (רכיב חציית הרחוב מתחת ל-30) לא מקבל במשולב יותר מציון החצייה שלו ועוד 15, גם ב-2031.</p><ul>'+
    '<li><b>מונחים:</b> <b>מקטע</b> הוא חלק קצר של רחוב, בדרך כלל פחות מ-20 מ׳; בגרף לאורך רחוב כל פס הוא 50 מ׳. <b>שביל</b> הוא שביל אופניים לפי השכבה העירונית, ו<b>מקטע שביל</b> הוא שביל, או כמה שבילים שנוגעים זה בזה, שלא מחובר לשאר הרשת. מקטע רחוב בלי שביל מסומן "אין שביל". <b>חוליה חסרה</b> היא רק מקטע בלי שביל שמחבר בין שני שבילים נפרדים.</li>'+
+   '<li><b>מפת הבסיס:</b> כחול: הים, הירקון, תעלת האילון ואגם הירקון, לפי שכבת הנחלים העירונית. ירוק: שכבת השטחים הירוקים והגנים הציבוריים, ועוד מגרשים שייעודם בשכבת ייעודי הקרקע שטח ציבורי פתוח או פארק ושרובם (60% ומעלה) מסומנים כפארק בגוגל מפות, ובוסתן מוז״א. גוגל שימש לבדיקה בלבד, לא לשרטוט. האגם של פארק דרום (בגין) לא מסומן: אין לו קו מתאר בשכבה עירונית.</li>'+
    LENSES.map(l=>'<li><b>'+l.label+':</b> '+lensComps(l.k).map(c=>c.label+' ('+(c.w||'בלי שביל: עד 65, ורחוב שקט עד 80')+')').join(', ')+'.</li>').join('')+
    '<li>אופניים: רחוב מקבל ציון גבוה רק עם שביל. בשביל לכיוון אחד, הכיוון השני נמדד כרכיבה עם התנועה לפי עומס הרחוב; שביל ישן שמשורטט על המדרכה מקבל פחות משביל ברמת הכביש. בלי שביל הציון עד 65 לפי עומס הרחוב, ורחוב שקט דו-סטרי או רחוב בלי רכב עד 80. ברחוב חד-סטרי שקט הרכיבה נגד הכיוון נמדדת לפי הרוחב הפנוי בין החונים, היכן שנמדד. רוחב המדרכה לא נמדד: אין לו נתון פתוח.</li>'+
    '<li>הליכה: רחוב בלי רכב מקבל לפחות 80, ושביל אופניים מופרד מוסיף 5. בציר ראשי חזית מתה מורידה; ברחוב מקומי עסקים רק מוסיפים. צל נמדד על המדרכות, ועצים באי תנועה שאי אפשר ללכת בו לא נספרים.</li>'+
