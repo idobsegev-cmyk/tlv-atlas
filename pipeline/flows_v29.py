@@ -621,6 +621,47 @@ def entries(g, chains, mode, start_idx=0):
     return res
 
 
+# Three promenade entries Ido named (22.12.2026): Kikar HaOpera, which he calls the better one though it
+# still crosses Herbert Samuel and Hayarkon, and Gan London and Kikar Atarim, which he calls a nightmare by
+# bike. Each is measured the same way, from the promenade to Ben Yehuda at its cross street, so the three
+# can be compared, and each replaces any automatic entry that starts within 200 m of it.
+NAMED = [('כיכר האופרה', (-1544, -1284), None, 'אלנבי'),
+         ('גן לונדון', None, 'גן לונדון', 'פרישמן'),
+         ('כיכר אתרים', (-1141, 44), None, 'בן גוריון')]
+
+
+def named_entries(g, chains, mode):
+    cost = friction(g, mode); out = []
+    ci = next((i for i, c in enumerate(chains) if c['kind'] != 'net' and any('הטיילת' in n for n in c['name'])), None)
+    if ci is None: return out
+    P = set(g.EA[np.array(chains[ci]['ed'])].ravel().tolist())
+    by = np.zeros(g.N, bool); by[g.EA[[e for e in range(g.M) if g.street(e) == 'בן יהודה']].ravel()] = True
+    for place, xy, garden, cross in NAMED:
+        cs = np.zeros(g.N, bool); cs[g.EA[[e for e in range(g.M) if g.street(e) == cross]].ravel()] = True
+        head_n, head_e = [], []
+        if garden:
+            k = next((k for k, v in g.garden_name.items() if v == garden), None)
+            if k is None: continue
+            e = g.M + k; a, b = int(g.EA[e, 0]), int(g.EA[e, 1])
+            s, t0 = (b, a) if b in P and a not in P else (a, b)
+            head_n, head_e, start = [s], [e], t0
+        else:
+            cand = np.array(sorted(P)); start = int(cand[np.hypot(*(g.nxy[cand] - np.array(xy)).T).argmin()])
+        tg = np.where(by & cs)[0]
+        if not len(tg): continue
+        t = int(tg[np.hypot(*(g.nxy[tg] - g.nxy[start]).T).argmin()])
+        block = np.zeros(g.MP, bool)
+        if head_e: block[head_e[0]] = True
+        d, _, pr = dijkstra(g, {start}, cost, 1500.0, block)
+        if t not in pr: continue
+        pn = [t]; pe = []; u = t
+        while u in pr:
+            u, e2 = pr[u]; pe.append(e2); pn.append(u)
+        out.append({'a': ci, 'b': -1, 'bn': 'בן יהודה', 'nodes': head_n + pn[::-1], 'edges': head_e + pe[::-1],
+                    'garden': place, 'named': True})
+    return out
+
+
 def picked_paths(picked):
     return [(p[0], p[1], p[2]) for p in picked if len(p) > 2]
 
@@ -945,7 +986,10 @@ def main():
     report = []
     for mode in ('walk', 'bike'):
         cs = chains[mode]
-        gws = gateways(g, cs, mode) + entries(g, cs, mode)
+        nm = named_entries(g, cs, mode)
+        auto = entries(g, cs, mode)
+        auto = [w for w in auto if not any(math.hypot(*(g.nxy[w['nodes'][0]] - g.nxy[n['nodes'][0]])) < 200 for n in nm)]
+        gws = gateways(g, cs, mode) + auto + nm
         recs = []
         for gw in gws:
             d = describe(g, dem, gw, mode, cs)
@@ -976,7 +1020,7 @@ def main():
                 'up': d['up'], 'dn': d['dn'], 'g60': d['g60'], 'confirmed': d['confirmed'],
                 'cross': [[c['st'], int(c['sig']), c['veh'], c['crped'], round(c['x']), round(c['y']), c['cls']] for c in d['cross']],
                 'weak': d['weak'][:3], 'dismount': d['dismount'], 'nopath': d['nopath_busy'],
-                'lm': landmark(g, gw), 'prof': d['prof'], 'story': story(g, gw, d, mode, cs), 'fix': [f['id'] for f in fx]})
+                'lm': landmark(g, gw), 'named': 1 if gw.get('named') else 0, 'prof': d['prof'], 'story': story(g, gw, d, mode, cs), 'fix': [f['id'] for f in fx]})
             report.append(f"{mode} {d['score']:3d} r{d['rank']:5.1f} {A} -> {B} len {d['len']} up {d['up']} dn {d['dn']} g60 {d['g60']} conf {d['confirmed']} cross {[ (c['st'], c['sig']) for c in d['cross']]} | {out['gates'][-1]['story']}")
     with open(a.out, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
