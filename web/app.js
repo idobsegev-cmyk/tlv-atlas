@@ -3263,7 +3263,7 @@ function hoodProfileHTML(h){try{return HP.html(h);}catch(e){console.error(e);ret
    (the entity and its stable ids, the text as shown, lens, year, map view, build) so it can be checked later.
    Records go to the artifact's database (collection "feedback"); without it they wait in this browser and are sent
    on the next visit that has it. Nothing here touches the renderers: targets are found in the DOM they produce. */
-const FB=(()=>{
+const FB=(()=>{try{
   const KEY='atlas-fb-v1',SCOPES=[['#card','card'],['#mbody','area'],['#stbody','story'],['#drawer','walk']];
   const T=s=>String(s==null?'':s).replace(/\s+/g,' ').trim();
   const cut=(s,n)=>{s=T(s);return s.length>n?s.slice(0,n-1)+'…':s;};
@@ -3341,7 +3341,7 @@ const FB=(()=>{
       const ps=[...root.querySelectorAll('.hp-txt p')].map(p=>cut(p.innerText||p.textContent,800));if(ps.length)c.profile=ps;}
     if(scope==='story'){const st=root.querySelector('article.st');const on=root.querySelector('.st-step.on');c.story={title:st?T((st.querySelector('h3')||{}).textContent||''):'',step:on?+on.dataset.k:null};}
     if(scope==='walk'){const h5=root.querySelector('.wk-txt h5');c.block=h5?T(h5.textContent):'';c.dview=S.dview||'';}
-    c.state={lens:S.lens||'',year:S.future?2031:'today',mode:S.mode||'',hash:decodeURIComponent(location.hash||''),view:{cx:Math.round(V.cx),cy:Math.round(V.cy),s:+(+V.s).toFixed(3)},w:innerWidth,h:innerHeight};
+    c.state={lens:S.lens||'',year:S.future?2031:'today',mode:S.mode||'',hash:(()=>{try{return decodeURIComponent(location.hash||'');}catch(e){return location.hash||'';}})(),view:{cx:Math.round(V.cx),cy:Math.round(V.cy),s:+(+V.s).toFixed(3)},w:innerWidth,h:innerHeight};
     return c;}
   function targetInfo(el){if(!el)return {kind:'card',label:'הכרטיס כולו',text:''};const d=describe(el);
     const ds={};for(const k in el.dataset)if(k!=='tip'&&k!=='ml'&&String(el.dataset[k]).length<40)ds[k]=el.dataset[k];
@@ -3507,7 +3507,7 @@ const FB=(()=>{
 
   /* ---------- the header button on every card, and the margin pin on hover ---------- */
   function hdr(){for(const[s,n]of SCOPES){const r=$(s);if(!r)continue;const h=r.querySelector(n==='story'?'article.st>header,.st-list>.lbl':n==='walk'?'.dh':':scope>.ch,:scope>.ctx');if(!h||h.querySelector('.fb-hb'))continue;
-      const b=document.createElement('button');b.type='button';b.className='x fb-hb';b.setAttribute('aria-label','משוב על הכרטיס');b.dataset.tip='משוב: על הכרטיס, הציון, פסקה, הצעה או נתון';b.innerHTML=ICON;
+      const b=document.createElement('button');b.type='button';b.className='x fb-hb';b.setAttribute('aria-label','משוב על הכרטיס');b.dataset.tip='משוב: על הכרטיס, הציון, פסקה, הצעה או נתון';b.innerHTML=ICON+'<span>משוב</span>';
       const x=h.querySelector(':scope>.x,:scope>div>.x');if(x&&x.parentElement)x.parentElement.insertBefore(b,x);else h.appendChild(b);}
     const q=mem.q.length;for(const b of document.querySelectorAll('.fb-hb'))b.classList.toggle('fb-pend',q>0);}
   let hT=0;const mo=new MutationObserver(()=>{if(hT)return;hT=requestAnimationFrame(()=>{hT=0;hdr();likeRows();if(st&&!document.contains(st.root))close();});});
@@ -3526,8 +3526,14 @@ const FB=(()=>{
     p.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();const t=cur;if(!t)return;const[root,scope]=scopeOf(t);hide(true);open(root,scope,t);});
     return {hide};})();
 
-  hdr();likeRows();setTimeout(()=>{db();build();},4000);window.__FB={open,close,targets,list,get state(){return st;}};
-  return {open,close,targets,list,flush,get state(){return st;},get queue(){return mem.q;},CATS};})();
+  hdr();likeRows();setInterval(()=>{try{hdr();likeRows();}catch(e){}},2500);setTimeout(()=>{db();build();},4000);window.__FB={open,close,targets,list,get state(){return st;}};
+  return {open,close,targets,list,flush,get state(){return st;},get queue(){return mem.q;},get db(){return dbTried?(DB?'on':'off'):'wait';},CATS};
+  }catch(e){window.__FBERR=String(e&&e.stack||e);console.error(e);return null;}})();
+/* preview builds only: <html data-fbdebug> shows what the feedback layer sees on this device */
+if(document.documentElement.hasAttribute('data-fbdebug')){const errs=[];addEventListener('error',e=>errs.push(String(e.message||e.error)));addEventListener('unhandledrejection',e=>errs.push('promise: '+String(e.reason&&e.reason.message||e.reason)));
+  const b=document.createElement('div');b.className='fb-dbg';document.body.appendChild(b);
+  setInterval(()=>{const n=document.querySelectorAll('.fb-hb').length,l=document.querySelectorAll('.fb-lk').length;
+    b.textContent='משוב '+(FB?'פעיל':'נכשל')+' · מאגר: '+(FB?{on:'מחובר',off:'לא זמין',wait:'בודק'}[FB.db]:'-')+' · כפתורים '+n+' · לייקים '+l+' · רוחב '+innerWidth+(window.__FBERR?' · שגיאה: '+window.__FBERR.slice(0,140):'')+(errs.length?' · '+errs.slice(-2).join(' | ').slice(0,160):'');},1500);}
 /* feedback: end */
 window.__T={HP,GATES,GCH,gateCard,chainCard,flyTo,gardenCard,GARDENS,nbrCard,get NBCAND(){return NBCAND;},get NWCAND(){return NWCAND;},PROTO_ROUTE,SNAMES,LS,setLens,binAgg,EPED,setFuture,futBikeCard,FST,clearOrigin,openStreet,streetProfile,get PROF(){return S.prof;},candCard,EROAD,ES,get PLACED(){return PLACED;},get dbg(){return {stopsWithin,dijkstra,BUSSTOPS,snapXY,NSTOP,stopRoutes};},S,V,setMode,selectHood,openRoad,setOrigin,flyTo,HOODS,ROADS,stationCard,destCard,segmentCard,stopCard,lotCard,bump,fitBB,FIT,get AREA(){return AREA;},SCORE,CF,DEST,P,M,EMX,EMY,EBUSP,nearestEdgeAt,hoverAt,clickAt,routesAtEdge,closeCard,get OB(){return OB;}};
 
