@@ -667,7 +667,7 @@ def picked_paths(picked):
 
 
 # ---------------------------------------------------------------- describing a gateway
-def crossings(g, gw, mode):
+def crossings(g, gw, mode, ref=None):
     """Busy and medium roads the gateway crosses, at its nodes (ends included)."""
     pe = set(gw['edges']); out = []; seen = set()
     for k, n in enumerate(gw['nodes']):
@@ -689,6 +689,34 @@ def crossings(g, gw, mode):
             ce = [ee for v, ee in g.adj[n] if ee < g.M and g.street(ee) == st]
             out.append({'st': st, 'cls': int(cls), 'sig': sig, 'veh': int(max(g.veh[ee] for ee in ce)) * 100,
                         'crped': int(sum(g.crped[ee] for ee in ce)), 'x': float(x), 'y': float(y)})
+    # a busy road the route walks along and then leaves: if the route starts on one side of it and ends
+    # on the other (the promenade below Herbert Samuel, the city above), it was crossed somewhere on that
+    # stretch. Count it at the stretch's end that has a signal, since that is where people cross, or at
+    # the end where the route leaves the road.
+    nodes, edges = gw['nodes'], gw['edges']
+    if len(edges) > 1:
+        A0, B0 = g.nxy[nodes[0]], g.nxy[nodes[-1]]
+        k = 0
+        while k < len(edges):
+            e = edges[k]
+            if e >= g.M or g.bclass[e] not in (BUSY, MEDIUM) or g.carfree(e) or 'רגלי' in g.street(e): k += 1; continue
+            st = g.street(e); j = k
+            while j + 1 < len(edges) and edges[j + 1] < g.M and g.street(edges[j + 1]) == st: j += 1
+            p0, p1 = g.nxy[nodes[k]], g.nxy[nodes[j + 1]]
+            dvec = p1 - p0
+            if np.hypot(*dvec) < 5: dvec = g.nxy[g.EA[e, 1]] - g.nxy[g.EA[e, 0]]
+            side = lambda q: dvec[0] * (q[1] - p0[1]) - dvec[1] * (q[0] - p0[0])
+            a0 = side(A0)
+            if abs(a0) < 1e-6 * max(1.0, np.hypot(*dvec)) ** 2 * 50 and ref is not None: a0 = side(ref)
+            if a0 * side(B0) < 0 and not any(c['st'] == st for c in out):
+                ends_ = [nodes[k], nodes[j + 1]]
+                sigs = [bool(len(g.sig) and np.hypot(g.sig[:, 0] - g.nxy[n, 0], g.sig[:, 1] - g.nxy[n, 1]).min() <= SIG_R) for n in ends_]
+                n = ends_[0] if sigs[0] and not sigs[1] else ends_[1]
+                ce = edges[k:j + 1]
+                out.append({'st': st, 'cls': int(max(g.bclass[ee] for ee in ce)), 'sig': any(sigs),
+                            'veh': int(max(g.veh[ee] for ee in ce)) * 100, 'crped': int(sum(g.crped[ee] for ee in ce)),
+                            'x': float(g.nxy[n, 0]), 'y': float(g.nxy[n, 1])})
+            k = j + 1
     # one entry per street
     by = {}
     for c in out:
@@ -725,7 +753,13 @@ def describe(g, dem, gw, mode, chains):
     P = g.nxy[gw['nodes']]
     straight = float(np.hypot(*(P[-1] - P[0]))) if len(P) > 1 else 0.0
     detour = L / straight if straight > 50 else 1.0
-    cx = crossings(g, gw, mode)
+    ref = None
+    if gw['b'] < 0 and 0 <= gw['a'] < len(chains):        # an entry: the spine's own side of the road
+        cn = np.unique(g.EA[np.array(chains[gw['a']]['ed'])].ravel())
+        P = g.nxy[cn]; s0 = g.nxy[gw['nodes'][0]]
+        near = P[np.hypot(*(P - s0).T) < 200]
+        if len(near): ref = near.mean(axis=0)
+    cx = crossings(g, gw, mode, ref)
     q = np.array([g.wq(e) if mode == 'walk' else g.bq(e) for e in ed]) if ed else np.zeros(0)
     w = g.WA[ed] if ed else np.zeros(0)
     weak = []
@@ -821,7 +855,9 @@ def landmark(g, gw):
 def phrases(d, mode):
     """The obstacles in the order of how much they cost the gateway, each as a short clause."""
     out = []
-    for kind, pen, c in sorted(d['why'], key=lambda w: -w[1]):
+    def heavier(w):            # equal cost: the road with more traffic first (Herbert Samuel before Idelson)
+        return (-w[1], -(w[2].get('veh', 0) if w[0] == 'cross' and isinstance(w[2], dict) else 0))
+    for kind, pen, c in sorted(d['why'], key=heavier):
         if pen <= 0: continue
         if kind == 'cross':
             out.append(f'חוצים את {c["st"]} ' + ('ברמזור' if c['sig'] else 'בלי רמזור')
@@ -947,6 +983,65 @@ def fixes_for(g, gw, d, mode, chains, idx):
     return out
 
 
+PAIR = ('הרברט סמואל', 'הירקון')
+
+
+def corridor_fix(g, cs, gates, mode):
+    """Herbert Samuel and Hayarkon as one barrier along the promenade: most ways into the city cross
+    both, one right after the other. One fix for the pair: crossings timed so that a green on Herbert
+    Samuel carries on across Hayarkon, and 30 km/h on both where they run beside the promenade."""
+    ent = [(i, gt) for i, gt in enumerate(gates)
+           if gt['mode'] == mode and gt['kind'] == 'entry' and 'הטיילת' in gt['an']]
+    both = [(i, gt) for i, gt in ent if set(PAIR) <= {c[0] for c in gt['cross']}]
+    if len(both) < 2: return None
+    ci = next((k for k, c in enumerate(cs) if c['kind'] != 'net' and any('הטיילת' in n for n in c['name'])), None)
+    if ci is None: return None
+    pn = np.unique(g.EA[np.array([e for e in cs[ci]['ed'] if e < g.M] or [0])].ravel()); P = g.nxy[pn]
+    tree = {}
+    for k, (x, y) in enumerate(P): tree.setdefault((int(x // 100), int(y // 100)), []).append(k)
+    def near_prom(x, y, r=150):
+        for a in range(int(x // 100) - 2, int(x // 100) + 3):
+            for b in range(int(y // 100) - 2, int(y // 100) + 3):
+                for k in tree.get((a, b), ()):
+                    if math.hypot(P[k, 0] - x, P[k, 1] - y) < r: return True
+        return False
+    edges = []; veh = {st: 0 for st in PAIR}
+    for e in range(g.M):
+        st = g.street(e)
+        if st not in PAIR: continue
+        mx, my = (g.nxy[g.E[e, 0]] + g.nxy[g.E[e, 1]]) / 2
+        if near_prom(mx, my, 150 if st == PAIR[0] else 250):
+            edges.append(e); veh[st] = max(veh[st], int(g.veh[e]) * 100)
+    pen_sig, pen_no = (8, 35) if mode == 'walk' else (12, 35)
+    bef, aft = [], []
+    for i, gt in both:
+        lost = sum(pen_sig if c[1] else pen_no for c in gt['cross'] if c[0] in PAIR)
+        bef.append(gt['score']); aft.append(min(100, gt['score'] + lost - pen_sig))
+    nosig = sum(1 for _, gt in both for c in gt['cross'] if c[0] in PAIR and not c[1])
+    lights = sorted(set(e for _, gt in both for e in dec(gt['ed'], np.int32).tolist()) | set(e for e in cs[ci]['ed'] if e < g.M))
+    xs = [gt['x'] for _, gt in both]; ys = [gt['y'] for _, gt in both]
+    who = 'ההולכים' if mode == 'walk' else 'הרוכבים'
+    rec = {
+        'id': f'gw-pair-{mode}', 'type': 'crossing', 'scale': 3, 'lens': [mode], 'gate': both[0][0],
+        'x': float(np.mean(xs)), 'y': float(np.mean(ys)),
+        'edges': b64(edges, np.int32), 'lights': b64(lights, np.int32), 'conf': 'estimate', 'visual': 'path',
+        'title': 'לחצות את הרברט סמואל והירקון בבת אחת',
+        'story': (f'{len(both)} מתוך {len(ent)} הכניסות מהטיילת לעיר ' + ('ברגל' if mode == 'walk' else 'באופניים')
+                  + f' עוברות בשני כבישים סואנים, אחד מיד אחרי השני: הרברט סמואל (עד כ-{veh[PAIR[0]]:,} כלי רכב ביום)'
+                  + f' והירקון (עד כ-{veh[PAIR[1]]:,}). '
+                  + (f'ב-{nosig} מהחציות האלה אין רמזור. ' if nosig else '')
+                  + f'שני רמזורים נפרדים יכולים לעצור את {who} פעמיים, במרחק של כמה עשרות מטרים זה מזה. '
+                  + 'ההצעה: רמזורים מתואמים בשני הכבישים, כך שמי שקיבל ירוק בהרברט סמואל ממשיך בירוק גם בירקון, '
+                  + 'מעבר מרומזר בכל כניסה שאין בה, ו-30 קמ״ש בשני הכבישים בקטע שמול הטיילת. בלי להוריד נתיב ובלי בנייה.'),
+        'effect': [['ציון ממוצע של הכניסות האלה', round(float(np.mean(bef))), round(float(np.mean(aft)))],
+                   ['חציות בלי רמזור', nosig, 0]],
+        'gain': {'v': len(both), 'unit': 'כניסות', 'label': 'כניסות מהטיילת שמשתפרות'},
+        'basis': 'כניסות מהטיילת שחוצות את שני הכבישים (סעיף 29); הרמזורים העירוניים; ספירות התנועה',
+        'src': 'רמזורים: עיריית תל אביב-יפו; תנועה: ספירות משרד התחבורה 2015–2026 ומודל (סעיף 27)',
+        'rank': 95.0}
+    return rec, [i for i, _ in both]
+
+
 # ---------------------------------------------------------------- main
 def enc_polyline(g, node_lists):
     cnt = []; xy = []
@@ -1022,6 +1117,12 @@ def main():
                 'weak': d['weak'][:3], 'dismount': d['dismount'], 'nopath': d['nopath_busy'],
                 'lm': landmark(g, gw), 'named': 1 if gw.get('named') else 0, 'prof': d['prof'], 'story': story(g, gw, d, mode, cs), 'fix': [f['id'] for f in fx]})
             report.append(f"{mode} {d['score']:3d} r{d['rank']:5.1f} {A} -> {B} len {d['len']} up {d['up']} dn {d['dn']} g60 {d['g60']} conf {d['confirmed']} cross {[ (c['st'], c['sig']) for c in d['cross']]} | {out['gates'][-1]['story']}")
+    for mode in ('walk', 'bike'):
+        r = corridor_fix(g, chains[mode], out['gates'], mode)
+        if r:
+            rec, idxs = r; out['fixes'].append(rec)
+            for i in idxs: out['gates'][i]['fix'].insert(0, rec['id'])
+            print('pair', mode, rec['story'], rec['effect'])
     with open(a.out, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
     if a.report:
