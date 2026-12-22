@@ -104,6 +104,7 @@ All geometry is in a local projection in metres: `x=(lon-lon0)·kx`, `y=(lat-lat
 | int.json, net.json | interventions / networks scripts | Proposals ranked by network effect; walking and cycling networks |
 | fut.json | future scripts | 2031: committed bike paths, LRT stations and works, housing units |
 | ctx.json | context script | Sea and neighbouring cities, context labels |
+| gate.json | pipeline/flows_v29.py (in this repo) | Section 29: walking and cycling chains (רצפים), the gateways between them (מעברים) with crossings, climb profile (Copernicus GLO-30, checked against AWS Terrain Tiles), score and story, and their fixes in the shared fix-record format |
 
 ## 4. Checks before any change
 

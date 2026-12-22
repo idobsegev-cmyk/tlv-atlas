@@ -51,6 +51,7 @@ button{font-family:inherit}small{font-size:12px}
 .ctx small{color:var(--ink-3);font-size:12px}
 .lbl{font:600 12px/1.2 var(--sans);letter-spacing:.04em;color:var(--ink-3);margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .lbl span+span{font-weight:400;letter-spacing:0;text-align:left}
+.gstory{font:400 16px/1.5 var(--serif);margin:12px 0 0;color:var(--ink)}.gfix{border-top:1px solid var(--rule-2);padding:8px 0 12px}.gfix-t{margin:0;font-size:14px}.gfix-e{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 0;font-size:12px;color:var(--ink-2)}.gfix-e b{color:var(--ink)}.gprof{display:block;width:100%;max-width:340px;height:auto;margin:12px 0 0}
 .note{font-size:12px;color:var(--ink-2);margin:12px 0 0;line-height:1.5}
 .note.warn{background:#faf8f4;border-inline-start:4px solid #c9c1b0;padding:8px 12px}
 .big-t{font-size:14px;margin:12px 0 0}.big-t b{font-weight:700}
@@ -348,7 +349,7 @@ section>.lbl:not(:first-child),#cdet>.lbl:not(:first-child),.tiles+.tiles{margin
 <script type="application/json" id="d-int"></script>
 <script type="application/json" id="d-ctx"></script>
 <script type="application/json" id="d-fut"></script>
-<script type="application/json" id="d-net"></script><script type="application/json" id="d-conn"></script>
-<script>(async()=>{const el=document.querySelector('#loading div:last-child');const ks=['core', 'base', 'shade', 'extra', 'more', 'v3', 'routes', 'obus', 'lbl', 'lens', 'int', 'ctx', 'fut', 'net', 'conn'];let bytes=0;try{const txt=await Promise.all(ks.map(k=>fetch(k+'.json').then(r=>r.text()).then(x=>{bytes+=x.length;el.textContent='טוען נתונים עירוניים… '+(bytes/1048576).toFixed(1)+' MB';return x;})));ks.forEach((k,i)=>{document.getElementById('d-'+k).textContent=txt[i];});const s=document.createElement('script');s.src='app.js';document.body.appendChild(s);}catch(e){el.textContent='טעינת הנתונים נכשלה. רעננו את הדף.';}})();</script>
+<script type="application/json" id="d-net"></script><script type="application/json" id="d-conn"></script><script type="application/json" id="d-gate"></script>
+<script>(async()=>{const el=document.querySelector('#loading div:last-child');const ks=['core', 'base', 'shade', 'extra', 'more', 'v3', 'routes', 'obus', 'lbl', 'lens', 'int', 'ctx', 'fut', 'net', 'conn', 'gate'];let bytes=0;try{const txt=await Promise.all(ks.map(k=>fetch(k+'.json').then(r=>r.text()).then(x=>{bytes+=x.length;el.textContent='טוען נתונים עירוניים… '+(bytes/1048576).toFixed(1)+' MB';return x;})));ks.forEach((k,i)=>{document.getElementById('d-'+k).textContent=txt[i];});const s=document.createElement('script');s.src='app.js';document.body.appendChild(s);}catch(e){el.textContent='טעינת הנתונים נכשלה. רעננו את הדף.';}})();</script>
 </body>
 </html>
