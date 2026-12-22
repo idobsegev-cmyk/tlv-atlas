@@ -3066,7 +3066,7 @@ const EYE=(()=>{
       for(const[A,B,dd,sh] of faces){poly3([[A[0],A[1],z0],[B[0],B[1],z0],[B[0],B[1],z1],[A[0],A[1],z1]],mix(base,d,sh));
         if(o.band){poly3([[A[0],A[1],o.band[0]],[B[0],B[1],o.band[0]],[B[0],B[1],o.band[1]],[A[0],A[1],o.band[1]]],mix(hx(o.bandCol),d,sh));}}
       if(z1<cam.z)poly3(C.map(p=>[p[0],p[1],z1]),mix(base,d,1.06));cx.globalAlpha=1;}});}
-  function car(o,items){const d=Math.hypot(o.x-cam.x,o.y-cam.y);if(d>FAR*0.75)return;
+  function car(o,items){const d=Math.hypot(o.x-cam.x,o.y-cam.y);if(d>FAR*0.75)return;if(o.moving&&d<(o.bus?9:5))return;
     if(o.bus){box({...o,len:12,w:2.55,z0:0.3,z1:3.1,col:SC.bus,band:[1.45,2.6],bandCol:'#9fb4d6'},d,items);return;}
     items.push({d:d+0.01,draw:()=>{const C=clipNear([[-1,-2.4],[1,-2.4],[1,2.4],[-1,2.4]].map(([a,b])=>toC(o.x+o.hx*b+o.hy*a,o.y+o.hy*b-o.hx*a,0.02)));if(path(C)){cx.fillStyle='rgba(40,36,30,.22)';cx.fill();}}});
     box({...o,len:4.4,w:1.8,z0:0.28,z1:1.0},d,items);
@@ -3099,7 +3099,7 @@ const EYE=(()=>{
     for(const dir of Mo.ow?[1]:[-1,1]){const lanes=Ls.filter(o=>o.q.k==='lane'&&o.q.dir===dir);if(!lanes.length)continue;
       const busL=lanes.find(o=>o.q.bus),gen=lanes.filter(o=>!o.q.bus),flow=(F.veh||0)/16*(Mo.ow?1:0.5),vC=8.3,vB=6.5;
       const put=(lane,dens,v,bus,seed)=>{if(dens<=0)return;const n=Math.floor(span*dens+h1(seed));for(let k=0;k<n;k++){const jit=h1(seed*7+k)*0.6;let s=((k+jit)/n*span+dir*v*t)%span;if(s<0)s+=span;s+=blk.a;
-        const mid=(lane.u0+lane.u1)/2,P=at(L,s);car({x:P.x+mid*P.dy,y:P.y-mid*P.dx,hx:P.dx*dir,hy:P.dy*dir,col:CARS[Math.floor(h1(seed+k*3.1)*CARS.length)],bus},items);}};
+        const mid=(lane.u0+lane.u1)/2,P=at(L,s);car({x:P.x+mid*P.dy,y:P.y-mid*P.dx,hx:P.dx*dir,hy:P.dy*dir,col:CARS[Math.floor(h1(seed+k*3.1)*CARS.length)],bus,moving:true},items);}};
       gen.forEach((ln,li)=>put(ln,flow/3600/vC/gen.length,vC,false,bi*101+li*13+(dir+2)*7));
       const pk=Mo.pk||0;if(pk>0){const ln=busL||(dir===1?gen[gen.length-1]:gen[0]);if(ln)put(ln,pk/3600/vB,vB,true,bi*53+(dir+2)*29+5);}}}}
 
