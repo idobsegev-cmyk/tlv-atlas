@@ -125,14 +125,14 @@ async function run(width) {
   });
   // section 29: chains and gateways, walking and cycling
   await step('chains and gateways', async () => {
-    T.closeCard(); await new Promise(r => setTimeout(r, 900)); { const g = T.GATES.find(x => x.mode === 'walk'); Object.assign(T.V, { cx: g.mx, cy: g.my, s: 0.25 }); } T.setMode('walk'); if (T.setTab) T.setTab('area'); else q('#ptabs [data-tab="area"]').click(); await new Promise(r => setTimeout(r, 300));
-    const wn = q('#mbody [data-wn="1"]'); if (!wn) throw new Error('no walking-environments button'); wn.click(); await new Promise(r => setTimeout(r, 40));
+    T.closeCard(); for (let k = 0; k < 12; k++) { const g = T.GATES.filter(x => x.mode === 'walk')[k]; Object.assign(T.V, { cx: g.mx, cy: g.my, s: 0.25 }); T.setMode('score'); T.setMode('walk'); if (T.setTab) T.setTab('area'); else q('#ptabs [data-tab="area"]').click(); await new Promise(r => setTimeout(r, 200));
+      const wn = q('#mbody [data-wn="1"]'); if (!wn) throw new Error('no walking-environments button'); wn.click(); await new Promise(r => setTimeout(r, 60)); if (/מעברים בין רצפים/.test(q('#mbody').textContent)) break; }
     has('#mbody', 'מעברים בין רצפים'); has('#legend', 'מעבר בין רצפים');
     const row = q('#mbody [data-gate]'); if (!row) throw new Error('no gateway row'); row.click(); await new Promise(r => setTimeout(r, 40));
     if (T.S.ent.t !== 'gate') throw new Error('opened ' + T.S.ent.t); has('#card', 'ציון המעבר');
     const climb = T.GATES.find(g => g.mode === 'walk' && g.fix.length && Math.max(g.up, g.dn) >= 6); if (climb) { T.gateCard(climb.i); has('#card', 'מה יתקן'); }
     const ch = q('#card [data-gch]'); if (ch) { ch.click(); await new Promise(r => setTimeout(r, 30)); if (T.S.ent.t !== 'gchain') throw new Error('chain card ' + T.S.ent.t); }
-    await new Promise(r => setTimeout(r, 900)); { const g = T.GATES.find(x => x.mode === 'bike'); Object.assign(T.V, { cx: g.mx, cy: g.my, s: 0.25 }); } T.setMode('bike'); await new Promise(r => setTimeout(r, 20)); const b1 = q('#mbody [data-bnet="1"]'); if (!b1) throw new Error('no bike network button'); b1.click(); await new Promise(r => setTimeout(r, 40));
+    let b1; for (let k = 0; k < 12; k++) { const g = T.GATES.filter(x => x.mode === 'bike')[k]; Object.assign(T.V, { cx: g.mx, cy: g.my, s: 0.25 }); T.setMode('score'); T.setMode('bike'); await new Promise(r => setTimeout(r, 200)); b1 = q('#mbody [data-bnet="1"]'); if (!b1) throw new Error('no bike network button'); b1.click(); await new Promise(r => setTimeout(r, 60)); if (/מעברים בין רצפים/.test(q('#mbody').textContent)) break; } await new Promise(r => setTimeout(r, 40));
     has('#mbody', 'מעברים בין רצפים'); const bg = T.GATES.find(g => g.mode === 'bike'); T.gateCard(bg.i); has('#card', 'באופניים');
     T.closeCard(); T.setMode('score');
   });
