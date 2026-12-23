@@ -1,0 +1,53 @@
+# Crossing a street: barriers, crossings, islands, dual carriageways and traffic calming from OpenStreetMap (Ido approved OSM
+# as a community source, 21.12; asked for lane separation, fences and crossing without a crosswalk 23.12). Also lists the
+# layer names of the city's IView2 map service, to look for official fences, islands and crosswalks. Runs only on this branch.
+name: osm-crossing
+
+on:
+  push:
+    branches: [crossing-sep]
+    paths: ['tools/osm/crossing.py', '.github/workflows/osm-crossing.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
+      - name: City map service layer names
+        continue-on-error: true
+        run: |
+          for u in IView2/MapServer IView2MapHeb/MapServer; do
+            curl -sS --http1.1 --retry 3 -m 180 -A 'tlv-atlas-research/1.0 (open-data audit)' "https://gisn.tel-aviv.gov.il/arcgis/rest/services/$u?f=json" -o "/tmp/$(echo $u | cut -d/ -f1).json" || true
+          done
+          python3 -c "
+          import json
+          out=open('tools/sources/iview2-layers.txt','w',encoding='utf-8')
+          for s in ('IView2','IView2MapHeb'):
+              try: d=json.load(open('/tmp/%s.json'%s))
+              except Exception as e: print(s,e); continue
+              for l in d.get('layers',[]): out.write('%s|%s|%s|%s\n'%(s,l['id'],l.get('name','').replace('|',' '),l.get('geometryType','')))
+              print(s,len(d.get('layers',[])))
+          "
+      - name: Download the Israel extract
+        run: curl -sSfL -m 900 -o /tmp/il.osm.pbf https://download.geofabrik.de/asia/israel-and-palestine-latest.osm.pbf && ls -la /tmp/il.osm.pbf
+      - name: Keep what bears on crossing, inside Tel Aviv-Yafo
+        run: |
+          osmium extract -b 34.73,32.02,34.86,32.15 /tmp/il.osm.pbf -o /tmp/tlv.osm.pbf --overwrite
+          osmium tags-filter /tmp/tlv.osm.pbf w/barrier n/highway=crossing n/crossing w/footway=crossing w/highway=crossing n/traffic_calming w/dual_carriageway w/divider w/lanes -o /tmp/x.osm.pbf --overwrite
+          osmium export /tmp/x.osm.pbf -f geojsonseq -a type,id -o /tmp/x.geojsonseq --overwrite
+          python3 -u tools/osm/crossing.py /tmp/x.geojsonseq tools/osm/crossing-$(date -u +%F).txt
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name 'osm-bot'
+          git config user.email 'actions@users.noreply.github.com'
+          git add tools/osm/crossing-*.txt || true
+          git add tools/sources/iview2-layers.txt || true
+          git commit -m "osm: crossing data and city layer names ($(date -u +'%F %H:%M') UTC)" || echo nothing to commit
+          git push

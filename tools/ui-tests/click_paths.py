@@ -14,7 +14,7 @@ with sync_playwright() as p:
     for nm,w,h in (('desktop',1440,900),('mobile',390,844)):
         print('==',nm);er=[]
         ctx=b.new_context(viewport={'width':w,'height':h},has_touch=nm=='mobile',is_mobile=nm=='mobile');pg=ctx.new_page()
-        pg.on('pageerror',lambda e:er.append(str(e)));pg.goto('http://localhost:8797/index.html');pg.wait_for_timeout(5000)
+        pg.on('pageerror',lambda e:er.append(str(e)));pg.goto('http://localhost:8797/index.html'+('?classic' if nm=='mobile' else ''));pg.wait_for_timeout(5000)
         J=pg.evaluate;W=lambda t=700:pg.wait_for_timeout(t)
         st=lambda:J("()=>({ent:__T.S.ent&&__T.S.ent.t,tab:document.querySelector('#panel').dataset.tab,t:(document.querySelector('#card h3')||{}).textContent||'',back:(document.querySelector('.navb')||{}).textContent||'',n:__T.NAV.stack.length,hash:decodeURIComponent(location.hash),mode:__T.S.mode,lens:__T.S.lens,drawer:document.querySelector('.drawer').classList.contains('on'),cf:!!__T.S.cfocus,hood:__T.S.selHood,top:document.querySelector('#pbody').scrollTop})")
         def click(sel,i=0):
@@ -80,7 +80,7 @@ with sync_playwright() as p:
         pg.go_back();W(900);s=st();chk('browser back -> street',s['ent']=='road' and 'גבירול' in s['t'],s)
         # 8 deep links
         for u,ex in (('#s=דיזנגוף','דיזנגוף'),('#s=שפירא צבי הרמן','שפירא'),('#h=פלורנטין',None)):
-            pg.goto('about:blank');pg.goto('http://localhost:8797/index.html'+u);pg.wait_for_timeout(5000);s=st();chk('link '+u,(ex in s['t'] and s['ent']=='road') if ex else s['hood']>=0,s)
+            pg.goto('about:blank');pg.goto('http://localhost:8797/index.html'+('?classic' if nm=='mobile' else '')+u);pg.wait_for_timeout(5000);s=st();chk('link '+u,(ex in s['t'] and s['ent']=='road') if ex else s['hood']>=0,s)
         # 9 segment card
         J("()=>{__T.NAV.src='map';__T.segmentCard(20000)}");W();chk('segment link',J("!!document.querySelector('#seg-road')"));
         if J("!!document.querySelector('#seg-road')"): click('#seg-road');s=st();chk('segment -> street',s['ent']=='road' and 'חזרה אל' in s['back'],s)

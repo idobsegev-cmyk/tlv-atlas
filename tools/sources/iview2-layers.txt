@@ -1,0 +1,15 @@
+IView2MapHeb|33|כתובות|esriGeometryPoint
+IView2MapHeb|32|שמות מקומות|esriGeometryPoint
+IView2MapHeb|31|שמות רחובות ראשיים|esriGeometryPolyline
+IView2MapHeb|30|שמות רחובות|esriGeometryPolyline
+IView2MapHeb|29|מסילת ברזל|esriGeometryPolyline
+IView2MapHeb|28|צירי רחובות ראשיים|esriGeometryPolyline
+IView2MapHeb|27|צירי רחוב|esriGeometryPolyline
+IView2MapHeb|26|צירי רחוב 2|esriGeometryPolyline
+IView2MapHeb|25|מנהרות|esriGeometryPolyline
+IView2MapHeb|24|מבנים|esriGeometryPolygon
+IView2MapHeb|23|הצללת מבנים|esriGeometryPolygon
+IView2MapHeb|22|שטחים ירוקים|esriGeometryPolygon
+IView2MapHeb|21|רקע רחובות חדש|esriGeometryPolyline
+IView2MapHeb|20|נחלים|esriGeometryPolygon
+IView2MapHeb|19|גבול העיר|esriGeometryPolygon
