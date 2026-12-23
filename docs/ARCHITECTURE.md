@@ -80,8 +80,8 @@ from calling them shopping streets; the score does not read it. After it: `propo
 ### Which way the traffic runs (section 31, live 23.12.2026)
 
 `pipeline/oneway_v31.py` writes `v3.json: edge_dir` (1 along the edge, 2 against it, 3 one-way for cars and both ways for bicycles, 0 two-way or
-unknown) from the city's streets layer (`k_kivun`), OSM (`lbl.json: osm.owdir`, matched in another session; its `tools/osm/match_oneway.py` is not in
-this repo) and the bus shapes of the GTFS. City and OSM agree on 203 of the 214 km both know; where they contradict each other, or only the city
+unknown) from the city's streets layer (`k_kivun`), OSM (`lbl.json: osm.owdir`, extracted in GitHub Actions by
+`.github/workflows/osm-oneway.yml` and matched by `tools/osm/match_oneway.py`) and the bus shapes of the GTFS. City and OSM agree on 203 of the 214 km both know; where they contradict each other, or only the city
 has a direction and buses run against it, the value is 0 and nothing is blocked (12.3 of 242 km). It needs `raw/streets.geojson` and GTFS
 `shapes.txt`, so it does not run from the repo alone. Run it after `stale_v23.py`, which rewrites `edge_type`. The scores do not read it.
 In `web/app.js`: `EDIR`, `rideOut(e,n)` (may a bicycle leave node n along e), `rideWay(edges,x,y,ux,uy)` (at a place, for a heading). Read by the
