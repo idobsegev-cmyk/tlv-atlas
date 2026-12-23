@@ -303,7 +303,11 @@ a.ext{font:600 12px/1 var(--sans);text-decoration:none;border-bottom:1px solid c
 @media (max-width:980px){.w3-st{bottom:58px}.w3-bar{gap:4px}.w3-bar>#w3-turn span{display:none}.w3-bar>button,.w3-bar .seg2 button{padding:0 10px}.w3-bar>#w3-side span,.w3-bar .seg2 button span{display:none}.w3-bar>.w3-play{min-width:92px}.w3-cap{top:60px}
   .wk-on .dh{padding:8px 12px 4px}.wk-on .dh>div:first-child small{display:none}.wk-on .dh h4{padding-left:0;font-size:16px}.wk-on .dh{flex-wrap:nowrap;align-items:center}.wk-on .dh>div{flex:1 1 auto}.wk-on .dh>div+div{flex:none}.wk-on #d-x{position:static}.wk-on .seg2 button{padding:0 8px}.wk-row .go{width:44px}.wk-on .wk-main{grid-template-columns:1fr}.wk-on .wk-txt{height:112px}}
 /* section 31: stories in the panel */
-.panel[data-tab="story"] #card,.panel[data-tab="story"] #mbody,.panel[data-tab="story"] #lbody,.panel[data-tab="story"] .srch{display:none}.panel:not([data-tab="story"]) #stbody{display:none}
+.panel[data-tab="story"] #card,.panel[data-tab="story"] #mbody,.panel[data-tab="story"] #lbody,.panel[data-tab="story"] .srch{display:none}.panel:not([data-tab="story"]) #stbody{display:none}.panel[data-tab="lists"] :is(#card,#mbody,#lbody,.srch){display:none}.panel:not([data-tab="lists"]) #rkbody{display:none}
+/* the lists: an index of subjects, each seen from its ends, and one list, which is on the map too */
+.rk-g{padding:18px 16px 8px}.rk-t{display:grid;grid-template-columns:repeat(2,1fr);gap:3px;padding-bottom:3px}.rk-t.n1{grid-template-columns:1fr}.rk-t.n3>:last-child{grid-column:1/-1}.rk-t .ax-b{min-height:112px;padding:10px 12px 58px}.rk-t.n1 .ax-b,.rk-t.n3>:last-child{min-height:92px}.rk-n{padding:12px 16px}
+.rk-c{display:grid;gap:8px}.rk-c .seg2{height:auto}.rk-c .seg2 button{min-height:44px;padding:6px 8px;font:600 14px/1.25 var(--sans)}#rkbody .ch.gl-side .cg>svg{left:0}.rk-c .ax-f{margin:0}
+.rk-l button.rb{grid-template-columns:24px 10px 1fr auto;min-height:52px}.rk-l .rb span small{display:block;margin-top:2px;color:var(--ink-3);font-size:12px;font-weight:400}.rk-l .rb.on{box-shadow:inset -3px 0 0 var(--ink)}.rk-d{padding:4px 8px 14px}.rk-d .tiles{margin:8px 0}#rk-back{margin:0}
 #stbody{padding:12px 16px 24px}.st-list .st-card{display:block;width:100%;text-align:right;background:none;border:0;border-top:1px solid var(--rule);padding:12px 0;cursor:pointer;color:var(--ink)}
 .st-card .kick,.st .kick{display:block;font:600 12px/1 var(--sans);letter-spacing:.05em;color:var(--ink-3);margin-bottom:4px}.st-card b{display:block;font:800 24px/1.15 var(--serif)}.st-card span:last-child{display:block;font-size:14px;color:var(--ink-2);margin-top:4px}.st-card:hover b{text-decoration:underline}
 .st header h3{font:800 24px/1.15 var(--serif);margin:0}.st header p{font-size:14px;color:var(--ink-2);margin:4px 0 0}
@@ -571,6 +575,15 @@ article.st>header{padding-top:12px}article.st>header .kick{padding-top:2px}
 .ex-grid:has(.map.street) :is(.wk-open,.illthumb){display:none}
 /* on a phone the street takes the whole screen */
 @media (max-width:980px){.ex-grid:has(.map.street){height:100dvh}}
+/* the head of a card stays while the card is read, folded to its name, one sentence and the × */
+#pbody{scroll-padding-top:calc(var(--pin,68px) + 8px)}.panel section.srch{z-index:5}
+#cbar{position:sticky;top:calc(var(--pin,140px) - 72px);height:0;z-index:4}
+.cb-in{position:absolute;inset:0 0 auto;height:72px;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--g,#fff);border-bottom:1px solid var(--ink);visibility:hidden;opacity:0}
+#cbar.on .cb-in{visibility:visible;opacity:1}.cb-t{flex:1;min-width:0}.cb-in .x{background:#fff}.cb-in .x[hidden]{display:none}
+.cb-t b{display:block;font:800 16px/1.25 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cb-t p{margin:2px 0 0;font:400 12px/1.35 var(--sans);color:var(--ink-2);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+@media (prefers-reduced-motion:no-preference){#cbar .cb-t{transform:translateY(6px);transition:transform .22s cubic-bezier(.2,.8,.2,1)}#cbar.on .cb-t{transform:none}#cbar.on .cb-in{transition:opacity .16s}}
+@media (max-width:980px){.panel section.srch{position:relative}}
 /* before and after: one drawing, one line to drag */
 @property --x{syntax:'<percentage>';inherits:true;initial-value:50%}
 .ba{--x:50%;position:relative;margin:12px 0 4px;overflow:hidden;cursor:ew-resize}.ba svg{display:block;width:100%;height:auto}.ba-b{position:absolute;inset:0;background:#fbfaf6;clip-path:inset(0 calc(100% - var(--x)) 0 0)}
@@ -597,8 +610,10 @@ article.st>header{padding-top:12px}article.st>header .kick{padding-top:2px}
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="5"/><path d="M11 11l4 4"/></svg>
           <input id="q" type="search" placeholder="יעד, תחנה, שכונה, ציר או כתובת" autocomplete="off" aria-label="חיפוש">
           <div class="sugg" id="sugg" role="listbox"></div></div></section>
+        <div id="cbar"><div class="cb-in"><div class="cb-t"><b></b><p></p></div><button type="button" class="x" aria-label="סגירה" data-tip="סגירה">×</button></div></div>
         <div id="mbody"></div>
         <div id="card"></div>
+        <div id="rkbody"></div>
         <div id="lbody"></div>
       </div>
     </aside>

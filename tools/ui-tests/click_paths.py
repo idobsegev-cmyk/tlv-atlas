@@ -18,7 +18,7 @@ with sync_playwright() as p:
         J=pg.evaluate;W=lambda t=700:pg.wait_for_timeout(t)
         st=lambda:J("()=>({ent:__T.S.ent&&__T.S.ent.t,tab:document.querySelector('#panel').dataset.tab,t:(document.querySelector('#card h3')||{}).textContent||'',back:(document.querySelector('.navb')||{}).textContent||'',n:__T.NAV.stack.length,hash:decodeURIComponent(location.hash),mode:__T.S.mode,lens:__T.S.lens,drawer:document.querySelector('.drawer').classList.contains('on'),cf:!!__T.S.cfocus,hood:__T.S.selHood,top:document.querySelector('#pbody').scrollTop})")
         def click(sel,i=0):
-            J("([s,i])=>{const e=document.querySelectorAll(s)[i];e.scrollIntoView({block:'center'});e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));e.click();}",[sel,i]);W()
+            J("([s,i])=>{const e=document.querySelectorAll(s)[i];e.scrollIntoView({block:'center'});window.scrollTo(0,0);e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));e.click();}",[sel,i]);W()
         def srch(q):
             pg.fill('.search input',q);W(500);J("()=>{const d=document.querySelector('.sugg div');d.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));d.dispatchEvent(new MouseEvent('mousedown',{bubbles:true}));d.click();}");W(1200)
         # 1 street list in the panel opens the street card

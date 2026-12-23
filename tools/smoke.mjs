@@ -241,6 +241,18 @@ async function run(width) {
     T.selectHood(-1); for (const nm of ['דיזנגוף', 'אצ״ל', 'דרך בגין', 'לוינסקי', 'נורדאו', 'איינשטיין', 'ביאליק']) { const i = T.SNAMES.indexOf(nm); if (i < 0) continue; const L = T.ARG.streetClaims(T.streetProfile(i)); const d = w.document.createElement('div'); d.innerHTML = T.ARG.html('t' + i, L); look(d, nm); }
     console.log('    chapters read: ' + n); T.closeCard();
   });
+  await step('lists: every subject from every end, on the map as well, and a street opened from a list leads back', async () => {
+    let n = 0; T.closeCard(); T.setTab('lists'); await sleep(20); const B = () => w.document.querySelector('#rkbody'), heads = [...B().querySelectorAll('[data-l]')].map(b => b.dataset.l + b.dataset.end); if (heads.length !== T.RANKS.T.reduce((s, t) => s + t.ends.length, 0)) throw new Error('index: ' + heads.length);
+    for (const t of T.RANKS.T) for (let i = 0; i < t.ends.length; i++) for (const lv of t.rt ? ['st'] : ['st', 'hd']) {
+      T.RANKS.open(t.id, i, null, lv); await sleep(5); const rows = [...B().querySelectorAll('.rk-l>.rb')], k = t.id + i + lv; if (rows.length < 5) throw new Error(k + ': ' + rows.length + ' rows'); if (/NaN|undefined|Infinity/.test(B().textContent)) throw new Error(k + ': ' + B().textContent.slice(0, 200));
+      if (!T.S.arg || T.S.arg.key !== 'list') throw new Error(k + ': not on the map'); const v = T.RANKS.rows.slice(0, rows.length).map(t.v), up = t.ends[i][1]; if (!t.rt && v.some((x, j) => j && (x - v[j - 1]) * up < -1e-9)) throw new Error(k + ': out of order'); n += rows.length;
+    }
+    for (const r of T.RANKS.routes('walk').concat(T.RANKS.routes('bike'))) { let c = new Set(); for (const e of r.ed) c.add(e); if (c.size !== r.ed.length || !(r.len > 900 && r.len < 8001)) throw new Error('way ' + r.n); }
+    T.RANKS.open('rwalk', 0); B().querySelector('.rk-l>.rb').click(); if (!B().querySelector('.rk-d')) throw new Error('a way does not open');
+    T.RANKS.open('quiet', 1); const nm = T.RANKS.rows[0].n; B().querySelector('.rk-l>.rb').click(); await sleep(60); const c = w.document.querySelector('#card'); if (!c.textContent.includes(nm)) throw new Error('street card: ' + nm); const bk = c.querySelector('.navb'); if (!bk || !/חזרה לרשימה/.test(bk.textContent)) throw new Error('no way back'); bk.click(); await sleep(20); if (!B().querySelector('.rk-l')) throw new Error('did not come back');
+    T.setTab('area'); if (T.S.arg && T.S.arg.key === 'list') throw new Error('the list stays on the map'); T.closeCard(); const fl = T.HOODS.findIndex(h => h.name === 'פלורנטין'); T.selectHood(fl); await sleep(30); w.document.querySelector('#mbody [data-slist=worst]').click(); if (!B().textContent.includes('פלורנטין')) throw new Error('list of a neighbourhood'); T.selectHood(-1); T.setTab('area'); w.document.querySelector('#mbody [data-slist=all]').click(); if (!B().querySelector('[data-l=quiet]')) throw new Error('index from the city card'); T.setTab('area');
+    console.log('    rows of lists read: ' + n);
+  });
   await step('businesses: counted on the street of their address, and one address is never called a shopping street', async () => {
     const st = nm => { const i = T.SNAMES.indexOf(nm); if (i < 0) throw new Error('no street ' + nm); const r = T.streetProfile(i); return { act: T.NARR.of(r).act, t: T.ARG.streetClaims(r).map(c => c.t + ' ' + c.p).join(' | ') }; };
     const etzel = st('אצ״ל'), ks = st('יורם קניוק'), lev = st('לוינסקי'), ein = st('איינשטיין');
