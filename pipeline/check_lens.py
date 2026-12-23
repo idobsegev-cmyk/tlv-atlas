@@ -9,7 +9,7 @@ must be identical, and nothing may be missing or new. When the lanes script is a
 import json, sys
 
 LANES = {'w_xing', 'walk', 'score', 'f_score', 'hoods'}   # and v27.lanes
-LANES |= {'v30_walk', 'v30_score', 'v30_f_score', 'v38_walk', 'v38_score', 'v38_f_score', 'v38_w_xing'}   # section 38 keeps the walk it started from, which the lanes step changed
+LANES |= {'v30_walk', 'v30_score', 'v30_f_score', 'v38_walk', 'v38_score', 'v38_f_score', 'v38_w_xing', 'v39_walk', 'v39_score', 'v39_f_score', 'v39_w_xing'}   # section 38 keeps the walk it started from, which the lanes step changed
 
 
 def main():

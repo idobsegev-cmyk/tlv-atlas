@@ -69,7 +69,7 @@ jobs:
         run: python -m pip install -r requirements.txt
 
       - name: Pipeline reproduces data/lens.json
-        # The chain is lens_v18 -> bike_v19 -> streets_v20 -> width_v22 -> stale_v23 -> noise_v24 -> noise_v27 -> frontage_v30 -> sidewalk_v31 -> crossing_v39
+        # The chain is lens_v18 -> bike_v19 -> streets_v20 -> width_v22 -> stale_v23 -> noise_v24 -> noise_v27 -> frontage_v30 -> sidewalk_v31 -> crossing_v39 -> crosswalks_v40
         # (section 38). The OSM-lanes step of 23.12.2026 is not in the repo: check_lens.py allows only the keys it writes to differ
         # (and the values sections 38 and 39 kept under v30_* and v38_*, which carry it). Section 39 starts from its v38_* values, so it is
         # also rerun on the stored file, which must give the same bytes.
@@ -77,8 +77,9 @@ jobs:
           python pipeline/noise_v27.py --out "$RUNNER_TEMP/v27.json" > /dev/null
           python pipeline/frontage_v30.py --lens "$RUNNER_TEMP/v27.json" --out "$RUNNER_TEMP/v30.json" > /dev/null
           python pipeline/sidewalk_v31.py --lens "$RUNNER_TEMP/v30.json" --out "$RUNNER_TEMP/v31.json" > /dev/null
-          python pipeline/crossing_v39.py --lens "$RUNNER_TEMP/v31.json" --out "$RUNNER_TEMP/lens.json" > /dev/null
+          python pipeline/crossing_v39.py --lens "$RUNNER_TEMP/v31.json" --out "$RUNNER_TEMP/v39.json" > /dev/null
+          python pipeline/crosswalks_v40.py --lens "$RUNNER_TEMP/v39.json" --out "$RUNNER_TEMP/lens.json" > /dev/null
           python pipeline/check_lens.py data/lens.json "$RUNNER_TEMP/lens.json"
-          python pipeline/crossing_v39.py --lens data/lens.json --out "$RUNNER_TEMP/again.json" > /dev/null
+          python pipeline/crosswalks_v40.py --lens data/lens.json --out "$RUNNER_TEMP/again.json" > /dev/null
           cmp data/lens.json "$RUNNER_TEMP/again.json"
-          echo 'section 39 reproduces data/lens.json byte for byte'
+          echo 'section 40 reproduces data/lens.json byte for byte'
