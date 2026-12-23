@@ -3490,7 +3490,7 @@ const EYE=(()=>{
     again:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg>',walk:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4.5" r="1.8" fill="currentColor" stroke="none"/><path d="M12 8l-2.5 5 3 2.5 1 5M9.5 13l-2.5 6M12 8l3.5 2.5L17 9"/></svg>',
     bike:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-7h5l3 7M10 9l2 7h-6M14 6h2.5"/></svg>',
     back:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7H5V3M5 7a8 8 0 1 1-1 7"/></svg>',snd:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',mute:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4zM16 9.5l5 5M21 9.5l-5 5"/></svg>',up:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg>'};
-  function hudSync(){if(!hud)return;const end=atEnd();
+  function hudSync(){if(!hud)return;const end=atEnd();stKey='';
     hud.innerHTML='<div class="eh-st" aria-live="polite"></div><div class="eh-row" role="toolbar" aria-label="ההליכה">'+
       '<button type="button" class="eh-b eh-play" aria-label="'+(play?'לעצור':end?'מההתחלה':(mode==='bike'?'לרכוב':'ללכת'))+'" data-tip="'+(play?'לעצור (רווח)':end?'מההתחלה':'להמשיך (רווח)')+'">'+(play?IC.pause:end?IC.again:IC.play)+'</button>'+
       '<button type="button" class="eh-b eh-mode" aria-label="'+(mode==='bike'?'לעבור להליכה':'לעבור לרכיבה')+'" data-tip="'+(mode==='bike'?'רכיבה בשביל, ובלי שביל בשולי הנתיב הימני. לחיצה: הליכה':'הליכה על המדרכה. לחיצה: רכיבה')+'">'+(mode==='bike'?IC.bike:IC.walk)+'</button>'+
