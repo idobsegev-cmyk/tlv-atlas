@@ -7,7 +7,10 @@ function boot(){const t0=performance.now();
   resize();const t=fitBB(FIT,20);V.cx=t.cx;V.cy=t.cy;V.s=t.s;FITS=t.s;
   buildModeBar();recolor();updateLegend();computeArea();renderPanel();updateHint();
   try{method();}catch(e){console.error(e);}
-  $('#loading').classList.add('off');requestAnimationFrame(loop);GUIDE.init();}
+  $('#loading').classList.add('off');requestAnimationFrame(loop);GUIDE.init();warm();}
+/* what the first card would have had to wait for is made ready while nobody is pressing anything, one piece at a time */
+function warm(){const L=[()=>WAYTO.graph('walk'),()=>fixesFor(new Set()),()=>IDEA.ready(),()=>WAYTO.graph('bike')],idle=window.requestIdleCallback||(f=>setTimeout(f,60));
+  const next=()=>{const f=L.shift();if(!f)return;try{f();}catch(e){console.error(e);}idle(next,{timeout:5000});};setTimeout(()=>idle(next,{timeout:5000}),1200);}
 window.addEventListener('resize',()=>{const r=mapEl.getBoundingClientRect();if(Math.abs(r.width-W)>1||Math.abs(r.height-H)>1){const c={...V};resize();Object.assign(V,c);dirty=true;if(S.prof)renderDrawer();}});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>setTimeout(boot,30));else setTimeout(boot,30);
 
