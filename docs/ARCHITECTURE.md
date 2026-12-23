@@ -244,3 +244,20 @@ All geometry is in a local projection in metres: `x=(lon-lon0)·kx`, `y=(lat-lat
 - No open layer for crosswalks, lane counts, carriageway width or speed limits. Width is estimated
   from building fronts (`corr_m`), crossing from junctions and signals.
 - Building and arcade shade are not measured.
+
+**38. The phone (`MOB`, 23 Dec 2026).** Sits just before `window.__T`; CSS "section 38" at the end of `<style>`. Only at 760 px and narrower
+(`?classic` in the address turns it off); tablets keep the older phone layout of 980 px. Nothing changes on a wider screen.
+- A card is told as a story over the whole screen. `src()` picks what to tell: the open card (`#card`, tab "נבחר"), the chosen neighbourhood
+  (`#mbody`, tab "באזור"), a guided story (`#stbody`, tab "סיפורים") or, on a press of `.ms-cb`, what is on the screen.
+- The story is built from the card the site already drew, by **copying** it: never move a node out of `#card`, because several observers put
+  back what is missing (the walk button, the fixes, the illustration). Every control in a copy keeps its original in `_o`, and a press on the
+  copy presses the original, so lenses, fixes, likes, feedback and links work as they do in the card.
+- Slides: the opening (a known place's drawing, a place's plan, the neighbourhood's skyline, the street drawn from above, or the card's ground;
+  a before/after drawing goes on top), one slide per claim of `ARG` with the claim's street scene large, and what is left of the card.
+- A finger: left 60% on, right back, a swipe to the right on, down closes, up shows the claim on the map (`peek`); holding stops the clock. The
+  slides move on by the length of their text (localStorage `atlas.mob.auto`). On the map the story is a bar; the hidden panel takes the bar's
+  height, because `fitBB` frames what it shows above the panel.
+- A guided story is a card over the map: each slide calls `STORY.step(k)`.
+- The street at eye level (`html.mw3`): the masthead, panel and drawer leave; the name, distance and progress at the top, the narrator large at
+  the foot, walking and riding beside "עוד" (time of day, turn round, other side, pace, what is real, the drawing).
+- The home (`html.mh`): the strip under the masthead leaves, the map takes the rest of the screen and the panel waits at its lowest level.
