@@ -87,6 +87,11 @@ has a direction and buses run against it, the value is 0 and nothing is blocked 
 In `web/app.js`: `EDIR`, `rideOut(e,n)` (may a bicycle leave node n along e), `rideWay(edges,x,y,ux,uy)` (at a place, for a heading). Read by the
 junction arms of the street view (`EYE.armsOf`), the riding direction (`WSTAGE.flow`, `WALK.enter`) and the bike ways of the lists (`RANKS`).
 
+### Ways that are not streets (section 32, live 23.12.2026)
+
+`WAYS` (after the CONN block): `draw` under the streets, `labels`, `hit`, `card`, `mark`, `legend`, `onStreets` (white dashes on streets with a path, cycling
+lens close up). Data: `pipeline/paths_v32.py` -> `conn.json: ways`. See docs/ways-v32.md for sources and for the bridges missing from the network.
+
 ### Grounds and lists (23.12.2026)
 
 `GROUND`: 20 moving pictures behind the chapters, card heads and criteria; `pick` gives each chapter of a card its own, `rush` speeds it on a press.

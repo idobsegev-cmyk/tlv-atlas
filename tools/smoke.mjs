@@ -252,6 +252,14 @@ async function run(width) {
     for (const o of B) { let v = o.from; for (const e of o.ed.slice().reverse()) { if (!G.rideOut(e, v)) throw new Error('against the traffic: ' + o.n); v = G.E[2 * e] === v ? G.E[2 * e + 1] : G.E[2 * e]; } }
     console.log('    ways: walk ' + W.length + ' + ' + W.off + ' not ranked, bike ' + B.length + ' + ' + B.off);
   });
+  // section 32: the ways that are not streets
+  await step('ways that are not streets: in every map view, with a name, a hover text and a card', async () => {
+    const W = T.WAYS, D = W.D, n = D.k.length, j = D.n.indexOf('גשר יהודית (יצחק נבון)'); if (n < 400 || j < 0 || D.k[j] !== 3) throw new Error('ways ' + n);
+    for (const l of [null, 'walk', 'bike', 'transit']) { T.setMode('score', true); T.setLens(l); await sleep(20); const g = w.document.querySelector('#legend').textContent; if (!/שביל אופניים, לא לאורך רחוב/.test(g) || !/להולכי רגל/.test(g)) throw new Error('legend ' + l); }
+    T.setLens(null); const s = W.saves(j); if (!(s && s.net > 1000 && s.way < 200)) throw new Error('Yehudit bridge ' + JSON.stringify(s));
+    let seen = 0; for (let i = 0; i < n; i++) { const t = W.label(i).join(' '); if (/undefined|NaN|null/.test(t)) throw new Error(t); if (D.k[i] === 1 && i % 25 || D.k[i] === 5 && i % 6) continue; W.card(i); const h = w.document.querySelector('#card').textContent; if (/undefined|NaN|null/.test(h) || !h.includes(W.name(i))) throw new Error('card ' + i + ' ' + h.slice(0, 200)); seen++; }
+    T.closeCard(); console.log('    ways ' + n + ', cards opened: ' + seen);
+  });
   await step('lists: every subject from every end, on the map as well, and a street opened from a list leads back', async () => {
     let n = 0; T.closeCard(); T.setTab('lists'); await sleep(20); const B = () => w.document.querySelector('#rkbody'), heads = [...B().querySelectorAll('[data-l]')].map(b => b.dataset.l + b.dataset.end); if (heads.length !== T.RANKS.T.reduce((s, t) => s + t.ends.length, 0)) throw new Error('index: ' + heads.length);
     for (const t of T.RANKS.T) for (let i = 0; i < t.ends.length; i++) for (const lv of t.rt ? ['st'] : ['st', 'hd']) {
