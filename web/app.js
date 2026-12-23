@@ -38,7 +38,7 @@ const GRPC=['#a8a29e','#e8a33d','#c2410c','#b5179e','#2563eb','#7c3aed','#94a3b8
 const colShade=v=>colRG(Math.min(1,v/60));const colBus=v=>colNeu(Math.min(1,v/160));const NCOL=['#cfcac0'].concat([1,0.8,0.55,0.3,0.1,0].map(colRG));
 /* named colours used by the illustration and the bus-lane layer */
 const DELTA_COL=f=>rgb(ramp(f,[[0,[205,232,211]],[0.5,[64,160,98]],[1,[10,92,52]]]));
-const TOK={ink:'#121212',fut:'#0f8a5f',sea:'#d3e2ea',neigh:'#f1eee7',neighEdge:'#d3ccbd',busLaneCand:'#c026d3',
+const TOK={ink:'#121212',fut:'#0f8a5f',sea:'#d3e2ea',neigh:'#f1eee7',neighEdge:'#d3ccbd',busLaneCand:'#121212',
   ill:{side:'#ece7dc',road:'#b8b3a9',green:'#cfe3c3',bike:'#3fa664',bus:'#1f4fa8',yel:'#f2c230',median:'#ddd6c6',medianEdge:'#c9c1ae',bld:'#dcd5c7',walkway:'#efe6d2',bldEdge:'#cdc5b4',paper:'#f3efe6'}};
 
 /* data: decode the embedded JSON once into typed arrays and lookup tables. Read-only after load. */
@@ -192,9 +192,9 @@ const S={mode:'score',future:0,svc:'basket',inspect:false,tilt:0,pois:new Set(),
 
 /* ---------- street score: three lenses (walk · bike · transit) against fixed standards, precomputed by scripts/lenses.py ---------- */
 const LENSES=[
- {k:'walk',label:'הליכה',tip:'כמה הרחוב משרת הולכי רגל: יעדים יומיים בהישג יד, מעברים קרובים, חזיתות פעילות, צל על המדרכה, שקט ורוחב חתך אנושי. חציית הרחוב וחזית חניון נכנסו ב-20.12.2026. רחוב בלי רכב מקבל לפחות 80 לפני נקודות הרעש, ושביל אופניים מופרד מוסיף 5.'},
- {k:'bike',label:'אופניים',tip:'רחוב מקבל ציון גבוה רק עם שביל. עם שביל: איכות השביל וכמה כיוונים הוא משרת (60), רציפות הרשת (15) ונוחות: צל, חזיתות, ירוק ושקט (25). בלי שביל: עד 65 לפי הלחץ ברחוב, ורחוב שקט דו-סטרי או רחוב בלי רכב עד 80, כי רחוב שקט בטוח לרכיבה לכל הגילים גם בלי שביל.'},
- {k:'transit',label:'תחבורה ציבורית',tip:'כמה הרחוב משרת נוסעים ונוסעות: תדירות בשעת שיא, תחנה מרכזית קרובה, מהירות האוטובוס בפועל, נת״צ וגישה לרכבת או לרק״ל.'}];
+ {k:'walk',label:'הליכה',short:'הליכה',tip:'כמה הרחוב משרת הולכי רגל: יעדים יומיים בהישג יד, מעברים קרובים, חזיתות פעילות, צל על המדרכה, שקט ורוחב חתך אנושי. חציית הרחוב וחזית חניון נכנסו ב-20.12.2026. רחוב בלי רכב מקבל לפחות 80 לפני נקודות הרעש, ושביל אופניים מופרד מוסיף 5.'},
+ {k:'bike',label:'אופניים',short:'אופניים',tip:'רחוב מקבל ציון גבוה רק עם שביל. עם שביל: איכות השביל וכמה כיוונים הוא משרת (60), רציפות הרשת (15) ונוחות: צל, חזיתות, ירוק ושקט (25). בלי שביל: עד 65 לפי הלחץ ברחוב, ורחוב שקט דו-סטרי או רחוב בלי רכב עד 80, כי רחוב שקט בטוח לרכיבה לכל הגילים גם בלי שביל.'},
+ {k:'transit',label:'תחבורה ציבורית',short:'תח״צ',tip:'כמה הרחוב משרת נוסעים: תדירות בשעת שיא, תחנה מרכזית קרובה, מהירות האוטובוס בפועל, נת״צ וגישה לרכבת או לרק״ל.'}];
 const LENS=Object.fromEntries(LENSES.map(l=>[l.k,l]));
 /* one plain sentence under a card's score: where the street is strong and where it is weak, by the three lenses */
 const LPREP={walk:'בהליכה',bike:'באופניים',transit:'בתחבורה ציבורית'};
@@ -230,7 +230,7 @@ const LST={...LS},CFT={...CF},LSF={score:u8f(LZ.f_score),walk:LS.walk,bike:u8f(L
   CFF={path:u8f(LZ.f_b_path),street:u8f(LZ.f_b_street),net:u8f(LZ.f_b_net),freq:u8f(LZ.f_t_freq),acc:u8f(LZ.f_t_acc),rapid:u8f(LZ.f_t_rapid)};
 /* one threshold for "this street improves by 2031", used by the map, legend, toggle, tiles and ranking */
 const DIMP=3;
-function setFuture(on){S.future=on?1:0;for(const k in LSF)LS[k]=on?LSF[k]:LST[k];for(const k in CFF)CF[k]=on?CFF[k]:CFT[k];if(!on)S.showDelta=false;
+function setFuture(on){wipe();S.future=on?1:0;for(const k in LSF)LS[k]=on?LSF[k]:LST[k];if(typeof STRT!=='undefined')STRT.sync();for(const k in CFF)CF[k]=on?CFF[k]:CFT[k];if(!on)S.showDelta=false;
   if(S.ent&&(S.ent.t==='bnet'||S.ent.t==='bnw'))closeCard(true);
   EBK=on?EBIKE_F:EBIKE;BQK=on?LBQ_F:LBQ;BDK=on?LBDIRS_F:LBDIRS;for(const r of [...ROADS,S.prof])if(r){delete r._pl;delete r._pl0;delete r._agg;delete r._ill;delete r._rail;}if(S.prof&&drawerOpen())renderDrawer();
   computeScore();cityRef();recolor();updateLegend();$$('#yr button').forEach(b=>b.setAttribute('aria-pressed',(+b.dataset.y)===S.future));
@@ -246,7 +246,9 @@ const NOISE_DB=['אין נתון','עד '+LRI('55 dB'),LRI('55–60 dB'),LRI('60
 /* the map shows the open lens, or the combined score (mean of the three) when none is open */
 function computeComps(){computeScore();}
 function computeScore(){const src=LS[S.lens||'score'];for(let e=0;e<M;e++){const v=src[e];SCORE[e]=v===v?v:0.5;}}
-function setLens(k){S.lens=S.lens===k?null:k;computeScore();recolor();updateLegend();if(typeof protoLensSync==='function')protoLensSync();}
+/* a change of lens or year sweeps across the map: the old picture is held above the new one and wiped away */
+function wipe(){if(typeof calmUI!=='function'||calmUI()||!cv.width||document.hidden)return;mapEl.querySelectorAll('.wipe').forEach(x=>x.remove());const w=document.createElement('canvas');w.className='wipe';w.width=cv.width;w.height=cv.height;w.getContext('2d').drawImage(cv,0,0);cv.after(w);const f=()=>w.remove();w.onanimationend=f;setTimeout(f,1400);}
+function setLens(k){wipe();S.lens=S.lens===k?null:k;computeScore();recolor();updateLegend();if(typeof protoLensSync==='function')protoLensSync();}
 const lensName=()=>S.lens?LENS[S.lens].label:'משולב';
 /* scores are measured against fixed standards (0 poor, 100 good), so colours are absolute, not stretched across the city */
 const scoreT=v=>clamp(v,0,1);
@@ -542,17 +544,18 @@ function render(){if(!W)return;ctx.setTransform(DPR,0,0,DPR,0,0);
   if(sceneKey.cx===V.cx&&sceneKey.cy===V.cy&&sceneKey.s===V.s)ctx.drawImage(scene,0,0,W,H);
   else if((V.s/sceneKey.s>1.35||V.s/sceneKey.s<0.74)&&sceneMs<40){renderScene();ctx.drawImage(scene,0,0,W,H);}
   else{const k=V.s/sceneKey.s;ctx.fillStyle='#e9e5db';ctx.fillRect(0,0,W,H);const dx=W/2-W/2*k+(sceneKey.cx-V.cx)*V.s,dy=H/2-H/2*k-(sceneKey.cy-V.cy)*V.s*V.tk;ctx.drawImage(scene,dx,dy,W*k,H*k);scheduleScene();}
-  drawOverlay(ctx);if((S.prof||S.ent)&&sceneKey.cx===V.cx&&sceneKey.cy===V.cy&&sceneKey.s===V.s){const k=scene.width/W;for(const q of PLACED.hood.values()){const[x0,y0,x1,y1]=q;if(x0>=0&&y0>=0&&x1<=W&&y1<=H)ctx.drawImage(scene,(x0+4)*k,y0*k,(x1-x0-8)*k,(y1-y0)*k,x0+4,y0,x1-x0-8,y1-y0);}}drawScale();cta3d();}
+  drawOverlay(ctx);if((S.prof||S.ent)&&!S.arg&&sceneKey.cx===V.cx&&sceneKey.cy===V.cy&&sceneKey.s===V.s){const k=scene.width/W;for(const q of PLACED.hood.values()){const[x0,y0,x1,y1]=q;if(x0>=0&&y0>=0&&x1<=W&&y1<=H)ctx.drawImage(scene,(x0+4)*k,y0*k,(x1-x0-8)*k,(y1-y0)*k,x0+4,y0,x1-x0-8,y1-y0);}}drawScale();}
 window.__sceneMs=()=>sceneMs;function scheduleScene(){if(sceneTimer)return;const snap=V.cx+','+V.cy+','+V.s;sceneTimer=setTimeout(()=>{sceneTimer=null;if(snap!==V.cx+','+V.cy+','+V.s){scheduleScene();return;}sceneKey=null;renderScene();dirty=true;},130);}
-function drawOverlay(c){c.lineCap='round';c.lineJoin='round';storyOverlay(c);focusWash(c);
+function drawOverlay(c){c.lineCap='round';c.lineJoin='round';storyOverlay(c);focusWash(c);const argOn=typeof ARG!=='undefined'&&!!ARG.live();
   if(S.hover&&S.hover.hood&&S.hover.hood.i!==S.selHood){c.beginPath();hoodPath(c,S.hover.hood);c.strokeStyle='rgba(18,18,18,.7)';c.lineWidth=1.6;c.stroke();}
   if(S.hover&&S.hover.e!=null){const e=S.hover.e,a=E[2*e],b=E[2*e+1];c.beginPath();c.moveTo(sx(NXY[2*a]),sy(NXY[2*a+1]));c.lineTo(sx(NXY[2*b]),sy(NXY[2*b+1]));c.strokeStyle='rgba(18,18,18,.85)';c.lineWidth=Math.max(5,V.s*10);c.stroke();}
   const roadPath=r=>{c.beginPath();for(const arr of [r.edges,r.link])for(const e of arr){const a=E[2*e],b=E[2*e+1];c.moveTo(sx(NXY[2*a]),sy(NXY[2*a+1]));c.lineTo(sx(NXY[2*b]),sy(NXY[2*b+1]));}};
   if(S.hover&&S.hover.road!=null&&S.hover.road!==S.road){roadPath(ROADS[S.hover.road]);c.strokeStyle='rgba(18,18,18,.55)';c.lineWidth=Math.max(4,V.s*10);c.stroke();}
   const streetPath=sid=>{c.beginPath();for(const e of streetEdges(sid)){const a=E[2*e],b=E[2*e+1];c.moveTo(sx(NXY[2*a]),sy(NXY[2*a+1]));c.lineTo(sx(NXY[2*b]),sy(NXY[2*b+1]));}};
   if(S.hover&&S.hover.street!=null&&!(S.prof&&S.prof.sid===S.hover.street)){streetPath(S.hover.street);c.strokeStyle='rgba(18,18,18,.5)';c.lineWidth=Math.max(4,V.s*9);c.stroke();}
-  if(S.prof&&!S.cfocus){roadPath(S.prof);c.strokeStyle='#fff';c.lineWidth=Math.max(6,V.s*16);c.stroke();c.strokeStyle='#121212';c.lineWidth=Math.max(3,V.s*9);c.stroke();}
-  if(S.ent&&S.ent.t==='cand'){const k=CAND[S.ent.i];c.beginPath();for(const e of k.ed){const a=E[2*e],b=E[2*e+1];c.moveTo(sx(NXY[2*a]),sy(NXY[2*a+1]));c.lineTo(sx(NXY[2*b]),sy(NXY[2*b+1]));}c.strokeStyle='#fff';c.lineWidth=Math.max(8,V.s*16);c.stroke();c.strokeStyle='#c026d3';c.lineWidth=Math.max(4,V.s*9);c.stroke();}
+  if(argOn)ARG.draw(c);
+  if(S.prof&&!S.cfocus&&!argOn){roadPath(S.prof);c.strokeStyle='#fff';c.lineWidth=Math.max(6,V.s*16);c.stroke();c.strokeStyle='#121212';c.lineWidth=Math.max(3,V.s*9);c.stroke();}
+  if(S.ent&&S.ent.t==='cand'){const k=CAND[S.ent.i];c.beginPath();for(const e of k.ed){const a=E[2*e],b=E[2*e+1];c.moveTo(sx(NXY[2*a]),sy(NXY[2*a+1]));c.lineTo(sx(NXY[2*b]),sy(NXY[2*b+1]));}c.strokeStyle='#fff';c.lineWidth=Math.max(8,V.s*16);c.stroke();c.strokeStyle='#121212';c.lineWidth=Math.max(4,V.s*9);c.stroke();}
   drawEntLink(c);drawEntFuture(c);
   if(S.ent&&S.ent.t==='seg'){const e=S.ent.e,a=E[2*e],b=E[2*e+1];c.beginPath();c.moveTo(sx(NXY[2*a]),sy(NXY[2*a+1]));c.lineTo(sx(NXY[2*b]),sy(NXY[2*b+1]));c.strokeStyle='#121212';c.lineWidth=Math.max(7,V.s*14);c.stroke();c.strokeStyle='#fff';c.lineWidth=Math.max(3,V.s*6);c.stroke();}
   if(S.ent&&(S.ent.t==='station'||S.ent.t==='stop'||S.ent.t==='lot'||S.ent.t==='ahz')){const p=entXY(S.ent);if(p){c.beginPath();c.arc(sx(p[0]),sy(p[1]),12,0,7);c.strokeStyle='#121212';c.lineWidth=2.5;c.stroke();}}
@@ -623,18 +626,16 @@ function drawCandidates(c,lw){if(!CAND.length||!S.showCand)return;c.setLineDash(
     c.strokeStyle=TOK.busLaneCand;c.lineWidth=Math.max(3,lw*1.6);c.stroke();});c.setLineDash([]);c.lineCap='round';}
 function candInArea(){return CAND.map((k,i)=>({k,i})).filter(o=>AREA&&Array.from(o.k.ed).some(e=>AREA.f(EMX[e],EMY[e],e)));}
 function candSection(){if(!CAND.length)return '';let list=candInArea(),scope='באזור שעל המסך';if(!list.length){list=CAND.map((k,i)=>({k,i}));scope='בכל העיר';}list=[...list].sort((a,b)=>(b.k.run||0)-(a.k.run||0));
-  return '<section>'+lbl('איפה נת״צ ישלים הכי הרבה','נת״צ רציף אחרי ההשלמה')+'<div class="srank">'+list.slice(0,5).map(o=>'<button data-cand="'+o.i+'" data-tip="'+esc(o.k.bph+' אוטובוסים לשעה. בשיא '+o.k.vp+' קמ״ש, מוקדם בבוקר '+o.k.v0+' קמ״ש. עד '+fmtSec(o.k.dps)+' לכל אוטובוס')+'"><i style="background:#c026d3"></i><span>'+esc(o.k.n)+' <small class="num">'+(o.k.len/1000).toFixed(1)+' ק״מ · '+nice(o.k.bmh)+' דק׳ אוטובוס בשעה</small></span><b class="num">'+((o.k.run||o.k.len)/1000).toFixed(1)+' ק״מ</b></button>').join('')+'</div>'+
+  return '<section>'+lbl('איפה נת״צ ישלים הכי הרבה','נת״צ רציף אחרי ההשלמה')+'<div class="srank">'+list.slice(0,5).map(o=>'<button data-cand="'+o.i+'" data-tip="'+esc(o.k.bph+' אוטובוסים לשעה. בשיא '+o.k.vp+' קמ״ש, מוקדם בבוקר '+o.k.v0+' קמ״ש. עד '+fmtSec(o.k.dps)+' לכל אוטובוס')+'"><i style="background:#121212"></i><span>'+esc(o.k.n)+' <small class="num">'+(o.k.len/1000).toFixed(1)+' ק״מ · '+nice(o.k.bmh)+' דק׳ אוטובוס בשעה</small></span><b class="num">'+((o.k.run||o.k.len)/1000).toFixed(1)+' ק״מ</b></button>').join('')+'</div>'+
     '<p class="note">'+scope+': מקטעים עם 60 אוטובוסים ומעלה בשעת שיא, בלי נת״צ, שבהם הפקק מעכב אוטובוסים. הדירוג: אורך הנת״צ הרציף שייווצר, כלומר המקטע עצמו ועוד נת״צים קיימים שממשיכים אותו באותו כיוון. נת״צ רציף חוסך יותר מאיים קצרים.</p></section>';}
 function candCard(i){const k=CAND[i];S.ent={t:'cand',i};bump();const tp=k.len/(k.vp/3.6),t0=k.len/(k.v0/3.6);
   const sb='<div class="sbar" data-tip="אורך הפס: זמן הנסיעה בשעת שיא. האפור: כמה זה לוקח מוקדם בבוקר. הסגול: הזמן שהפקק מוסיף"><i style="width:'+(t0/tp*100).toFixed(1)+'%"></i><b style="width:'+((tp-t0)/tp*100).toFixed(1)+'%"></b></div><div class="sbar-t"><span>מוקדם בבוקר: '+fmtSec(t0)+' · '+k.v0+' קמ״ש</span><span>בשיא: '+fmtSec(tp)+' · '+k.vp+' קמ״ש</span></div>';
-  showCard(head(k.n,'הצעה לנת״צ · '+(k.len/1000).toFixed(1)+' ק״מ','#c026d3')+
+  showCard(head(k.n,'הצעה לנת״צ · '+(k.len/1000).toFixed(1)+' ק״מ','#121212')+
     '<section>'+lbl('זמן הנסיעה של אוטובוס לאורך המקטע','מדידה בפועל')+sb+'</section>'+
-    '<section>'+tiles([[fmtSec(k.dps),'לכל אוטובוס','ההפרש בין זמן הנסיעה בשיא לזמן הנסיעה מוקדם בבוקר. זה הזמן שהפקק מוסיף, והגבול העליון למה שנת״צ יכול לחסוך','#c026d3'],[k.bph,'אוטובוסים לשעה בשיא','לפי לוח הזמנים הרשמי, שני הכיוונים'],[nice(k.bmh),'דקות אוטובוס בשעה','סכום ההפסד של כל האוטובוסים שעוברים כאן בשעת שיא'],k.run?[((k.run)/1000).toFixed(1)+' ק״מ','נת״צ רציף אחרי ההשלמה',(k.touch?'המקטע ועוד '+k.touch+' נת״צים קיימים שממשיכים אותו באותו כיוון':'אין נת״צ קיים בהמשך המקטע'),'#c026d3']:null])+
+    '<section>'+tiles([[fmtSec(k.dps),'לכל אוטובוס','ההפרש בין זמן הנסיעה בשיא לזמן הנסיעה מוקדם בבוקר. זה הזמן שהפקק מוסיף, והגבול העליון למה שנת״צ יכול לחסוך','#121212'],[k.bph,'אוטובוסים לשעה בשיא','לפי לוח הזמנים הרשמי, שני הכיוונים'],[nice(k.bmh),'דקות אוטובוס בשעה','סכום ההפסד של כל האוטובוסים שעוברים כאן בשעת שיא'],k.run?[((k.run)/1000).toFixed(1)+' ק״מ','נת״צ רציף אחרי ההשלמה',(k.touch?'המקטע ועוד '+k.touch+' נת״צים קיימים שממשיכים אותו באותו כיוון':'אין נת״צ קיים בהמשך המקטע'),'#121212']:null])+
     '<p class="note warn">זו הערכה עליונה. נת״צ מבטל את העיכוב שנובע מתנועת רכב בנתיב, אבל לא את העצירות בתחנות וברמזורים, ולא פנייה של רכבים דרכו. בבוקר המוקדם יש גם פחות נוסעים, ולכן עצירות קצרות יותר. אין לנו נתון פתוח על מספר הנוסעים, כך שאי אפשר לתרגם את זה לשעות נוסע.</p></section>'+
     '<section class="foot">'+src('מקורות: מיקומי אוטובוסים בפועל ממאגר Open Bus של הסדנא לידע ציבורי, 14–17.12.2026 (7:00–9:00 ו-5:00–6:30); תדירות: GTFS משרד התחבורה; נת״צים: GIS עיריית תל אביב-יפו.')+'</section>');
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const e of k.ed){x0=Math.min(x0,EMX[e]);x1=Math.max(x1,EMX[e]);y0=Math.min(y0,EMY[e]);y1=Math.max(y1,EMY[e]);}const t=fitBB([x0-200,y0-200,x1+200,y1+200],40);flyTo(t.cx,t.cy,Math.min(t.s,1.2));}
-function laneEffect(){if(!OB||!OB.sum||OB.sum.ratio_lane==null)return '';const rl=OB.sum.ratio_lane,rn=OB.sum.ratio_nolane;
-  return '<p class="note" data-tip="השוואה בין זמן הנסיעה בשיא לזמן הנסיעה מוקדם בבוקר, באותם מקטעים עצמם">ברחובות העמוסים, זמן הנסיעה בשיא ארוך ב-'+Math.round((1/rl-1)*100)+'% מאשר מוקדם בבוקר במקטעים עם נת״צ, וב-'+Math.round((1/rn-1)*100)+'% במקטעים בלי נת״צ.</p>';}
 
 /* interventions: missing bike links, bus-lane continuity, mid-block crossings — ranked by network effect (scripts/lenses.py → int.json) */
 const INT=J('d-int');
@@ -1180,7 +1181,7 @@ function showCard(html,after){const t=S.ent&&S.ent.t,key=navKey(),open=!!$('#car
   if(NAV.stack.length){const b=document.createElement('button');b.type='button';b.className='navb';const q=NAV.stack[NAV.stack.length-1];b.textContent=(q.hood!=null?'→ חזרה לשכונה: ':'→ חזרה אל ')+q.title;b.onclick=()=>navBack();p.prepend(b);}
   if(!same||!NAV.quiet)setTab('sel');keepTop(top);const x=$('#c-close');if(x)x.onclick=()=>closeCard();if(after)after(p);if(isMobile()&&sheetLevel()===0)setSheet(1);}
 function closeCard(silent){const wasRoad=S.ent&&S.ent.t==='road';S.ent=null;S.dest=-1;if(S.selRoutes){S.selRoutes=null;S.routeFocus=-1;}$('#card').innerHTML='';NAV.stack.length=0;NAV.cur=null;if(wasRoad)closeRoad(true);bump();if(!silent||$('#panel').dataset.tab==='sel')setTab('area');modeBack();}
-const head=(t,sub,col)=>'<div class="ch"'+(col?' style="--c:'+col+'"':'')+'><div><h3>'+esc(t)+'</h3>'+(sub?'<div class="sub">'+sub+'</div>':'')+'</div><button class="x" id="c-close" aria-label="סגירה" data-tip="סגירת הכרטיס וחזרה לנתוני האזור">×</button></div>';
+const head=(t,sub,col)=>'<div class="ch'+(t.length<=12?' hx':'')+'"'+(col?' style="--c:'+col+'"':'')+'><div><h3>'+esc(t)+'</h3>'+(sub?'<div class="sub">'+sub+'</div>':'')+'</div><button class="x" id="c-close" aria-label="סגירה" data-tip="סגירת הכרטיס וחזרה לנתוני האזור">×</button></div>';
 const onCol=c=>{const m=(String(c).match(/[\d.]+/g)||[0,0,0]).slice(0,3).map(v=>{v=+v/255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4;}),L=.2126*m[0]+.7152*m[1]+.0722*m[2];return 'background:'+c+';color:'+(L>.33?'#121212;text-shadow:none':'#fff');};
 const tiles=arr=>'<div class="tiles">'+arr.filter(Boolean).map(([v,l,tip])=>'<div'+(tip?' data-tip="'+esc(tip)+'"':'')+'><b class="num">'+v+'</b><span>'+l+'</span></div>').join('')+'</div>';
 const kv=rows=>'<div class="kv">'+rows.filter(Boolean).map(([k,v])=>'<span>'+k+'</span><b>'+v+'</b>').join('')+'</div>';
@@ -1282,7 +1283,7 @@ function segmentCard(e){const a=E[2*e],b=E[2*e+1],n=a,x=EMX[e],y=EMY[e];const nm
       (obOK(e)?kv([['מהירות ממוצעת בפועל (7–9)','<span style="color:'+colSpeed(OBV[e])+'">'+OBV[e]+' קמ״ש</span>'],ob0OK(e)?['מוקדם בבוקר (5–6:30)',OBV0[e]+' קמ״ש']:null,['מהזמן מתחת ל-10 קמ״ש',OBC[e]+'%'],['מעברי אוטובוס שנמדדו',fmt.format(OBN[e])]]):(OB&&EBUSP[e]>0?'<p class="note">אין מספיק מדידות מהירות במקטע הזה.</p>':''))+
       (EBUSP[e]>=120&&!EBL[e]?'<p class="note warn">עוברים כאן '+Math.round(EBUSP[e]/2)+' אוטובוסים בשעת שיא ואין נת״צ לפי השכבה העירונית.</p>':'')+'</section>'+
       (rs.length?'<section>'+lbl('הקווים שעוברים במקטע','לחצו על קו לבודד אותו')+routeList(rs)+'</section>':'')+'<section class="foot">'+btns+src('מקור: GTFS משרד התחבורה (22.12.2026); נת״צים: GIS עיריית תל אביב-יפו; מהירות בפועל: מיקומי אוטובוסים ממאגר Open Bus של הסדנא לידע ציבורי, 14–17.12.2026, כולל עצירות בתחנות וברמזורים.')+'</section>',p=>{after(p);bindRoutes(p,rs);});}
-  const sc=LS.score[e];let rows='';for(const l of (S.lens?[LENSES.find(q=>q.k===S.lens)].concat(LENSES.filter(q=>q.k!==S.lens)):LENSES)){const on=S.lens===l.k;rows+=lensRow(l,LS[l.k][e],on,S.future?LST[l.k][e]:null);if(on)rows+=lensComps(l.k).map(c=>compRow(c,CF[c.k][e],compText(c.k,e),false,S.future?CFT[c.k][e]:null)).join('');}
+  const sc=LS.score[e],l0=S.lens?LENS[S.lens]:null,F0=NARR.facts([e],null);NARR.lead(F0);const rows=l0?'<p class="lsent">'+mlHTML(NARR.lensLine(F0,l0.k))+'</p>'+lensComps(l0.k).map(c=>compRow(c,CF[c.k][e],compText(c.k,e),false,S.future?CFT[c.k][e]:null)).join(''):'';
   let extra='';
   if(S.mode==='bike'){const bi=bikeAt(x,y,12),ba=bi>=0?BATTR[bi]:null;extra='<section>'+lbl('שביל אופניים')+(ba?kv([['סוג',esc(ba[4]==='BIKE TRAIL'?'שביל':ba[4]||'שביל')+(ba[3]?' · '+esc(ba[3]):'')],['רוחב',ba[0]?ba[0]+' מ׳':'אין נתון'],['כיוון',esc(ba[1]||'אין נתון')],['שנת ביצוע',ba[2]||'אין נתון']]):'<p class="note">אין שביל ברחוב. השביל הקרוב: '+NBIKE[n]+' מ׳.</p>')+'</section>';}
   if(S.mode==='car')extra='<section>'+lbl('רכב וחניה')+kv([['רעש תנועה על המדרכה',LRI(ENDB[e]+' dB')],['תנועה',vehTxt(e)],['חניה ציבורית עד 400 מ׳',nice((NPSP[a]+NPSP[b])/2)+' מקומות*'],['חניונים פתוחים עד 200 מ׳',nice(Math.round((NSURF[a]+NSURF[b])*5/100)*100)+' מ״ר']])+'<p class="note">* בחניוני אחוזות החוף ובחניונים מורשים שציינו קיבולת. חניה ברחוב לא נכללת.</p></section>';
@@ -1294,7 +1295,7 @@ function segmentCard(e){const a=E[2*e],b=E[2*e+1],n=a,x=EMX[e],y=EMY[e];const nm
    if(nb>=0||nw>=0||bc>=0)extra='<section>'+lbl('המקטע הזה בהצעה','לחצו לפרטים')+'<div class="srank">'+(bc>=0?'<button data-bcand="'+bc+'"><i class="rk" style="background:'+CAND_COL+'">'+(bc+1)+'</i><span>חוליה חסרה: '+esc(linkName(BCAND[bc].n))+'</span><b class="num">'+fmtM(BCAND[bc].gain)+'</b></button>':'')+(nb>=0?candRows(NBCAND,[nb],'nb','bike'):'')+(nw>=0?candRows(NWCAND,[nw],'nw','walk'):'')+'</div></section>'+extra;}
   if(S.mode==='shade')extra='<section>'+kv([['צל עצים',SH[e]+'% מהמקטע'],['עצים עירוניים עד 15 מ׳',ETREES[e]]])+'</section>';
   const lead=['bike','car','shade','walk','rail','build'].includes(S.mode)||S.showNbr&&S.lens==='bike'||S.showNwk&&S.lens==='walk';
-  showCard(head(nm,sub,colRG(sc))+(up?'<section class="tight">'+up+'</section>':'')+(lead?extra:'')+'<section><div class="pillrow"><div class="pill" style="'+onCol(colRG(sc))+'" data-tip="ממוצע שלוש העדשות, כל אחת מול תקן קבוע">'+Math.round(sc*100)+'</div><p class="pill-t">ציון משולב במקטע הזה'+(S.future?' ב-2031':'')+', מתוך 100 '+dlt(sc,LST.score[e])+'</p></div>'+verdict(k=>LS[k][e],sc)+'<div class="crs">'+rows+'</div>'+(S.lens==='walk'||!S.lens?crashLine([e]):'')+'</section>'+(lead?'':extra)+
+  showCard(head(nm,sub,colRG(sc))+(up?'<section class="tight">'+up+'</section>':'')+(lead?extra:'')+'<section>'+verdict(k=>LS[k][e],sc)+scoreStrip({tot:sc,tot0:S.future?LST.score[e]:null,val:k=>LS[k][e],val0:S.future?k=>LST[k][e]:null,ref:k=>CITY.lens[k],city:CITY.lens.score})+'<div class="crs">'+rows+'</div>'+(S.lens==='walk'||!S.lens?crashLine([e]):'')+'</section>'+(lead?'':extra)+
     '<section class="foot">'+btns+src('מקורות: GIS עיריית תל אביב-יפו (רחובות, עסקים, חופות עצים, שבילי אופניים, רחובות הולכי רגל); משרד התחבורה (ספירות תנועה, GTFS); Open Bus; תאונות: הלמ״ס.')+'</section>',p=>{after(p);bindInterventions(p);p.querySelectorAll('.cr.click[data-lens]').forEach(el=>el.onclick=()=>{setLens(el.dataset.lens);segmentCard(e);if($('#panel').dataset.tab==='area')renderPanel();});});}
 
 /* ---------- parking cards ---------- */
@@ -1682,29 +1683,31 @@ function sitePlan(x,y,name,col){const W_=320,H_=210,Rw=170,ks=Math.min(W_,H_)/(2
 /* street card: score strip, clickable criteria and their map overlay */
 /* ---------- one card for every street (main axis or not): score along it, the components, 3 numbers ---------- */
 /* a lens row (opens the lens: map and strip switch to it, its components appear) and a component row (opens the component along the street) */
-function lensRow(l,v,on,v0){return '<div class="cr click lens'+(on?' on':'')+'" role="button" tabindex="0" data-lens="'+l.k+'" data-tip="'+esc(l.tip)+'"><span class="cn">'+l.label+(v0!=null?dlt(v,v0):'')+'</span><span class="cb"><i style="width:'+Math.max(3,v*100).toFixed(0)+'%;background:'+colRG(v)+'"></i></span><span class="cv num">'+(v===v?Math.round(v*100):'—')+'<em>'+(on?'סגירה':'פירוט')+'</em></span></div>';}
+/* the score, one part at every level: the combined number and the three lenses beside it. A press on a lens colours the map by it and
+   opens its components under the strip */
+function scoreStrip(o){const T=o.tot,n=v=>v===v?Math.round(v*100):'—';
+  return '<div class="sx"><div class="sx-t" style="'+onCol(colRG(T))+'" data-tip="'+esc('ציון משולב, מתוך 100: ממוצע שלוש העדשות, כל אחת מול תקן קבוע. מקום שקשה לחצות מוגבל בציון שלו.'+(o.city!=null?' ממוצע העיר: '+n(o.city)+'.':''))+'"><b class="num">'+n(T)+'</b><span>'+(S.future?'2031':'ציון')+(o.tot0!=null?dlt(T,o.tot0):'')+'</span></div>'+
+    LENSES.map(l=>{const v=o.val(l.k),c=o.ref?o.ref(l.k):NaN,on=S.lens===l.k;return '<button type="button" class="sx-l'+(on?' on':'')+'" data-lens="'+l.k+'" aria-pressed="'+on+'" data-tip="'+esc(l.tip+(c===c?' ממוצע העיר: '+n(c)+'.':'')+' '+(on?'לחצו לסגירה':'לחצו לצבוע לפיה את המפה ולראות ממה היא מורכבת'))+'"><span>'+l.short+'</span><b class="num">'+n(v)+(o.val0?dlt(v,o.val0(l.k)):'')+'</b><i class="sx-b"><i style="width:'+(v===v?Math.max(3,v*100):0).toFixed(0)+'%;background:'+colRG(v)+'"></i>'+(c===c?'<u style="right:'+(c*100).toFixed(1)+'%"></u>':'')+'</i></button>';}).join('')+'</div>';}
 function compRow(c,v,txt,click,v0){return '<div class="cr sub'+(click?' click':'')+'"'+(click?' role="button" tabindex="0" data-ck="'+c.k+'"':'')+' data-tip="'+esc(c.tip)+(click?' · לחצו לפירוט לאורך הרחוב ולסימון במפה':'')+'"><span class="cn">'+c.label+(c.w?' <small class="w">'+c.w+'</small>':'')+(v0!=null?dlt(v,v0):'')+'</span><span class="cb"><i style="width:'+(v===v?Math.max(3,v*100):0).toFixed(0)+'%;background:'+(v===v?colRG(v):'#d8d3c8')+'"></i></span><span class="cv">'+txt+'</span></div>';}
 function crashLine(ed){let p=0,s=0;for(const e of ed){p+=CRPED[e];s+=CRSEV[e];}if(!p)return '';
   return '<p class="note" data-tip="תאונות דרכים עם נפגעים שבהן נפגע הולך או הולכת רגל, לפי קובצי הלמ״ס '+CRYRS[0]+'–'+CRYRS[1]+'. לא נכנס לציון: תאונה תלויה גם בכמות ההולכים, ואין נתון עליה.">'+p+' תאונות עם נפגעי רגל ב-'+LRI(CRYRS[0]+'\u2060–\u2060'+CRYRS[1])+(s?', '+(s===1?'אחת מהן קשה או קטלנית':'מהן '+s+' קשות או קטלניות'):'')+'. סימון בלבד, לא חלק מהציון.</p>';}
 function bindRows(p,r){p.querySelectorAll('.cr.click[data-ck]').forEach(el=>{const go=()=>focusComp(r,el.dataset.ck);el.onclick=go;el.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go();}};});
-  p.querySelectorAll('.cr.click[data-lens]').forEach(el=>{const go=()=>{setLens(el.dataset.lens);profileCard(r);if($('#panel').dataset.tab==='area')renderPanel();};el.onclick=go;el.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go();}};});}
+  p.querySelectorAll('.sx-l').forEach(el=>el.onclick=()=>{setLens(el.dataset.lens);cardLens();if($('#panel').dataset.tab==='area')renderPanel();});}
 /* ---------- one card for every street (main axis or not): the open lens along it, the three lenses, 3 numbers ---------- */
 function profileCard(r){S.ent={t:'road',i:r.i,sid:r.sid};bump();const ed=r.edges,nb=r.bins.length;const sc=new Float32Array(nb),wl=new Float32Array(nb);
   ed.forEach((e,j)=>{const k=roadBin(r,j);sc[k]+=SCORE[e]*EW[e];wl[k]+=EW[e];});
   const w=320,hgt=34;let strip='<svg class="strip" viewBox="0 0 '+w+' '+hgt+'" preserveAspectRatio="none">';
   for(let k=0;k<nb;k++){if(!wl[k])continue;const x=w-(k+1)/nb*w;strip+='<rect x="'+x.toFixed(1)+'" y="4" width="'+(w/nb+0.6).toFixed(1)+'" height="'+(hgt-8)+'" fill="'+colScore(sc[k]/wl[k])+'"/>';}
   strip+='</svg>';const ends=r.dir==='ns'?['דרום','צפון']:['מערב','מזרח'];
-  const tot=meanN(ed,e=>LS.score[e]),tot0=meanN(ed,e=>LST.score[e]);let bmax=0;for(const e of ed)bmax=Math.max(bmax,EBUSP[e]/2);const shd=meanE(ed,e=>SH[e]);
-  S.cfocus=null;let rows='';
-  for(const l of LENSES){const on=S.lens===l.k;rows+=lensRow(l,meanN(ed,e=>LS[l.k][e]),on,S.future?meanN(ed,e=>LST[l.k][e]):null);
-    if(on){rows+=lensComps(l.k).map(c=>compRow(c,meanN(ed,e=>CF[c.k][e]),streetVal(c.k,ed),true,S.future?meanN(ed,e=>CFT[c.k][e]):null)).join('');if(l.k==='walk')rows+=crashLine(ed);}}
+  const tot=meanN(ed,e=>LS.score[e]),tot0=meanN(ed,e=>LST.score[e]);
+  S.cfocus=null;const F=NARR.of(r),l0=S.lens?LENS[S.lens]:null;NARR.lead(F);
+  const rows=l0?'<p class="lsent">'+mlHTML(NARR.lensLine(F,l0.k))+'</p>'+lensComps(l0.k).map(c=>compRow(c,meanN(ed,e=>CF[c.k][e]),streetVal(c.k,ed),true,S.future?meanN(ed,e=>CFT[c.k][e]):null)).join('')+(l0.k==='walk'?crashLine(ed):''):'';
+  let args='';try{args=ARG.html('s'+r.sid+'/'+r.edges[0]+S.future,ARG.streetClaims(r));}catch(e){console.error(e);}
   const L=r.len;showCard(head(r.name,(r.i>=0?'ציר ראשי':'רחוב')+' · '+(L/1000).toFixed(L<1000?2:1)+' ק״מ'+(r.hoods&&r.hoods.length?' · '+esc(r.hoods.slice(0,3).join(', ')):''),colRG(tot))+
-    '<section><div class="pillrow"><div class="pill" style="'+onCol(colRG(tot))+'" data-tip="ממוצע שלוש העדשות, כל אחת מול תקן קבוע: 100 = עומד ביעד, 0 = רחוק ממנו">'+Math.round(tot*100)+'</div><p class="pill-t">ציון משולב לאורך כל הרחוב'+(S.future?' ב-2031':'')+', מתוך 100 '+dlt(tot,tot0)+'</p></div>'+verdict(k=>meanN(ed,e=>LS[k][e]),tot)+'<div class="crs">'+rows+'</div></section>'+
+    '<section>'+verdict(k=>meanN(ed,e=>LS[k][e]),tot)+scoreStrip({tot,tot0:S.future?tot0:null,val:k=>meanN(ed,e=>LS[k][e]),val0:S.future?k=>meanN(ed,e=>LST[k][e]):null,ref:k=>CITY.lens[k],city:CITY.lens.score})+'<div class="crs">'+rows+'</div></section>'+args+
     '<section>'+lbl('ציון '+lensName()+' לאורך הרחוב','כל פס: 50 מ׳')+strip+'<div class="dist-t"><span>'+ends[0]+'</span><span>'+ends[1]+'</span></div></section><section id="cdet" hidden></section>'+(S.future?futureStreet(r):'')+
-    '<section>'+tiles([[Math.round(shd)+'%','מוצל','לפי סקר חופות העצים 2024',colRG(clamp((shd-15)/45,0,1))],[Math.round(shareE(ed,e=>EBK[e]))+'%'+dlt(shareE(ed,e=>EBK[e]),shareE(ed,e=>EBIKE[e]),1,'%'),'עם שביל אופניים','אחוז מאורך הרחוב, כולל שביל שעובר לצד הכביש'],[Math.round(protoBusMed(ed)),'אוטובוסים לשעה בשיא, לכל כיוון','חציון לאורך הרחוב לפי לוח הזמנים הרשמי. במקטע העמוס ביותר, בדרך כלל בצומת: '+Math.round(bmax)+' בשני הכיוונים יחד']])+
-    '<p class="note">הפרופיל המלא, עם צמתים, תחנות, עסקים ורעש, מוצג בתחתית המפה. רחפו עליו כדי לראות כל נקודה.</p></section>'+
     '<section class="foot">'+src('מקורות: GIS עיריית תל אביב-יפו; GTFS משרד התחבורה; Open Bus; תאונות: הלמ״ס. הספים והמשקלות: עמוד המתודולוגיה. ממוצעים לפי אורך.')+'</section>',
-    p=>bindRows(p,r));}
+    p=>{bindRows(p,r);ARG.bind(p);});}
 /* ---------- one criterion of a street, opened from its row: where along the street, what is there, marked on the map ---------- */
 /* points within maxd of the street: [index, chainage] */
 function nearStreet(r,n,xy,maxd){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const e of r.edges){x0=Math.min(x0,EMX[e]);x1=Math.max(x1,EMX[e]);y0=Math.min(y0,EMY[e]);y1=Math.max(y1,EMY[e]);}x0-=maxd+60;y0-=maxd+60;x1+=maxd+60;y1+=maxd+60;
@@ -1824,8 +1827,8 @@ function protoSubSync(){const el=$('#sublayers');if(!el)return;const L=PROTO_SUB
   if(!L.length){el.innerHTML='';el.hidden=true;return;}el.hidden=false;
   el.innerHTML='<span class="sl-t">שכבות בעדשה</span>'+L.map(([k,l])=>'<button data-sm="'+k+'" aria-pressed="'+(S.mode===k)+'">'+l+'</button>').join('');
   el.querySelectorAll('button[data-sm]').forEach(bt=>bt.onclick=()=>{const k=bt.dataset.sm;NAV.m0=null;setMode(S.mode===k?'score':k,true);protoLensSync();cardLens();});}
-function protoLensSync(){$$('#modes button[data-l]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.l||null)===S.lens)));protoSubSync();}
-function buildModeBar(){$('#modes').innerHTML='<div class="lensbar" role="group" aria-label="עדשה">'+PROTO_LENSES.map(([k,l,t])=>'<button data-l="'+(k||'')+'" aria-pressed="'+(S.lens===k)+'" data-tip="'+esc(t)+'">'+l+'</button>').join('')+'</div>'+'<div id="sublayers" class="sublayers" role="group" aria-label="שכבות בעדשה" hidden></div>'+
+function protoLensSync(){if(typeof STRT!=='undefined')STRT.sync();$$('#modes button[data-l]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.l||null)===S.lens)));protoSubSync();}
+function buildModeBar(){$('#modes').innerHTML='<div class="lensbar" role="group" aria-label="עדשה">'+PROTO_LENSES.map(([k,l,t])=>'<button data-l="'+(k||'')+'" aria-pressed="'+(S.lens===k)+'" data-tip="'+esc(t)+'">'+l+'</button>').join('')+'</div>'+
     '<div id="yr" class="yr" role="group" aria-label="מתי"><button data-y="0" aria-pressed="'+(!S.future)+'" data-tip="המצב היום">היום</button><button data-y="1" aria-pressed="'+(!!S.future)+'" data-tip="אותה מפה בעוד חמש שנים: רק מה שבביצוע או בתכנית העבודה, עם מועד ומקור. הקו הסגול והירוק, שבילי אופניים ובנייה מאושרת"><span class="yr-l">עוד 5 שנים · </span>2031</button></div>';
   $$('#modes button[data-l]').forEach(b=>b.onclick=()=>{const k=b.dataset.l||null;NAV.m0=null;if(S.mode!=='score')setMode('score',true);if(S.lens!==k)setLens(k);protoLensSync();cardLens();renderPanel();updateHint();});protoSubSync();$$('#yr button').forEach(b=>b.onclick=()=>setFuture(+b.dataset.y===1));}
 function setMode(k,keepCard){if(!keepCard)NAV.m0=null;if(S.origin)clearOrigin(true);S.mode=k;if(!keepCard&&$('#card').innerHTML)closeCard(true);if(!keepCard){S.selRoutes=null;S.routeFocus=-1;}
@@ -1838,15 +1841,16 @@ function updateHint(){const m=$('#hint');let t='';
   else if(ZB()===0&&S.mode==='car')t='בתצוגת העיר מוצגים רק החניונים הפתוחים, בקנה מידה. התקרבו כדי לראות את שאר החניונים.';
   else if(ZB()===0&&S.mode==='bike'&&S.telofan)t='התקרבו כדי לראות את תחנות תל-אופן.';
   else if(ZB()===0&&S.mode==='walk'&&S.access)t='התקרבו כדי לראות את המקומות הנגישים.';
-  else if(macro())t='לחצו על שכונה כדי להתמקד בה.';
+  else if(macro())t=S.selHood<0&&!S.arg?'לחצו על שכונה כדי להתמקד בה':'';
   else if(S.mode==='shade'&&ZB()<2)t='התקרבו לשכונה כדי לראות את כתמי הצל של העצים.';
-  else t=ZB()>=2?'לחצו על יעד, תחנה, גינה או רחוב.':'לחצו על יעד, תחנה או ציר ראשי.';
-  if(m.dataset.t!==t){m.innerHTML=t;m.dataset.t=t;const b=$('#h-clr');if(b)b.onclick=()=>{clearOrigin();};m.classList.remove('gone');clearTimeout(hintT);if(!S.origin)hintT=setTimeout(()=>m.classList.add('gone'),6000);}}
+
+  if(m.dataset.t!==t){m.innerHTML=t;m.dataset.t=t;m.hidden=!t;const b=$('#h-clr');if(b)b.onclick=()=>{clearOrigin();};m.classList.remove('gone');clearTimeout(hintT);if(!S.origin)hintT=setTimeout(()=>m.classList.add('gone'),6000);}}
 let hintT=null;
-function cta3d(){const b=$('#cta3d');const on=!S.tilt&&V.s>=0.75&&!S.origin&&!drawerOpen();if(b.classList.contains('on')!==on)b.classList.toggle('on',on);}
 
 /* ================= legend: one small fixed key ================= */
 function updateLegend(){const L=$('#legend'),k=streetKind();let h='';
+  /* while a claim is on the map the key explains the claim, or steps aside */
+  if(S.arg){const g=S.arg.leg;L.style.display=g?'':'none';L.classList.remove('more');L.innerHTML=g?'<div class="lg-a">'+g.map(([q,l])=>q==='ramp'?'<div class="lg-bar" style="background:linear-gradient(to left,'+[0,.2,.4,.55,.7,.85,1].map(colRG).join(',')+')"></div><div class="lg-t"><span>'+l[0]+'</span><span>'+l[1]+'</span></div>':'<span><i style="background:'+q+'"></i>'+esc(l)+'</span>').join('')+'</div>':'';return;}L.style.display='';
   const grad=f=>'<div class="lg-bar" style="background:linear-gradient(to left,'+[0,.2,.4,.55,.7,.85,1].map(f).join(',')+')"></div>';
   const RGk=(a,b,c)=>grad(colRG)+'<div class="lg-t"><span>'+a+'</span><span>'+b+'</span><span>'+c+'</span></div>';
   const MINk=(t)=>'<b>'+t+'</b>'+grad(t=>colMin(t*20))+'<div class="lg-t"><span>0 דק׳</span><span>10</span><span>20+</span></div>';
@@ -1861,7 +1865,7 @@ function updateLegend(){const L=$('#legend'),k=streetKind();let h='';
   else if(k==='pspace')h='<b>מקומות חניה ציבוריים עד 400 מ׳</b>'+grad(colNeu)+'<div class="lg-t"><span>0</span><span>50</span><span>3,000+</span></div>';
   const keys=a=>'<div class="lg-k">'+a.map(([c,t,sq])=>'<span><i style="background:'+c+(sq?';border-radius:1px':'')+'"></i>'+t+'</span>').join('')+'</div>';
   if(S.origin){}
-  else if(S.mode==='bus')h=(S.busSpeed&&OB?'<b data-tip="מהירות ממוצעת בפועל, כולל עצירות בתחנות וברמזורים. רוחב הקו = מספר האוטובוסים">מהירות אוטובוסים בפועל, 7–9</b>'+grad(colRG)+'<div class="lg-t"><span>5 קמ״ש</span><span>15</span><span>25+</span></div>':'<b>אוטובוסים בשעה, בשעת שיא</b><div class="lg-w">'+[[5,1],[20,1.6],[45,2.6],[80,3.6],[130,4.8]].map(([v,w])=>'<span><i style="height:'+(w*1.6)+'px;background:#26448c"></i>'+v+'</span>').join('')+'</div>')+keys([['#67e8f9','נת״צ']].concat(CAND.length&&S.showCand?[['#c026d3','הצעה לנת״צ']]:[]));
+  else if(S.mode==='bus')h=(S.busSpeed&&OB?'<b data-tip="מהירות ממוצעת בפועל, כולל עצירות בתחנות וברמזורים. רוחב הקו = מספר האוטובוסים">מהירות אוטובוסים בפועל, 7–9</b>'+grad(colRG)+'<div class="lg-t"><span>5 קמ״ש</span><span>15</span><span>25+</span></div>':'<b>אוטובוסים בשעה, בשעת שיא</b><div class="lg-w">'+[[5,1],[20,1.6],[45,2.6],[80,3.6],[130,4.8]].map(([v,w])=>'<span><i style="height:'+(w*1.6)+'px;background:#26448c"></i>'+v+'</span>').join('')+'</div>')+keys([['#67e8f9','נת״צ']].concat(CAND.length&&S.showCand?[['#121212','הצעה לנת״צ']]:[]));
   else if(S.mode==='rail')h=(S.railIso?h:'<b>קווי מסילה</b>')+keys([['#d1253a','הקו האדום'],['#3b3935','רכבת ישראל'],['#7c4ea6','הקו הסגול'+(S.future?'':' (בביצוע)')],['#24995a','הקו הירוק'+(S.future?'':' (בביצוע)')]]);
   else if(netOn())h=netLegend();
   else if(S.mode==='bike'&&S.bscore)h='<b data-tip="'+esc(LENS.bike.tip)+' ברחוב בלי שביל הרחוב עצמו שווה עד 55, ועוד עד 10 על נוחות. חד-סטרי שאפשר לרכוב בו נגד הכיוון שווה כמו רחוב שקט דו-סטרי.">ציון אופניים'+(S.future?' ב-2031':'')+', מול תקן</b>'+RGk('0','50','100')+keys([].concat(S.showCand?[[CAND_COL,'חוליה חסרה']]:[]).concat(S.showNbr?[['repeating-linear-gradient(90deg,'+CAND_COL+' 0 3px,transparent 3px 6px)','חיבור שכונה לאופניים']]:[]));
@@ -1878,8 +1882,8 @@ function legendMoved(){const L=$('#legend');const z=L.offsetWidth+'x'+L.offsetHe
 
 /* ================= area statistics (what is on screen, or the chosen neighbourhood) ================= */
 let AREA=null,vpTimer=null,vpKey='';
-function scheduleVP(){clearTimeout(vpTimer);vpTimer=setTimeout(()=>{const k=S.selHood>=0?'h'+S.selHood:[V.cx,V.cy,V.s,V.tk].map(v=>v.toFixed(1)).join(',');if(k===vpKey&&AREA)return;vpKey=k;computeArea();const t=$('#panel').dataset.tab;if(t==='area')renderPanel();else if(t==='layers')renderLayers();updateHint();},140);}
-function inArea(){if(S.selHood>=0){const h=S.selHood;return(x,y,e)=>e!=null?EHOOD[e]===h:(()=>{const hh=hoodAt(x,y);return hh&&hh.i===h;})();}const[x0,y0,x1,y1]=viewRect(0);return(x,y)=>x>=x0&&x<=x1&&y>=y0&&y<=y1;}
+function scheduleVP(){clearTimeout(vpTimer);vpTimer=setTimeout(()=>{if(S.arg&&/^city/.test(S.arg.key||'')&&S.selHood<0)return;const k=S.selHood>=0?'h'+S.selHood:[V.cx,V.cy,V.s,V.tk].map(v=>v.toFixed(1)).join(',');if(k===vpKey&&AREA)return;vpKey=k;computeArea();const t=$('#panel').dataset.tab;if(t==='area')renderPanel();else if(t==='layers')renderLayers();updateHint();},140);}
+function inArea(){if(S.selHood<0&&S.arg&&/^city/.test(S.arg.key||''))return()=>true;if(S.selHood>=0){const h=S.selHood;return(x,y,e)=>e!=null?EHOOD[e]===h:(()=>{const hh=hoodAt(x,y);return hh&&hh.i===h;})();}const[x0,y0,x1,y1]=viewRect(0);return(x,y)=>x>=x0&&x<=x1&&y>=y0&&y<=y1;}
 function computeArea(){const f=inArea(),ed=[];let len=0;for(let e=0;e<M;e++){if(f(EMX[e],EMY[e],e)){ed.push(e);len+=EW[e];}}
   const ad=[];let pop=0;if(S.selHood>=0){for(const j of hoodIdx[S.selHood]){ad.push(j);pop+=APOP[j];}}else for(let j=0;j<NA;j++){if(f(AXY[2*j],AXY[2*j+1])){ad.push(j);pop+=APOP[j];}}
   const hc=new Map();for(const e of ed){const h=EHOOD[e];if(h<255)hc.set(h,(hc.get(h)||0)+EW[e]);}
@@ -1888,8 +1892,10 @@ function computeArea(){const f=inArea(),ed=[];let len=0;for(let e=0;e<M;e++){if(
 let FITS=0.06;
 let CITY=null;
 function cityRef(){const all=Int32Array.from({length:M},(_,i)=>i);CITY={all,comp:{},lens:{}};for(const c of COMP)CITY.comp[c.k]=meanN(all,e=>CF[c.k][e]);for(const k of ['score','walk','bike','transit'])CITY.lens[k]=meanN(all,e=>LS[k][e]);}
-function areaTitle(){if(S.selHood>=0)return '<div class="ctx"><div><span class="k">שכונה</span><h3>'+esc(HOODS[S.selHood].name)+'</h3><small class="num">'+nice(HPOP[S.selHood])+' תושבים'+(S.future&&LHOODS[S.selHood]?dlt(LHOODS[S.selHood].pop_f,LHOODS[S.selHood].pop,1):'')+' · '+(AREA.len/1000).toFixed(0)+' ק״מ רחובות</small></div><button class="x" id="hood-x" data-tip="חזרה למבט על האזור שבמפה">×</button></div>';
-  const city=V.s<=FITS*1.2;return '<div class="ctx"><div><span class="k" data-tip="כל הנתונים בפאנל מחושבים רק לרחובות ולמקומות שנראים כרגע במפה. הזיזו או התקרבו כדי לשנות">'+(city?'כל העיר':'באזור שעל המסך')+'</span><h3>'+(city?'תל אביב-יפו':esc(AREA.hoods.slice(0,2).join(' · ')||'—')+(AREA.hoods.length>2?'<small class="more"> ועוד '+(AREA.hoods.length-2)+'</small>':''))+'</h3><small class="num">'+nice(Math.round(AREA.pop/100)*100)+' תושבים'+(S.future?dlt(Math.round((AREA.pop+areaUnits()*FUT.hh)/100)*100,Math.round(AREA.pop/100)*100,1):'')+' · '+(AREA.len/1000).toFixed(AREA.len<10000?1:0)+' ק״מ רחובות</small></div></div>';}
+/* the whole city is on screen, or a claim about the whole city is being shown */
+const cityView=()=>S.selHood<0&&(V.s<=FITS*1.2||!!(S.arg&&/^city/.test(S.arg.key||'')));
+function areaTitle(){if(S.selHood>=0)return '<div class="ctx'+(HOODS[S.selHood].name.length<=12?' hx':'')+'"><div><span class="k">שכונה</span><h3>'+esc(HOODS[S.selHood].name)+'</h3><small class="num">'+nice(HPOP[S.selHood])+' תושבים'+(S.future&&LHOODS[S.selHood]?dlt(LHOODS[S.selHood].pop_f,LHOODS[S.selHood].pop,1):'')+' · '+(AREA.len/1000).toFixed(0)+' ק״מ רחובות</small></div><button class="x" id="hood-x" data-tip="חזרה למבט על האזור שבמפה">×</button></div>';
+  const city=cityView();return '<div class="ctx'+(city?' hx':'')+'"><div><span class="k" data-tip="כל הנתונים בפאנל מחושבים רק לרחובות ולמקומות שנראים כרגע במפה. הזיזו או התקרבו כדי לשנות">'+(city?'כל העיר':'באזור שעל המסך')+'</span><h3>'+(city?'תל אביב-יפו':esc(AREA.hoods.slice(0,2).join(' · ')||'—')+(AREA.hoods.length>2?'<small class="more"> ועוד '+(AREA.hoods.length-2)+'</small>':''))+'</h3><small class="num">'+nice(Math.round(AREA.pop/100)*100)+' תושבים'+(S.future?dlt(Math.round((AREA.pop+areaUnits()*FUT.hh)/100)*100,Math.round(AREA.pop/100)*100,1):'')+' · '+(AREA.len/1000).toFixed(AREA.len<10000?1:0)+' ק״מ רחובות</small></div></div>';}
 
 /* ---------- streets ranked in the area ---------- */
 function streetRank(ed,valFn,minLen){const m=new Map();for(const e of ed){const s=ES[e],nm=SNAMES[s];if(!nm||/^\d+$/.test(nm)||/\d{3,}/.test(nm)||nm==='0')continue;let o=m.get(s);if(!o){o={s,nm,len:0,v:0,e,el:0};m.set(s,o);}o.len+=EW[e];o.v+=valFn(e)*EW[e];if(EW[e]>o.el){o.el=EW[e];o.e=e;}}
@@ -1906,29 +1912,22 @@ function renderPanel(){if(!AREA)computeArea();const mb=$('#mbody');let h=areaTit
   if(S.origin){mb.innerHTML=h+'<section><p class="note">מוצגים זמני ההליכה מהכתובת שבחרתם. הפרטים בלשונית "נבחר".</p></section>';bindPanel(mb);return;}
   if(AREA.len<50){mb.innerHTML=h+'<section class="empty"><p>אין רחובות של העיר באזור שעל המסך.</p><button class="go" id="e-fit">חזרה לכל העיר</button></section>';$('#e-fit').onclick=()=>{const t=fitBB(FIT);flyTo(t.cx,t.cy,t.s);};return;}
   if(m==='score'){
-    if(S.selHood>=0)h+=hoodProfileHTML(S.selHood);
-    const cls=[0,0,0,0,0];for(const e of ed)cls[Math.min(4,Math.floor(scoreT(SCORE[e])*5))]+=EW[e];const tot=cls.reduce((a,b)=>a+b,0)||1;
-    {const av=meanN(ed,e=>SCORE[e]);h+='<section><div class="pillrow" style="margin-top:0"><div class="pill" style="'+onCol(colRG(scoreT(av)))+'">'+Math.round(av*100)+'</div><p class="pill-t">ציון '+lensName()+' ממוצע כאן, מתוך 100</p></div></section>';}
-    h+='<section>'+lbl('הרחובות כאן','לפי אורך')+'<div class="dist">'+cls.map((v,i)=>'<i style="width:'+(v/tot*100)+'%;background:'+colRG((i+.5)/5)+'" data-tip="'+['חלש','חלש-בינוני','בינוני','טוב','חזק'][i]+': '+(v/1000).toFixed(1)+' ק״מ, '+Math.round(v/tot*100)+'% מאורך הרחובות כאן"></i>').join('')+'</div><div class="dist-t"><span>חלש</span><span>חזק</span></div></section>';
-    const rail=S.future?D.rail_future:D.rail_now;
-    const AU={need:()=>fmtMin(meanE(ed,e=>(BASKET[E[2*e]]+BASKET[E[2*e+1]])/160))+' לכל הצרכים',front:()=>Math.round(meanE(ed,e=>(NACT[E[2*e]]+NACT[E[2*e+1]])/2))+' עסקים ב-100 מ׳',shade:()=>Math.round(meanE(ed,e=>SH[e]))+'% מוצל',
-      bus:()=>nice(meanE(ed,e=>(NBUSDEP[E[2*e]]+NBUSDEP[E[2*e+1]])/2))+' אוטובוסים לשעה בטווח',rail:()=>fmtMin(meanE(ed,e=>(rail[E[2*e]]+rail[E[2*e+1]])/160))+' לתחנה',
-      bike:()=>Math.round(shareE(ed,e=>EBIKE[e]))+'% מהרחובות עם שביל',calm:()=>Math.round(shareE(ed,e=>ENOISE[e]>=4&&EPED[e]!==1))+'% מעל '+LRI('65 dB'),park:()=>{let a=0;for(const o of LOTS)if(o.k===0&&AREA.f(o.x,o.y))a+=o.a;return a?nice(a)+' מ״ר חניונים פתוחים':'אין חניון פתוח';}};
     const bar=(v,cv)=>'<span class="cb"><i style="width:'+(v===v?Math.max(3,v*100):0).toFixed(0)+'%;background:'+(v===v?colRG(v):'#d8d3c8')+'"></i>'+(cv===cv?'<b class="cref" style="right:'+(cv*100).toFixed(1)+'%" data-tip="ממוצע העיר: '+Math.round(cv*100)+'"></b>':'')+'</span>';
-    h+='<section>'+lbl('שלוש עדשות','לחצו על עדשה לצבוע לפיה את המפה')+'<div class="crs">'+LENSES.map(l=>{const on=S.lens===l.k,v=meanN(ed,e=>LS[l.k][e]);
-      let r='<div class="cr click lens'+(on?' on':'')+'" role="button" tabindex="0" data-lens="'+l.k+'" data-tip="'+esc(l.tip)+'"><span class="cn">'+l.label+dlt(v,meanN(ed,e=>LST[l.k][e]))+'</span>'+bar(v,CITY.lens[l.k])+'<span class="cv num">'+Math.round(v*100)+'<em>'+(on?'סגירה':'פירוט')+'</em></span></div>';
-      if(on)r+=lensComps(l.k).map(c=>{const cv=meanN(ed,e=>CF[c.k][e]);return '<div class="cr sub n3" data-tip="'+esc(c.tip)+'"><span class="cn">'+c.label+(c.w?' <small class="w">'+c.w+'</small>':'')+(S.future?dlt(cv,meanN(ed,e=>CFT[c.k][e])):'')+'</span>'+bar(cv,CITY.comp[c.k])+'<span class="cv num">'+(cv===cv?Math.round(cv*100):'—')+'</span></div>';}).join('');
-      return r;}).join('')+'</div><p class="note">כל ציון נמדד מול תקן קבוע מהמחקר: 100 = עומד ביעד, 0 = רחוק ממנו. הקו השחור: ממוצע העיר. המספר הקטן ליד רכיב: המשקל שלו בעדשה.</p></section>';
+    const city=cityView(),hd=S.selHood;
+    if(hd>=0)h+=hoodProfileHTML(hd);else if(city)h+='<section class="hp"><div class="hp-txt"><div class="hp-lead"><p><b class="k1">את מי הרחוב הזה משרת, ואת מי הוא מעכב?</b> זו השאלה שלפיה קיבל כאן ציון כל רחוב בתל אביב-יפו. אפשר לבחור רחוב או שכונה, או להתחיל מכאן:</p></div></div></section>';
+    h+='<section>'+scoreStrip({tot:meanN(ed,e=>LS.score[e]),tot0:S.future?meanN(ed,e=>LST.score[e]):null,val:k=>meanN(ed,e=>LS[k][e]),val0:S.future?k=>meanN(ed,e=>LST[k][e]):null,ref:city?null:k=>CITY.lens[k],city:city?null:CITY.lens.score});
+    if(S.lens)h+='<div class="crs">'+lensComps(S.lens).map(c=>{const cv=meanN(ed,e=>CF[c.k][e]);return '<div class="cr sub n3" data-tip="'+esc(c.tip)+'"><span class="cn">'+c.label+(c.w?' <small class="w">'+c.w+'</small>':'')+(S.future?dlt(cv,meanN(ed,e=>CFT[c.k][e])):'')+'</span>'+bar(cv,CITY.comp[c.k])+'<span class="cv num">'+(cv===cv?Math.round(cv*100):'—')+'</span></div>';}).join('')+'</div>';
+    h+='</section>';
+    if(hd>=0)try{h+=ARG.html('h'+hd+S.future,ARG.hoodClaims(hd));}catch(e){console.error(e);}
+    else if(city)try{h+=ARG.html('city'+S.future,ARG.cityClaims());}catch(e){console.error(e);}
     if(S.future)h+=futureSection(ed);
     if(S.lens==='walk')h+='<section><div class="tgl">'+tog('t-cand',S.showCand,'מעברי חצייה מוצעים','בלוקים ארוכים בכביש ראשי בלי מקום לחצות')+tog('t-nwk',S.showNwk,'חיבורי שכונה להליכה','רחובות שקטים בתוך השכונות, ליד סביבת הליכה, שאם ישתפרו יקרבו אליה הכי הרבה תושבים')+'</div></section>'+crossSection()+(S.showNwk?nbrSection(NWCAND,'walk'):'');
     if(S.lens==='bike')h+='<section><div class="tgl">'+tog('t-cand',S.showCand,'חוליות חסרות','מקטעים בלי שביל, עד 800 מ׳, שיחברו בין שני שבילים נפרדים')+tog('t-nbr',S.showNbr,'חיבורי שכונה לאופניים','שלב נוסף: רחובות בתוך השכונות שיחברו הכי הרבה תושבים לרשת השבילים')+'</div><p class="note">רציפות הרשת עצמה, בצבעים לפי מקטע, מוצגת בלשונית "אופניים" בסרגל העליון.</p></section>'+bikeCandSection()+(S.showNbr?nbrSection(NBCAND,'bike'):'');
     if(S.lens==='transit')h+='<section><div class="tgl">'+tog('t-cand',S.showCand,'הצעות לנת״צ','מקטעים עמוסים ואיטיים בלי נת״צ')+'</div></section>'+candSection();
-    /* hood-profile: the old green tiles and the walking rank moved into the profile's figures */
-    if(S.selHood>=0){const nb=NBCAND.map((k,i)=>({k,i})).filter(o=>o.k.hood===S.selHood).slice(0,3),nw=NWCAND.map((k,i)=>({k,i})).filter(o=>o.k.hood===S.selHood).slice(0,3);const row=(o,a,t)=>'<button data-'+a+'="'+o.i+'"><i class="rk rko" style="color:'+CAND_COL+';border-color:'+CAND_COL+'">'+(o.i+1)+'</i><span>'+esc(o.k.n)+' <small class="num">'+t+' · '+fmtM(o.k.len)+'</small></span><b class="num">'+nice(o.k.gain)+'</b></button>';if(nb.length||nw.length)h+='<section>'+lbl('מה יתקן בשכונה','תושבים שמתחברים')+'<div class="srank">'+nb.map(o=>row(o,'nb','אופניים: '+NB_KIND[o.k.kind])).join('')+nw.map(o=>row(o,'nwc','הליכה: '+NW_FIX[o.k.fix])).join('')+'</div><p class="note">חיבורי שכונה: רחובות בתוך השכונה שיחברו הכי הרבה תושבים לרשת השבילים או לסביבת הליכה. המספר בעיגול הוא המקום בדירוג העירוני. הערכה.</p></section>';}
-    if(S.selHood>=0)h+='<section id="hfix">'+lbl('עוד תיקונים ברחובות השכונה','מקום, קלות וצורך')+'<div class="srank"></div></section>';
     const mL=ed.length>20000?500:ed.length>4000?300:150;/* a city or district list of 150 m alleys says little: longer floor over larger areas */const rk=streetRank(ed,e=>SCORE[e],mL);if(rk.length>=6){const best=[...rk].sort((a,b)=>b.v-a.v||b.len-a.len).slice(0,3),worst=[...rk].sort((a,b)=>a.v-b.v||b.len-a.len).slice(0,3);
       const R0=S.future?new Map(streetRank(ed,e=>LST[S.lens||'score'][e],mL).map(o=>[o.sid,o.v])):null;const rv=o=>Math.round(o.v*100)+(R0&&R0.has(o.sid)?dlt(o.v,R0.get(o.sid)):'');
-    h+='<section>'+lbl('הרחובות הטובים כאן','ציון '+lensName())+streetRows(best,rv,o=>colScore(o.v))+lbl('הרחובות החלשים כאן','ציון '+lensName())+streetRows(worst,rv,o=>colScore(o.v))+'</section>';}
+    h+='<section>'+lbl('הרחובות הטובים כאן','ציון '+lensName())+streetRows(best,rv,o=>colScore(o.v))+lbl('הרחובות החלשים כאן','')+streetRows(worst,rv,o=>colScore(o.v))+'</section>';}
+    if(hd>=0)h+='<section id="hfix">'+lbl('כל ההצעות בשכונה','מהמובילות')+'<div class="srank"></div></section>';
   }
   else if(m==='walk'){
     h+='<section><div class="seg2 s3"><button data-acc="0" aria-pressed="'+(!S.access&&!S.wnet)+'">זמן הליכה</button><button data-wn="1" aria-pressed="'+!!S.wnet+'" data-tip="סביבות הליכה: רשתות של רחובות טובים, שבילים, גנים וכיכרות שמחוברים זה לזה. כל רשת נפתחת כמקשה אחת">סביבות הליכה</button><button data-acc="1" aria-pressed="'+(S.access&&!S.wnet)+'" data-tip="רחובות הולכי רגל ומקומות שהעירייה סימנה כנגישים">נגישות</button></div></section>';
@@ -1977,17 +1976,17 @@ function renderPanel(){if(!AREA)computeArea();const mb=$('#mbody');let h=areaTit
     const mu=Math.max(1,...units.slice(0,3));h+='<section>'+lbl('יחידות דיור בבקשות ובהיתרים')+[0,1,2].map(i=>hbar(units[i],mu,PSTG_COL[i],PERM.stages[i]+' · '+nice(units[i])+' יח״ד')).join('')+'<p class="note">לפי מספר יחידות הדיור שנרשם בכל בקשה.</p></section>';}
   if(destOn()){const dv=DEST.map((o,i)=>i).filter(i=>AREA.f(DEST[i].x,DEST[i].y));
     if(dv.length)h+='<section>'+lbl('יעדים כאן','נגישות בכל אמצעי')+'<div class="dests">'+dv.slice(0,10).map(i=>'<button data-d="'+i+'" data-tip="'+esc(DICON[DCAT[i]].l)+'">'+dIconSVG(DCAT[i])+esc(DEST[i].n)+'</button>').join('')+(dv.length>10?'<span class="note">ועוד '+(dv.length-10)+'. התקרבו או חפשו.</span>':'')+'</div></section>';}
-  mb.innerHTML=h;bindPanel(mb);}
+  mb.innerHTML=h;bindPanel(mb);if(m==='score')ARG.bind(mb);}
 function lotsGraphic(a){const pitches=a/PITCH,n=Math.min(12,Math.ceil(pitches));let cells='';for(let i=0;i<n;i++){const f=Math.min(1,pitches-i);cells+='<i style="--f:'+f.toFixed(2)+'"></i>';}
   return '<div class="pitches" data-tip="כל מלבן: מגרש כדורגל תקני, 105×68 מ׳ = 7,140 מ״ר. החלק הכתום: שטח החניונים הלא-מקורים">'+cells+(pitches>12?'<em>+'+Math.round(pitches-12)+'</em>':'')+'<span>שטח החניונים הפתוחים כאן, במגרשי כדורגל: '+(pitches<10?pitches.toFixed(1):Math.round(pitches))+'</span></div>';}
 function renderLayers(){const lb=$('#lbody');if(!AREA)computeArea();
-  let h='<section>'+lbl('תצוגה')+'<div class="tgl col">'+tog('l-hood',S.hoodLines,'גבולות שכונות','קו דק סביב כל שכונה')+tog('l-can',!!S.canopy,'חופות עצים (צל)','כתמי הצל של העצים לפי סקר החופות 2024, מזום של שכונה. במצב צל הם מוצגים תמיד')+tog('l-3d',!!S.tilt,'תלת-ממד','הטיית המפה והקמת המבנים לפי מספר הקומות')+tog('l-ins',S.inspect,'בדיקת רחוב','ריחוף מעל רחוב מציג את נתוניו, לחיצה פותחת כרטיס של המקטע')+'</div></section>';
+  let h='<section>'+lbl('תצוגה')+'<div class="tgl col">'+tog('l-hood',S.hoodLines,'גבולות שכונות','קו דק סביב כל שכונה')+tog('l-can',!!S.canopy,'חופות עצים (צל)','כתמי הצל של העצים לפי סקר החופות 2024, מזום של שכונה. במצב צל הם מוצגים תמיד')+'</div></section>';
   const F=focusOf();h+='<section>'+lbl('מקומות על המפה',F?'כמה יש לאורך '+esc(F.name):'כמה יש באזור שעל המסך')+'<div class="chips">'+PCATS.filter(p=>p.k!=='dest').map(p=>{const s=poiSet(p.k),n=s.xy.length/2;let c=0;for(let i=0;i<n;i++){if(s.g&&s.g[i])continue;if(F?poiKeep(p.k,s.xy[2*i],s.xy[2*i+1]):AREA.f(s.xy[2*i],s.xy[2*i+1]))c++;}return '<button class="chip" data-p="'+p.k+'" aria-pressed="'+S.pois.has(p.k)+'"><i style="background:'+p.col+'"></i>'+p.label+' <small class="num">'+nice(c)+'</small></button>';}).join('')+'</div><p class="note">'+(F?(F.k==='walk'?'בתי קפה, מסעדות, מכולות ובתי מרקחת מוצגים רק כשהרחוב שהם עומדים עליו שייך לסביבה (ציון 60+) ואין עד 30 מ׳ מהם כביש עמוס (30+ אוטובוסים בשעה, או כביש ראשי בציון מתחת ל-50)'+(S.future?'':' או עד 25 מ׳ מהם אזור עבודות של הקו הסגול או הירוק')+'. מודגשים, בעיגול גדול עם מסגרת: בגינה, ברחוב בלי מכוניות או ברחוב שקט. שאר המקומות: עד 100 מ׳ מהסביבה. ':'מוצגים רק מקומות שעד '+F.R+' מ׳ מהדרך או מהרשת שבחרתם. ')+'סגירת הכרטיס מחזירה את כל המקומות. ':'')+'בזום רחוק נקודות צפופות מקובצות לעיגול עם מספר. לחיצה עליו מקרבת.</p></section>';
   lb.innerHTML=h;
-  $('#l-hood').onchange=e=>{S.hoodLines=e.target.checked;bump();};$('#l-can').onchange=e=>{S.canopy=e.target.checked;bump();};$('#l-3d').onchange=()=>$('#t3d').click();$('#l-ins').onchange=()=>$('#tins').click();
+  $('#l-hood').onchange=e=>{S.hoodLines=e.target.checked;bump();};$('#l-can').onchange=e=>{S.canopy=e.target.checked;bump();};
   lb.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const k=b.dataset.p;S.pois.has(k)?S.pois.delete(k):S.pois.add(k);bump();renderLayers();});}
 function bindPanel(mb){const x=$('#hood-x');if(x)x.onclick=()=>selectHood(-1);if(typeof FIX!=='undefined'&&FIX.hoodSection)FIX.hoodSection(mb);
-  mb.querySelectorAll('.cr.click[data-lens]').forEach(el=>{const go=()=>{setLens(el.dataset.lens);renderPanel();if(S.ent&&S.ent.t==='road'&&S.prof)profileCard(S.prof);else if(S.ent&&S.ent.t==='seg')segmentCard(S.ent.e);};el.onclick=go;el.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go();}};});
+  mb.querySelectorAll('.sx-l').forEach(el=>el.onclick=()=>{setLens(el.dataset.lens);renderPanel();cardLens();});
   mb.querySelectorAll('[data-svc]').forEach(b=>b.onclick=()=>{S.svc=b.dataset.svc;recolor();updateLegend();renderPanel();});
   mb.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>{S.access=b.dataset.acc==='1';S.wnet=false;if(S.ent&&S.ent.t==='wnw')closeCard(true);recolor();updateLegend();renderPanel();});
   mb.querySelectorAll('[data-wn]').forEach(b=>b.onclick=()=>{S.wnet=true;S.access=false;recolor();updateLegend();renderPanel();bump();});
@@ -2073,37 +2072,13 @@ function pick(g){$('#sugg').style.display='none';$('#q').value='';$('#q').blur()
   else{const x=AXY[2*g.i],y=AXY[2*g.i+1];setOrigin(x,y,g.l,ANODE[g.i],AOFF[g.i]);flyTo(x,y,Math.max(V.s,0.45));}
   if(window.innerWidth<=980)mapEl.scrollIntoView({behavior:'smooth',block:'start'});}
 
-/* findings below the map and the methodology note */
-/* ================= findings below the map ================= */
-function findings(){const all=CITY.all;
-  // 1. street score
-    const hs=HOODS.filter(h=>HPOP[h.i]>=2000).map(h=>{let s=0,w=0;for(let e=0;e<M;e++){if(EHOOD[e]!==h.i)continue;const v=LS.score[e];if(v!==v)continue;s+=v*EW[e];w+=EW[e];}return{h,v:s/w};}).sort((a,b)=>b.v-a.v);
-  const hb=list=>'<div class="fbars">'+list.map(o=>'<div class="br" data-h="'+o.h.i+'" data-tip="לחצו כדי להתמקד בשכונה במפה"><span>'+esc(o.h.name)+'</span><span class="tr"><i style="width:'+(o.v*100).toFixed(0)+'%;background:'+colScore(o.v)+'"></i></span><b class="num">'+Math.round(o.v*100)+'</b></div>').join('')+'</div>';
-  // 2. buses
-  const busy=sumE(all,e=>EBUSP[e]>=120),busyNo=sumE(all,e=>EBUSP[e]>=120&&!EBL[e]);
-  // 3. rail
-  let rn=0,rf=0;for(let j=0;j<NA;j++){if((D.rail_now[ANODE[j]]+AOFF[j])/80<=10)rn+=APOP[j];if((D.rail_future[ANODE[j]]+AOFF[j])/80<=10)rf+=APOP[j];}
-  // 4. open-air parking
-  const op=LOTS.map((o,i)=>({o,i})).filter(q=>q.o.k===0);const opA=op.reduce((a,q)=>a+q.o.a,0);const big=[...op].sort((a,b)=>b.o.a-a.o.a).slice(0,5);
-  const ob=OB&&OB.sum;
-  $('#find').innerHTML='<h2>מה רואים במפה</h2><p>ארבעה ממצאים מהנתונים. כל מספר כאן מחושב בדפדפן מאותם נתונים שמציירים את המפה.</p><div class="fgrid">'+
-   '<div class="fcard"><span class="kick">ציון הרחוב</span><h3>'+esc(hs[0].h.name)+' מול '+esc(hs[hs.length-1].h.name)+'</h3><p>הציון המשולב הממוצע של הרחובות בכל שכונה: הליכה, אופניים ותחבורה ציבורית, כל אחת מול תקן קבוע, מ-0 עד 100. חמש השכונות החזקות והחלשות (מעל 2,000 תושבים):</p>'+hb(hs.slice(0,5))+'<div style="height:8px"></div>'+hb(hs.slice(-5).reverse())+'</div>'+
-   '<div class="fcard"><span class="kick">אוטובוסים</span><h3>'+Math.round(busyNo/busy*100)+'% מהרחובות העמוסים בלי נת״צ</h3><p>ב-'+Math.round(busy/1000)+' ק״מ של רחובות עוברים 60 אוטובוסים ומעלה בשעת שיא, בשני הכיוונים יחד, לפי לוח הזמנים הרשמי. ב-'+Math.round(busyNo/1000)+' ק״מ מהם אין נתיב תחבורה ציבורית.</p>'+
-     (ob?(Math.abs(ob.busy_lane_kmh-ob.busy_nolane_kmh)<1?'<div class="fbig num">'+Math.round((ob.busy_lane_kmh+ob.busy_nolane_kmh)/2)+'<small>קמ״ש בממוצע בפועל ברחובות העמוסים, גם עם נת״צ וגם בלי</small></div>':'<div class="fbig num">'+Math.round(ob.busy_lane_kmh)+'<small>קמ״ש עם נת״צ, מול '+Math.round(ob.busy_nolane_kmh)+' בלי, ברחובות העמוסים</small></div>')+
-     '<p>לפי כ-'+nice(ob.pairs)+' זוגות של דיווחי מיקום מאוטובוסים במאגר Open Bus, בבקרים של 14–17.12.2026. המהירות כוללת עצירות בתחנות וברמזורים. זו השוואה תיאורית: נת״צים נסללו דווקא ברחובות העמוסים, כך שהיא לא מודדת כמה נת״צ חוסך.</p>':'')+
-     (OB&&OB.sum&&OB.sum.ratio_lane!=null?laneEffect():'')+
-     (CAND.length?'<p style="margin-top:12px"><b>איפה נת״צ יכול לעזור הכי הרבה:</b> דקות אוטובוס שאובדות בפקק בשעת שיא, במקטעים עמוסים בלי נת״צ.</p><div class="fbars">'+CAND.slice(0,5).map((k,i)=>'<div class="br" data-cand="'+i+'" data-tip="'+esc(k.bph+' אוטובוסים לשעה, עד '+fmtSec(k.dps)+' לכל אוטובוס. לחצו לפרטים במפה')+'"><span>'+esc(k.n)+'</span><span class="tr"><i style="width:'+(k.bmh/CAND[0].bmh*100).toFixed(0)+'%;background:#c026d3"></i></span><b class="num">'+nice(k.bmh)+'</b></div>').join('')+'</div><p class="note">דקות אוטובוס לשעה. הגבול העליון למה שנת״צ יכול להחזיר, לפי השוואה למהירות מוקדם בבוקר.</p>':'')+
-     '<button class="go" data-mode="bus">למצב אוטובוסים</button></div>'+
-   '<div class="fcard"><span class="kick">רכבת ורק״ל</span><h3>מ-'+Math.round(rn/TOTPOP*100)+'% ל-'+Math.round(rf/TOTPOP*100)+'% מהתושבים</h3><p>גרים עד 10 דקות הליכה מתחנת רכבת או רק״ל: היום, ואחרי שהקו הסגול והירוק יפעלו. זמני ההליכה חושבו ברשת הרחובות, לא בקו אווירי.</p><div class="fbars"><div class="br"><span>היום</span><span class="tr"><i style="width:'+(rn/TOTPOP*100)+'%;background:#a8a29e"></i></span><b class="num">'+Math.round(rn/TOTPOP*100)+'%</b></div><div class="br"><span>עם סגול וירוק</span><span class="tr"><i style="width:'+(rf/TOTPOP*100)+'%;background:#44423d"></i></span><b class="num">'+Math.round(rf/TOTPOP*100)+'%</b></div></div></div>'+
-   '<div class="fcard"><span class="kick">חניה</span><h3>'+nice(opA/1000)+' דונם של חניונים פתוחים</h3><p>'+op.length+' חניונים מורשים לא מקורים, בשטח של כ-'+Math.round(opA/PITCH)+' מגרשי כדורגל. זה לא כולל חניה ברחוב, שאין עליה נתון עירוני פתוח. הגדולים ביותר:</p><div class="fbars">'+
-     big.map(q=>'<div class="br" data-lot="'+q.i+'" data-tip="לחצו כדי לראות במפה"><span>'+esc(q.o.n&&q.o.n!=='חניון'?q.o.n:(hoodAt(q.o.x,q.o.y)||{name:'חניון'}).name)+'</span><span class="tr"><i style="width:'+(q.o.a/big[0].o.a*100)+'%;background:#77746c"></i></span><b class="num">'+nice(Math.round(q.o.a/100)/10)+'</b></div>').join('')+'</div><p class="note">בדונמים.</p></div>'+
-   '</div>';
-  $$('#find [data-h]').forEach(b=>b.onclick=()=>{selectHood(+b.dataset.h,true);mapEl.scrollIntoView({behavior:'smooth',block:'center'});});
-  $$('#find [data-mode]').forEach(b=>b.onclick=()=>{setMode(b.dataset.mode);mapEl.scrollIntoView({behavior:'smooth',block:'center'});});
-  $$('#find [data-cand]').forEach(b=>b.onclick=()=>{setMode('bus');candCard(+b.dataset.cand);mapEl.scrollIntoView({behavior:'smooth',block:'center'});});
-  $$('#find [data-lot]').forEach(b=>b.onclick=()=>{const i=+b.dataset.lot;setMode('car');lotCard(i);flyTo(LOTS[i].x,LOTS[i].y,1.1);mapEl.scrollIntoView({behavior:'smooth',block:'center'});});
+/* the methods page below the map: every subject folds, the question first */
+function method(){const R3=ARG.c3city();
   $('#method').innerHTML='<h3>איך זה חושב, ומה חסר</h3>'+
-   '<div><h4>ציון הרחוב: שלוש עדשות מול תקן</h4><p>כל מקטע רחוב מקבל ציון 0–100 בשלוש עדשות, וכל רכיב נמדד מול תקן קבוע מהמחקר ולא יחסית לעיר: 100 = עומד ביעד, 0 = רחוק ממנו. הציון המשולב הוא ממוצע שלוש העדשות, חוץ מכלל אחד: מקטע שקשה לחצות (רכיב חציית הרחוב מתחת ל-30) לא מקבל במשולב יותר מציון החצייה שלו ועוד 15, גם ב-2031.</p><ul>'+
+   '<div><h4>שלושת התנאים: מוצל, חי, שקט</h4><p>מדד שנבנה לאטלס בעקבות סקר "הרחובות הטובים" של מינהל התכנון, שבו צל, מגוון שימושים ושקט חזרו שוב ושוב כשאנשים תיארו רחוב אהוב. מקטע רחוב הוא <b>מוצל</b> כשלפחות חצי מהמדרכה בצל עצים, <b>חי</b> כשיש 6 עסקים פתוחים או יותר במרחק של עד 100 מ׳, ו<b>שקט</b> כשהרעש על המדרכה ביום הוא עד '+LRI('60 dB')+'. '+Math.round(R3.all*100)+'% מאורך הרחובות בעיר, '+Math.round(R3.km)+' ק״מ, עומדים בשלושתם. הספים הם בחירה של האטלס: עם סף רעש של '+LRI('65 dB')+' השיעור עולה לכ-10%. המדד לא נכנס לציון.</p>'+
+   '<h4>הטיעונים בכרטיסים</h4><p>כל כותרת נבחרת ומנוסחת מהנתונים של אותו מקום: כמה הוא רחוק מהשכונה הטיפוסית, מתוך '+HP.stats().filter(q=>q.pop>=2000).length+' שכונות המגורים שיש בהן 2,000 תושבים ומעלה. "קיר" הוא כביש עמוס שקשה לחצות ושמשני צדיו שכונות שונות. מגרש כדורגל: 7,140 מ״ר. טויוטה קורולה: 4.63 על 1.78 מ׳, 8.2 מ״ר. האיורים בתוך הפסקאות מצוירים מהמספרים; המכוניות וההולכים שזזים על המפה הם להמחשה.</p>'+
+   '<h4>המחקר שהאטלס מצטט</h4><ul>'+Object.values(RSC).filter((r,i,a)=>a.findIndex(q=>q[2]===r[2])===i).map(r=>'<li>'+ARG.rich(r[0])+' <a href="'+r[2]+'" target="_blank" rel="noopener">'+esc(r[1])+'</a></li>').join('')+'</ul>'+
+   '<h4>ציון הרחוב: שלוש עדשות מול תקן</h4><p>כל מקטע רחוב מקבל ציון 0–100 בשלוש עדשות, וכל רכיב נמדד מול תקן קבוע מהמחקר ולא יחסית לעיר: 100 = עומד ביעד, 0 = רחוק ממנו. הציון המשולב הוא ממוצע שלוש העדשות, חוץ מכלל אחד: מקטע שקשה לחצות (רכיב חציית הרחוב מתחת ל-30) לא מקבל במשולב יותר מציון החצייה שלו ועוד 15, גם ב-2031.</p><ul>'+
    '<li><b>מונחים:</b> <b>מקטע</b> הוא חלק קצר של רחוב, בדרך כלל פחות מ-20 מ׳; בגרף לאורך רחוב כל פס הוא 50 מ׳. <b>שביל</b> הוא שביל אופניים לפי השכבה העירונית, ו<b>מקטע שביל</b> הוא שביל, או כמה שבילים שנוגעים זה בזה, שלא מחובר לשאר הרשת. מקטע רחוב בלי שביל מסומן "אין שביל". <b>חוליה חסרה</b> היא רק מקטע בלי שביל שמחבר בין שני שבילים נפרדים.</li>'+
    '<li><b>מפת הבסיס:</b> כחול: הים, הירקון, תעלת האילון ואגם הירקון, לפי שכבת הנחלים העירונית. ירוק: שכבת השטחים הירוקים והגנים הציבוריים, ועוד מגרשים שייעודם בשכבת ייעודי הקרקע שטח ציבורי פתוח או פארק ושרובם (60% ומעלה) מסומנים כפארק בגוגל מפות, ובוסתן מוז״א. גוגל שימש לבדיקה בלבד, לא לשרטוט. האגם של פארק דרום (בגין) לא מסומן: אין לו קו מתאר בשכבה עירונית.</li>'+
    LENSES.map(l=>'<li><b>'+l.label+':</b> '+lensComps(l.k).map(c=>c.label+' ('+(c.w||'בלי שביל: עד 65, ורחוב שקט עד 80')+')').join(', ')+'.</li>').join('')+
@@ -2119,7 +2094,9 @@ function findings(){const all=CITY.all;
    '<h4>הצעות: איפה השלמה אחת תתרום הכי הרבה</h4><ul><li><b>חוליות חסרות באופניים:</b> מקטע בלי שביל, עד 800 מ׳, שמחבר בין שני שבילים נפרדים. מדורגות לפי כמה שביל מצטרף לרשת על כל מטר שנסלל.</li><li><b>נת״צים:</b> מקטעים עמוסים ואיטיים בלי נת״צ, מדורגים לפי אורך הנת״צ הרציף שייווצר.</li><li><b>מעברי חצייה:</b> בלוקים ארוכים בכביש ראשי, מדורגים לפי התושבים בצד הפחות מאוכלס כפול החריגה מהתקן.</li></ul>'+
    '<h4>מקורות</h4><ul><li>שכבות ה-GIS של עיריית תל אביב-יפו: רחובות, מבנים, עסקים, חופות עצים 2024, שבילי אופניים, נת״צים, חניונים, רחובות הולכי רגל, נגישות, בנייה ותכנון.</li><li>GTFS של משרד התחבורה (פורסם 17.12.2026), לוח הזמנים של יום שלישי 22.12.2026.</li><li>ספירות תנועה מזדמנות של משרד התחבורה, מאגר data.gov.il, עודכן 5.5.2026: 1,601 מקטעי רחוב עם ספירה מ-2015 ואילך. ספירות נתיבי איילון 2021.</li><li>Open Bus של הסדנא לידע ציבורי: מיקומי אוטובוסים בפועל, 14–17.12.2026, 7:00–9:00.</li><li>אוכלוסייה: אזורים סטטיסטיים 2022, מחולקים בין הבניינים לפי שטח הרצפה (אומדן).</li><li>תאונות דרכים עם נפגעים: קובצי הלמ״ס, '+CRYRS[0]+'–'+CRYRS[1]+', מאגר data.gov.il.</li></ul></div>'+
    '<div><h4>הנחות</h4><ul><li>הליכה ב-4.8 קמ״ש ברשת הרחובות; אופניים ב-15 קמ״ש בלי כיווני נסיעה ורמזורים.</li><li>תחנות הקו הסגול והירוק לפי שכבות התכנון העירוניות.</li><li>חניון "לא מקורה": סעיף 8.6ב ברישוי עסקים, שאינו כולל חניונים מקורים או תת-קרקעיים.</li><li>מהירות בפועל: מרחק לאורך המסלול חלקי זמן בין שני דיווחי מיקום, כולל עצירות. מקטע עם פחות מ-'+OB_MIN+' מעברים מסומן "אין מספיק מדידות".</li></ul>'+
-   '<h4>מה לא נכלל, כי אין נתון פתוח ומאומת</h4><ul><li>מספר מקומות החניה ברחוב.</li><li>רוחב ואיכות המדרכות, רוחב הכביש ומספר הנתיבים, מהירות מותרת, הנמכות מדרכה ושיפועים. רוחב החתך נמדד בעקיפין, בין חזיתות הבניינים.</li><li>מיקום מעברי החצייה. המרחק בין מעברים הוא הערכה לפי צמתים ורמזורים.</li><li>מספר הנוסעים בתחנות.</li><li>כמה יועיל נת״צ חדש: זה דורש מודל תנועה. המפה מראה איפה האוטובוסים עמוסים ואיטיים.</li><li>תמונות והדמיות של תחנות; במקומן יש קישור ל-Street View.</li></ul></div>';}
+   '<h4>מה לא נכלל, כי אין נתון פתוח ומאומת</h4><ul><li>מספר מקומות החניה ברחוב.</li><li>רוחב ואיכות המדרכות, רוחב הכביש ומספר הנתיבים, מהירות מותרת, הנמכות מדרכה ושיפועים. רוחב החתך נמדד בעקיפין, בין חזיתות הבניינים.</li><li>מיקום מעברי החצייה. המרחק בין מעברים הוא הערכה לפי צמתים ורמזורים.</li><li>מספר הנוסעים בתחנות.</li><li>כמה יועיל נת״צ חדש: זה דורש מודל תנועה. המפה מראה איפה האוטובוסים עמוסים ואיטיים.</li><li>תמונות והדמיות של תחנות; במקומן יש קישור ל-Street View.</li></ul></div>';
+  /* fold: every heading opens its own part */
+  for(const d of [...$('#method').querySelectorAll(':scope>div')]){let cur=null;for(const n of [...d.childNodes]){if(n.nodeName==='H4'){cur=document.createElement('details');const q=document.createElement('summary');q.innerHTML=n.innerHTML;cur.append(q);d.insertBefore(cur,n);n.remove();}else if(cur)cur.append(n);}}}
 
 /* boot: first render once fonts are ready */
 /* ================= boot ================= */
@@ -2129,7 +2106,7 @@ function boot(){const t0=performance.now();
   computeComps();cityRef();window.__bootMs=performance.now()-t0;
   resize();const t=fitBB(FIT,20);V.cx=t.cx;V.cy=t.cy;V.s=t.s;FITS=t.s;
   buildModeBar();recolor();updateLegend();computeArea();renderPanel();updateHint();
-  try{findings();}catch(e){console.error(e);}
+  try{method();}catch(e){console.error(e);}
   $('#loading').classList.add('off');requestAnimationFrame(loop);}
 window.addEventListener('resize',()=>{const r=mapEl.getBoundingClientRect();if(Math.abs(r.width-W)>1||Math.abs(r.height-H)>1){const c={...V};resize();Object.assign(V,c);dirty=true;if(S.prof)renderDrawer();}});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>setTimeout(boot,30));else setTimeout(boot,30);
@@ -2148,25 +2125,13 @@ const PROTO_THUMB=(()=>{const card=document.getElementById('card');
 /* rethink-2: the street card answers "why" and "what would fix it" (spec 2, 5, 6, 15).
    A crossing row from the crossing component, and one list of the interventions that touch this street, each in its own unit */
 const PROTO_FIX=(()=>{const card=document.getElementById('card');
-  const pct=v=>Math.round(v*100);
-  /* street overview boxes: crossing (none where there are no cars) and noise */
-  const xingRow=r=>{const X=CF.xing;if(!X)return '';let s=0,w=0,weak=0;for(const e of r.edges){const v=X[e];if(v!==v||EPED[e]===1||EVSRC[e]>2)continue;s+=v*EW[e];w+=EW[e];if(v<0.30)weak+=EW[e];}if(!w)return '';
-    const m=s/w,ws=weak/w;const tone=m<0.4?'bad':m<0.6?'mid':'ok';
-    const why=NARR.crossing(NARR.of(r)),tip='ממוצע של רוחב החתך, כמות הרכב והמרווח בין רמזורים, מול התקן לסוג הרחוב: '+pct(m)+' מתוך 100.'+(ws>0?' ב-'+pct(ws)+'% מהאורך הוא מתחת ל-30, ושם הציון המשולב לא עולה על ציון החצייה ועוד 15.':'');
-    return '<div class="pf-x '+tone+'" data-tip="'+esc(tip)+'"><div class="pf-xh"><span>חציית הרחוב</span><b class="num">'+pct(m)+'</b></div><p>'+mlHTML(why)+'</p></div>';};
-  const noiseRow=r=>{const ed=r.edges,db=meanE(ed,e=>ENDB[e]),pw=Math.round(meanE(ed,e=>noisePts(ENDB[e]))),pb=Math.round(meanE(ed,e=>noisePts(ENDB[e],1))),cr=ed.filter(e=>EVSRC[e]<3),DB=Math.round(db);
-    const eff=!pw&&!pb?'לא משנה את הציון.':(pw>0?'מוסיף '+pw+' נקודות להליכה'+(pb?' ו-'+pb+' לאופניים.':'.'):'מוריד '+(-pw)+' נקודות מההליכה'+(pb?' ו-'+(-pb)+' מהאופניים.':'.'));
-    const v=cr.length?Math.round(meanE(cr,e=>EVEH[e]*100)/100)*100:0,cnt=cr.length&&shareE(cr,e=>EVSRC[e]>0)>=50;
-    return '<button type="button" class="pf-x pf-n '+(DB>65?'bad':DB>60?'mid':'ok')+'" data-ck="noise" aria-expanded="false" data-tip="'+esc('ברחוב הזה: '+eff+' '+COMP.find(c=>c.k==='noise').tip)+'"><span class="pf-xh"><span>רעש ברחוב</span><b class="num">'+LRI(DB+' dB')+'</b></span><span class="pf-p">'+esc(NARR.noise(NARR.of(r)))+'</span></button>';};
   /* section 31: one list for every kind of fix, from the shared FIXES (the pipeline's lists, the street's own catalogue, the gateways) */
   const fixes=r=>{FIX.onStreet(r);const L=fixesFor(new Set(r.edges));
     if(!L.length)return '<section class="pf-fix"><div class="lbl"><span>מה יתקן</span><span>הצעות לפי השפעה</span></div><p class="pf-none">הנתונים לא מראים כאן בעיה שאחת ההצעות של האטלס פותרת.</p></section>';
     return '<section class="pf-fix"><div class="lbl"><span>מה יתקן</span><span>'+(L.length===1?'הצעה אחת':L.length+' הצעות, מהגדולות להשפעה')+'</span></div>'+FIX.list(L,8)+'</section>';};
-  const put=()=>{if(!(S.ent&&S.ent.t==='road'&&S.prof))return;if(card.querySelector('.pf-fix'))return;const r=S.prof;const crs=card.querySelector('.crs');if(!crs)return;
-    const box=document.createElement('div');box.innerHTML=xingRow(r);box.insertAdjacentHTML('beforeend',noiseRow(r));crs.after(...box.childNodes);card.querySelector('.pf-n').onclick=()=>focusComp(r,'noise');
-    const sec=crs.closest('section');const w=document.createElement('div');w.innerHTML=fixes(r);const f=w.firstChild;(sec||crs).after(f);
+  const put=()=>{if(!(S.ent&&S.ent.t==='road'&&S.prof))return;if(card.querySelector('.pf-fix'))return;const r=S.prof,crs=card.querySelector('.crs');if(!crs)return;
+    const w=document.createElement('div');w.innerHTML=fixes(r);const f=w.firstChild;(card.querySelector('.ax')||crs.closest('section')||crs).after(f);
     f.querySelectorAll('.pf-it[data-fix]').forEach(b=>b.onclick=()=>fixCard(+b.dataset.fix));
-    card.querySelectorAll('p').forEach(p=>{if(/הפרופיל המלא/.test(p.textContent))p.textContent='לחיצה על האיור בראש הכרטיס פותחת את הפרופיל המלא, עם צמתים, תחנות, עסקים ורעש.';});
     NARR.dress(card,NARR.of(r));};
   new MutationObserver(()=>put()).observe(card,{childList:true});
   return {put};})();
@@ -2228,10 +2193,10 @@ function mlOverlay(c){MLX.draw(c);}
 /* section 33: one focus mode. When a feature shows one thing on the map (a link, a fix, a gateway or chain,
    a block of a street walk), everything else is washed back so that thing stands out; nothing is switched off
    in the state, so leaving the card, Esc or Back restores the map as it was. Stories keep their own wash. */
-function focusOn(){if(S.story&&$('#panel').dataset.tab==='story')return false;
+function focusOn(){if(typeof ARG!=='undefined'&&ARG.live())return true;if(S.story&&$('#panel').dataset.tab==='story')return false;
   if(S.mlHi&&S.mlHi.ent===S.ent)return true;const t=S.ent&&S.ent.t;if(t==='fix'||t==='gate'||t==='gchain')return true;
   return S.dview==='walk'&&!!S.prof&&typeof drawerOpen==='function'&&drawerOpen();}
-function focusWash(c){if(!focusOn())return;c.fillStyle='rgba(251,250,247,.72)';c.fillRect(0,0,W,H);
+function focusWash(c){if(!focusOn())return;c.fillStyle='rgba(251,250,247,'+ARG.washA().toFixed(3)+')';c.fillRect(0,0,W,H);
   const t=S.ent&&S.ent.t,w=Math.max(3,Math.min(9,V.s*9));
   if(t==='gate'&&typeof GATES!=='undefined'){const g=GATES[S.ent.i];if(!g)return;const G=GCH[g.mode];
     for(const j of [g.a,g.b])if(j>=0&&G[j])drawChainLines(c,G[j],'#121212',w*0.9);
@@ -2452,7 +2417,7 @@ const NARR=(()=>{
         F._half=true;}}
     if(F._half&&!bar&&s1===word)s1='';
     if(F.etb>=0.5&&F.blvd<0.3&&!ped&&!F._half)s1=pick(sd+1,['שדרה רק בשם: ','רשום כשדרה, אבל בפועל '])+s1;
-    const gate=null;
+    
     /* what it is like: the good and the bad, as things, without figures */
     const good=[],bad=[];
     if(!ped&&(F.block>=F.std*3||F.c_xing<0.3))bad.push({w:3,t:pick(sd+2,['כמעט אין איפה לחצות','אין כמעט מקום בטוח לחצות'])});
@@ -2489,15 +2454,12 @@ const NARR=(()=>{
     else if(B.length)s2=cap1(and2(B))+'.';else if(G.length)s2='יש בו '+and2(G)+'.';
     if(fem)s2=s2.replace('יש בו ','יש בה ').replace('אין לאורכו','אין לאורכה').replace('לכל אורכו','לכל אורכה');
     if(place)s2+=(s2?' ':'')+(fem?place.replace('ברחוב יש','בשדרה יש').replace('הרחוב נפתח','השדרה נפתחת').replace('בקצה הרחוב','בקצה השדרה'):place);
-    /* the one change that would matter most, from the street's own list of fixes */
-    let s3='';if(r&&typeof FIX!=='undefined'){try{FIX.onStreet(r);const L=fixesFor(new Set(r.edges));const nm0=r.name||'',own=L.filter(f=>/^cat-/.test(f.id)||mlText(FIX.titleOf(f)).includes(nm0)),want=gate?['sidewalk','lot_front','trees']:!bad[0]?[]:/לחצות/.test(bad[0].t)?['crossing']:bad[0].k==='noise'||bad[0].k==='wide'?['road_diet','sidewalk','bus_lane','bus_paint','reroute']:/עסקים|חנויות|חניונים/.test(bad[0].t)?['lot_front']:bad[0].k==='shade'?['__none']:[];
-      const own2=gate?own:own.filter(f=>f.type!=='trees'),cw=F.act<3?own2.find(f=>f.type==='coast_walk'):null,f0=cw?cw:want.length?want.map(t=>own2.find(f=>f.type===t)).find(Boolean):own2[0];if(f0)s3=(bad.length?pick(sd+7,['הצעד הראשון שהנתונים מציעים: ','מה שאפשר לתקן קודם: ','ההצעה שהכי קרובה לבעיה: ']):'מה שאפשר עוד לשפר: ')+ML(mlText(FIX.titleOf(f0)),{fix:f0.i})+'.';}catch(e){}}
     /* transit, only where it says something about the street: a main bus axis, or a future line along it */
     let s4='';if(r&&!ped){const st=P.rail_future,L={};for(let i=0;i<st.n.length;i++){const l=st.l[i];if(l!=='סגול'&&l!=='ירוק')continue;const n=st.node[i];if(dTo(NXY[2*n],NXY[2*n+1])<=200)L[l]=(L[l]||0)+1;}
       const fl=Object.keys(L).sort((a,b)=>L[b]-L[a])[0],axis=F.bus>=40;
       if(fl&&F.rail>700&&(F.veh>=6000||F.bus>=10))s4=L[fl]>=2?(axis?(fem?'זו':'זה')+' ציר אוטובוסים ראשי, ו':'')+'הקו ה'+fl+' שיעבור לאורכו צפוי לשנות את התחבורה בו.':(axis?(fem?'זו':'זה')+' ציר אוטובוסים ראשי, ו':'')+'תחנה של הקו ה'+fl+' תהיה ממש ליד.';
       else if(axis&&!F.lane)s4=(fem?'זו':'זה')+' ציר אוטובוסים ראשי, ואין בו נת״צ.';}
-    return ((s1?cap1(s1)+'. ':'')+(half?half+' ':'')+s2+(s4?' '+s4:'')+(s3?' '+s3:'')).replace(/\s+/g,' ').trim();}
+    return ((s1?cap1(s1)+'. ':'')+(half?half+' ':'')+s2+(s4?' '+s4:'')).replace(/\s+/g,' ').trim();}
   const and2=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' ו'+a[a.length-1];
   const cap1=t=>t;
   /* one line under each lens row: what the lead did not already say */
@@ -2530,11 +2492,11 @@ const NARR=(()=>{
     if(f.t==='nb'){const k=f.o;return{h:NB_KIND[k.kind]+(wh?' '+wh:''),d:nice(k.gain)+' תושבים יגיעו מהבית לרשת השבילים בלי לרכוב בכביש עמוס.'};}
     if(f.t==='nw'){const k=f.o;return{h:NW_FIX[k.fix]+(wh?' '+wh:''),d:nice(k.gain)+' תושבים יגורו קרוב יותר לסביבת הליכה נעימה.'};}
     return{h:'',d:''};}
-  return {sides,barrier,barriersOf,better,streets,stLink,hoodLink,facts,lead,lensLine,crossing,noise,fixText,where,near,crossings,walkBits,bikeBit,transitBit,kind,part,veh,run};})();
+  return {le0,sides,barrier,barriersOf,better,streets,stLink,hoodLink,facts,lead,lensLine,crossing,noise,fixText,where,near,crossings,walkBits,bikeBit,transitBit,kind,part,veh,run};})();
 /* the street card and the segment card read the story: the lead replaces the lens-by-lens verdict (kept as its hover), a line under each lens */
 NARR.of=r=>{const k=S.future?'_nf1':'_nf0';return r[k]||(r[k]=NARR.facts(Array.from(r.edges),r));};
-NARR.dress=(card,F)=>{const vp=card.querySelector('p.verdict');if(vp&&!vp.dataset.narr){vp.dataset.tip=vp.textContent;vp.dataset.narr='1';vp.innerHTML=mlHTML(NARR.lead(F));}
-  card.querySelectorAll('.cr.lens[data-lens]').forEach(row=>{if(row.nextElementSibling&&row.nextElementSibling.classList.contains('lsent'))return;const tx=NARR.lensLine(F,row.dataset.lens);if(!tx)return;const p=document.createElement('p');p.className='lsent';p.innerHTML=mlHTML(tx);row.after(p);});};
+NARR.dress=(card,F)=>{const vp=card.querySelector('p.verdict');if(vp&&!vp.dataset.narr){vp.dataset.tip=vp.textContent;vp.dataset.narr='1';{const t=NARR.lead(F),i=t.indexOf('. ');vp.innerHTML=i>0?'<b class="k1">'+mlHTML(t.slice(0,i+1))+'</b> '+mlHTML(t.slice(i+2)):'<b class="k1">'+mlHTML(t)+'</b>';}}
+};
 new MutationObserver(()=>{if(!(S.ent&&S.ent.t==='seg'))return;const card=document.getElementById('card');if(card.querySelector('p.verdict[data-narr]'))return;NARR.dress(card,NARR.facts([S.ent.e],null));}).observe(document.getElementById('card'),{childList:true});
 /* section: the street seen standing in it, facade to facade (spec section 30). One model per block, read from the data:
    the width between the buildings (corr_m), building heights (floors), trees by side (canopy survey), shops by side (business
@@ -2831,6 +2793,8 @@ const FIX=(()=>{
   function where(f){if(f.where!=null)return f.where;const m=f.ed[f.ed.length>>1];const sid=ES[m];f.street=goodName(SNAMES[sid])?protoDisp(sid):'';if(!f.street)return f.where='';const r=EROAD[m]>=0?ROADS[EROAD[m]]:streetProfile(sid,m);if(!r)return f.where='';
     const ps=[];r.edges.forEach((e,j)=>{if(f.ed.includes(e))ps.push(r.pos[j]);});if(!ps.length)return f.where='';const a=Math.min(...ps),b=Math.max(...ps);return f.where=(b-a<60?NARR.near(r,(a+b)/2):NARR.where(r,a,b));}
   const streetOf=f=>{if(f.street==null){if(f.r){f.street=f.r.name;}else where(f);}return f.street||'';};
+  /* outside its own street a fix is named with the street it is on */
+  const nameOf=f=>{const t=mlText(titleOf(f)),st=streetOf(f);return st&&FIX_TYPES[f.type]&&!t.includes(st)?FIX_TYPES[f.type].label+' ב'+st:t;};
   const titleOf=f=>f.title||((FIX_TYPES[f.type]?FIX_TYPES[f.type].label:'הצעה')+(where(f)?' '+where(f):streetOf(f)?' ב'+streetOf(f):''));
   /* the block the drawing stands in: the fix's own block, or the block of its middle edge on its street */
   function blockOf(f){if(f.blk&&f.r)return[f.r,f.blk];const m=f.ed[f.ed.length>>1];const sid=ES[m];const r=EROAD[m]>=0?ROADS[EROAD[m]]:goodName(SNAMES[sid])?streetProfile(sid,m):null;if(!r)return[null,null];const B=SEC.blocks(r);const b=B.find(q=>q.ed.includes(m))||B[0];return[r,b];}
@@ -2872,12 +2836,12 @@ const FIX=(()=>{
     setTimeout(step,0);return null;}
   function hoodHTML(fx){if(!fx)return '<p class="pf-none">בודק את הרחובות של השכונה…</p>';if(!fx.length)return '<p class="pf-none">אין ברחובות השכונה הצעה שהנתונים מצביעים עליה.</p>';
     fx=fx.filter(f=>f.type!=='trees').concat(fx.filter(f=>f.type==='trees').slice(0,1));const c={},K=fx.filter(f=>(c[f.type]=(c[f.type]||0)+1)<=(f.type==='trees'?1:2)).slice(0,6);
-    return K.map(f=>'<button type="button" class="pf-it fx-it" data-fix="'+f.i+'"><b>'+esc(titleOf(f))+'</b><span>'+esc((f.story||'').split('. ')[0])+'.</span><em>'+esc(SCALE[f.scale||2])+'</em></button>').join('')+
+    return K.map(f=>'<button type="button" class="pf-it fx-it" data-fix="'+f.i+'"><b>'+esc(nameOf(f))+'</b><span>'+esc((f.story||'').split('. ')[0])+'.</span><em>'+esc(SCALE[f.scale||2])+'</em></button>').join('')+
       '<p class="note">'+(fx.length>K.length?nice(fx.length)+' הצעות ברחובות השכונה; כאן המובילות, עד שתיים מכל סוג. ':'')+'הדירוג: מקום, קלות ביצוע וצורך, כמו בחיבורי השכונה, וגם האורך; קטעים קצרים מ-80 מ׳ לא נכנסים. כל רחוב מראה את כל ההצעות שלו בכרטיס שלו.</p>';}
   function hoodSection(mb){const el=mb.querySelector('#hfix');if(!el)return;const h=S.selHood,bind=()=>el.querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>card(+b.dataset.fix));
     const fx=hoodFixes(h,f=>{const x=document.querySelector('#hfix');if(x&&S.selHood===h){x.querySelector('.srank').innerHTML=hoodHTML(f);x.querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>card(+b.dataset.fix));}});
     el.querySelector('.srank').innerHTML=hoodHTML(fx);bind();}
-  return {fromLists,onStreet,card,list,titleOf,where,blockOf,hoodSection};})();
+  return {fromLists,onStreet,card,list,titleOf,nameOf,where,blockOf,hoodSection};})();
 function fixCard(i){FIX.card(i);}
 /* the map: the open fix bold, and what it connects lit in the strong end of the scale */
 function fixOverlay(c){if(!(S.ent&&S.ent.t==='fix'))return;const f=FIXES[S.ent.i];if(!f)return;const lw=Math.max(5,V.s*12);
@@ -3954,6 +3918,17 @@ function gateSection(k){const all=GATES.filter(g=>g.mode===k),here=all.filter(g=
     here.slice(0,10).map(g=>'<button data-gate="'+g.i+'"><i style="background:'+colRG(g.score/100)+'"></i><span>'+esc(gateName(g))+' <small>'+esc(g.story.split(':').slice(1).join(':').split('.')[0].trim())+'</small></span><b class="num">'+g.score+'</b></button>').join('')+'</div></section>';}
 function bindGates(root){root.querySelectorAll('[data-gate]').forEach(b=>b.onclick=()=>gateCard(+b.dataset.gate));}
 const GATE_LEG=k=>'<div class="lg-k"><span><i style="background:'+NWCOL[k][2]+'"></i>רצף בלי מכוניות: טיילת, שביל בפארק</span><span><i style="background:'+colRG(0.15)+';border-radius:50%"></i>מעבר בין רצפים, בצבע הציון שלו</span></div>';
+/* the masthead street: a sidewalk, a bike lane and a traffic lane seen from above, moving at the atlas's own speeds
+   (walking 4.8 km/h, bikes 15, buses 14: the mean measured on busy streets in the morning). The chosen lens lights its lane */
+const STRT=(()=>{const el=document.getElementById('strt');if(!el)return{sync(){}};const PX=5;/* pixels to a metre */
+  const lane=(cls,n,kmh,mk,rev)=>{const W_=Math.max(700,el.clientWidth||1400)+80,t=W_/(kmh/3.6*PX);let h='';for(let i=0;i<n;i++)h+='<i class="'+(rev&&i%2?'r':'')+'" style="--t:'+t.toFixed(1)+'s;--d:'+(-(i+((i*7)%5)/7)/n*t).toFixed(1)+'s">'+mk(i)+'</i>';return '<div class="'+cls+'">'+h+'</div>';};
+  const ped=i=>'<svg width="14" height="12" viewBox="0 0 22 22"><ellipse cx="11" cy="11" rx="4" ry="7.5" fill="'+['#121212','#77746c','#a3a097','#4a4742'][i%4]+'"/><circle cx="11" cy="11" r="3.6" fill="'+['#d9b38c','#8a5a3c','#e6c7a6','#3b2a20'][(i*3)%4]+'"/></svg>';
+  const bike=()=>'<svg width="24" height="10" viewBox="0 0 24 10"><path d="M1 5h22" stroke="#121212" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="11" cy="5" rx="3.4" ry="4.4" fill="#fff" stroke="#121212" stroke-width="1.2"/><circle cx="11.5" cy="5" r="2" fill="#121212"/></svg>';
+  const bus=i=>i%4===0?'<svg width="58" height="12" viewBox="0 0 58 12"><rect width="58" height="12" rx="2.4" fill="#1f4fa8"/><rect x="4" y="2.6" width="42" height="6.8" rx="1.4" fill="#3d6fcc"/><rect x="51" y="1.4" width="4" height="9.2" rx="1.2" fill="#0c1f44"/></svg>':'<svg width="22" height="10" viewBox="0 0 22 10"><rect width="22" height="10" rx="3" fill="'+['','#fbfaf6','#77746c','#121212'][i%4]+'"/><rect x="6" y="1.4" width="3" height="7.2" rx="1" fill="#a8a49a"/><rect x="14.5" y="1.4" width="3.4" height="7.2" rx="1" fill="#a8a49a"/></svg>';
+  const tram=()=>'<svg width="150" height="13" viewBox="0 0 150 13"><rect width="150" height="13" rx="4" fill="#121212"/>'+[4,41,78,115].map(x=>'<rect x="'+x+'" y="2.6" width="30" height="7.8" rx="1.4" fill="#f6f4ee"/>').join('')+'</svg>';
+  function build(){const w=el.clientWidth||1400;el.innerHTML=lane('sl w',Math.round(w/62),4.8,ped,true)+lane('sl b',Math.round(w/210),15,bike)+lane('sl c',Math.round(w/120),14,bus)+lane('sl t',Math.max(1,Math.round(w/620)),14,tram);sync();}
+  function sync(){el.dataset.lens=S.lens||'';el.classList.toggle('fut',!!S.future);}
+  let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(build,300);});build();return{sync};})();
 /* hood-profile: begin */
 /* hood-profile (spec section 33): the neighbourhood told in free text at the top of the area panel, built from the atlas's own
    figures. What it is like, what works, what is missing and what would fix it, and a neighbour or look-alike only where the gap
@@ -4107,11 +4082,10 @@ const HP=(()=>{
     bikep:[(p,b,a)=>p+' '+b+' מהרחובות עם שביל, וכאן '+a,v=>pc(v),10],
     g300:[(p,b,a)=>p+' '+b+' מהתושבים עד 300 מ׳ מגן, וכאן '+a,v=>pc(v),15]};
   const PW={sib:'',adj:' הסמוכה',like:', שדומה לה במבנה,'};
-  function gapLine(h,weakKeys){const me=stats()[h];let best=null;
+  function gap(h,weakKeys){const me=stats()[h];let best=null;
     for(const o of peers(h))for(const k of weakKeys){const g=GAP[k];if(!g)continue;if(k==='rail10'&&o.why==='like')continue;/* distance to rail is about where, not what a place is like: only neighbours */const a=me[k],b=o.s[k];if(!(a===a&&b===b))continue;const d=k==='act'?(b-a)/Math.max(a,1):b-a;if(d<g[2])continue;
       const sc=k==='act'?d*20:d;if(!best||sc>best.sc)best={sc,o,k,a,b};}
-    if(!best)return '';const nm=HOODS[best.o.s.h].name,g=GAP[best.k];
-    return 'ב'+g[0](L((bName(nm).slice(1)),{hood:best.o.s.h})+PW[best.o.why],g[1](best.b),g[1](best.a))+'.';}
+    return best;}
   /* ---------- the neighbourhood as a whole: its sides, contrasts between measures, cut paths ---------- */
   /* sides: the border shared with residential neighbourhoods (sampled every 50 m, 80 m outwards) and the streets that cross it,
      split by compass quarter from the neighbourhood's centre */
@@ -4139,31 +4113,10 @@ const HP=(()=>{
     const done=new Set(out.map(o=>o.side));
     S4.forEach((q,i)=>{if(done.has(i)||q.km<0.5)return;const r=q.out.size/q.km;if(r<0.45*md)out.push({side:i,n:q.out.size,ced:q.ed,km:q.km,rate:r,nb:[...q.nb.entries()].sort((a,b)=>b[1]-a[1]).map(([j])=>j).slice(0,2)});});
     return out;}
-  function whole(h,F){const s=stats()[h],out=[],used=new Set(),md=sideMed();if(s.pop<RES)return{out,used};
-    /* 1. roads that cut it off from a neighbour, named and linked to their street card; sides with too few crossings */
-    const TO=['למזרח','לצפון','למערב','לדרום'];
-    barriers(h).slice(0,2).forEach((w,k)=>{const few=w.rate===w.rate&&w.rate<0.7*md,n=w.n;
-      const cr=n===0?'אף רחוב לא עובר':n===1?(few?'רק רחוב אחד עובר':'רחוב אחד עובר'):(few?'רק ':'')+n+' רחובות עוברים';
-      if(w.road){const b=w.road,road=NARR.stLink({sid:b.sid,name:b.name}),hood=NARR.hoodLink(b.other),veh='כ-'+nice(b.veh)+' כלי רכב ביום';
-        out.push(k===0?'החיבור '+TO[w.side]+', אל '+hood+', חלש, בעיקר בגלל '+road+': '+L(veh,{ed:b.weak})+' בכביש ש'+L('קשה לחצות',{ed:b.weak})+(w.km>0.2?', ו'+L(cr,{ed:w.ced})+' ביניהן לאורך '+w.km.toFixed(1)+' ק״מ':'')+'.'
-          :(out.length&&barriers(h)[0].side===w.side?'ועוד חיץ באותו צד: ':'גם '+['במזרח','בצפון','במערב','בדרום'][w.side]+' יש חיץ: ')+road+' מפריד מ'+hood+', '+veh+(w.km>0.2?', ו'+L(cr,{ed:w.ced})+' לאורך '+w.km.toFixed(1)+' ק״מ':'')+'.');}
-      else out.push('השכונה מחוברת חלש לעיר '+SIDE_FROM[w.side]+(pct('inter',s.inter)<=0.35?', כי אין בה רשת רחובות שממשיכה אל השכנות':'')+': לאורך '+w.km.toFixed(1)+' ק״מ של גבול עם '+and(w.nb.map(j=>HOODS[j].name))+' '+L(cr.replace('עוברים','חוצים').replace('עובר','חוצה'),{ed:w.ced})+', מול כ-'+Math.round(md*w.km)+' בגבול באורך כזה בשכונה טיפוסית.');
-      used.add('xing');});
-    /* 2. contrasts between measures */
-    const gp=(pct('g300',s.g300)+pct('gpp',s.gpp))/2,lp=1-pct('loud',s.loud);
-    if(gp>=0.6&&lp<=0.35){const P_=pre();out.push('למרות '+L('הגנים',circ(P_.gard[h]))+' ('+pc(s.g300)+' מהתושבים גרים עד 300 מ׳ מגן), השכונה רועשת: '+L(pc(s.loud)+' מאורך הרחובות',{ed:ED[h].filter(e=>ENDB[e]>65&&EPED[e]!==1)})+' מעל '+LRI('65 dB')+', כמעט כולו מהכבישים הסואנים.');used.add('loud');used.add('g300');}
-    const pathEd=ED[h].filter(e=>EBK[e]),netM=meanN(pathEd,e=>CF.net[e]);
-    if(s.bikep>=12&&netM===netM&&netM<0.35){out.push('יש כאן '+L('שבילי אופניים',{ed:pathEd})+', אבל רובם קטעים שלא מתחברים לרשת השבילים של העיר.');used.add('bikep');}
-    /* 3. a path cut short: the missing link in this neighbourhood that adds the most path to the network */
-    const bc=BCAND.map((k,i)=>({k,i})).filter(o=>inH(o.k.x,o.k.y)===h&&o.k.gain>=500&&goodName(o.k.n)&&!/בלי שם/.test(linkName(o.k.n))).sort((a,b)=>b.k.gain-a.k.gain)[0];
-    if(bc){out.push('שביל האופניים '+L('נקטע ב'+linkName(bc.k.n),{ed:Array.from(bc.k.ed)})+': חסרים שם '+fmtM(bc.k.len)+', ו'+L('השלמה שלהם תצרף לרשת '+fmtM(bc.k.gain)+' של שביל',{open:{t:'bcand',i:bc.i}})+'.');used.add('bikep');}
-    return{out:out.slice(0,2),used};}
   /* ---------- the text ---------- */
-  const DW=['מהדלילות בעיר','פחות צפופה מרוב השכונות','בצפיפות של שכונה טיפוסית בעיר','צפופה מרוב השכונות','מהצפופות בעיר'];
-  const FIXLEAD=['מה שהנתונים מציעים כאן: ','התיקון שהכי קרוב לבעיה: ','ויש הצעה: '];
-  function text(h){const s=stats()[h],H=HOODS[h],F=facts(h),nm=(H.name),res=s.pop>=RES,P1=[],P2=[],P3=[],P4=[];
+  function lead(h){const s=stats()[h],nm=HOODS[h].name,res=s.pop>=RES;
     const comm=sr(h,e=>(NACT[E[2*e]]+NACT[E[2*e+1]])/2,200).filter(o=>o.v>=8).sort((a,b)=>b.v*Math.min(b.len,800)-a.v*Math.min(a.len,800)).slice(0,2);
-    const bus=top(sr(h,e=>EVSRC[e]<3?EVEH[e]:0,300),o=>o.v),ip=pct('inter',s.inter),ap=pct('act',s.act);
+    const ip=pct('inter',s.inter),ap=pct('act',s.act);
     /* section 36: the overview opens, with no figures: what the place has going for it, what holds it back, and what it is like.
        The figures follow, one subject to a paragraph */
     const pk=(seed,arr)=>arr[Math.abs(seed)%arr.length];const P0=[];if(s.pop>=0){const P_=pre(),bw=barriers(h).filter(w=>w.road).slice(0,2),PK=/פארק|גן |גני |הירקון|חוף|טיילת/;
@@ -4186,36 +4139,331 @@ const HP=(()=>{
         else P0.push(nm+' '+pk(h,['תחומה בכבישים: ','חסומה מצד אחד: '])+c0.road+' '+sideW[c0.side]+' '+pk(h+2,['מפריד בינה לבין ','מנתק אותה מ'])+NARR.hoodLink(c0.other)+(c1?', ו'+c1.road+' '+sideW[c1.side]+' עושה אותו דבר':'')+'.');}
       else if(has.length)P0.push(nm+' '+pk(h,['נהנית מ','קרובה ל'])+and(has)+'.');
       P0.push((ip>=0.6?'רשת צפופה של רחובות קצרים':ip<=0.35?'בלוקים גדולים, בלי רשת רחובות של ממש':'רשת רחובות רגילה')+(ap>=0.65&&comm0.length?', עם רחובות מסחר חיים כמו '+and(comm.map(o=>Ls(h,o))):ap<=0.35?', וכמעט בלי חזיתות מסחר':comm0.length?', והמסחר מתרכז ב'+and(comm.map(o=>Ls(h,o))):'')+'.');}
-    /* who and what */
-    if(s.pop<500){const b=(X.hoods[h]||{}).biz||[],off=b[6]||0,tot=b.reduce((a,c)=>a+c,0)||1;
-      P1.push(nm+' הוא אזור כמעט בלי תושבים'+(s.area===s.area?', '+s.area.toFixed(1)+' קמ״ר':'')+(off/tot>0.3?', בעיקר משרדים ותעסוקה':s.shade>35?', ברובו ירוק':'')+'.');}
-    else{const dp=pct('dens',s.dens),dm=med('dens');P1.push(nm+' היא בית ל-'+nice(s.pop)+' תושבים על '+s.area.toFixed(1)+' קמ״ר, '+(res&&dp===dp?DW[Math.min(4,Math.floor(dp*5))]:'שכונה קטנה')+
-      (res&&(s.dens>dm*1.4||s.dens<dm*0.7)?': '+nice(s.dens)+' לקמ״ר, מול '+nice(dm)+' בשכונה הטיפוסית':'')+'.');}
-    /* what works, strongest first */
-    const W=whole(h,F),PB=W.out;
-    const good=F.filter(f=>f.v>=0.7&&f.good()&&!W.used.has(f.k)).sort((a,b)=>b.v-a.v).slice(0,2),bad=F.filter(f=>f.v<=0.3&&!W.used.has(f.k)).sort((a,b)=>a.v-b.v).slice(0,2);
-    if(!good.length){const g=F.filter(f=>f.v>=0.55&&f.good()).sort((a,b)=>b.v-a.v)[0];if(g)good.push(g);}
-    for(const f of good)P2.push(f.good());
-    if(bus&&bus.v>=150&&!bad.some(f=>f.k==='xing')&&!barriers(h).slice(0,2).some(w=>w.road&&(w.road.sid===bus.s||w.road.name.split(' ').sort().join()===bus.nm.split(' ').sort().join())))P1.push('הכביש הסואן הוא '+(/^(דרך|שדרות|שד׳|כביש|נתיבי)/.test(bus.nm)?'':'רחוב ')+Ls(h,bus)+', עם כ-'+nice(bus.v*100)+' כלי רכב ביום.');
-    /* what is missing, each with the fix the lists point to */
-    let fi=0;const seen=new Set();
-    for(const f of bad){let t=f.bad();const x=f.fix&&f.fix();if(x&&x.none)t+=' '+x.none;else if(x&&!seen.has(x.t+x.i)){seen.add(x.t+x.i);t+=' '+FIXLEAD[fi++%FIXLEAD.length]+L((x.title),{open:x})+'; '+(x.why)+'.';}P3.push(t);}
-    if(bad.length&&!good.length)P3.unshift('');
-    /* a neighbour or look-alike, only where it is clearly better at what is missing here */
-    if(res){const g=gapLine(h,bad.map(f=>f.k).concat(['rail10','shade','need10']));if(g)P4.push(g);}
-    if(s.units>=100&&s.popF>s.pop)P4.push('עד 2031 יש בהיתר או בבנייה '+nice(s.units)+' דירות, עד כ-'+nice(s.popF-s.pop)+' תושבים נוספים'+(s.gppF!=null&&s.gpp===s.gpp&&s.gppF<s.gpp-0.05?', והשטח הירוק לתושב יירד מ-'+s.gpp+' ל-'+s.gppF+' מ״ר':'')+'.');
-    const par=a=>a.filter(Boolean).length?'<p>'+mlHTML(a.filter(Boolean).join(' '))+'</p>':'';
-    const ch=(k,t,body)=>body?'<div class="hp-ch"><h4 class="hp-h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+HPI[k]+'"/></svg>'+t+'</h4>'+body+'</div>':'';
-    return '<div class="hp-lead">'+par(P0)+'</div>'+ch('link','חיבורים לסביבה',par(PB))+ch('good','מה עובד כאן',par(P2))+
-      ch('fix','מה חסר ואיך משפרים',P3.filter(Boolean).map(t=>par([t])).join(''))+ch('home','מי גר כאן',par(P1))+ch('next','מה צפוי',par(P4));}
-  const HPI={link:'M9 15l6-6M10 6.5l1.5-1.5a4.2 4.2 0 0 1 6 6L16 12.5M14 17.5l-1.5 1.5a4.2 4.2 0 0 1-6-6L8 11.5',good:'M5 12.5l4.5 4.5L19 7.5',
-    fix:'M14.5 5.5a4 4 0 0 0-5.3 5.3L4 16l4 4 5.2-5.2a4 4 0 0 0 5.3-5.3l-2.6 2.6-2.8-.6-.6-2.8z',home:'M4 11l8-6.5 8 6.5M6.5 9.5V19h11V9.5M10 19v-5h4v5',next:'M5 12h13M13 6.5l5.5 5.5-5.5 5.5'};
-  function html(h){if(h<0||h>=NH)return '';const body=text(h),s=stats()[h];
-    return '<section class="hp"><div class="hp-txt">'+body+'</div>'+
-      src('הטקסט נכתב מהנתונים של האטלס. "חזק" ו"חסר": השליש העליון והתחתון מול '+NRES()+' שכונות המגורים בעיר (2,000 תושבים ומעלה). גבולות: שכבת השכונות של עיריית תל אביב-יפו; כשהיא מחלקת שכונה לחלקים, החלק השני נחשב שכן. השוואה לשכונה אחרת מופיעה רק כשהיא טובה בהרבה במה שחסר כאן, מתוך החלקים האחרים, השכנות ושכונות דומות בצפיפות, בחזיתות, בצמתים ובכבישים סואנים. תושבים: אומדן 2022 לפי אזורים סטטיסטיים, בשטח ברוטו. אין באטלס נתון מאומת על בעלות על רכב, הכנסה, גיל הבניינים או שימושי קרקע.')+'</section>';}
-  return{html,stats,facts,peers,pct,med,text,barriers};})();
+    if(s.pop<500){const b=(X.hoods[h]||{}).biz||[],off=b[6]||0,tot=b.reduce((a,c)=>a+c,0)||1;P0.push('כמעט לא גרים כאן אנשים'+(off/tot>0.3?': זה אזור של משרדים ותעסוקה':s.shade>35?', ורובו ירוק':'')+'.');}
+    return P0;}
+  /* the opening: the first sentence stands out, the rest explains */
+  function text(h){const P0=lead(h);return '<div class="hp-lead"><p><b class="k1">'+mlHTML(P0[0]||'')+'</b> '+mlHTML(P0.slice(1).join(' '))+'</p></div>';}
+  function html(h){return h<0||h>=NH?'':'<section class="hp"><div class="hp-txt">'+text(h)+'</div></section>';}
+  return{html,stats,facts,peers,pct,med,barriers,kit:{ED,ADJ,RES,pre,inH,nearSt,futRail,nwFix,bikeFix,busFix,xcandIn,OPEN,gap,sideMed}};})();
 function hoodProfileHTML(h){try{return HP.html(h);}catch(e){console.error(e);return '';}}
 /* hood-profile: end */
+/* arg: begin */
+/* arg (docs/ARCHITECTURE.md, "Arguments"): long texts told as arguments. A card opens with a list of short claims drawn as a zebra
+   crossing; a press on one shows it on the map (streets draw themselves in, traffic and people move along them) and scrolls the card
+   to its paragraph, which has its own drawing. The same part serves the neighbourhood, the street and the whole city.
+   Every claim is chosen and worded from the atlas's own figures; research that backs a claim is quoted with its source (RSC). */
+const REDUCE=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
+const calmUI=()=>!!REDUCE.matches;
+/* what the research says, each checked against its source on 23.12.2026 (docs/RESEARCH.md) */
+const RSC={
+  love:['בסקר של מינהל התכנון, מחצית מ-2,808 המשיבים הזכירו **עצים וצל** כשתיארו רחוב אהוב. חניה: פחות מ-2%.','מינהל התכנון, "הרחובות הטובים", 2026','https://www.ice.co.il/research/news/article/1129358'],
+  shade:['בתל אביב נספרו 5,263 הולכי רגל בשמש של קיץ. כשהיה צל כמו שמש, **יותר מ-70% הלכו בצל**.','Buildings and Cities, 2025','https://reference-global.com/article/10.5334/bc.574'],
+  front:['ליד חזית פעילה יש **פי שבעה** יותר עצירות ופעילות מאשר ליד קיר אטום.','יאן גל, The City at Eye Level','https://thecityateyelevel.com/stories/close-encounters-with-buildings/'],
+  glass:['מ-588 קטעי רחוב שנספרו בניו יורק עלה שהקשר לכמות ההולכים חזק במיוחד בחזיתות: **חלונות, חנויות, רצף של בניינים**.','יואינג ואחרים, TRB','https://trid.trb.org/view/1241107'],
+  traffic:['בבריסטול, מי שגרים ברחוב עם 21,000 כלי רכב ביום הכירו בממוצע **חבר אחד** ברחוב. ברחוב עם 140 כלי רכב: חמישה.','הארט ופארקהרסט, 2011','https://uwe-repository.worktribe.com/preview/968900/WTPP_Hart_ParkhurstJan2011prepub.pdf'],
+  blocks:['ברחובות האהובים שנותחו בישראל יש צומת **כל 90 מ׳**, ורובם צרים מ-20 מ׳.','מינהל התכנון, "הרחובות הטובים", 2026','https://www.ice.co.il/research/news/article/1129358']};
+const ARG=(()=>{
+  /* the tree, bus and bicycle symbols of the street illustration, for drawings outside it */
+  document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true">'+ILL_DEFS+'</svg>');
+  const K=HP.kit,NH=HOODS.length,TREE='#5f9c4f';
+  const pc=v=>Math.round(v)+'%',cap=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' ו'+a[a.length-1];
+  const be=n=>(/^[א-ת]/.test(n)?'ב':'ב-')+n,le=n=>(/^[א-ת]/.test(n)?'ל':'ל-')+n,me=n=>(/^[א-ת]/.test(n)?'מ':'מ-')+n;
+  const hash=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h);};
+  const pick=(seed,a)=>a[seed%a.length];
+  const rich=s=>mlHTML(s).replace(/\*\*([\s\S]+?)\*\*/g,'<b>$1</b>');
+  const plain=s=>mlText(s).replace(/\*\*/g,'');
+  /* ---------- the three conditions: shaded, alive, calm ---------- */
+  const C3=[{k:'shade',l:'מוצל',w:'צל',t:e=>SH[e]>=50,tip:'לפחות חצי מהמדרכה בצל עצים'},{k:'life',l:'חי',w:'עסקים',t:e=>NACT[E[2*e]]+NACT[E[2*e+1]]>=12,tip:'6 עסקים פתוחים או יותר במרחק של עד 100 מ׳'},{k:'calm',l:'שקט',w:'שקט',t:e=>ENDB[e]<=60,tip:'עד 60 dB על המדרכה ביום'}];
+  const n3=e=>(C3[0].t(e)?1:0)+(C3[1].t(e)?1:0)+(C3[2].t(e)?1:0),whole=e=>n3(e)===3;
+  function c3(ed){let n=0,all=0;const s=[0,0,0],m=[0,0,0],E_=[[],[],[]],edAll=[],edM=[[],[],[]];
+    for(const e of ed){const w=EW[e],q=[C3[0].t(e),C3[1].t(e),C3[2].t(e)],c=q[0]+q[1]+q[2];n+=w;for(let k=0;k<3;k++)if(q[k]){s[k]+=w;E_[k].push(e);}
+      if(c===3){all+=w;edAll.push(e);}else if(c===2){const k=q.indexOf(false);m[k]+=w;edM[k].push(e);}}
+    n=n||1;return{n,s:s.map(v=>v/n),all:all/n,km:all/1000,m:m.map(v=>v/n),ed:E_,edAll,edM};}
+  let C3C=null;const c3city=()=>C3C||(C3C=c3(CITY.all));
+
+  /* ---------- the claim on the map ---------- */
+  /* lines of edges joined into runs, so that things can move along them */
+  function chains(ed,min,max){const adj=new Map(),add=(a,e)=>{let l=adj.get(a);if(!l)adj.set(a,l=[]);l.push(e);};for(const e of ed){add(E[2*e],e);add(E[2*e+1],e);}
+    const used=new Set(),out=[];const walk=(n,e)=>{const p=[n];while(e!=null&&!used.has(e)){used.add(e);const m=E[2*e]===p[p.length-1]?E[2*e+1]:E[2*e];const a=NXY[2*p[p.length-1]],b=NXY[2*p[p.length-1]+1],dx=NXY[2*m]-a,dy=NXY[2*m+1]-b;p.push(m);let bst=null,bc=0.2;for(const f of adj.get(m)||[]){if(used.has(f))continue;const q=E[2*f]===m?E[2*f+1]:E[2*f],ex=NXY[2*q]-NXY[2*m],ey=NXY[2*q+1]-NXY[2*m+1],c=(dx*ex+dy*ey)/((Math.hypot(dx,dy)*Math.hypot(ex,ey))||1);if(c>bc){bc=c;bst=f;}}e=bst;}return p;};
+    const st=[...adj.keys()].filter(n=>adj.get(n).length===1).concat([...adj.keys()]);
+    for(const n of st)for(const e of adj.get(n)){if(used.has(e))continue;const p=walk(n,e);const xy=new Float32Array(2*p.length),cum=new Float32Array(p.length);p.forEach((q,i)=>{xy[2*i]=NXY[2*q];xy[2*i+1]=NXY[2*q+1];if(i)cum[i]=cum[i-1]+Math.hypot(xy[2*i]-xy[2*i-2],xy[2*i+1]-xy[2*i-1]);});const len=cum[p.length-1];if(len>=(min||90))out.push({xy,cum,len});}
+    return out.sort((a,b)=>b.len-a.len).slice(0,max||14);}
+  const edBB=ed=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const e of ed){x0=Math.min(x0,EMX[e]);x1=Math.max(x1,EMX[e]);y0=Math.min(y0,EMY[e]);y1=Math.max(y1,EMY[e]);}return x1>x0?[x0,y0,x1,y1]:null;};
+  /* spec → a scene ready to draw. layers: {ed, col | by, w, ms, delay}; flow: {ed, kind, gap, v}; rings: {x,y,r,lab}; labels: {x,y,t} */
+  function build(sp){const L=(sp.layers||[]).filter(l=>l.ed&&l.ed.length).map(l=>{const ed=Array.from(l.ed);let ox=0,oy=0;if(l.from){ox=l.from[0];oy=l.from[1];}else{for(const e of ed){ox+=EMX[e];oy+=EMY[e];}ox/=ed.length;oy/=ed.length;}
+        let mx=1;const d=new Map();for(const e of ed){const v=Math.hypot(EMX[e]-ox,EMY[e]-oy);d.set(e,v);if(v>mx)mx=v;}
+        const g=new Map();for(const e of ed){const c=l.by?l.by(e):l.col||'#121212';if(!g.has(c))g.set(c,[]);g.get(c).push(e);}
+        return{w:l.w||1,ms:l.ms||800,delay:l.delay||0,g:[...g.entries()].map(([c,a])=>{a.sort((p,q)=>d.get(p)-d.get(q));return{c,ed:a,k:a.map(e=>d.get(e)/mx)};})};});
+    const F=(sp.flow||[]).filter(f=>f.ed&&f.ed.length).map(f=>({...f,ln:chains(f.ed,f.min,f.max)})).filter(f=>f.ln.length);
+    return{L,F,rings:sp.rings||[],labels:sp.labels||[],bb:sp.bb||null,ed:sp.fitEd||null,t0:null,wash:sp.wash==null?0.78:sp.wash};}
+  const ease=t=>1-Math.pow(1-t,3),back=t=>{const c=1.9;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2);};
+  function show(sp,fly){if(!sp){clear();return;}const A=build(sp);A.ent=S.ent;A.hood=S.selHood;S.mlHi=null;S.arg=A;A.leg=sp.leg||null;A.s0=0;dirty=true;updateLegend();updateHint();
+    if(fly!==false){const b=A.bb||edBB((A.ed||[].concat(...A.L.map(l=>[].concat(...l.g.map(g=>g.ed))))));if(b){const p=Math.max(70,0.12*Math.max(b[2]-b[0],b[3]-b[1])),f=fitBB([b[0]-p,b[1]-p,b[2]+p,b[3]+p],26);flyTo(f.cx,f.cy,Math.min(f.s,2.2),850);}}}
+  function clear(){if(S.arg){S.arg=null;dirty=true;updateLegend();updateHint();}}
+  const live=()=>{const A=S.arg;if(!A)return null;if(A.ent!==S.ent||A.hood!==S.selHood||S.origin||(S.story&&$('#panel').dataset.tab==='story')){S.arg=null;setTimeout(()=>{updateLegend();updateHint();},0);return null;}return A;};
+  function washA(){const A=S.arg;if(!A)return 0.72;const T=A.t0==null?0:performance.now()-A.t0;return calmUI()?A.wash:A.wash*Math.min(1,T/320);}
+  function glyph(c,k,x,y,a,i,T){c.save();c.translate(x,y);
+    if(k==='walk'){const b=Math.sin(T/110+i*2)*0.5;c.beginPath();c.arc(0,b,4.1,0,7);c.fillStyle='#121212';c.fill();c.beginPath();c.arc(0,b,2.7,0,7);c.fillStyle='#fff';c.fill();}
+    else{c.rotate(a);const w=k==='bus'?15:k==='tram'?22:k==='bike'?8:8.5,h=k==='bus'?6:k==='tram'?6:k==='bike'?2.6:4.8;const inv=k==='car'||k==='bike';c.fillStyle=inv?'#121212':'#fff';c.fillRect(-w/2-1.2,-h/2-1.2,w+2.4,h+2.4);c.fillStyle=inv?'#fff':'#121212';c.fillRect(-w/2,-h/2,w,h);if(k==='car'||k==='bus'){c.fillStyle=inv?'rgba(18,18,18,.7)':'rgba(255,255,255,.75)';c.fillRect(w/2-3,-h/2+1,1.4,h-2);}if(k==='bike'){c.beginPath();c.arc(0,0,2.4,0,7);c.fillStyle='#121212';c.fill();}}
+    c.restore();}
+  function draw(c){const A=live();if(!A)return;const now=performance.now();if(A.t0==null)A.t0=now;const T=calmUI()?1e7:now-A.t0;let more=T<330;
+    if(S.selHood>=0){c.beginPath();hoodPath(c,HOODS[S.selHood]);c.strokeStyle='rgba(18,18,18,.55)';c.lineWidth=1.6;c.stroke();}
+    const base=cap(V.s*8,2.6,8.5);
+    for(const l of A.L){const p=ease(cap((T-l.delay)/l.ms,0,1));if(p<1)more=true;if(p<=0)continue;const lw=base*l.w;
+      for(const pass of[0,1])for(const g of l.g){let n=g.ed.length;if(p<1){n=0;while(n<g.ed.length&&g.k[n]<=p)n++;}if(!n)continue;c.beginPath();for(let i=0;i<n;i++){const e=g.ed[i],a=E[2*e],b=E[2*e+1];c.moveTo(sx(NXY[2*a]),sy(NXY[2*a+1]));c.lineTo(sx(NXY[2*b]),sy(NXY[2*b+1]));}c.strokeStyle=pass?g.c:'#fff';c.lineWidth=pass?lw:lw+3;c.stroke();}}
+    A.rings.forEach((r,i)=>{const t=cap((T-(r.delay||250)-i*45)/420,0,1);if(t<1)more=true;if(t<=0)return;const x=sx(r.x),y=sy(r.y),R=Math.max(5,(r.r||12)*V.s)*Math.max(0,back(t));c.beginPath();c.arc(x,y,R,0,7);c.fillStyle=r.fill||'rgba(18,18,18,.12)';c.fill();c.lineWidth=2;c.strokeStyle=r.col||'#121212';c.stroke();});
+    if(A.F.length&&!calmUI()){more=true;for(const f of A.F){const v=(f.v||46)/V.s,gap=(f.gap||60)/V.s,al=cap((T-450)/400,0,1);if(!al)continue;c.globalAlpha=al;
+      f.ln.forEach((L,li)=>{const n=Math.max(1,Math.min(26,Math.floor(L.len/gap)));for(let i=0;i<n;i++){const dir=(i+li)%2&&f.two!==false?-1:1;let s=((i+0.37*li)/n*L.len+T/1000*v*(0.85+0.3*((i*7)%5)/5))%L.len;if(dir<0)s=L.len-s;let a=0,b=L.cum.length-1;while(b-a>1){const m=(a+b)>>1;if(L.cum[m]<=s)a=m;else b=m;}
+        const u=(s-L.cum[a])/((L.cum[b]-L.cum[a])||1),x0=L.xy[2*a],y0=L.xy[2*a+1],x1=L.xy[2*b],y1=L.xy[2*b+1],px=sx(x0+(x1-x0)*u),py=sy(y0+(y1-y0)*u);if(px<-20||py<-20||px>W+20||py>H+20)continue;const an=Math.atan2(-(y1-y0)*dir,(x1-x0)*dir),o=f.kind==='walk'?0:base*0.24;glyph(c,f.kind||'car',px-Math.sin(an)*o,py+Math.cos(an)*o,an,i,T);}});c.globalAlpha=1;}}
+    const la=cap((T-500)/300,0,1);if(A.labels.length){if(la<1)more=true;c.globalAlpha=la;c.font='700 14px '+SANS();c.textAlign='center';c.textBaseline='middle';const put=[];for(const q of A.labels){const x=sx(q.x),y=sy(q.y)-(q.dy==null?14:q.dy),w=c.measureText(q.t).width+10;if(put.some(o=>Math.abs(o[0]-x)<(o[2]+w)/2&&Math.abs(o[1]-y)<19))continue;put.push([x,y,w]);c.fillStyle=q.inv?'#121212':'#fff';c.fillRect(x-w/2,y-10,w,20);if(!q.inv){c.strokeStyle='#121212';c.lineWidth=1;c.strokeRect(x-w/2,y-10,w,20);}c.fillStyle=q.inv?'#fff':'#121212';c.fillText(q.t,x,y+1);}c.globalAlpha=1;}
+    if(more)dirty=true;}
+
+  /* ---------- drawings inside a paragraph ---------- */
+  const bar=(w,col,cls)=>'<span class="ab '+(cls||'')+'"><i style="--w:'+cap(w,0,100).toFixed(1)+'%;background:'+(col||'#121212')+'"></i></span>';
+  const IC={shade:'<path d="M12 21v-7M12 3.5c3.6 0 6 2.4 6 5.4s-2.4 5.3-6 5.3-6-2.3-6-5.3 2.4-5.4 6-5.4z"/>',life:'<path d="M4 9.5 5.5 5h13L20 9.5M5 9.5V19h14V9.5M4 9.5c0 3 4 3 4 0 0 3 4 3 4 0 0 3 4 3 4 0 0 3 4 3 4 0M10 19v-5h4v5"/>',calm:'<path d="M5 10v4h3l4 3.5v-11L8 10zM16 9.5l4 5M20 9.5l-4 5"/>',all:'<path d="M5 12.5l4.5 4.5L19 7"/>'};
+  const svgI=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg>';
+  const V_={
+    three:(c,ref)=>'<div class="v3">'+C3.map((q,i)=>'<button type="button" data-set="'+i+'" data-tip="'+esc(q.tip+'. לחצו לראות על המפה')+'">'+svgI(q.k)+'<span>'+q.l+'</span>'+bar(c.s[i]*100,'#77746c')+'<b class="num">'+pc(c.s[i]*100)+'</b></button>').join('')+'<button type="button" class="all" data-set="all" data-tip="הרחובות שעומדים בשלושת התנאים יחד">'+svgI('all')+'<span>הכול יחד</span>'+bar(c.all*100,colRG(0.95))+'<b class="num" data-n="'+Math.round(c.all*100)+'">'+pc(c.all*100)+'</b></button></div>'+(ref!=null?'<p class="v-n">בכל העיר: '+pc(ref*100)+'</p>':''),
+    trees:(p,ref,rl)=>{const n=20,k=Math.round(p/100*n);let s='';for(let i=0;i<n;i++)s+=i<k?'<svg class="tr" style="--i:'+i+'" viewBox="-12 -12 24 24"><use href="#tr'+(i%3)+'" x="-12" y="-12" width="24" height="24"/></svg>':'<i class="sun" style="--i:'+i+'"></i>';
+      return '<div class="v-tr" role="img" aria-label="'+pc(p)+' מהמדרכות בצל">'+s+'</div><p class="v-n"><b class="num" data-n="'+Math.round(p)+'">'+pc(p)+'</b> בצל'+(ref!=null?' · '+(rl||'בכל העיר')+' '+pc(ref):'')+'</p>';},
+    wave:(db,top,tn)=>{const col=colRG(cap(1-(db-52)/24,0,1)),A_=cap((db-45)/32,0.08,1);let s='';for(let i=0;i<44;i++){const q=0.35+0.65*Math.abs(Math.sin(i*1.7)*Math.cos(i*0.61));s+='<i style="--h:'+(q*A_*100).toFixed(0)+'%;--d:'+((i*37)%90)*-10+'ms"></i>';}
+      return '<div class="v-wv" style="--c:'+col+'" role="img" aria-label="'+Math.round(db)+' dB">'+s+'</div><p class="v-n"><b class="num">'+LRI(Math.round(db)+' dB')+'</b> על המדרכה · סף המטרד '+LRI('55')+(top?' · '+esc(tn)+' '+LRI(Math.round(top)+' dB'):'')+'</p>';},
+    wall:(o)=>{const W0=312,H0=126,n=Math.min(o.n,12),ry=46,rh=34;let g='';const hs=(y,up,sd)=>{let x=4,s='';let i=0;while(x<W0-14){const w=16+((sd*7+i*13)%17),h=12+((sd*5+i*11)%14);s+='<rect x="'+x+'" y="'+(up?y-h:y)+'" width="'+w+'" height="'+h+'" fill="'+TOK.ill.bld+'" stroke="'+TOK.ill.bldEdge+'"/>';x+=w+3;i++;}return s;};
+      g+=hs(ry-6,true,3)+hs(ry+rh+6,false,5)+'<rect x="0" y="'+ry+'" width="'+W0+'" height="'+rh+'" fill="'+TOK.ill.road+'"/><path d="M0 '+(ry+rh/2)+'H'+W0+'" stroke="#fff" stroke-dasharray="9 8" stroke-width="1.4"/>';
+      const cars=cap(Math.round((o.veh||8000)/3500),2,12);for(let i=0;i<cars;i++){const d=i%2;g+='<g class="car'+(d?' r':'')+'" style="--d:'+(-(i*9.7)%14).toFixed(1)+'s;--t:'+(6.5+(i*3)%4)+'s"><rect x="0" y="'+(d?ry+rh-13:ry+5)+'" width="15" height="8" rx="2.4" fill="'+['#121212','#fff','#77746c','#d9d5cb','#fff'][i%5]+'"/></g>';}
+      for(let i=0;i<n;i++){const x=(i+0.5)/n*W0;for(let k=0;k<4;k++)g+='<rect x="'+(x-6)+'" y="'+(ry+3+k*8)+'" width="12" height="4.4" fill="#fff"/>';}
+      const tx=(t,y)=>'<text x="'+W0/2+'" y="'+y+'" text-anchor="middle" font-size="12" font-weight="700" fill="#121212" stroke="#fff" stroke-width="4" paint-order="stroke" style="direction:rtl">'+esc(t)+'</text>';
+      return '<svg class="v-s" viewBox="0 0 '+W0+' '+H0+'" role="img" aria-label="'+esc(o.a+' ו'+o.b+', ובאמצע '+o.road)+'">'+g+tx(o.a,14)+tx(o.b,H0-5)+'</svg>';},
+    pitches:(a)=>{const n=a/PITCH,m=Math.min(12,Math.ceil(n));let s='';for(let i=0;i<m;i++){const f=Math.min(1,n-i);let r='';for(let y=0;y<4;y++)for(let x=0;x<9;x++){if((x*4+y)/36>=f)continue;r+='<rect x="'+(3+x*6.2)+'" y="'+(3.5+y*8.6)+'" width="4.2" height="6.6" rx="1.2" fill="'+['#8d8a84','#c9c4ba','#77746c'][(x+y*2)%3]+'"/>';}s+='<svg viewBox="0 0 60 38" style="--i:'+i+'"><rect x=".6" y=".6" width="58.8" height="36.8" fill="#eef2e6" stroke="#a9b89a"/><path d="M30 .6V37.4M.6 11h7v16h-7M59.4 11h-7v16h7" fill="none" stroke="#a9b89a"/><circle cx="30" cy="19" r="5.5" fill="none" stroke="#a9b89a"/>'+r+'</svg>';}
+      return '<div class="v-pt">'+s+'</div><p class="v-n"><b class="num">'+(n<10?n.toFixed(1):Math.round(n))+'</b> מגרשי כדורגל'+(n>12?' (מצוירים 12)':'')+'</p>';},
+    squares:(a,b,la,lb)=>{const mx=Math.max(a,b,2.2),k=96/Math.sqrt(mx),q=(v,l,x,cl)=>{const s=Math.max(3,Math.sqrt(v)*k);return '<g transform="translate('+x+' 104)"><rect class="gr" x="'+(-s/2).toFixed(1)+'" y="'+(-s).toFixed(1)+'" width="'+s.toFixed(1)+'" height="'+s.toFixed(1)+'" fill="'+cl+'"/>'+'<g transform="translate('+(s/2+14).toFixed(1)+' 0)"><circle cy="'+(-1.62*k).toFixed(1)+'" r="'+(0.12*k).toFixed(1)+'" fill="#121212"/><path d="M0 '+(-1.45*k).toFixed(1)+'V'+(-0.75*k).toFixed(1)+'M0 '+(-0.8*k).toFixed(1)+'L'+(-0.16*k).toFixed(1)+' 0M0 '+(-0.8*k).toFixed(1)+'L'+(0.16*k).toFixed(1)+' 0" stroke="#121212" stroke-width="'+Math.max(1.6,0.13*k).toFixed(1)+'" stroke-linecap="round"/></g><text y="16" text-anchor="middle" font-size="12" fill="#44423d" style="direction:rtl">'+esc(l)+'</text></g>';};
+      return '<svg class="v-s" viewBox="0 0 312 126" role="img" aria-label="שטח ירוק לתושב, מצויר לפי קנה מידה">'+q(a,la,226,'#8fbf78')+q(b,lb,84,'#cfe3c3')+'<path d="M8 112H304" stroke="#121212" stroke-width="1" opacity=".25"/></svg>';},
+    crowd:(a,b,la,lb)=>{const one=(v,x,l,s)=>{let g='';const n=Math.round(v/1000),q=Math.ceil(Math.sqrt(n*1.0)),st=88/Math.max(1,q);for(let i=0;i<n;i++){const u=i%q,w=(i/q)|0;g+='<circle class="pp" style="--i:'+i+'" cx="'+(x+6+u*st+st/2+((i*7)%5-2)*0.5).toFixed(1)+'" cy="'+(6+w*st+st/2+((i*5)%5-2)*0.5).toFixed(1)+'" r="'+cap(st*0.32,1.8,5).toFixed(1)+'" fill="'+s+'"/>';}return '<rect x="'+x+'" y="2" width="100" height="98" fill="none" stroke="#dad7cf"/>'+g+'<text x="'+(x+50)+'" y="116" text-anchor="middle" font-size="12" fill="#44423d" style="direction:rtl">'+esc(l)+'</text>';};
+      return '<svg class="v-s" viewBox="0 0 312 122" role="img" aria-label="צפיפות: כל נקודה אלף תושבים לקמ״ר">'+one(a,182,la,'#121212')+one(b,30,lb,'#a8a49a')+'</svg><p class="v-n">כל נקודה: 1,000 תושבים לקמ״ר</p>';},
+    carsper:(r)=>{const n=Math.min(30,Math.max(1,Math.round(r)));let s='<svg class="me" viewBox="0 0 14 30"><circle cx="7" cy="4.4" r="3.8"/><path d="M7 9.5v10M7 19l-3.4 10M7 19l3.4 10M2 13.5h10"/></svg>';for(let i=0;i<n;i++)s+='<i class="cr1" style="--i:'+i+'"></i>';return '<div class="v-cp" role="img" aria-label="תושב אחד מול '+n+' מכוניות">'+s+'</div>';},
+    bars:(rows,mx,fmt_)=>{mx=mx||Math.max(...rows.map(r=>r.v),1e-6);return '<div class="v-br">'+rows.map((r,i)=>'<div style="--i:'+i+'"><span>'+(r.l.indexOf('\u2063')>=0?rich(r.l):esc(r.l))+'</span>'+bar(r.v/mx*100,r.c||'#121212')+'<b class="num">'+(fmt_?fmt_(r.v):Math.round(r.v))+'</b></div>').join('')+'</div>';},
+    ruler:(needs)=>{const W0=312,mx=20,X=v=>W0-14-Math.min(mx,v)/mx*(W0-34);let g='<path d="M'+X(0)+' 58H'+X(20)+'" stroke="#121212" stroke-width="1.6"/>';for(const t of[0,5,10,15,20])g+='<path d="M'+X(t)+' 54v8" stroke="#121212"/><text x="'+X(t)+'" y="76" text-anchor="middle" font-size="12" fill="#77746c" class="num">'+t+'</text>';
+      g+='<path d="M'+X(10)+' 8V58" stroke="#121212" stroke-dasharray="2 3" opacity=".5"/>';const ly=[];needs.slice().sort((a,b)=>a[1]-b[1]).forEach(([k,v],i)=>{const x=X(v);let r=0;while(ly[r]!=null&&Math.abs(ly[r]-x)<14)r++;ly[r]=x;g+='<circle class="nd" style="--i:'+i+'" cx="'+x.toFixed(1)+'" cy="'+(47-r*13)+'" r="5" fill="'+(v>10?colRG(0.12):'#121212')+'" data-tip="'+esc(CAT[k].label+': '+fmtMin(v))+'"/>';});
+      const f=needs.slice().sort((a,b)=>b[1]-a[1])[0];g+='<text x="'+cap(X(f[1]),50,W0-50).toFixed(1)+'" y="'+(12)+'" text-anchor="middle" font-size="12" font-weight="700" fill="#121212" style="direction:rtl">'+esc(CAT[f[0]].label)+'</text>';
+      return '<svg class="v-s" viewBox="0 0 '+W0+' 82" role="img" aria-label="דקות הליכה לשבעת הצרכים היומיים">'+g+'</svg><p class="v-n">דקות הליכה מהבית לכל אחד משבעת הצרכים היומיים</p>';},
+    gap:(o)=>'<svg class="v-s" viewBox="0 0 312 66" role="img" aria-label="שביל אופניים שנקטע"><rect y="22" width="312" height="22" fill="'+TOK.ill.road+'"/><rect x="196" y="22" width="116" height="22" fill="'+TOK.ill.bike+'"/><rect y="22" width="104" height="22" fill="'+TOK.ill.bike+'"/><path d="M200 33H312M0 33H100" stroke="#fff" stroke-dasharray="8 7"/><g class="bkr"><svg x="270" y="25" width="26" height="16" viewBox="0 0 16 10"><use href="#bk"/></svg></g><path d="M108 14H192M108 10v8M192 10v8" stroke="#121212"/><text x="150" y="9" text-anchor="middle" font-size="12" font-weight="700" style="direction:rtl">'+esc(o.t)+'</text><text x="150" y="60" text-anchor="middle" font-size="12" fill="#44423d" style="direction:rtl">'+esc(o.n)+'</text></svg>',
+    move:(a,b,la,lb,u)=>'<div class="v-mv"><div><span>'+la+'</span>'+bar(a,'#a8a49a')+'<b class="num">'+Math.round(a)+(u||'')+'</b></div><div class="to"><span>'+lb+'</span>'+bar(b,b>=a?colRG(0.95):colRG(0.1))+'<b class="num" data-n="'+Math.round(b)+'">'+Math.round(b)+(u||'')+'</b></div></div>'};
+  /* the street network itself, 600 × 600 m around a point, with the middle neighbourhood beside it: block size needs no words */
+  V_.net=(p,q,lp,lq)=>{const one=(c,x,l,col)=>{let d='';const R=300,S_=132,k=S_/(2*R);for(let e=0;e<M;e++){if(Math.abs(EMX[e]-c[0])>R+40||Math.abs(EMY[e]-c[1])>R+40)continue;const a=E[2*e],b=E[2*e+1];d+='M'+((NXY[2*a]-c[0]+R)*k).toFixed(1)+' '+((R-NXY[2*a+1]+c[1])*k).toFixed(1)+'L'+((NXY[2*b]-c[0]+R)*k).toFixed(1)+' '+((R-NXY[2*b+1]+c[1])*k).toFixed(1);}
+      return '<svg x="'+x+'" y="0" width="'+S_+'" height="'+S_+'" viewBox="0 0 '+S_+' '+S_+'"><rect width="'+S_+'" height="'+S_+'" fill="#fff" stroke="#dad7cf"/><path class="dr" pathLength="1" d="'+d+'" fill="none" stroke="'+col+'" stroke-width="2" stroke-linecap="round"/></svg><text x="'+(x+S_/2)+'" y="150" text-anchor="middle" font-size="12" fill="#44423d" style="direction:rtl">'+esc(l)+'</text>';};
+    return '<svg class="v-s" viewBox="0 0 312 156" role="img" aria-label="רשת הרחובות, 600 על 600 מטר">'+one(p,176,lp,'#121212')+one(q,4,lq,'#a8a49a')+'</svg><p class="v-n">אותו קנה מידה: 600 × 600 מ׳</p>';};
+  /* a stretch of street to scale: where it can be crossed, and the gap between */
+  V_.cross=(len,xs,gap,veh)=>{xs=xs.filter(p=>p<=gap[0]+12||p>=gap[1]-12);const W0=312,X=v=>W0-6-v/len*(W0-12);let g='<rect y="22" width="312" height="30" fill="'+TOK.ill.road+'"/><path d="M0 37H312" stroke="#fff" stroke-dasharray="9 8" stroke-width="1.4"/>';
+    const n=cap(Math.round((veh||4000)/3500),2,11);for(let i=0;i<n;i++){const d=i%2;g+='<g class="car'+(d?' r':'')+'" style="--d:'+(-(i*9.7)%14).toFixed(1)+'s;--t:'+(6.5+(i*3)%4)+'s"><rect x="0" y="'+(d?41:26)+'" width="14" height="7.4" rx="2.2" fill="'+['#121212','#fff','#77746c','#fff'][i%4]+'"/></g>';}
+    for(const p of xs){const x=X(p);for(let k=0;k<4;k++)g+='<rect x="'+(x-4.5).toFixed(1)+'" y="'+(24.5+k*7)+'" width="9" height="3.8" fill="#fff"/>';}
+    const a=X(gap[0]),b=X(gap[1]);g+='<path d="M'+b.toFixed(1)+' 62H'+a.toFixed(1)+'M'+b.toFixed(1)+' 57v10M'+a.toFixed(1)+' 57v10" stroke="'+colRG(0.05)+'" stroke-width="2"/><text x="'+cap((a+b)/2,60,252).toFixed(1)+'" y="80" text-anchor="middle" font-size="14" font-weight="700" fill="#121212" style="direction:rtl">'+esc(fmtM(gap[1]-gap[0]))+'</text><circle class="wlk" cx="'+((a+b)/2).toFixed(1)+'" cy="13" r="4.4" fill="#121212"/>';
+    return '<svg class="v-s" viewBox="0 0 312 86" role="img" aria-label="הרחוב לפי קנה מידה, והמקומות לחצות בו">'+g+'</svg><p class="v-n">כל הרחוב לפי קנה מידה. פסים: צמתים ורמזורים</p>';};
+  /* 100 m of front: shops with awnings where they are, blank wall between them */
+  V_.front=(n,ref,rl)=>{const row=(k,y,l,op)=>{let g='';const N_=20,c=cap(Math.round(k),0,20),w=312/N_;for(let i=0;i<N_;i++){const on=Math.floor((i+1)*c/N_)>Math.floor(i*c/N_),x=(312-(i+1)*w).toFixed(1);g+=on?'<g class="sh" style="--i:'+i+'"><rect x="'+x+'" y="'+(y+6)+'" width="'+(w-1.4).toFixed(1)+'" height="22" fill="#fff" stroke="#121212" stroke-width="1"/><path d="M'+x+' '+(y+4)+'h'+(w-1.4).toFixed(1)+'l1 6h-'+(w+0.6).toFixed(1)+'z" fill="'+['#121212','#77746c'][i%2]+'"/><rect x="'+(+x+3).toFixed(1)+'" y="'+(y+15)+'" width="4" height="13" fill="#121212"/></g>':'<rect x="'+x+'" y="'+(y+2)+'" width="'+w.toFixed(1)+'" height="26" fill="'+TOK.ill.bld+'"/>';}
+      return '<g opacity="'+op+'">'+g+'</g><text x="308" y="'+(y+42)+'" text-anchor="start" font-size="12" fill="#44423d" style="direction:rtl">'+esc(l)+'</text>';};
+    return '<svg class="v-s" viewBox="0 0 312 '+(ref!=null?98:50)+'" role="img" aria-label="'+Math.round(n)+' עסקים בכל 100 מטר">'+row(n,0,'כאן: '+(n>=1?Math.round(n):'פחות מ-1')+' עסקים בכל 100 מ׳',1)+(ref!=null?row(ref,50,rl+': '+(ref>=1?Math.round(ref):'פחות מ-1'),.62):'')+'</svg>';};
+  /* many small points: one per neighbourhood */
+  V_.scat=(pts,xl,yl,hi)=>{const mx=Math.max(...pts.map(p=>p[0])),my=Math.max(...pts.map(p=>p[1]));let g='<path d="M300 8V118H12" fill="none" stroke="#121212"/>';pts.forEach((p,i)=>{g+='<circle class="nd" style="--i:'+(i%20)+'" cx="'+(300-p[0]/mx*276).toFixed(1)+'" cy="'+(118-p[1]/my*104).toFixed(1)+'" r="4" fill="'+(hi&&hi(p)?'#121212':'#a8a49a')+'" data-tip="'+esc(p[2])+'"/>';});
+    return '<svg class="v-s" viewBox="0 0 312 138" role="img" aria-label="'+esc(xl+' מול '+yl)+'">'+g+'<text x="156" y="134" text-anchor="middle" font-size="12" fill="#44423d" style="direction:rtl">'+esc(xl)+'</text><text x="296" y="14" text-anchor="start" font-size="12" fill="#44423d" style="direction:rtl">'+esc(yl)+'</text></svg>';};
+  /* buses in a line, moving at the speed measured on the street */
+  V_.bus=(n,lane,kmh)=>{let g='<rect y="14" width="312" height="26" fill="'+TOK.ill.road+'"/><path d="M0 27H312" stroke="#fff" stroke-dasharray="9 8" stroke-width="1.2" opacity="'+(lane?0:.9)+'"/>'+(lane?'<path d="M0 27H312" stroke="'+TOK.ill.yel+'" stroke-width="2"/>':'');const k=cap(Math.round(n/8),1,9),t=cap(200/(kmh||18),6,26);
+    for(let i=0;i<k;i++)g+='<g class="car" style="--d:'+(-i*t/k).toFixed(1)+'s;--t:'+t.toFixed(1)+'s"><use href="#bus" x="0" y="16" width="20" height="9"/></g>';for(let i=0;i<(lane?0:k);i++)g+='<g class="car" style="--d:'+(-(i+0.5)*t/k).toFixed(1)+'s;--t:'+t.toFixed(1)+'s"><rect x="3" y="17" width="13" height="7" rx="2" fill="'+['#121212','#fff','#77746c'][i%3]+'"/></g>';for(let i=0;i<5;i++)g+='<g class="car r" style="--d:'+(-i*2.1).toFixed(1)+'s;--t:'+(9+i%3)+'s"><rect x="3" y="30" width="13" height="7" rx="2" fill="'+['#fff','#77746c','#121212'][i%3]+'"/></g>';
+    return '<svg class="v-s" viewBox="0 0 312 46" role="img" aria-label="אוטובוסים ברחוב">'+g+'</svg>';};
+
+  /* ---------- claims of a neighbourhood ---------- */
+  const COROLLA=8.2;/* m², 4.63 × 1.78 m */
+  const strEd=(ed,sid)=>Array.from(ed).filter(e=>ES[e]===sid);
+  /* shopping by street inside a set of edges: businesses per 100 m, and the share of all of them */
+  function shops(ed){const m=new Map();let all=0;for(const e of ed){const v=LACT[e]/10*EW[e]/100;all+=v;const s=ES[e];if(!goodName(SNAMES[s]))continue;let o=m.get(s);if(!o)m.set(s,o={s,nm:protoDisp(s),n:0,len:0});o.n+=v;o.len+=EW[e];}
+    return{all,l:[...m.values()].filter(o=>o.len>=150).map(o=>({...o,v:o.n/o.len*100,sh:all?o.n/all:0})).sort((a,b)=>b.n-a.n)};}
+  const stL=o=>ML(o.nm,{ed:o.ed});
+  function hoodClaims(h){const s=HP.stats()[h],ed=K.ED[h],P_=K.pre(),res=s.pop>=K.RES,nm=HOODS[h].name,sd=hash(nm),out=[],pct=HP.pct,med=HP.med,x2=v=>Math.abs(v-0.5)*2;
+    const add=o=>{if(o&&o.t&&o.p)out.push(o);};const mid=e=>[EMX[e],EMY[e]];
+    const at=ed_=>{const b=edBB(ed_);return b?{x:(b[0]+b[2])/2,y:(b[1]+b[3])/2}:{x:HOODS[h].c[0],y:HOODS[h].c[1]};};
+    const topSt=(ed_,o)=>{const e=ed_.filter(q=>ES[q]===o.s);const p=e.length?mid(e[e.length>>1]):HOODS[h].c;return{x:p[0],y:p[1],t:o.nm};};
+    /* 1. the three conditions together */
+    const c=c3(ed),R=c3city();{const mi=c.m.indexOf(Math.max(...c.m)),good=c.all>=0.14;
+      const t=good?pick(sd,['צל, חיים ושקט באותו רחוב. כאן זה קורה','רחובות שלמים: מוצלים, חיים ושקטים']):mi===0?(c.s[1]>=0.45?'חיים יש. צל אין':'שקט יש. צל אין'):mi===1?(c.s[0]>=0.5?pick(sd,['צל ושקט יש. חסר למה לצאת','מוצל, שקט, וכמעט בלי חלון ראווה']):'שקט פה. אולי שקט מדי'):c.s[1]>=0.45?pick(sd,['יש צל ויש חיים. הרעש מקלקל','רחובות טובים שהרעש מקלקל']):'הרעש לא נותן לרחוב סיכוי';
+      add({k:'whole',s:good?1:c.all>=R.all?0:-1,w:2,t,p:'רחוב שטוב להיות בו הוא מוצל, חי ושקט **בבת אחת**. כאן '+(c.all<0.005?'**אין כמעט רחוב** שעומד בשלושת התנאים':ML(pc(c.all*100)+' מאורך הרחובות',{ed:c.edAll})+' עומדים בשלושתם')+', ובכל העיר '+pc(R.all*100)+'.'+(c.m[mi]>=0.06?' '+(good?'עוד ':'')+ML(pc(c.m[mi]*100)+(good?'':' מהרחובות'),{ed:c.edM[mi]})+' קרובים: חסר להם רק **'+C3[mi].w+'**.':''),
+        v:V_.three(c,R.all),src:'love',sets:c,m:()=>({leg:[[colRG(0.95),'מוצל, חי ושקט'],['#a8a49a','חסר רק '+C3[mi].w]],layers:[{ed:c.edM[mi],col:'#a8a49a',w:.7},{ed:c.edAll,col:colRG(0.95),w:1.2,delay:350}],bb:HOODS[h].bb})});}
+    /* 2. a road that cuts it off */
+    {const bs=HP.barriers(h),b=bs.find(q=>q.road)||null;if(b&&res){const r=b.road,few=b.km>0.3&&b.rate<=K.sideMed()*0.8?b.n:null,oi=r.otherI;
+        add({k:'wall',s:-1,w:1.05+(0.45-(r.xing||0.3))+(few!=null&&few<=3?0.25:0),sid:r.sid,t:/^(דרך|שדרות|שד׳|נתיבי|כביש)/.test(r.name)?'קיר בשם '+r.name:'רחוב שהוא קיר: '+r.name,p:'**כ-'+nice(r.veh)+' כלי רכב ביום** עוברים ב'+NARR.stLink({sid:r.sid,name:r.name})+', בין '+nm+' '+NARR.le0(r.other)+'. '+(few!=null?'לאורך '+b.km.toFixed(1)+' ק״מ של גבול '+(few===0?'**אף רחוב לא עובר**':few===1?'עובר **רחוב אחד**':'עוברים **'+few+' רחובות**')+', ובשאר ':'')+ML('הכביש קשה לחצות',{ed:r.weak})+'.',
+          v:V_.wall({a:r.other,b:nm,road:r.name,n:few==null?Math.max(2,b.n||2):few,veh:r.veh}),src:'blocks',fix:()=>{const x=K.xcandIn(h)[0];return x?{title:'מעבר חצייה ב'+x.k.n,go:()=>crossCard(x.i)}:null;},
+          m:()=>({layers:[{ed:r.weak,col:'#121212',w:1.5},{ed:b.ced,col:colRG(0.95),w:1,delay:500}],flow:[{ed:r.weak,kind:'car',gap:26,v:78}],labels:[{x:HOODS[h].c[0],y:HOODS[h].c[1],t:nm,inv:1}].concat(oi>=0?[{x:HOODS[oi].c[0],y:HOODS[oi].c[1],t:r.other}]:[]),bb:(()=>{const q=edBB(r.weak),a=HOODS[h].c;return q?[Math.min(q[0],a[0]),Math.min(q[1],a[1]),Math.max(q[2],a[0]),Math.max(q[3],a[1])]:HOODS[h].bb;})()})});}}
+    /* 3. shopping: one street that carries the place, many, or none; and whether it is in the sun */
+    const SH_=shops(ed),t1=SH_.l[0],ap=pct('act',s.act);
+    if(t1&&SH_.all>=12){const e1=strEd(ed,t1.s),rows=SH_.l.slice(0,4).map((o,i)=>({l:ML(o.nm,{ed:strEd(ed,o.s)}),v:o.v,c:i?'#a8a49a':'#121212'}));
+      const act6=ed.filter(e=>LACT[e]>=60);const m=()=>({layers:[{ed:act6,col:'#121212',w:.9}],flow:[{ed:e1,kind:'walk',gap:15,v:26}].concat(SH_.l.slice(1,3).map(o=>({ed:strEd(ed,o.s),kind:'walk',gap:26,v:26}))),labels:SH_.l.slice(0,3).map(o=>topSt(strEd(ed,o.s),o)),bb:HOODS[h].bb});
+      if(t1.sh>=0.36&&t1.v>=5)add({k:'shops',s:0,w:0.75+(t1.sh-0.36),t:t1.nm+': רחוב אחד מחזיק את השכונה',p:'**'+pc(t1.sh*100)+' מהעסקים הפתוחים** נמצאים ב'+stL({nm:t1.nm,ed:e1})+', '+Math.round(t1.v)+' בכל 100 מ׳. '+(SH_.l[1]?'השני אחריו, '+stL({nm:SH_.l[1].nm,ed:strEd(ed,SH_.l[1].s)})+', מחזיק '+pc(SH_.l[1].sh*100)+'.':'')+' **בלעדיו כמעט לא נשאר רחוב מסחרי**.',v:V_.bars(rows),src:'front',m});
+      else if(ap>=0.7)add({k:'shops',s:1,w:0.5+x2(ap)*0.7,t:pick(sd+1,['כל כמה צעדים יש סיבה לעצור','החיים כאן בקומת הקרקע']),p:'**'+Math.round(s.act)+' עסקים פתוחים בכל ק״מ רחוב**, מול '+Math.round(med('act'))+' בשכונה הטיפוסית. הרצף הצפוף ביותר הוא ב'+stL({nm:t1.nm,ed:e1})+': '+Math.round(t1.v)+' בכל 100 מ׳.',v:V_.bars(rows),src:'front',m});
+      const mainC=SH_.l.filter(o=>o.v>=7&&o.len>=250)[0];if(mainC){const ec=strEd(ed,mainC.s),sh=meanE(ec,e=>SH[e]);if(sh<=26&&s.shade-sh>=9)add({k:'sun',s:-1,w:0.7+(s.shade-sh)/50,t:'הרחוב החי הוא גם החשוף לשמש',p:'ב'+stL({nm:mainC.nm,ed:ec})+' יש '+Math.round(mainC.v)+' עסקים בכל 100 מ׳, ורק **'+pc(sh)+' מהמדרכה בצל**. בכלל השכונה: '+pc(s.shade)+'. מי שבאים לקנות הולכים בשמש.',v:V_.trees(sh,s.shade,'בכלל השכונה'),src:'shade',
+        m:()=>({layers:[{ed:ed.filter(e=>SH[e]>=50),col:colRG(0.92),w:.65},{ed:ec,by:e=>colRG(Math.min(1,SH[e]/60)),w:1.7,delay:350}],flow:[{ed:ec,kind:'walk',gap:18,v:24}],labels:[topSt(ec,mainC)],bb:HOODS[h].bb})});}}
+    if(res&&ap<=0.3){const dp=pct('dens',s.dens);const act6=ed.filter(e=>LACT[e]>=30);
+      if(dp>=0.62)add({k:'shops',s:-1,w:0.85+x2(ap)*0.3,t:'הרבה שכנים, מעט חנויות',p:'גרים כאן **'+nice(s.dens)+' תושבים לקמ״ר**, יותר מברוב השכונות, ויש רק **'+(s.act<1.5?'עסק אחד':Math.round(s.act)+' עסקים')+' בכל ק״מ רחוב**. צפיפות לבדה לא עושה רחוב חי: בין שכונות תל אביב אין כמעט קשר בין השתיים.',v:V_.front(s.act/10,med('act')/10,'שכונה טיפוסית'),src:'glass',m:()=>({layers:[{ed:ed.filter(e=>LACT[e]<30),col:'#c9c4b8',w:.6},{ed:act6,col:'#121212',w:1.2,delay:350}],labels:t1&&SH_.all>=3?[topSt(strEd(ed,t1.s),t1)]:[],bb:HOODS[h].bb})});
+      else add({k:'shops',s:-1,w:0.6+x2(ap)*0.3,t:'שכונה בלי חלון ראווה',p:'**'+(s.act<1.5?'עסק אחד':Math.round(s.act)+' עסקים')+' בכל ק״מ רחוב**, מול '+Math.round(med('act'))+' בשכונה הטיפוסית. רוב הרחובות כאן הם מגורים בלבד'+(t1&&t1.v>=3?', ומה שיש מתרכז ב'+stL({nm:t1.nm,ed:strEd(ed,t1.s)}):'')+'.',v:V_.front(s.act/10,med('act')/10,'שכונה טיפוסית'),src:'front',m:()=>({layers:[{ed:ed.filter(e=>LACT[e]<30),col:'#c9c4b8',w:.6},{ed:act6,col:'#121212',w:1.2,delay:350}],labels:t1&&t1.v>=3?[topSt(strEd(ed,t1.s),t1)]:[],bb:HOODS[h].bb})});}
+    /* 4. shade as a whole */
+    {const v=pct('shade',s.shade),m=()=>({leg:[['ramp',['0% צל','60%+']]],layers:[{ed:ed,by:e=>colRG(Math.min(1,SH[e]/60)),w:.95}],bb:HOODS[h].bb});if(v>=0.72)add({k:'shade',s:1,w:0.45+x2(v)*0.6,t:pick(sd+2,['כאן הולכים מתחת לעצים','גג ירוק מעל המדרכה']),p:'**'+pc(s.shade)+' מהמדרכות בצל עצים**, מול '+pc(med('shade'))+' בשכונה הטיפוסית.',v:V_.trees(s.shade,med('shade'),'שכונה טיפוסית'),src:'shade',m});
+      else if(v<=0.25)add({k:'shade',s:-1,w:0.5+x2(v)*0.55,t:pick(sd+2,['בקיץ הולכים כאן בשמש','רחובות בלי מקום להסתתר מהשמש']),p:'רק **'+pc(s.shade)+' מהמדרכות בצל עצים**. בשכונה הטיפוסית: '+pc(med('shade'))+'. '+ML('ברחובות החשופים ביותר',{ed:ed.filter(e=>SH[e]<5&&EPED[e]!==1)})+' אין עץ אחד שמצל על המדרכה.',v:V_.trees(s.shade,med('shade'),'שכונה טיפוסית'),src:'shade',m});}
+    /* 5. noise, and the road it comes from */
+    {const loud=ed.filter(e=>ENDB[e]>65&&EPED[e]!==1),L=sumE(loud,()=>1),lp=pct('loud',s.loud);let best=null;if(L>=600){const cand=streetRank(ed,e=>EVSRC[e]<3?EVEH[e]:0,250).filter(o=>o.v>=90).sort((a,b)=>b.v-a.v).slice(0,6);
+        for(const o of cand){const oe=strEd(ed,o.s);let n=0;const near=[];for(const e of loud){for(const q of oe)if(Math.hypot(EMX[q]-EMX[e],EMY[q]-EMY[e])<=95){n+=EW[e];near.push(e);break;}}const sc=n/L;if(!best||sc>best.sh)best={o,sh:sc,oe,near};}}
+      if(lp>=0.6&&best&&best.sh>=0.42){const b=best,nm_=protoDisp(b.o.s),db=meanE(b.oe,e=>ENDB[e]);add({k:'noise',s:-1,w:0.6+x2(lp)*0.55+b.sh*0.2,t:'כביש אחד מרעיש לכולם',p:'**'+pc(b.sh*100)+' מהרחובות הרועשים** נמצאים על '+stL({nm:nm_,ed:b.oe})+' או קרוב אליו. עוברים בו כ-'+nice(b.o.v*100)+' כלי רכב ביום, ועל המדרכה '+LRI(Math.round(db)+' dB')+'.',v:V_.wave(db),src:'traffic',
+          m:()=>({leg:[['ramp',[LRI('76 dB'),'52']]],layers:[{ed:loud,by:e=>colRG(cap(1-(ENDB[e]-52)/24,0,1)),w:.95,from:[at(b.oe).x,at(b.oe).y],ms:1300}],flow:[{ed:b.oe,kind:'car',gap:24,v:80}],labels:[topSt(b.oe,{s:b.o.s,nm:nm_})],bb:HOODS[h].bb})});}
+      else if(lp>=0.72)add({k:'noise',s:-1,w:0.45+x2(lp)*0.6,t:'הרעש מגיע מכל הכיוונים',p:'**'+pc(s.loud)+' מאורך הרחובות** רועש יותר מ-'+LRI('65 dB')+', מול '+pc(med('loud'))+' בשכונה הטיפוסית. המקור: '+(best&&best.sh>=0.2?stL({nm:protoDisp(best.o.s),ed:best.oe})+' ועוד כבישים סואנים':'הכבישים הסואנים שעוברים בתוכה')+'.',v:V_.wave(meanE(loud.length?loud:ed,e=>ENDB[e])),src:'traffic',m:()=>({leg:[['ramp',[LRI('76 dB'),'52']]],layers:[{ed:loud,by:e=>colRG(cap(1-(ENDB[e]-52)/24,0,1)),w:.95}],bb:HOODS[h].bb})});
+      else if(lp<=0.25&&res)add({k:'noise',s:1,w:0.4+x2(lp)*0.5,t:pick(sd+3,['שקט, באמצע העיר','כאן אפשר לדבר ברחוב בלי להרים את הקול']),p:'רק **'+pc(s.loud)+' מאורך הרחובות** רועש יותר מ-'+LRI('65 dB')+'. בשכונה הטיפוסית: '+pc(med('loud'))+'.',v:V_.wave(meanE(ed,e=>ENDB[e])),src:'traffic',m:()=>({leg:[['ramp',[LRI('76 dB'),'52']]],layers:[{ed:ed,by:e=>colRG(cap(1-(ENDB[e]-52)/24,0,1)),w:.8}],bb:HOODS[h].bb})});}
+    /* 6. car parks, in football pitches */
+    {const f=s.lot/PITCH;if(s.lot>=3000&&(f>=1.5||pct('lot',s.lot)>=0.75)){const l=P_.lots[h];add({k:'lots',s:-1,w:0.65+Math.min(0.5,f/8),t:f>=1.5?(f<2.4?'שני מגרשי כדורגל':Math.round(f)+' מגרשי כדורגל')+' של מכוניות חונות':'כמעט מגרש כדורגל של מכוניות חונות',p:'**'+(s.lotN>1?s.lotN+' חניונים פתוחים תופסים ':'חניון פתוח אחד תופס ')+nice(s.lot)+' מ״ר**, בלי חזית לרחוב.'+(s.gpp===s.gpp&&s.gpp*s.pop>0&&s.lot/(s.gpp*s.pop)>=0.35?' זה '+(s.lot/(s.gpp*s.pop)>=1?'יותר מכל השטח':pc(s.lot/(s.gpp*s.pop)*100)+' מהשטח')+' הירוק של השכונה.':''),v:V_.pitches(s.lot),src:'glass',fix:()=>{const x=K.nwFix(h,['lot']);return x?{title:x.title,go:()=>K.OPEN[x.t](x.i)}:null;},
+        m:()=>({rings:l.map(o=>({x:o.x,y:o.y,r:Math.sqrt(o.a/Math.PI)*1.15,fill:'rgba(18,18,18,.78)'})),labels:l.slice().sort((a,b)=>b.a-a.a).slice(0,3).map(o=>({x:o.x,y:o.y,t:nice(o.a)+' מ״ר',dy:22})),bb:HOODS[h].bb})});}}
+    /* 7. green area per resident, drawn beside a parked car */
+    if(res&&s.gpp===s.gpp){const v=pct('gpp',s.gpp),g=P_.gard[h];const m=()=>({rings:g.map(o=>({x:o.x,y:o.y,r:Math.max(14,Math.sqrt(o.a/Math.PI)),fill:'rgba(95,156,79,.45)',col:'#3f7a37'})),labels:g.filter(o=>o.n).sort((a,b)=>b.a-a.a).slice(0,3).map(o=>({x:o.x,y:o.y,t:o.n,dy:24})),bb:HOODS[h].bb});
+      if(v<=0.4&&s.gpp<COROLLA/1.8)add({k:'green',s:-1,w:0.6+x2(v)*0.5,t:'מכונית חונה תופסת יותר שטח מהגינה שלכם',p:'לכל תושב יש כאן '+(s.gpp<0.95?'**פחות ממ״ר אחד**':'**'+(s.gpp%1?s.gpp.toFixed(1):s.gpp)+' מ״ר**')+' של גינות ופארקים. טויוטה קורולה חונה תופסת '+COROLLA+' מ״ר'+(s.gpp>=0.4?', **פי '+Math.round(COROLLA/s.gpp)+'**':'')+'.'+(s.g300<97?' '+pc(100-s.g300)+' מהתושבים רחוקים מ-300 מ׳ מגינה.':''),v:V_.squares(s.gpp,COROLLA,'ירוק לתושב','קורולה חונה'),src:'love',m});
+      else if(v>=0.8&&s.gpp>=6)add({k:'green',s:1,w:0.5+x2(v)*0.45,t:s.gpp>=COROLLA*1.3?'לכל תושב, גינה גדולה ממקום לשתי מכוניות'.replace('ממקום לשתי מכוניות',s.gpp>=COROLLA*2?'משתי מכוניות':'ממכונית'):'ירוק כמעט כמו מכונית חונה לכל תושב',p:'**'+(s.gpp%1?s.gpp.toFixed(1):s.gpp)+' מ״ר של גינות ופארקים לכל תושב**, מול '+med('gpp').toFixed(1)+' בשכונה הטיפוסית. '+pc(s.g300)+' מהתושבים גרים עד 5 דקות הליכה מגינה.',v:V_.squares(s.gpp,med('gpp'),'כאן','שכונה טיפוסית'),src:'love',m});}
+    /* 8. everyday needs on foot */
+    if(res){const mean={};let w=0;for(const j of hoodIdx[h]){w+=APOP[j];for(const k of DAILY)mean[k]=(mean[k]||0)+(D[k][ANODE[j]]+AOFF[j])/80*APOP[j];}const N_=DAILY.map(k=>[k,mean[k]/(w||1)]).sort((a,b)=>b[1]-a[1]),far=N_[0],v=pct('need10',s.need10),fp=P[far[0]];
+      const m=()=>{const pts=[],bb=HOODS[h].bb;for(let i=0;i<fp.node.length;i++){const x=fp.xy[2*i],y=fp.xy[2*i+1];if(x>bb[0]-500&&x<bb[2]+500&&y>bb[1]-500&&y<bb[3]+500)pts.push({x,y,r:16,fill:'#fff',col:'#121212'});}return{leg:[['ramp',['20 דק׳','0']]],layers:[{ed,by:e=>colMin((D[far[0]][E[2*e]]+D[far[0]][E[2*e+1]])/160),w:.85}],rings:pts.slice(0,40),bb};};
+      if(s.need10>=95||v>=0.75)add({k:'needs',s:1,w:0.45+x2(v)*0.5,t:pick(sd+4,['אפשר לחיות כאן בלי לחפש חניה','כל היום-יום במרחק הליכה']),p:'**'+(s.need10>=99.5?'כל התושבים':pc(s.need10)+' מהתושבים')+'** מגיעים ברגל, עד 10 דקות, לכל שבעת הצרכים היומיים: ממכולת וקופת חולים ועד גן ילדים. הרחוק ביותר בממוצע: '+CAT[far[0]].label+', '+fmtMin(far[1])+'.',v:V_.ruler(N_),src:null,m});
+      else if(v<=0.35)add({k:'needs',s:-1,w:0.6+x2(v)*0.45,t:'חסר במרחק הליכה: '+CAT[far[0]].label,p:'**'+pc(100-s.need10)+' מהתושבים** הולכים יותר מ-10 דקות לפחות לאחד משבעת הצרכים היומיים. הרחוק ביותר בממוצע: '+CAT[far[0]].label+', '+fmtMin(far[1])+'.',v:V_.ruler(N_),src:null,m});}
+    /* 9. bikes: a path cut short, a backbone, or none */
+    {const bk=ed.filter(e=>EBK[e]),v=(pct('bikep',s.bikep)+pct('bike',s.bike))/2,bc=BCAND.map((k,i)=>({k,i})).filter(o=>K.inH(o.k.x,o.k.y)===h&&o.k.gain>=500&&goodName(o.k.n)&&!/בלי שם/.test(linkName(o.k.n))).sort((a,b)=>b.k.gain-a.k.gain)[0];
+      if(bc){const k=bc.k,ge=Array.from(k.ed),R_=900,near=[];for(let e=0;e<M;e++)if(EBIKE[e]&&Math.hypot(EMX[e]-k.x,EMY[e]-k.y)<R_)near.push(e);
+        add({k:'bike',s:-1,w:0.7+Math.min(0.4,k.gain/8000),t:'השביל נגמר ב'+linkName(k.n),p:'חסרים שם **'+fmtM(k.len)+' של שביל אופניים**. '+ML('השלמה שלהם',{ed:ge})+' תחבר עוד '+fmtM(k.gain)+' של שבילים לרשת: כל מטר חדש מחזיר '+Math.round(k.gain/k.len)+'.',v:V_.gap({t:fmtM(k.len),n:linkName(k.n)}),src:null,fix:()=>({title:'השלמת השביל ב'+linkName(k.n),go:()=>bikeCandCard(bc.i)}),
+          m:()=>({layers:[{ed:near,col:'#77746c',w:.8},{ed:ge,col:colRG(0.05),w:1.6,delay:500}],flow:[{ed:near,kind:'bike',gap:46,v:58}],labels:[{x:k.x,y:k.y,t:'חסרים '+fmtM(k.len),inv:1}],bb:[k.x-650,k.y-650,k.x+650,k.y+650]})});}
+      else if(v>=0.75&&bk.length)add({k:'bike',s:1,w:0.4+x2(v)*0.5,t:'לאופניים יש כאן מקום משלהם',p:'**'+pc(s.bikep)+' מהרחובות** עם שביל, מול '+pc(med('bikep'))+' בשכונה הטיפוסית.',v:V_.bars([{l:'כאן',v:s.bikep},{l:'שכונה טיפוסית',v:med('bikep'),c:'#a8a49a'}],null,pc),src:null,m:()=>({layers:[{ed:bk,col:'#121212',w:.9}],flow:[{ed:bk,kind:'bike',gap:40,v:60}],bb:HOODS[h].bb})});
+      else if(v<=0.25&&res)add({k:'bike',s:-1,w:0.45+x2(v)*0.45,t:'רוכבי אופניים? בין המכוניות',p:'רק **'+pc(s.bikep)+' מהרחובות** עם שביל אופניים. בשכונה הטיפוסית: '+pc(med('bikep'))+'.',v:V_.bars([{l:'כאן',v:s.bikep},{l:'שכונה טיפוסית',v:med('bikep'),c:'#a8a49a'}],null,pc),src:null,m:()=>({layers:[{ed:bk,col:'#121212',w:1.1}],flow:bk.length?[{ed:bk,kind:'bike',gap:40,v:60}]:[],bb:HOODS[h].bb})});}
+    /* 10. rail: today and 2031 */
+    if(res){const f=K.futRail(h),now=S.future?NaN:s.rail10,st=K.nearSt(h,true),fs=st.filter(o=>o.fut),m=()=>({leg:[['ramp',['20 דק׳','0']]],layers:[{ed,by:e=>colMin((D.rail_future[E[2*e]]+D.rail_future[E[2*e+1]])/160),w:.7}],rings:st.slice(0,9).map(o=>({x:o.x,y:o.y,r:22,fill:o.fut?'#fff':'#121212',col:'#121212'})),labels:st.slice(0,6).map(o=>({x:o.x,y:o.y,t:o.n.split(' · ').pop(),dy:22})),bb:HOODS[h].bb});
+      if(now===now){if(f-now>=35)add({k:'rail',s:1,w:0.7+(f-now)/200,t:'ב-2031 הרק״ל מגיעה עד הבית',p:(now<1?'היום **אף בית בשכונה** לא נמצא עד 10 דקות הליכה מתחנת רכבת או רק״ל':'היום רק **'+pc(now)+' מהתושבים** גרים עד 10 דקות הליכה מתחנת רכבת או רק״ל')+'. עם הקו הסגול והקו הירוק: **'+pc(f)+' מהתושבים**.',v:V_.move(now,f,'היום','2031','%'),src:null,m});
+        else if(f<22&&now<22)add({k:'rail',s:-1,w:0.72,t:'גם ב-2031 הרק״ל לא עוברת כאן',p:'היום **'+pc(now)+' מהתושבים** גרים עד 10 דקות הליכה מתחנת רכבת או רק״ל. גם אחרי שהקו הסגול והקו הירוק ייפתחו: **'+pc(f)+'**.',v:V_.move(now,f,'היום','2031','%'),src:null,m});
+        else if(now>=85)add({k:'rail',s:1,w:0.62,t:'יורדים מהרכבת ומגיעים הביתה ברגל',p:'**'+pc(now)+' מהתושבים** גרים עד 10 דקות הליכה מתחנת רכבת או רק״ל. בשכונה הטיפוסית: '+pc(med('rail10'))+'.',v:V_.move(med('rail10'),now,'שכונה טיפוסית','כאן','%'),src:null,m});}}
+    /* 11. blocks */
+    if(s.inter===s.inter&&res){const v=pct('inter',s.inter);if(v>=0.8||v<=0.2){const all=HP.stats().filter(q=>q.pop>=K.RES&&q.inter===q.inter),md=med('inter'),ty=all.slice().sort((a,b)=>Math.abs(a.inter-md)-Math.abs(b.inter-md))[0],b=HOODS[h].c;
+        const good=v>=0.8;add({k:'grid',s:good?1:-1,w:0.42+x2(v)*0.42,t:good?'תמיד יש עוד דרך ללכת בה':'בלוקים ענקיים, מעט רחובות',p:good?'**'+Math.round(s.inter)+' צמתים בכל קמ״ר**, מול '+Math.round(md)+' בשכונה הטיפוסית. הבלוקים קצרים, וכל כמה עשרות מטרים אפשר לפנות.':'רק **'+Math.round(s.inter)+' צמתים בכל קמ״ר**, מול '+Math.round(md)+' בשכונה הטיפוסית. הדרך ברגל ארוכה מהקו הישר, ואין רשת רחובות שממשיכה אל השכונות שמסביב.',v:V_.net(b,HOODS[ty.h].c,'כאן',HOODS[ty.h].name),src:'blocks',m:()=>({layers:[{ed,col:'#121212',w:.8,ms:1400}],bb:HOODS[h].bb})});}}
+    /* 12. more cars pass than people live here */
+    if(res){const o=streetRank(ed,e=>EVSRC[e]<3?EVEH[e]:0,300).sort((a,b)=>b.v-a.v)[0];if(o){const veh_=o.v*100,r=veh_/s.pop;if(r>=2.4){const oe=strEd(ed,o.s),nm_=protoDisp(o.s);add({k:'cars',sid:o.s,s:-1,w:0.55+Math.min(0.35,r/30),t:'על כל תושב, '+Math.round(r)+' מכוניות ביום',p:'ב'+stL({nm:nm_,ed:oe})+' עוברים כ-'+nice(veh_)+' כלי רכב ביום, **פי '+Math.round(r)+' ממספר התושבים**. גם אם כל תושב היה נוסע שם פעם ביום, רוב המכוניות היו של מי שרק עוברים בדרך.',v:V_.carsper(r),src:'traffic',m:()=>({layers:[{ed:oe,col:'#121212',w:1.5}],flow:[{ed:oe,kind:'car',gap:18,v:88}],labels:[topSt(oe,{s:o.s,nm:nm_})],bb:HOODS[h].bb})});}}}
+    /* 13. who is coming */
+    if(res&&s.units>=300&&s.popF/s.pop>=1.12){const gr=s.popF/s.pop-1,pr=PERM.rows.filter(q=>(q[2]===1||q[2]===2)&&K.inH(q[0],q[1])===h);const less=s.gppF!=null&&s.gpp===s.gpp&&s.gppF<s.gpp-0.05;
+      add({k:'next',s:0,w:0.55+Math.min(0.5,gr),t:gr>=0.8?'השכונה עומדת להכפיל את עצמה':'בדרך: '+nice(s.units)+' דירות חדשות',p:'עד 2031 צפויים להצטרף **כ-'+nice(s.popF-s.pop)+' תושבים**, לפי הדירות שיש להן היתר או שכבר נבנות.'+(less?' שטח הגינות לא גדל איתם: מ-'+s.gpp+' ל-**'+s.gppF+' מ״ר לתושב**.':''),v:less?V_.squares(s.gppF,s.gpp,'ירוק לתושב, 2031','היום'):V_.move(100,100*(1+gr),'היום','2031','%'),src:null,
+        m:()=>({rings:pr.filter(q=>q[3]>=8).map(q=>({x:q[0],y:q[1],r:7+Math.sqrt(q[3])*1.7,fill:'rgba(18,18,18,.75)'})),labels:pr.slice().sort((a,b)=>b[3]-a[3]).slice(0,3).map(q=>({x:q[0],y:q[1],t:nice(q[3])+' דירות',dy:22})),bb:HOODS[h].bb})});}
+    /* 14. a look-alike or neighbour that does it better */
+    if(res){const wk=HP.facts(h).filter(f=>f.v<=0.35).map(f=>f.k);const g=K.gap(h,wk);if(g){const j=g.o.s.h,pn=HOODS[j].name,GW={shade:['בצל','מהמדרכות בצל',pc],act:['עסקים','עסקים בכל ק״מ רחוב',v=>Math.round(v)],need10:['קרוב לכל הצרכים','מהתושבים עד 10 דקות מכל הצרכים היומיים',pc],bikep:['עם שביל','מהרחובות עם שביל אופניים',pc],g300:['ליד גינה','מהתושבים עד 300 מ׳ מגינה',pc],rail10:['ליד תחנה','מהתושבים עד 10 דקות מתחנה',pc]}[g.k];
+        const eb=e=>g.k==='shade'?colRG(Math.min(1,SH[e]/60)):g.k==='act'?(LACT[e]>=60?'#121212':'#c9c4b8'):g.k==='bikep'?(EBK[e]?'#121212':'#c9c4b8'):g.k==='need10'?colMin((BASKET[E[2*e]]+BASKET[E[2*e+1]])/160):'#77746c';const j2=[h,j],bb=[1e9,1e9,-1e9,-1e9];for(const q of j2){const b=HOODS[q].bb;bb[0]=Math.min(bb[0],b[0]);bb[1]=Math.min(bb[1],b[1]);bb[2]=Math.max(bb[2],b[2]);bb[3]=Math.max(bb[3],b[3]);}
+        add({k:'peer',s:0,w:0.62,on:g.k,t:pn+' מראה שאפשר אחרת',p:'ב'+NARR.hoodLink(pn)+(g.o.why==='adj'?', ממש ליד,':g.o.why==='like'?', שכונה דומה בצפיפות ובמבנה,':'')+' **'+GW[2](g.b)+' '+GW[1]+'**. כאן: '+GW[2](g.a)+'.',v:V_.bars([{l:pn,v:g.b,c:colRG(0.95)},{l:nm,v:g.a}],null,GW[2]),src:null,m:()=>({layers:[{ed:ed,by:eb,w:.8},{ed:K.ED[j],by:eb,w:.8,delay:300}],labels:j2.map(q=>({x:HOODS[q].c[0],y:HOODS[q].c[1],t:HOODS[q].name,inv:q===h})),bb})});}}
+    /* choose: the three conditions, then the strongest points, with at least one strength and no subject twice; the one fix closes */
+    const w0=out.find(o=>o.k==='whole'),rest=out.filter(o=>o!==w0).sort((a,b)=>b.w-a.w),take=[];const CL={sun:'shade',cars:'noise'};let g=0,b=0;
+    for(const o of rest){if(take.length>=5)break;const kk=CL[o.k]||o.k;if(take.some(q=>(CL[q.k]||q.k)===kk||(o.k==='peer'&&q.k==={bikep:'bike',shade:'shade',act:'shops',need10:'needs',g300:'green',rail10:'rail'}[o.on])))continue;if(o.s<0&&b>=3||o.s>0&&g>=2||o.sid!=null&&take.some(q=>q.sid===o.sid))continue;take.push(o);if(o.s>0)g++;if(o.s<0)b++;}
+    if(!g&&!(w0&&w0.s>0)){const q=rest.find(o=>o.s>0&&!take.includes(o));if(q){if(take.length>=5)take.pop();take.push(q);}}
+    take.sort((a,b)=>b.w-a.w);
+    const list=(w0?[w0]:[]).concat(take);
+    const fx=hoodFix(h,list);if(fx)list.push(fx);return list;}
+  /* the one fix that would help the neighbourhood most, by the catalogue's own rank; a row of trees never leads */
+  const FOR={wall:['crossing','stop_move'],cars:['crossing','road_diet'],noise:['road_diet','slow30','noise_src','bus_lane'],lots:['lot_front'],shops:['lot_front','pedestrian'],bike:['bike_link','road_diet','contraflow','path_upgrade'],bus:['bus_lane','bus_paint'],cross:['crossing','stop_move'],life:['lot_front','pedestrian'],wide:['road_diet','sidewalk']};
+  function hoodFix(h,list){let L=[];try{L=fixesFor(new Set(K.ED[h]));}catch(e){}L=L.filter(o=>o.type!=='trees'&&K.inH(o.x,o.y)===h);let f=null;for(const c of list){if(c.s>0||!FOR[c.k])continue;f=L.find(o=>FOR[c.k].includes(o.type));if(f)break;}f=f||L[0];return f?fixClaim(f):null;}
+  function fixClaim(f,own){const t=mlText(own?FIX.titleOf(f):FIX.nameOf(f)),ed=Array.from(f.ed),eff=(f.effect||[])[0],lt=Array.from(f.lt||[]);const pt=String(f.story).split('. '),st=((mlText(pt[0]).length<70&&pt[1]?pt[0]+'. '+pt[1]:pt[0])).replace(/\.$/,'')+'.';
+    return{k:'fix',s:1,w:0,t:'אם עושים כאן דבר אחד: '+t,p:st+(f.gain&&f.gain.v>=20&&f.gain.unit==='תושבים'&&!/תושבים/.test(st)?' **'+nice(f.gain.v)+' תושבים** '+f.gain.label+'.':''),v:eff?'<div class="v-ba"><div><small>היום</small><b>'+esc(eff[1])+'</b></div><i aria-hidden="true"></i><div class="to"><small>אחרי</small><b>'+esc(eff[2])+'</b></div><p class="v-n">'+esc(eff[0])+'</p></div>':'',src:null,fix:()=>({title:'לכרטיס ההצעה: לפני ואחרי',go:()=>fixCard(f.i)}),
+      m:()=>({layers:[{ed:lt,col:'#77746c',w:.7},{ed,col:colRG(0.95),w:1.6,delay:lt.length?300:0}],rings:[{x:f.x,y:f.y,r:20,fill:'rgba(255,255,255,.6)'}],fitEd:ed})};}
+  /* ---------- claims of a street ---------- */
+  /* the shade along the street: one tree for each stretch, as large as the shade there; an empty circle where there is none */
+  V_.treeline=r=>{const nb=r.bins.length,n=Math.min(26,Math.max(6,nb)),W0=312,st=W0/n;let g='<rect y="26" width="312" height="9" fill="'+TOK.ill.side+'"/><rect y="35" width="312" height="7" fill="'+TOK.ill.road+'"/>';for(let i=0;i<n;i++){let s=0,k=0;for(let j=Math.floor(i*nb/n);j<Math.max(Math.floor(i*nb/n)+1,Math.floor((i+1)*nb/n));j++)if(r.bins[j]){s+=r.bins[j][2];k++;}if(!k)continue;const v=s/k,x=W0-(i+0.5)*st,rr=cap(Math.sqrt(v/100)*Math.min(15,st*0.95),0,15);
+      g+=v<8?'<circle class="nd" style="--i:'+i+'" cx="'+x.toFixed(1)+'" cy="21" r="2.4" fill="none" stroke="'+colRG(0.12)+'" stroke-width="1.6"/>':'<g class="tr" style="--i:'+i+'">'+treeUse(x,20,Math.max(4,rr),i)+'</g>';}
+    const en=r.dir==='ns'?['דרום','צפון']:['מערב','מזרח'];return '<svg class="v-s" viewBox="0 0 312 44" role="img" aria-label="הצל לאורך הרחוב">'+g+'</svg><div class="v-ends"><span>'+en[0]+'</span><span>עיגול אדום: בלי צל</span><span>'+en[1]+'</span></div>';};
+  /* two people and the width between them, with the 25 m at which a face is still recognised */
+  V_.face=w=>{const W0=312,mx=Math.max(60,w*1.12),X=v=>W0-14-v/mx*(W0-28),p=(x,f)=>'<g transform="translate('+x.toFixed(1)+' 0)"><circle cx="0" cy="16" r="6" fill="'+f+'"/><path d="M0 23V42M0 41l-5 15M0 41l5 15M-7 30h14" stroke="'+f+'" stroke-width="3" stroke-linecap="round"/></g>';
+    return '<svg class="v-s" viewBox="0 0 312 84" role="img" aria-label="'+w+' מטר מחזית לחזית"><path d="M'+X(0)+' 60H'+X(w).toFixed(1)+'" stroke="#121212"/><rect x="'+X(25).toFixed(1)+'" y="56" width="'+(X(0)-X(25)).toFixed(1)+'" height="8" fill="'+colRG(0.92)+'"/>'+p(X(0),'#121212')+'<g opacity="'+(w>25?0.28:1)+'">'+p(X(w),'#121212')+'</g><text x="'+(X(12.5)).toFixed(1)+'" y="79" text-anchor="middle" font-size="12" fill="#44423d" style="direction:rtl">עד 25 מ׳ מזהים פנים</text><text x="'+X(w).toFixed(1)+'" y="79" text-anchor="middle" font-size="14" font-weight="700" style="direction:rtl">'+w+' מ׳</text></svg>';};
+  const ADJ3=['מוצל','חי','שקט'];
+  function wholeTitle(q){const y=ADJ3.filter((a,i)=>q[i]),n=ADJ3.filter((a,i)=>!q[i]);return y.length===3?'רחוב שלם: מוצל, חי ושקט':!y.length?'לא מוצל, לא חי, לא שקט':cap0(and(y))+', אבל לא '+(n.length>1?n.join(' ולא '):n[0]);}
+  const cap0=t=>t;
+  function streetClaims(r){const F=NARR.of(r),ed=Array.from(r.edges),out=[],sd=hash(r.name||''),nm=r.name;const add=o=>{if(o&&o.t&&o.p)out.push(o);};const m_=v=>nice(v)+' מ׳',isP=F.ped>0.5;const bbR=edBB(ed);
+    const c=c3(ed),R=c3city(),q=c.s.map(v=>v>=0.5);const rn=NARR.run(r,(b,k)=>b&&b[2]>=50&&b[3]>=3);
+    add({k:'whole',s:c.all>=0.35?1:c.all>=R.all?0:-1,w:2,t:wholeTitle(q),p:(c.all>=0.02?'**'+pc(c.all*100)+' מאורך הרחוב** עומדים בשלושת התנאים יחד':'**אין בו קטע** שעומד בשלושת התנאים יחד')+'. בכל העיר: '+pc(R.all*100)+'.'+(q.filter(Boolean).length===2?' חסר לו רק **'+C3[q.indexOf(false)].w+'**.':''),v:V_.three(c,R.all),src:'love',sets:c,
+      m:()=>({leg:[[colRG(0.95),'מוצל, חי ושקט'],['#77746c','שניים מתוך שלושה']],layers:[{ed:ed.filter(e=>!whole(e)),by:e=>n3(e)===2?'#77746c':'#c9c4b8',w:1},{ed:c.edAll,col:colRG(0.95),w:1.5,delay:350}],bb:bbR})});
+    if(!isP){const b=NARR.barrier(r,F);if(b){add({k:'wall',s:-1,w:1.15+(0.45-F.c_xing),t:'מפריד בין '+b.a+' '+le(b.b),p:'**כ-'+nice(F.veh)+' כלי רכב ביום** בין '+NARR.hoodLink(b.a)+' '+NARR.le0(b.b)+', ו'+ML('קשה לחצות',{ed:b.weak})+' ביניהן.'+(()=>{const a=NARR.better(r,F);return a?' ב'+NARR.stLink(a)+' התנועה דומה, ושם יש איפה לחצות כל '+m_(a.blk)+' לכל היותר. **אפשר גם אחרת**.':'';})(),v:V_.wall({a:b.a,b:b.b,road:nm,n:Math.max(0,Math.round(r.len/Math.max(120,F.block||300))),veh:F.veh}),src:'blocks',
+        m:()=>({layers:[{ed,col:'#77746c',w:1},{ed:b.weak,col:'#121212',w:1.6,delay:300}],flow:[{ed,kind:'car',gap:28,v:80}],labels:[b.ai,b.bi].filter(i=>i>=0).map(i=>({x:HOODS[i].c[0],y:HOODS[i].c[1],t:HOODS[i].name})),bb:(()=>{const q=bbR.slice();return q;})()})});}
+      /* crossing: the longest gap, drawn to scale */
+      const o=ed.map((e,j)=>[r.pos[j],LBLOCK[e]]).sort((a,b)=>a[0]-b[0]),xs=[0];for(let i=1;i<o.length;i++)if(o[i][1]!==o[i-1][1]&&o[i][0]-xs[xs.length-1]>35)xs.push(o[i][0]);xs.push(r.len);
+      if(F.block>=F.std*1.5&&F.blockAt){const g=F.blockAt,wh=NARR.where(r,g[0],g[1]);add({k:'cross',s:-1,w:0.8+Math.min(0.6,(F.block/F.std-1.5)/3)+(F.veh>=10000?0.15:0)-(F.veh<3000?0.45:0),t:m_(F.block)+(F.veh<3000?' בלי פנייה אחת':' בלי מקום לחצות'),p:(wh?cap0(wh)+' ':'')+(F.std===200?'אין רמזור או צומת מלא':'אין צומת')+' לאורך **'+m_(F.block)+'**. התקן ל'+(F.std===200?'כביש ראשי':'רחוב מקומי')+': '+F.std+' מ׳.'+(F.corr&&F.veh>=6000?' ומי שבכל זאת חוצים עוברים '+F.corr+' מ׳ מחזית לחזית.':''),v:V_.cross(r.len,xs,[Math.max(0,g[0]),Math.max(0,g[0])+F.block].map(v=>Math.min(r.len,v)),F.veh),src:'blocks',
+          m:()=>{const w=mlSpan(r,g[0],g[1]);return{layers:[{ed,col:'#a8a49a',w:.9},{ed:w,col:colRG(0.05),w:1.6,delay:300}],flow:[{ed,kind:'car',gap:30,v:70}],fitEd:w};}});}
+      else if(F.c_xing<0.4&&F.veh>=8000&&F.corr)add({k:'cross',s:-1,w:0.8+(0.4-F.c_xing),t:'לחצות כאן: '+F.corr+' מ׳ של כביש ומדרכות',p:'מחזית לחזית יש **'+F.corr+' מ׳**, מול כ-'+nice(F.veh)+' כלי רכב ביום.',v:V_.cross(r.len,xs,[0,F.block||r.len/3],F.veh),src:'blocks',m:()=>({layers:[{ed,by:e=>colRG(CF.xing[e]===CF.xing[e]?CF.xing[e]:0.5),w:1.2}],flow:[{ed,kind:'car',gap:28,v:76}],bb:bbR})});
+      else if(F.c_xing>=0.7&&F.veh>=6000)add({k:'cross',s:1,w:0.6,t:'סואן, ובכל זאת קל לחצות',p:'כ-'+nice(F.veh)+' כלי רכב ביום, ועדיין יש מקום לחצות **כל '+m_(F.block)+' לכל היותר**'+(F.blvd>0.5?', בשני שלבים: דרך שביל ההליכה שבאמצע':'')+'.',v:V_.cross(r.len,xs,[xs[0],xs[1]],F.veh),src:'blocks',m:()=>({layers:[{ed,by:e=>colRG(CF.xing[e]===CF.xing[e]?CF.xing[e]:0.5),w:1.2}],flow:[{ed,kind:'car',gap:28,v:76}],bb:bbR})});}
+    /* noise, with what it does to the score */
+    {const DB=Math.round(F.db),pw=Math.round(meanE(ed,e=>noisePts(ENDB[e]))),eff=pw?' הרעש '+(pw>0?'מוסיף '+pw:'מוריד '+(-pw))+' נקודות '+(pw>0?'ל':'מ')+'ציון ההליכה.':'';
+      if(F.db>=64&&!isP)add({k:'noise',s:-1,w:0.55+cap((F.db-64)/9,0,0.7),t:F.db>=69?'רועש כמו ליד כביש מהיר':'הרעש בולע את הרחוב',p:'**'+LRI(DB+' dB')+' על המדרכה**'+(F.veh?', '+(F.bus>=30?'ממכוניות ומאוטובוסים: ':'')+'כ-'+nice(F.veh)+' כלי רכב ביום'+(F.bus>=30?' ו-'+Math.round(F.bus)+' אוטובוסים בשעת שיא לכל כיוון':''):', מהרחובות שמסביב')+'. סף המטרד של ארגון הבריאות העולמי הוא '+LRI('55')+'.'+eff,v:V_.wave(F.db),src:F.veh>=8000?'traffic':null,fix:()=>({title:'הרעש לאורך הרחוב',go:()=>focusComp(r,'noise'),plain:1,ck:'noise'}),m:()=>({leg:[['ramp',[LRI('76 dB'),'52']]],layers:[{ed,by:e=>colRG(cap(1-(ENDB[e]-52)/24,0,1)),w:1.4}],flow:[{ed,kind:'car',gap:26,v:80}],bb:bbR})});
+      else if(F.db<=58)add({k:'noise',s:1,w:0.5+cap((58-F.db)/12,0,0.4),t:'שקט. כאן אפשר לדבר ברחוב',p:'**'+LRI(DB+' dB')+' על המדרכה**'+(F.veh?', כ-'+nice(Math.max(F.veh,100))+' כלי רכב ביום':'')+'. בכל העיר הממוצע הוא '+LRI(Math.round(meanE(CITY.all,e=>ENDB[e]))+' dB')+'.'+eff,v:V_.wave(F.db),src:null,fix:()=>({title:'הרעש לאורך הרחוב',go:()=>focusComp(r,'noise'),plain:1,ck:'noise'}),m:()=>({leg:[['ramp',[LRI('76 dB'),'52']]],layers:[{ed,by:e=>colRG(cap(1-(ENDB[e]-52)/24,0,1)),w:1.4}],bb:bbR})});}
+    /* shade along it */
+    {const ex=NARR.run(r,b=>b&&b[2]<10),L=ex?ex[1]-ex[0]:0,m=()=>({leg:[['ramp',['0% צל','60%+']]],layers:[{ed,by:e=>colRG(Math.min(1,SH[e]/60)),w:1.4}],flow:[{ed,kind:'walk',gap:26,v:26}],bb:bbR});
+      if(F.shade>=52)add({k:'shade',s:1,w:0.55+(F.shade-52)/90,t:F.shade>=75?'רחוב שלם מתחת לעצים':'רוב הדרך בצל',p:'**'+pc(F.shade)+' מהמדרכות בצל עצים**. בכל העיר: '+pc(meanE(CITY.all,e=>SH[e]))+'.'+(L>=200?' החריג: '+NARR.where(r,ex[0],ex[1])+', '+m_(L)+' חשופים.':''),v:V_.treeline(r),src:'shade',m});
+      else if(L>=200&&F.shade>8)add({k:'shade',s:-1,w:0.6+Math.min(0.35,L/2500)+(25-Math.min(25,F.shade))/60,t:m_(L)+' בלי עץ אחד',p:cap0(NARR.where(r,ex[0],ex[1]))+' הולכים בשמש: **אין עץ שמצל על המדרכה**. בשאר הרחוב '+(()=>{let s=0,w=0;r.edges.forEach((e,j)=>{if(r.pos[j]<ex[0]||r.pos[j]>ex[1]){s+=SH[e]*EW[e];w+=EW[e];}});return w>50?pc(s/w)+' בצל':'המצב טוב יותר';})()+'.',v:V_.treeline(r),src:'shade',m});
+      else if(F.shade<=26)add({k:'shade',s:-1,w:0.6+(26-F.shade)/50,t:F.shade<3?'אין צל. בכלל':'הרחוב הזה שייך לשמש',p:(F.shade<1?'**אין עץ אחד שמצל על המדרכה**':'רק **'+pc(F.shade)+' מהמדרכות בצל עצים**')+'. בכל העיר: '+pc(meanE(CITY.all,e=>SH[e]))+'.',v:V_.treeline(r),src:'shade',m});}
+    /* life on the ground floor */
+    {const best=NARR.run(r,b=>b&&b[3]>=6),dead=NARR.run(r,b=>b&&b[3]===0),avg=meanE(CITY.all,e=>LACT[e]/10),m=()=>({layers:[{ed,by:e=>LACT[e]>=60?'#121212':LACT[e]>=20?'#77746c':'#c9c4b8',w:1.3}],flow:F.act>=6?[{ed:ed.filter(e=>LACT[e]>=60),kind:'walk',gap:14,v:25,min:60}]:[],bb:bbR});
+      if(F.act>=8)add({k:'life',s:1,w:0.6+Math.min(0.5,F.act/40),t:F.act>=16?'חנות אחרי חנות אחרי חנות':'רחוב שיש בו למה לעצור',p:'**'+Math.round(F.act)+' עסקים פתוחים לרחוב בכל 100 מ׳**. ממוצע העיר: '+Math.max(1,Math.round(avg))+'.'+(best&&best[1]-best[0]>=150&&best[1]-best[0]<r.len*0.85?' הרצף הצפוף ביותר: '+NARR.where(r,best[0],best[1])+'.':''),v:V_.front(F.act,avg,'ממוצע העיר'),src:'front',m});
+      else if((F.main>0.5||F.veh>=8000)&&F.act<2.5&&dead&&dead[1]-dead[0]>=150)add({k:'life',s:-1,w:0.65+Math.min(0.35,(dead[1]-dead[0])/2500),t:m_(dead[1]-dead[0])+' בלי דלת אחת שנפתחת לרחוב',p:cap0(NARR.where(r,dead[0],dead[1]))+' **אין עסק אחד** שפתוח לרחוב. הולכים כאן רק כדי לעבור.',v:V_.front(F.act,avg,'ממוצע העיר'),src:'front',m});
+      else if(F.veh<3000&&F.act<2)add({k:'life',s:0,w:0.32,t:'רחוב של בתים, לא של חנויות',p:'כמעט אין כאן עסקים, וברחוב מגורים זה בסדר: **בעדשת ההליכה עסקים ברחוב מקומי רק מוסיפים נקודות**.',v:V_.front(F.act,avg,'ממוצע העיר'),src:null,m});}
+    if(!isP&&F.corr>=45)add({k:'wide',s:-1,w:0.6+Math.min(0.3,(F.corr-45)/60),t:'רחב מכדי לזהות מי עומד ממול',p:'**'+F.corr+' מ׳ מחזית לחזית**. עד 25 מ׳ עוד אפשר לזהות פנים בצד השני, לפי האדריכל יאן גל.',v:V_.face(F.corr),src:null,m:()=>({layers:[{ed,col:'#121212',w:1.8}],bb:bbR})});
+    else if(!isP&&F.corr&&F.corr<=20&&F.veh<8000)add({k:'wide',s:1,w:0.42,t:'צר, בגודל של אנשים',p:'**'+F.corr+' מ׳ מחזית לחזית**: מזהים פנים מצד לצד. רוב הרחובות האהובים בישראל צרים מ-20 מ׳.',v:V_.face(F.corr),src:'blocks',m:()=>({layers:[{ed,col:'#121212',w:1.2}],flow:[{ed,kind:'walk',gap:30,v:24}],bb:bbR})});
+    /* bikes */
+    {const B=NARR.bikeBit(F),bk=ed.filter(e=>EBK[e]),nb=ed.filter(e=>!EBK[e]),gap=NARR.run(r,(b,k)=>b&&!(ed.some((e,j)=>EBK[e]&&Math.floor(r.pos[j]/50)===k)));const m=()=>({leg:[['#121212','יש שביל'],[F.bike>0.2?colRG(0.05):'#c9c4b8','אין שביל']],layers:[{ed:nb,col:F.bike>0.2?colRG(0.05):'#c9c4b8',w:.9},{ed:bk,col:'#121212',w:1.4,delay:250}],flow:bk.length?[{ed:bk,kind:'bike',gap:34,v:60,min:60}]:[],bb:bbR});
+      if(F.bike>=0.2&&F.bike<0.8&&gap&&gap[1]-gap[0]>=150)add({k:'bike',s:-1,w:0.72,t:'השביל נעלם באמצע הדרך',p:cap0(NARR.where(r,gap[0],gap[1]))+' **אין שביל**: '+m_(gap[1]-gap[0])+' שבהם הרוכבים יורדים לכביש'+(F.veh?', עם כ-'+nice(F.veh)+' כלי רכב ביום':'')+'.',v:V_.gap({t:m_(gap[1]-gap[0]),n:nm}),src:null,m});
+      else if(F.bike>=0.8)add({k:'bike',s:F.old>=0.5?0:1,w:F.old>=0.5?0.5:0.58,t:F.old>=0.5?'שביל אופניים שגונב מקום מהמדרכה':'רוכבים בו מקצה לקצה',p:mlText(B.t).split('. ')[0]+'.',v:'',src:null,m});
+      else if(F.bike<0.2&&(F.veh>=6000||F.bus>=20)&&!isP)add({k:'bike',s:-1,w:0.55+Math.min(0.25,F.veh/80000),t:'רוכבי אופניים? בין '+nice(F.veh)+' מכוניות',p:'**אין שביל**, והרוכבים חולקים את הכביש עם כ-'+nice(F.veh)+' כלי רכב ביום'+(F.bus>=6?' ו-'+Math.round(F.bus)+' אוטובוסים בשעת שיא לכל כיוון':'')+'.',v:V_.carsper(Math.min(30,F.veh/1000)).replace('תושב אחד מול','רוכב אחד מול').replace('<div class="v-cp"','<div class="v-cp" data-k="1000"')+'<p class="v-n">כל מכונית: 1,000 כלי רכב ביום</p>',src:null,m});}
+    /* buses */
+    {const b=Math.round(F.bus);if(b>=20){const has=F.lane>=0.8,sp=F.speed?Math.round(F.speed):0;add({k:'bus',s:has?1:-1,w:0.5+Math.min(0.4,b/220)+(has?0:0.12),t:has?b+' אוטובוסים בשעה, ולכולם נתיב משלהם':'האוטובוס מחכה בתור עם המכוניות',p:'**'+b+' אוטובוסים בשעת שיא** לכל כיוון'+(has?', עם נת״צ':F.lane>=0.2?', ונת״צ רק בחלק מהרחוב':', בלי נת״צ')+'.'+(sp?' המהירות הממוצעת בבוקר: **'+sp+' קמ״ש**, כולל עצירות.':''),v:V_.bus(b,has,sp),src:null,m:()=>({leg:[[colRG(0.95),'עם נת״צ'],[colRG(0.08),'בלי נת״צ']],layers:[{ed,by:e=>EBL[e]?colRG(0.95):EBUSP[e]/2>=6?colRG(0.08):'#c9c4b8',w:1.4}],flow:[{ed,kind:'bus',gap:52,v:44}],bb:bbR})});}}
+    /* light rail */
+    {const now=F.rail,fr=(()=>{const ok=ed.filter(e=>FRAILM[e]<60000);return ok.length?meanE(ok,e=>FRAILM[e]):65000;})();if(!S.future&&now-fr>=500&&fr<=600)add({k:'rail',s:1,w:0.66,t:'ב-2031 תחנת רק״ל מעבר לפינה',p:'התחנה הקרובה של רכבת או רק״ל נמצאת היום במרחק **'+(now>5000?'יותר מ-5 ק״מ':m_(now))+'** הליכה. עם הקו הסגול והקו הירוק: **'+(fr<=60?'ממש כאן':m_(fr))+'**.',v:V_.bars([{l:'היום',v:Math.min(now,5000),c:'#a8a49a'},{l:'2031',v:Math.max(fr,30),c:colRG(0.95)}],null,v=>m_(v)),src:null,m:()=>{const st=P.rail_future,p=[];for(let i=0;i<st.n.length;i++){const l=st.l[i],x=st.xy[2*i],y=st.xy[2*i+1];if((l==='סגול'||l==='ירוק')&&x>bbR[0]-500&&x<bbR[2]+500&&y>bbR[1]-500&&y<bbR[3]+500)p.push({x,y,n:st.n[i]});}return{layers:[{ed,col:'#121212',w:1.3}],rings:p.map(o=>({x:o.x,y:o.y,r:22,fill:'#fff'})),labels:p.slice(0,6).map(o=>({x:o.x,y:o.y,t:o.n.split(' · ').pop(),dy:22})),bb:bbR};}});}
+    /* everyday needs */
+    if(F.needs){const far=F.needs[0];if(far[1]<=7)add({k:'needs',s:1,w:0.42,t:'כל היום-יום עד '+fmtMin(far[1])+' הליכה',p:'ממכולת ועד גן ילדים: **כל שבעת הצרכים היומיים** במרחק של עד '+fmtMin(far[1])+'.',v:V_.ruler(F.needs),src:null,m:()=>({layers:[{ed,col:'#121212',w:1.3}],rings:[].concat(...DAILY.map(k=>{const p=P[k];let bi=-1,bd=1e9;for(let i=0;i<p.node.length;i++){const d=Math.hypot(p.xy[2*i]-(bbR[0]+bbR[2])/2,p.xy[2*i+1]-(bbR[1]+bbR[3])/2);if(d<bd){bd=d;bi=i;}}return bi<0?[]:[{x:p.xy[2*bi],y:p.xy[2*bi+1],r:14,fill:'#fff',lab:CAT[k].one}];})),labels:DAILY.map(k=>{const p=P[k];let bi=-1,bd=1e9;for(let i=0;i<p.node.length;i++){const d=Math.hypot(p.xy[2*i]-(bbR[0]+bbR[2])/2,p.xy[2*i+1]-(bbR[1]+bbR[3])/2);if(d<bd){bd=d;bi=i;}}return{x:p.xy[2*bi],y:p.xy[2*bi+1],t:CAT[k].one,dy:20};})})});
+      else if(far[1]>=11)add({k:'needs',s:-1,w:0.55+Math.min(0.3,(far[1]-11)/20),t:'חסר במרחק הליכה: '+CAT[far[0]].label,p:'עד '+CAT[far[0]].label+' הולכים מכאן **'+fmtMin(far[1])+'**'+(F.needs[1]&&F.needs[1][1]>=11?', ועד '+CAT[F.needs[1][0]].label+' '+fmtMin(F.needs[1][1]):'')+'.',v:V_.ruler(F.needs),src:null,m:()=>({layers:[{ed,col:'#121212',w:1.3}],bb:bbR})});}
+    const w0=out.find(o=>o.k==='whole'),rest=out.filter(o=>o!==w0).sort((a,b)=>b.w-a.w),take=[];let g=0;
+    for(const o of rest){if(take.length>=(r.len<350?3:5))break;if(o.k==='cross'&&take.some(q=>q.k==='wall')&&o.w<1)continue;if(o.k==='wide'&&take.some(q=>q.k==='wall'))continue;take.push(o);if(o.s>0)g++;}
+    if(!g&&!(w0&&w0.s>0)){const q=rest.find(o=>o.s>0&&!take.includes(o));if(q){if(take.length>=5)take.pop();take.push(q);}}
+    const list=(w0?[w0]:[]).concat(take);
+    try{FIX.onStreet(r);const L=fixesFor(new Set(r.edges)).filter(f=>f.type!=='trees'),own=L.find(f=>/^cat-/.test(f.id)||mlText(FIX.titleOf(f)).includes(nm))||null,cw=F.act<3?L.find(f=>f.type==='coast_walk'):null;let f=cw;if(!f)for(const c of list){if(c.s>0||!FOR[c.k])continue;f=L.find(o=>FOR[c.k].includes(o.type)&&(/^cat-/.test(o.id)||mlText(FIX.titleOf(o)).includes(nm)||o.ed.some(e=>ES[e]===r.sid)));if(f)break;}f=f||own;if(f)list.push(fixClaim(f,true));}catch(e){console.error(e);}
+    return list;}
+
+  /* ---------- claims of the whole city ---------- */
+  let CC=null,CCF=-1;
+  function cityClaims(){if(CC&&CCF===S.future)return CC;CCF=S.future;const all=CITY.all,out=[],R=c3city(),bb=FIT;const add=o=>out.push(o);const big=(set,n)=>streetRank(set,()=>1,300).sort((a,b)=>b.len-a.len).slice(0,n).map(o=>{const e=Array.from(set).filter(q=>ES[q]===o.s);const p=e[e.length>>1];return{x:EMX[p],y:EMY[p],t:protoDisp(o.s)};});
+    add({k:'whole',s:0,t:'רחוב שלם הוא דבר נדיר',p:'רחוב שטוב להיות בו הוא מוצל, חי ושקט **בבת אחת**. בתל אביב רק '+ML(pc(R.all*100)+' מהרחובות',{ed:R.edAll})+' עומדים בשלושת התנאים, '+Math.round(R.km)+' ק״מ'+(()=>{const m=new Map();for(const e of R.edAll){const h=EHOOD[e];if(h<NH)m.set(h,(m.get(h)||0)+EW[e]);}const t=[...m].sort((a,b)=>b[1]-a[1]).slice(0,3);return ', '+pc(t.reduce((q,x)=>q+x[1],0)/(R.km*1000)*100)+' מהם בשלוש שכונות: '+and(t.map(x=>NARR.hoodLink(HOODS[x[0]].name)));})()+'.',v:V_.three(R),src:'love',sets:R,m:()=>({leg:[[colRG(0.95),'מוצל, חי ושקט']],layers:[{ed:R.edAll,col:colRG(0.95),w:1.25,ms:1600,from:[0,0]}],labels:big(R.edAll,6),bb})});
+    {const busy=all.filter(e=>EBUSP[e]>=120),no=Array.from(busy).filter(e=>!EBL[e]),L=sumE(busy,()=>1),n=sumE(no,()=>1),ok=Array.from(no).filter(e=>obOK(e)),sp=ok.length?ok.reduce((a,e)=>a+EW[e],0)/ok.reduce((a,e)=>a+EW[e]/OBV[e],0):0;
+      add({k:'bus',s:-1,t:'האוטובוס מחכה בתור עם המכוניות',p:'**'+pc(n/L*100)+' מהרחובות העמוסים באוטובוסים** הם בלי נת״צ: רחובות עם 60 אוטובוסים ומעלה בשעת שיא.'+(OB&&OB.sum&&OB.sum.ratio_lane!=null?' הפקק מאריך בהם את הנסיעה ב-'+Math.round((1/OB.sum.ratio_nolane-1)*100)+'%, ובמקטעים עם נת״צ ב-'+Math.round((1/OB.sum.ratio_lane-1)*100)+'%, לעומת הבוקר המוקדם.':''),v:V_.bus(60,false,sp),src:null,m:()=>({leg:[[colRG(0.95),'60+ אוטובוסים בשעה, עם נת״צ'],[colRG(0.05),'60+ אוטובוסים בשעה, בלי נת״צ']],layers:[{ed:Array.from(busy).filter(e=>EBL[e]),col:colRG(0.95),w:1},{ed:no,col:colRG(0.05),w:1.15,delay:500}],flow:[{ed:no,kind:'bus',gap:70,v:44,min:300,max:26}],bb})});}
+    {let a=0,b=0,p=0;for(let j=0;j<NA;j++){p+=APOP[j];if((D.rail_now[ANODE[j]]+AOFF[j])/80<=10)a+=APOP[j];if((D.rail_future[ANODE[j]]+AOFF[j])/80<=10)b+=APOP[j];}const st=P.rail_future,fs=[];for(let i=0;i<st.n.length;i++)if(st.l[i]==='סגול'||st.l[i]==='ירוק')fs.push({x:st.xy[2*i],y:st.xy[2*i+1]});
+      add({k:'rail',s:1,t:'עוד '+nice((b-a)/1000)+' אלף איש במרחק הליכה מרק״ל',p:'היום **'+pc(a/p*100)+' מתושבי העיר** גרים עד 10 דקות הליכה מתחנת רכבת או רק״ל. עם הקו הסגול והקו הירוק: **'+pc(b/p*100)+'**.',v:V_.move(a/p*100,b/p*100,'היום','2031','%'),src:null,m:()=>({leg:[['#121212','עד 10 דק׳ מתחנה, היום'],[colRG(0.95),'מצטרפים עד 2031']],layers:[{ed:Array.from(all).filter(e=>(D.rail_future[E[2*e]]+D.rail_future[E[2*e+1]])/160<=10&&(D.rail_now[E[2*e]]+D.rail_now[E[2*e+1]])/160>10),col:colRG(0.95),w:.7,ms:1600},{ed:Array.from(all).filter(e=>(D.rail_now[E[2*e]]+D.rail_now[E[2*e+1]])/160<=10),col:'#121212',w:.6}],rings:fs.map(o=>({x:o.x,y:o.y,r:60,fill:'#fff',delay:700})),bb})});}
+    {const l=LOTS.filter(o=>o.k===0),a=l.reduce((s,o)=>s+o.a,0),sx_=P.rail_future.xy,nr=l.reduce((s,o)=>{for(let i=0;i<sx_.length;i+=2)if(Math.hypot(sx_[i]-o.x,sx_[i+1]-o.y)<=600)return s+o.a;return s;},0);add({k:'lots',s:-1,t:Math.round(a/PITCH)+' מגרשי כדורגל של מכוניות חונות',p:'**'+l.length+' חניונים פתוחים** תופסים '+nice(a/1000)+' דונם בלי חזית לרחוב. '+pc(nr/a*100)+' מהשטח נמצא עד 600 מ׳ מתחנה של רכבת או רק״ל, של היום או של 2031.',v:V_.pitches(a),src:'glass',m:()=>({leg:[['#121212','חניון פתוח, מוגדל כדי שייראה']],rings:l.map(o=>({x:o.x,y:o.y,r:Math.max(40,Math.sqrt(o.a/Math.PI)*2.4),fill:'rgba(18,18,18,.75)'})),bb})});}
+    {const com=Array.from(all).filter(e=>LACT[e]>=80&&EPED[e]!==1),oth=Array.from(all).filter(e=>LACT[e]<20&&EPED[e]!==1),a=meanE(com,e=>SH[e]),b=meanE(oth,e=>SH[e]);if(b-a>=5)add({k:'sun',s:-1,t:'דווקא איפה שהולכים, חם',p:'ברחובות המסחר **'+pc(a)+' מהמדרכות בצל**. ברחובות שכמעט אין בהם עסקים: '+pc(b)+'. הצל של תל אביב נמצא איפה שיש פחות מה לעשות.',v:V_.trees(a,b,'ברחובות בלי מסחר'),src:'shade',m:()=>({leg:[['ramp',['0% צל','60%+']]],layers:[{ed:com,by:e=>colRG(Math.min(1,SH[e]/60)),w:1.2,ms:1400}],labels:big(com.filter(e=>SH[e]<15),5),bb})});}
+    {const s=HP.stats().filter(x=>x.pop>=K.RES&&x.act===x.act&&x.inter===x.inter),cr=(a,b)=>{const n=s.length,ma=s.reduce((p,q)=>p+q[a],0)/n,mb=s.reduce((p,q)=>p+q[b],0)/n;let u=0,v=0,w=0;for(const q of s){u+=(q[a]-ma)*(q[b]-mb);v+=(q[a]-ma)**2;w+=(q[b]-mb)**2;}return u/Math.sqrt(v*w);},rd=cr('dens','act'),ri=cr('inter','act');
+      if(rd<0.25&&ri>=0.3){const dn=s.slice().sort((a,b)=>b.dens-a.dens).slice(0,10),lo=dn.filter(q=>q.act<=8);add({k:'dens',s:0,t:'צפיפות לבדה לא עושה רחוב חי',p:'מבין **עשר השכונות הצפופות בעיר**, '+(lo.length)+' הן עם 8 עסקים או פחות בכל ק״מ רחוב: '+and(lo.slice(0,3).map(q=>NARR.hoodLink(HOODS[q.h].name)))+(lo.length>3?' ועוד':'')+'. הקשר לרשת צפופה של רחובות קצרים חזק יותר מהקשר למספר השכנים.',v:V_.scat(s.map(q=>[q.dens,q.act,HOODS[q.h].name+': '+nice(q.dens)+' תושבים לקמ״ר, '+Math.round(q.act)+' עסקים לק״מ']),'צפיפות תושבים','עסקים לק״מ רחוב',p=>p[0]>=dn[dn.length-1].dens),src:'glass',m:()=>({leg:[['#121212','6 עסקים ומעלה בכל 100 מ׳']],layers:[{ed:Array.from(all).filter(e=>LACT[e]>=60),col:'#121212',w:.9,ms:1400}],labels:lo.slice(0,6).map(q=>({x:HOODS[q.h].c[0],y:HOODS[q.h].c[1],t:HOODS[q.h].name,dy:0})),bb})});}}
+    {let best=null;const S_=HP.stats();for(let h=0;h<NH;h++){if(S_[h].pop<K.RES)continue;for(const[j,n] of K.ADJ[h]){if(j<=h||n<3||S_[j].pop<K.RES)continue;const d=Math.abs(S_[h].score-S_[j].score);if(!best||d>best.d)best={d,a:S_[h].score>S_[j].score?h:j,b:S_[h].score>S_[j].score?j:h};}}
+      if(best){const A=S_[best.a],B=S_[best.b],na=HOODS[best.a].name,nb=HOODS[best.b].name;add({k:'gap',s:0,t:'רחוב אחד מפריד בין '+Math.round(A.score*100)+' ל-'+Math.round(B.score*100),p:NARR.hoodLink(na)+' ו'+NARR.hoodLink(nb)+' צמודות זו לזו, והפער ביניהן, **'+Math.round(best.d*100)+' נקודות**, הוא הגדול ביותר בין שתי שכונות מגורים שכנות בעיר.',v:V_.bars([{l:na,v:A.score*100,c:colRG(A.score)},{l:nb,v:B.score*100,c:colRG(B.score)}],100),src:null,m:()=>{const q=[HOODS[best.a].bb,HOODS[best.b].bb];return{leg:[['ramp',['ציון 0','100']]],layers:[{ed:K.ED[best.a],by:e=>colRG(LS.score[e]),w:.9},{ed:K.ED[best.b],by:e=>colRG(LS.score[e]),w:.9,delay:350}],labels:[best.a,best.b].map(i=>({x:HOODS[i].c[0],y:HOODS[i].c[1],t:HOODS[i].name})),bb:[Math.min(q[0][0],q[1][0]),Math.min(q[0][1],q[1][1]),Math.max(q[0][2],q[1][2]),Math.max(q[0][3],q[1][3])]};}});}}
+    return CC=out;}
+
+  /* ---------- the list, the chapters, and what holds them together ---------- */
+  const WALKER='<svg class="ax-w" viewBox="0 0 22 22" aria-hidden="true"><ellipse class="fa" cx="7.6" cy="11" rx="2.2" ry="3.6"/><ellipse class="fb" cx="14.4" cy="11" rx="2.2" ry="3.6"/><ellipse cx="11" cy="11" rx="7" ry="4.1" class="bd"/><circle cx="11" cy="11" r="3.1" class="hd"/></svg>';
+  const LISTS=new Map();let CUR=null;
+  function html(key,list,o){o=o||{};LISTS.set(key,list);if(!list.length)return '';const on=CUR&&CUR.key===key&&S.arg?CUR.i:-1;
+    return '<section class="ax" data-ax="'+esc(key)+'">'+(o.lbl?'<div class="lbl"><span>'+o.lbl+'</span><span>לחצו לראות על המפה</span></div>':'')+
+      '<ol class="ax-z" style="--n:'+list.length+'">'+list.map((a,i)=>'<li style="--i:'+i+'"><button type="button" class="ax-b'+(i===on?' on':'')+'" data-i="'+i+'">'+esc(a.t)+'</button></li>').join('')+WALKER+'</ol>'+
+      '<div class="ax-cs"><nav class="ax-nav" aria-label="מעבר בין הפרקים">'+list.map((a,i)=>'<button type="button" class="'+(i===on?'on':'')+'" data-i="'+i+'" aria-label="'+esc(a.t)+'" data-tip="'+esc(a.t)+'"></button>').join('')+'</nav>'+
+      list.map((a,i)=>{const R_=a.src&&RSC[a.src]&&list.findIndex(b=>b.src===a.src)===i?RSC[a.src]:null,f=a.fix&&(a._f=a.fix());return '<article class="ax-c'+(i===on?' on':'')+' s'+(a.s>0?'g':a.s<0?'b':'n')+' k-'+a.k+'" data-i="'+i+'"><h4 class="ax-h" tabindex="-1">'+esc(a.t)+'</h4>'+(a.v?'<figure class="ax-v">'+a.v+'</figure>':'')+'<p class="ax-p">'+rich(a.p)+'</p>'+
+        (f?'<button type="button" class="ax-f'+(f.plain?' plain':'')+'" data-f="'+i+'"'+(f.ck?' data-ck="'+f.ck+'"':'')+'>'+esc(f.title)+'</button>':'')+
+        (R_?'<p class="ax-r">'+rich(R_[0])+' <a href="'+R_[2]+'" target="_blank" rel="noopener">'+esc(R_[1])+'</a></p>':'')+'</article>';}).join('')+'</div></section>';}
+  /* numbers that count up when their drawing comes into view */
+  function count(el){if(el._cn)return;el._cn=1;if(calmUI())return;const t=el.firstChild;if(!t||t.nodeType!==3)return;const m=/^([^\d-]*)(\d[\d,.]*)(.*)$/.exec(t.nodeValue);if(!m)return;const v=parseFloat(m[2].replace(/,/g,''));if(!(v>=3))return;const dec=(m[2].split('.')[1]||'').length,t0=performance.now();const st=n=>{const u=Math.min(1,(n-t0)/750),x=v*ease(u);t.nodeValue=u<1?m[1]+(dec?x.toFixed(dec):nice(x))+m[3]:m[0];if(u<1)requestAnimationFrame(st);};requestAnimationFrame(st);}
+  function bind(root){const sec=root.querySelector('.ax[data-ax]');if(!sec)return;const key=sec.dataset.ax,list=LISTS.get(key);if(!list)return;const srch=$('.srch'),nav0=sec.querySelector('.ax-nav');if(srch&&nav0)nav0.style.top=(srch.offsetHeight||68)+'px';const box=$('#pbody'),arts=[...sec.querySelectorAll('.ax-c')],bs=[...sec.querySelectorAll('.ax-b')],nv=[...sec.querySelectorAll('.ax-nav button')],z=sec.querySelector('.ax-z'),w=sec.querySelector('.ax-w');let lock=0;
+    const mark=i=>{arts.forEach((a,k)=>a.classList.toggle('on',k===i));bs.forEach((b,k)=>{b.classList.toggle('on',k===i);b.setAttribute('aria-expanded',k===i);});nv.forEach((b,k)=>b.classList.toggle('on',k===i));z.classList.toggle('go',i>=0);if(i>=0&&w){const b=bs[i];w.style.setProperty('--y',(b.parentNode.offsetTop+b.offsetTop*0+b.offsetHeight/2-11)+'px');w.classList.remove('st');void w.getBoundingClientRect();w.classList.add('st');}};
+    const go=(i,how)=>{const a=list[i];if(!a)return;CUR={key,i};mark(i);show(a.m?a.m():null,true);if(S.arg)S.arg.key=key;if(how==='click'){lock=performance.now()+900;if(isMobile()&&sheetLevel()!==1)setSheet(1);const nav=sec.querySelector('.ax-nav'),y=arts[i].getBoundingClientRect().top-box.getBoundingClientRect().top+box.scrollTop-(nav?nav.offsetHeight:0)-(srch?srch.offsetHeight:0)+8;box.scrollTo({top:y,behavior:calmUI()?'auto':'smooth'});arts[i].querySelector('.ax-h').focus({preventScroll:true});}};
+    bs.concat(nv).forEach(b=>b.onclick=()=>go(+b.dataset.i,'click'));
+    sec.querySelectorAll('.ax-f').forEach(b=>b.onclick=()=>{const f=list[+b.dataset.f]._f;if(!f.ck){CUR=null;clear();mark(-1);}f.go();});
+    sec.querySelectorAll('.v3 [data-set]').forEach(b=>b.onclick=()=>{const a=list[+b.closest('.ax-c').dataset.i],s=a.sets,q=b.dataset.set;CUR={key,i:+b.closest('.ax-c').dataset.i};mark(CUR.i);sec.querySelectorAll('.v3 [data-set]').forEach(x=>x.classList.toggle('on',x===b));show({layers:[{ed:q==='all'?s.edAll:s.ed[+q],col:q==='all'?colRG(0.95):'#121212',w:q==='all'?1.2:.85,ms:1000}],bb:a.m().bb},false);if(S.arg)S.arg.key=key;});
+    sec.querySelectorAll('.v-br a.ml').forEach(()=>{});
+    if('IntersectionObserver'in window){const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('in');e.target.querySelectorAll('[data-n]').forEach(count);io.unobserve(e.target);}},{root:box,threshold:.2});arts.forEach(a=>io.observe(a));
+      /* once one claim is open, reading on opens the next one on the map */
+      let tm=0;const onS=()=>{if(!sec.isConnected){box.removeEventListener('scroll',onS);return;}if(!S.arg||S.arg.key!==key||performance.now()<lock)return;clearTimeout(tm);tm=setTimeout(()=>{if(!S.arg||performance.now()<lock)return;const t=box.getBoundingClientRect().top+box.clientHeight*0.42;let bi=-1;arts.forEach((a,i)=>{const r=a.getBoundingClientRect();if(r.top<=t&&r.bottom>t-40)bi=i;});if(bi>=0&&(!CUR||CUR.i!==bi))go(bi,'read');},160);};box.addEventListener('scroll',onS,{passive:true});}
+    else arts.forEach(a=>a.classList.add('in'));
+    if(CUR&&CUR.key===key&&S.arg)requestAnimationFrame(()=>mark(CUR.i));else mark(-1);}
+  return{html,bind,draw,clear,washA,live,show,hoodClaims,streetClaims,cityClaims,c3,c3city,whole,C3,rich,get cur(){return CUR;},drop(){CUR=null;clear();}};})();
+/* arg: end */
+
 /* feedback: begin */
 /* section 35: feedback on any text, element or whole card. One small button in every card header opens a sheet:
    what it is about (the card, its score, a lens, a paragraph, a fix, the drawing, a number), what kind of feedback,
@@ -4258,7 +4506,9 @@ const FB=(()=>{try{
     ['.cr',el=>({k:'data',l:T((el.querySelector('.cn')||el).textContent)})],
     ['p.lsent',el=>{let p=el.previousElementSibling;while(p&&!p.matches('.cr'))p=p.previousElementSibling;return {k:'text',l:'המשפט על '+(p?T((p.querySelector('.cn')||p).textContent):'העדשה')};}],
     ['p.verdict',el=>({k:'text',l:scopeOf(el)[1]==='card'&&curEnt().t==='fix'?'תיאור ההצעה':'הפסקה הפותחת'})],
-    ['.hp-txt p',el=>({k:'text',l:'פסקה בתיאור השכונה'})],
+    ['.hp-txt p',el=>({k:'text',l:'פסקת הפתיחה'})],
+    ['.ax-p',el=>({k:'text',l:'הטיעון: '+T((el.closest('.ax-c').querySelector('.ax-h')||el).textContent)})],
+    ['.ax-b',el=>({k:'text',l:'הכותרת: '+T(el.textContent)})],
     ['p.gstory',()=>({k:'text',l:'סיפור המעבר'})],
     ['.pf-x',el=>({k:'box',l:T((el.querySelector('.pf-xh span')||el).textContent)})],
     ['.fx-it,.pf-it,.srank button,.st-fix',el=>({k:'fix',l:'הצעה: '+cut((el.querySelector('b:not(.num)')||el.querySelector('small')||el.querySelector('span')||el).textContent,60)})],
@@ -4446,7 +4696,7 @@ const FB=(()=>{try{
       if(ev.shiftKey&&document.activeElement===a){ev.preventDefault();z.focus();}else if(!ev.shiftKey&&document.activeElement===z){ev.preventDefault();a.focus();}}},true);
 
   /* ---------- like / dislike: one tap on every note, stored with the same context as feedback ---------- */
-  const NOTE='.hp-txt p,p.verdict,p.lsent,.pf-x>p,p.gstory,.st-step>p,article.st>header>p,.wk-s,.gfix>p.note,.st-card>span:last-child';
+  const NOTE='.ax-p,.hp-txt p,p.verdict,p.lsent,.pf-x>p,p.gstory,.st-step>p,article.st>header>p,.wk-s,.gfix>p.note,.st-card>span:last-child';
   const UP='<svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M6.5 9v7.5h-3V9zM6.5 9l3-5.5c1.2 0 2 .9 1.8 2L10.8 8h4.4c.9 0 1.6.9 1.4 1.8l-1.2 5.4c-.2.7-.8 1.3-1.6 1.3H6.5"/></svg>';
   const hsh=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36);};
   mem.l=mem.l||{};
