@@ -13,7 +13,7 @@ function fmtMin(t){if(!isFinite(t))return '—';if(t<1)return 'פחות מדקה
 function segDistW(px,py,x0,y0,x1,y1){const dx=x1-x0,dy=y1-y0,L=dx*dx+dy*dy||1;let t=((px-x0)*dx+(py-y0)*dy)/L;t=clamp(t,0,1);return Math.hypot(px-x0-t*dx,py-y0-t*dy);}
 const goodName=nm=>!!nm&&!/\d{2,}|^\d+$|,|בלי שם|^הולכי רגל$|^(כניסה|גישה)[ -]/.test(nm);/* not a name: register numbers, ramp and car-park notes */
 /* change against today, shown only in the 2031 view: ▲3 / ▼2. lowerBetter flips the colour (noise, walking minutes) */
-const dlt=(v1,v0,k=100,unit='',dec=0,lowerBetter=false)=>{if(!S.future||v1!==v1||v0!==v0||v1==null||v0==null)return '';const d=+((v1-v0)*k).toFixed(dec);if(Math.abs(d)<(dec?Math.pow(10,-dec):1))return '<span class="dl eq" data-tip="כמו היום">=</span>';const good=lowerBetter?d<0:d>0;return '<span class="dl '+(good?'up':'dn')+'" data-tip="השינוי לעומת היום">'+(d>0?'▲':'▼')+LRI(Math.abs(d).toLocaleString('he-IL')+unit)+'</span>';};
+const dlt=(v1,v0,k=100,unit='',dec=0,lowerBetter=false)=>{if(!S.future||v1!==v1||v0!==v0||v1==null||v0==null)return '';const d=+((v1-v0)*k).toFixed(dec);if(Math.abs(d)<(dec?Math.pow(10,-dec):1))return '<span class="dl eq" data-tip="כמו היום">=</span>';const good=lowerBetter?d<0:d>0;return '<span class="dl '+(good?'up':'dn')+'" data-tip="השינוי לעומת היום">'+(d>0?'▲':'▼')+LRI((Math.abs(d)>=100?nice(Math.abs(d)):Math.abs(d).toLocaleString('he-IL'))+unit)+'</span>';};
 const meanN=(ed,fn)=>{let s=0,w=0;for(const e of ed){const v=fn(e);if(v!==v)continue;s+=v*EW[e];w+=EW[e];}return w?s/w:NaN;};
 const meanE=(ed,fn)=>{let s=0,w=0;for(const e of ed){s+=fn(e)*EW[e];w+=EW[e];}return w?s/w:NaN;};
 const shareE=(ed,fn)=>{let s=0,w=0;for(const e of ed){if(fn(e))s+=EW[e];w+=EW[e];}return w?s/w*100:NaN;};
@@ -3823,6 +3823,13 @@ const STRT=(()=>{const el=document.getElementById('strt');if(!el)return{sync(){}
   function build(){const w=el.clientWidth||1400;el.innerHTML=lane('sl w',Math.round(w/62),4.8,ped,true)+lane('sl b',Math.round(w/210),15,bike)+lane('sl c',Math.round(w/120),14,bus)+lane('sl t',Math.max(1,Math.round(w/620)),14,tram);sync();}
   function sync(){el.dataset.lens=S.lens||'';el.classList.toggle('fut',!!S.future);}
   let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(build,300);});build();return{sync};})();
+/* place-texts: begin */
+/* who a place is, in one or two sentences written by hand from a named source (docs/RESEARCH.md): name → [text, source, link].
+   No figures here: those come from the atlas's own data, in the claims below. A place without an entry opens with the computed lead */
+const PLACE_H=new Map([]);
+const PLACE_S=new Map([]);
+const placeSrc=q=>q&&q[1]?'<a class="hp-src" href="'+esc(q[2])+'" target="_blank" rel="noopener">'+esc(q[1])+'</a>':'';
+/* place-texts: end */
 /* hood-profile: begin */
 /* hood-profile (spec section 33): the neighbourhood told in free text at the top of the area panel, built from the atlas's own
    figures. What it is like, what works, what is missing and what would fix it, and a neighbour or look-alike only where the gap
@@ -4036,9 +4043,11 @@ const HP=(()=>{
     if(s.pop<500){const b=(X.hoods[h]||{}).biz||[],off=b[6]||0,tot=b.reduce((a,c)=>a+c,0)||1;P0.push('כמעט לא גרים כאן אנשים'+(off/tot>0.3?': זה אזור של משרדים ותעסוקה':s.shade>35?', ורובו ירוק':'')+'.');}
     return P0;}
   /* the opening: the first sentence stands out, the rest explains */
-  function text(h){const P0=lead(h);return '<div class="hp-lead"><p><b class="k1">'+mlHTML(P0[0]||'')+'</b> '+mlHTML(P0.slice(1).join(' '))+'</p></div>';}
+  function text(h){const P0=lead(h),q=PLACE_H.get(HOODS[h].name);if(q){const i=q[0].indexOf('. '),a=i>0?q[0].slice(0,i+1):q[0],b=i>0?q[0].slice(i+2):'';const cut=P0.find(t=>/מפריד|מנתק|חסומ|תחומ/.test(t))||'';
+      return '<div class="hp-lead"><p><b class="k1">'+mlHTML(a)+'</b> '+mlHTML(b)+(cut?' '+mlHTML(cut):'')+'</p>'+placeSrc(q)+'</div>';}
+    return '<div class="hp-lead"><p><b class="k1">'+mlHTML(P0[0]||'')+'</b> '+mlHTML(P0.slice(1).join(' '))+'</p></div>';}
   function html(h){return h<0||h>=NH?'':'<section class="hp"><div class="hp-txt">'+text(h)+'</div></section>';}
-  return{html,stats,facts,peers,pct,med,barriers,kit:{ED,ADJ,RES,pre,inH,nearSt,futRail,nwFix,bikeFix,busFix,xcandIn,OPEN,gap,sideMed}};})();
+  return{html,lead,stats,facts,peers,pct,med,barriers,kit:{ED,ADJ,RES,pre,inH,nearSt,futRail,nwFix,bikeFix,busFix,xcandIn,OPEN,gap,sideMed}};})();
 function hoodProfileHTML(h){try{return HP.html(h);}catch(e){console.error(e);return '';}}
 /* hood-profile: end */
 /* arg: begin */
