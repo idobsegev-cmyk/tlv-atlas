@@ -220,15 +220,15 @@ reduced-motion query; `pa-m` and `pa-l` (things that cross the picture) are hidd
   stations where the street layer breaks off and the photo shows one simply walks on, `joins_seen.json`), `lines` (`pipeline/lines_v35.py`).
 - None of this touches the index, `D.*` or the neighbourhood walking times. They still run on the street network without the joins.
 
-### 41. Park and promenade footpaths from OSM (night of 23-24.12.2026)
+### 43. Park and promenade footpaths from OSM (night of 23-24.12.2026)
 
-`pipeline/paths_osm_v41.py` appends to conn.json `ways` the paths that no city layer has, from `tools/osm/paths-<date>.txt`
+`pipeline/paths_osm_v43.py` appends to conn.json `ways` the paths that no city layer has, from `tools/osm/paths-<date>.txt`
 (workflow `osm-paths`: footway, path, pedestrian, steps, cycleway, track; sidewalks and crossings left out). An OSM way is cut into the
 runs that lie away from every street (11 m, or half the street's width + 3 m) and from every city way (7 m). A run in a green area
 (base green, conn parks, beach) is kept from 30 m, or shorter when both its ends meet something; outside green areas only from 40 m and
 when both ends meet a street, a way or another run, so courtyard stubs drop out; steps, bridges and underpasses always. `osm` marks them
 (1) so the step is idempotent; `src` names both sources. No score reads `ways`. Rerun it after any rebuild of conn.json:
-`python3 -I pipeline/paths_osm_v41.py` (numpy, scipy).
+`python3 -I pipeline/paths_osm_v43.py` (numpy, scipy).
 
 ## 3. Data files
 

@@ -1,4 +1,4 @@
-"""Section 41 (night of 23-24.12.2026): footpaths that no city layer has, from OpenStreetMap, added to conn.json `ways`.
+"""Section 43 (night of 23-24.12.2026): footpaths that no city layer has, from OpenStreetMap, added to conn.json `ways`.
 
 Section 32 drew the ways that are not streets from the city's layers. The city has no layer of park and promenade footpaths, so
 paths without a bike path were missing (Yarkon park, Darom park, HaHorshot, the shore). Ido approved OSM as a community source on
@@ -14,7 +14,7 @@ w = 0 and y = 0 (OSM does not say), two = 1; `osm` = 1 on these ways and 0 on th
 recomputed over all ways. `src` names both sources. The step is idempotent: ways with osm = 1 are dropped before it runs.
 No score reads `ways` (section 32), so the index does not change.
 
-  python3 -I pipeline/paths_osm_v41.py [--osm tools/osm/paths-2026-12-23.txt] [--data data] [--out data/conn.json]
+  python3 -I pipeline/paths_osm_v43.py [--osm tools/osm/paths-2026-12-23.txt] [--data data] [--out data/conn.json]
 Needs numpy and scipy.
 """
 import argparse, base64, glob, json, os, re
