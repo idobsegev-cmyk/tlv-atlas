@@ -59,7 +59,7 @@ def run(pg, errs, street, mob):
     pg.evaluate("document.querySelector('#drawer .seg2 [data-v=walk]').click()"); pg.wait_for_function(LIVE, timeout=60000); check(tag + ': the walk tab returns to it', True)
     pg.keyboard.press('Escape'); pg.wait_for_timeout(500); check(tag + ': Esc returns to the map and keeps the card', not pg.evaluate(ON) and not pg.evaluate(OPEN) and pg.evaluate("!!document.querySelector('.wk-open')"))
     pg.evaluate("document.querySelector('.illthumb').click()"); check(tag + ': the illustration opens as before', pg.evaluate(OPEN) and pg.evaluate("!!document.querySelector('#dsvg')")); pg.keyboard.press('Escape')
-    pg.evaluate("document.querySelector('.wk-open').click()"); pg.wait_for_timeout(200); pg.evaluate("document.querySelector('#card .x').click()"); pg.wait_for_timeout(1500); check(tag + ': closing the card while it loads leaves nothing behind', not pg.evaluate(ON) and not pg.evaluate(OPEN) and pg.evaluate("document.querySelectorAll('#w3 canvas').length") == 0)
+    pg.evaluate("document.querySelector('.wk-open').click()"); pg.wait_for_timeout(200); pg.evaluate("document.querySelector('#c-close').click()"); pg.wait_for_timeout(1500); check(tag + ': closing the card while it loads leaves nothing behind', not pg.evaluate(ON) and not pg.evaluate(OPEN) and pg.evaluate("document.querySelectorAll('#w3 canvas').length") == 0)
     check(tag + ': no errors', not errs, errs[:3]); errs.clear()
 
 

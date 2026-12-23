@@ -510,6 +510,13 @@ article.st>header{padding-top:12px}article.st>header .kick{padding-top:2px}
 .w3-st i{font:600 14px/1.3 var(--sans);color:var(--ink)}.w3-st{padding:8px 14px}
 /* while walking, the card does not offer the walk again */
 .ex-grid:has(.map.street) :is(.wk-open,.illthumb){display:none}
+/* before and after: one drawing, one line to drag */
+@property --x{syntax:'<percentage>';inherits:true;initial-value:50%}
+.ba{--x:50%;position:relative;margin:12px 0 4px;overflow:hidden;cursor:ew-resize}.ba svg{display:block;width:100%;height:auto}.ba-b{position:absolute;inset:0;background:#fbfaf6;clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+.ba-l{position:absolute;top:0;bottom:0;left:var(--x);width:2px;margin-left:-1px;background:var(--ink)}.ba-l::after{content:'↔';position:absolute;top:50%;left:50%;width:32px;height:32px;margin:-16px;border-radius:50%;background:var(--ink);color:#fff;font:700 16px/32px var(--sans);text-align:center}
+.ba-t{position:absolute;top:0;right:0;padding:5px 10px;background:#fff;border:1px solid var(--ink);font:600 12px/1 var(--sans)}.ba-t.to{right:auto;left:0;background:var(--ink);color:#fff}
+.ba input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}.ba:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){.ba:not(.held){animation:bax 2.6s cubic-bezier(.5,0,.2,1) .3s both}@keyframes bax{0%{--x:0%}55%{--x:92%}100%{--x:50%}}}
 </style>
 </head>
 <body>

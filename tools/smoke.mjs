@@ -60,7 +60,7 @@ async function run(width) {
       if (!w.document.fonts) Object.defineProperty(w.document, 'fonts', { value: { ready: Promise.resolve(), load: () => Promise.resolve([]), check: () => true, addEventListener() {} } });
       w.requestAnimationFrame = cb => setTimeout(() => { if (!w.__closed) cb(w.performance.now()); }, 4);
       w.cancelAnimationFrame = id => clearTimeout(id);
-      w.HTMLElement.prototype.scrollIntoView = function () {};
+      w.HTMLElement.prototype.scrollIntoView = function () {}; w.HTMLElement.prototype.scrollTo = function () {};
       w.HTMLElement.prototype.getBoundingClientRect = function () { return { x: 0, y: 0, left: 0, top: 0, right: width, bottom: 800, width, height: 800 }; };
     }
   });
@@ -106,12 +106,12 @@ async function run(width) {
   await step('a street in a list opens its card, a card in a card leads back', async () => {
     T.closeCard(); T.setMode('score'); if (T.setTab) T.setTab('area'); await new Promise(r => setTimeout(r, 60));
     const row = q('#mbody .srank button[data-s]'); if (!row) throw new Error('no street list'); row.click(); await new Promise(r => setTimeout(r, 40));
-    if (T.S.ent.t !== 'road') throw new Error('opened ' + T.S.ent.t); has('#card', 'רעש ברחוב'); const first = q('#card .ch h3').textContent;
+    if (T.S.ent.t !== 'road') throw new Error('opened ' + T.S.ent.t); if (!q('#card .ax-b')) throw new Error('no claims in the street card'); const first = q('#card .ch h3').textContent;
     q('#card .ch').dispatchEvent(new w.Event('pointerdown', { bubbles: true })); T.stationCard(3); if (!q('.navb')) throw new Error('no way back'); q('.navb').click(); await new Promise(r => setTimeout(r, 40));
     if (q('#card .ch h3').textContent !== first) throw new Error('back led to ' + q('#card .ch h3').textContent);
   });
   await step('curb row on a one-way street', () => { T.setMode('bike'); T.segmentCard(T.NBCAND.find(k => ['contraflow', 'contraflow_park', 'contraflow_check'].includes(k.kind)).ed[0]); has('#card', 'רכיבה נגד הכיוון'); });
-  await step('neighbourhood fixes', async () => { T.closeCard(); T.setMode('score'); T.selectHood(T.NBCAND[0].hood); await new Promise(r => setTimeout(r, 400)); if (T.setTab) T.setTab('area'); has('#mbody', 'מה יתקן בשכונה'); T.selectHood(-1); });
+  await step('neighbourhood fixes', async () => { T.closeCard(); T.setMode('score'); T.selectHood(T.NBCAND[0].hood); await new Promise(r => setTimeout(r, 400)); if (T.setTab) T.setTab('area'); has('#mbody', 'כל ההצעות בשכונה'); T.selectHood(-1); });
   await step('street fixes include connections', async () => { T.openStreet(T.ES[T.NBCAND[0].ed[0]]); await new Promise(r => setTimeout(r, 60)); has('#card', 'רכיבה נגד הכיוון'); const b = q('#card .fx-it[data-fix]'); if (!b) throw new Error('no fix item'); b.click(); await new Promise(r => setTimeout(r, 60)); has('#card', 'היום'); await new Promise(r => setTimeout(r, 900)); });
   await step('walk lens connections', async () => { T.closeCard(); T.setMode('score'); T.setLens('walk'); if (T.setTab) T.setTab('area'); else q('#ptabs [data-tab="area"]').click(); await new Promise(r => setTimeout(r, 300)); const t = q('#t-nwk'); if (!t) throw new Error('no walk toggle'); t.click(); await new Promise(r => setTimeout(r, 30)); T.setLens(null); });
   await step('walk along a street', async () => { T.__v0 = { ...T.V }; const r = T.ROADS[0]; T.openRoad(r.i); await new Promise(r => setTimeout(r, 80)); const b = q('#card .wk-open'); if (!b) throw new Error('no walk button'); b.click(); await new Promise(r => setTimeout(r, 60)); has('#drawer', 'בלוק'); const n = q('#wk-next'); if (n) n.click(); await new Promise(r => setTimeout(r, 30)); T.closeCard(); });
@@ -135,14 +135,24 @@ async function run(width) {
     T.setMode('bike'); T.segmentCard(T.NBCAND[0].ed[0]); has('#card', 'המקטע הזה בהצעה');
     T.setMode('score'); T.closeCard();
   });
+  await step('claims: every neighbourhood, the city, the main streets; each one on the map', async () => {
+    T.closeCard(); T.setMode('score'); T.setLens(null); const bad = t => /NaN|undefined|null|Infinity|\*\*|\$\{/.test(t); let n = 0;
+    const look = (L, who) => { if (L.length < 1) throw new Error('no claims for ' + who); for (const c of L) { n++; const txt = c.t + ' ' + T.ARG.rich(c.p) + ' ' + (c.v || ''); if (bad(txt)) throw new Error('bad value in a claim of ' + who + ': ' + c.k + ' ' + c.t + ' | ' + c.p); const m = c.m && c.m(); if (m) T.ARG.show(m, true); if (T.S.arg) T.ARG.draw(w.document.querySelector('#cv').getContext('2d')); if (c.fix) c.fix(); } };
+    for (const fut of [false, true]) { T.setFuture(fut); T.HOODS.forEach((h, i) => look(T.ARG.hoodClaims(i), h.name)); look(T.ARG.cityClaims(), 'the city'); for (const r of T.ROADS) look(T.ARG.streetClaims(r), r.name); }
+    T.setFuture(false); T.ARG.drop(); console.log(`    claims read: ${n}`);
+  });
+  await step('claims in the panel: a press opens the chapter and lights the map, leaving puts it out', async () => {
+    T.selectHood(T.HOODS.findIndex(h => h.name === 'פלורנטין')); await new Promise(r => setTimeout(r, 60)); const b = q('#mbody .ax-b[data-i="1"]'); if (!b) throw new Error('no claims list'); b.click(); await new Promise(r => setTimeout(r, 40));
+    if (!T.S.arg || !q('#mbody .ax-c.on')) throw new Error('claim did not open'); T.selectHood(-1); await new Promise(r => setTimeout(r, 60)); if (T.ARG.live()) throw new Error('claim stayed on the map');
+  });
   // section 29: chains and gateways, walking and cycling
   await step('neighbourhood profile in words, with links to the map', async () => {
     T.closeCard(); T.setMode('score'); T.setLens(null); if (T.setTab) T.setTab('area');
     for (const nm of ['פלורנטין', 'רמת-אביב', 'אוניברסיטת', 'נמל תל']) {
       const H = T.HOODS.find(h => h.name.includes(nm)); T.selectHood(H.i); await new Promise(r => setTimeout(r, 60));
-      const p = q('#mbody .hp-txt'); if (!p || p.textContent.length < 120) throw new Error('no profile text for ' + nm);
+      const p = q('#mbody .hp-txt'); if (!p || p.textContent.length < 30) throw new Error('no profile text for ' + nm);
       if (/NaN|undefined|null/.test(p.textContent)) throw new Error('bad value in profile of ' + nm + ': ' + p.textContent.slice(0, 200));
-      const a = q('#mbody .hp-txt a.ml'); if (!a) throw new Error('no links in the profile of ' + nm); a.click(); await new Promise(r => setTimeout(r, 30)); if (T.S.ent && T.S.ent.t) { T.closeCard(); T.selectHood(H.i); }
+      const a = q('#mbody .hp-txt a.ml, #mbody .ax a.ml'); if (!a) throw new Error('no links in the profile of ' + nm); a.click(); await new Promise(r => setTimeout(r, 30)); if (T.S.ent && T.S.ent.t) { T.closeCard(); T.selectHood(H.i); }
     }
     T.setFuture(true); await new Promise(r => setTimeout(r, 60)); if (!q('#mbody .hp-txt')) throw new Error('no profile in 2031'); T.setFuture(false);
     T.selectHood(-1);
