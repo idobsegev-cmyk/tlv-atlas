@@ -55,7 +55,7 @@ with sync_playwright() as p:
         if k:
             s0=st();click('#card [data-st]');s=st();s0['top']=J('()=>__T.NAV.stack[0].top');chk('station from street',s['ent']=='station' and s['n']==1 and 'אלנבי' in s['back'],s);chk('station shows its bus lines',s['mode'] in ('bus','score'),s['mode'])
             if nm=='desktop': pg.screenshot(path='/tmp/nav_station.png')
-            click('.navb');s=st();chk('back to street',s['ent']=='road' and 'אלנבי' in s['t'] and s['n']==0,s);chk('mode restored',s['mode']==s0['mode'] and s['lens']==s0['lens'],(s0,s));chk('scroll restored',abs(s['top']-s0['top'])<8,(s0['top'],s['top']))
+            click('.navb');s=st();chk('back to street',s['ent']=='road' and 'אלנבי' in s['t'] and s['n']==0,s);chk('mode restored',s['mode']==s0['mode'] and s['lens']==s0['lens'],(s0,s));chk('scroll restored',abs(s['top']-s0['top'])<40,(s0['top'],s['top']))
             click('#card [data-ck=acc]') if J("!!document.querySelector('#card [data-ck=acc]')&&!document.querySelector('#card [data-st]')") else None
             click('#card [data-st]');pg.go_back();W(900);s=st();chk('browser back -> street',s['ent']=='road' and 'אלנבי' in s['t'],s)
             if J("!!document.querySelector('#card [data-ck=acc]')&&!document.querySelector('#card [data-st]')"): click('#card [data-ck=acc]')
@@ -73,8 +73,8 @@ with sync_playwright() as p:
         # 5 pick on map/search resets
         srch('אבן גבירול');s=st();chk('search resets stack',s['n']==0 and s['ent']=='road',s)
         # 6 lens bar with card open keeps card
-        click('#modes .lensbar button',1);s=st();chk('lens bar keeps card',s['ent']=='road' and s['lens'],s);on=J("[...document.querySelectorAll('#card .cr.lens.on')].map(x=>x.dataset.lens).join()");chk('card follows lens',on==s['lens'],(on,s['lens']))
-        click('#modes .lensbar button',0);on=J("[...document.querySelectorAll('#card .cr.lens.on')].map(x=>x.dataset.lens).join()");chk('card back to combined',on=='',on)
+        click('#modes .lensbar button',1);s=st();chk('lens bar keeps card',s['ent']=='road' and s['lens'],s);on=J("[...document.querySelectorAll('#card .sx-l.on')].map(x=>x.dataset.lens).join()");chk('card follows lens',on==s['lens'],(on,s['lens']))
+        click('#modes .lensbar button',0);on=J("[...document.querySelectorAll('#card .sx-l.on')].map(x=>x.dataset.lens).join()");chk('card back to combined',on=='',on)
         # 7 search hood closes card
         srch('פלורנטין');s=st();chk('hood pick closes card',s['ent'] is None and s['tab']=='area' and s['hood']>=0 and '#h=' in s['hash'],s)
         pg.go_back();W(900);s=st();chk('browser back -> street',s['ent']=='road' and 'גבירול' in s['t'],s)

@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { Acc, col, rnd } from './geom.js';
 import * as P from './props.js';
+import { nightLights } from './materials.js';
 
 export const CH = 100;                 // chunk length, metres
 const FLOOR = 3.1, UP = 0.14;          // storey height, curb height
@@ -13,10 +14,10 @@ const WALLS = ['#f7f4ec', '#efe9dc', '#faf8f2', '#e8dfce', '#f1ede4', '#dedad0',
 const AWN = ['#a8483c', '#3f6a78', '#e9e2d2', '#5e7a54', '#d2a24b', '#7d4b5c', '#ede6d8', '#44607f'].map(h => new THREE.Color(h));
 
 export class World {
-  constructor(W, src, mats, scene, opt) {
+  constructor(W, src, mats, scene, opt, U) {
     Object.assign(this, { W, src, mats, scene, opt }); this.ox = W.X[0]; this.oy = W.Y[0]; this.chunks = new Map(); this.n = Math.max(1, Math.ceil(W.len / CH));
     this.geo = { trees: P.trees(), unit: P.unitBox(), awn: P.awning(), hedge: P.hedge(), signal: P.signal(), shelter: P.shelter(), lamp: P.lamp(), cafe: P.cafe(), pole: P.pole(), car: P.car() };
-    this.flat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    this.flat = nightLights(new THREE.MeshLambertMaterial({ vertexColors: true }), U);
     const base = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), this.groundFlat(C.bare)); base.rotation.x = -Math.PI / 2; base.position.y = -0.55; base.receiveShadow = true; scene.add(base); this.base = base;
   }
   groundFlat(c) { return new THREE.MeshLambertMaterial({ color: new THREE.Color(...c) }); }
