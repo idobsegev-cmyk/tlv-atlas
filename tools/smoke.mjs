@@ -68,7 +68,8 @@ async function run(width) {
   for (let i = 0; i < 600 && !w.__T; i++) await new Promise(r => setTimeout(r, 50));
   if (!w.__T) { errors.push(`[${width}] app never booted (__T missing)`); return null; }
   await new Promise(r => setTimeout(r, 200));
-  const T = w.__T, step = async (name, fn) => {
+  const T = w.__T, sleep = ms => new Promise(r => setTimeout(r, ms)), only = process.env.ONLY ? new RegExp(process.env.ONLY) : null, step = async (name, fn) => {
+    if (only && !only.test(name)) return; /* ONLY='criteria' npm run smoke: one step while working on it */
     const before = errors.length;
     try { await fn(); await new Promise(r => setTimeout(r, 30)); } catch (e) { errors.push(`[${width}] ${name}: ${e.stack || e}`); }
     console.log(`[${width}] ${errors.length > before ? 'FAIL' : 'ok  '} ${name}`);
@@ -188,6 +189,39 @@ async function run(width) {
     for (const [x, y] of [[100, -400], [-2600, -4700], [3600, 3300], [1300, 6100], [2300, -4500], [-1700, -2500]]) for (const f of [0, 1]) { T.setFuture(!!f); T.setOrigin(x, y); read('point ' + x + ',' + y); T.clearOrigin && T.clearOrigin(); }
     T.setFuture(false);
     if (n < 300) throw new Error('only ' + n + ' claims'); console.log('    claims of places read:', n);
+  });
+  await step('a bike path is written and drawn only where the city has one', async () => {
+    let n = 0, drawn = 0;
+    for (let i = 0; i < T.SNAMES.length; i += 3) {
+      const r = T.streetProfile(i); if (!r || r.len < 150) continue; n++;
+      const L = r.edges.reduce((s, e) => s + T.EW[e], 0), b = r.edges.reduce((s, e) => s + (T.EBK[e] ? T.EW[e] : 0), 0) / L;
+      const F = T.NARR.of(r); if (Math.abs(F.bpath - b) > 0.01) throw new Error(r.name + ': path share ' + F.bpath + ' for ' + b);
+      if (b < 0.01) {
+        const t = T.NARR.bikeBit(F).t; if (/^שביל|השביל/.test(t)) throw new Error(r.name + ' has no path: ' + t);
+        if (n % 9 === 0) for (const q of T.SEC.blocks(r)) { drawn++; const m = T.SEC.model(r, q); if (m.bike || m.st.some(x => x.k === 'bike' || x.bike)) throw new Error(r.name + ': a path drawn where there is none'); }
+      }
+    }
+    console.log('    streets checked:', n, '· blocks drawn:', drawn);
+  });
+  await step('criteria of a street: every detail opens, one strip each, no broken numbers, future stations only in 2031', async () => {
+    for (const nm of ['דיזנגוף', 'אלנבי', 'לוי אשכול', 'נחלת בנימין', 'שינקין']) for (const fut of [0, 1]) {
+      T.setFuture(fut); T.openStreet(T.SNAMES.indexOf(nm)); await sleep(60);
+      for (const lens of ['walk', 'bike', 'transit']) {
+        if (T.S.lens !== lens) T.setLens(lens);
+        T.openStreet(T.SNAMES.indexOf(nm)); await sleep(40);
+        const rows = [...w.document.querySelectorAll('#card .cr.click[data-ck]')]; if (rows.length < 4) throw new Error(nm + ' ' + lens + ': ' + rows.length + ' rows');
+        for (const k of rows.map(x => x.dataset.ck)) {
+          w.document.querySelector('#card .cr.click[data-ck="' + k + '"]').click(); const d = w.document.querySelector('#cdet'), t = d.textContent;
+          if (d.hidden || !t) throw new Error(nm + ' ' + k + ': empty'); if (/NaN|undefined|null|Infinity/.test(t)) throw new Error(nm + ' ' + k + ': ' + t.slice(0, 200));
+          if (!d.querySelector('.stp') && !/לא נבדק/.test(t)) throw new Error(nm + ' ' + k + ': no strip'); if (!d.querySelector('details.srcs')) throw new Error(nm + ' ' + k + ': no method');
+          if (!fut) for (const b of d.querySelectorAll('[data-st]')) if (T.FST.has(+b.dataset.st)) throw new Error(nm + ' ' + k + ': a 2031 station today');
+          const sv = d.querySelector('svg.strip'); if (sv) { sv.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })); if (d.querySelector('.at').hidden) throw new Error(nm + ' ' + k + ': the strip does not answer'); }
+          w.document.querySelector('#card .cr.click[data-ck="' + k + '"]').click(); if (!d.hidden) throw new Error(nm + ' ' + k + ': does not close');
+        }
+      }
+      T.setLens(T.S.lens); await sleep(20);
+    }
+    T.setFuture(0); T.closeCard();
   });
   await step('hand-written place texts: every name exists, every link opens, no figures', async () => {
     const names = new Set(T.HOODS.map(h => h.name));

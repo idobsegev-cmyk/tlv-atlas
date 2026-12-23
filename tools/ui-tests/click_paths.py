@@ -49,16 +49,16 @@ with sync_playwright() as p:
         pg.keyboard.press('Escape');W();s=st();chk('Esc closes card',s['ent'] is None and s['tab']=='area',s)
         # 3 card -> card -> back
         srch('אלנבי');click('#card [data-lens=transit]');
-        sel=J("()=>['#card [data-ck=acc]','#card [data-ck=rail]'].find(q=>document.querySelector(q))||''");print('   ',sel, J("[...document.querySelectorAll('#card [data-ck]')].map(x=>x.dataset.ck).join()"))
+        sel=J("()=>['#card [data-ck=rapid]','#card [data-ck=rail]'].find(q=>document.querySelector(q))||''");print('   ',sel, J("[...document.querySelectorAll('#card [data-ck]')].map(x=>x.dataset.ck).join()"))
         if sel: click(sel)
         k=J("document.querySelectorAll('#card [data-st]').length")
         if k:
             s0=st();click('#card [data-st]');s=st();s0['top']=J('()=>__T.NAV.stack[0].top');chk('station from street',s['ent']=='station' and s['n']==1 and 'אלנבי' in s['back'],s);chk('station shows its bus lines',s['mode'] in ('bus','score'),s['mode'])
             if nm=='desktop': pg.screenshot(path='/tmp/nav_station.png')
             click('.navb');s=st();chk('back to street',s['ent']=='road' and 'אלנבי' in s['t'] and s['n']==0,s);chk('mode restored',s['mode']==s0['mode'] and s['lens']==s0['lens'],(s0,s));chk('scroll restored',abs(s['top']-s0['top'])<40,(s0['top'],s['top']))
-            click('#card [data-ck=acc]') if J("!!document.querySelector('#card [data-ck=acc]')&&!document.querySelector('#card [data-st]')") else None
+            click('#card [data-ck=rapid]') if J("!!document.querySelector('#card [data-ck=rapid]')&&!document.querySelector('#card [data-st]')") else None
             click('#card [data-st]');pg.go_back();W(900);s=st();chk('browser back -> street',s['ent']=='road' and 'אלנבי' in s['t'],s)
-            if J("!!document.querySelector('#card [data-ck=acc]')&&!document.querySelector('#card [data-st]')"): click('#card [data-ck=acc]')
+            if J("!!document.querySelector('#card [data-ck=rapid]')&&!document.querySelector('#card [data-st]')"): click('#card [data-ck=rapid]')
             click('#card [data-st]');J("()=>document.querySelector('#c-close').click()");W();s=st();chk('x closes all',s['ent'] is None and s['n']==0 and s['tab']=='area' and s['mode']==s0['mode'],s)
         # 4 environment -> street -> station; back twice
         J("()=>{__T.NAV.src='map';__T.nwCard('wnw',0)}");W();s=st();chk('env card',s['ent'] and s['n']==0,s);t0=s['t']
