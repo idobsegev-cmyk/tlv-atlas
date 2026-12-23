@@ -79,6 +79,7 @@ jobs:
         # counts it kept under v29_act100 / v29_w_front, so the two together give the stored bytes.
         run: |
           python pipeline/noise_v27.py --out "$RUNNER_TEMP/lens27.json" > /dev/null
-          python pipeline/frontage_v30.py --lens "$RUNNER_TEMP/lens27.json" --out "$RUNNER_TEMP/lens.json" > /dev/null
+          python pipeline/frontage_v30.py --lens "$RUNNER_TEMP/lens27.json" --out "$RUNNER_TEMP/lens30.json" > /dev/null
+          python pipeline/sidewalk_v31.py --lens "$RUNNER_TEMP/lens30.json" --out "$RUNNER_TEMP/lens.json" > /dev/null
           cmp data/lens.json "$RUNNER_TEMP/lens.json"
-          echo 'lens.json reproduced byte for byte by sections 27 and 30'
+          echo 'lens.json reproduced byte for byte by sections 27, 30 and 38 (sidewalk)'
