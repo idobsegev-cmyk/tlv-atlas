@@ -6,9 +6,12 @@
     "build": "node tools/build.mjs",
     "parity": "node tools/build.mjs && node tools/parity.mjs",
     "smoke": "node tools/build.mjs && node tools/smoke.mjs",
-    "check": "node tools/build.mjs && node tools/parity.mjs && node tools/smoke.mjs"
+    "check": "node tools/build.mjs && node tools/parity.mjs && node tools/smoke.mjs",
+    "build:3d": "esbuild street3d/src/index.js --bundle --minify --format=iife --target=es2020 --outfile=web/street3d.js --legal-comments=inline"
   },
   "devDependencies": {
-    "jsdom": "^25.0.1"
+    "esbuild": "0.28.2",
+    "jsdom": "^25.0.1",
+    "three": "0.188.0"
   }
 }

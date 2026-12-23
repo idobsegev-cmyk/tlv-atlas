@@ -10,7 +10,7 @@ The product spec is the Claude Doc "אפיון: האטלס העירוני של �
 ## Layout
 
 ```
-web/        the UI: index.html, app.js (one bundled IIFE), fonts.css
+web/        the UI: index.html, app.js (one bundled IIFE), fonts.css, street3d.js (built from street3d/)
 data/       precomputed data the UI reads (14 JSON files, base64 typed arrays)
 pipeline/   Python that writes data/ (see "What is and isn't here")
 tools/      build, byte parity against the live page, headless smoke test
