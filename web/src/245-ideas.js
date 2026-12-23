@@ -101,6 +101,13 @@ const IDEA=(()=>{const Q=J('d-ideas'),I32=s=>dec(s,Int32Array),nm=sid=>goodName(
     if(o.planters){for(let i=0;i<3;i++){const yy=y0+(i+.5)*rh/3;over+='<rect x="'+(W/2-7)+'" y="'+(yy-rh/6+1.5)+'" width="14" height="'+(rh/3-3)+'" rx="2" fill="#7a6248"/><circle cx="'+(W/2)+'" cy="'+yy+'" r="5.4" fill="#5f9c4f"/>';}over+=dr(ym-3,1,.2,1,14,bikeG(ym-3,1));}
     if(o.gateSign){over+='<g transform="translate(300 '+(y0-3)+')"><circle r="8" fill="#1f4fa8" stroke="#fff" stroke-width="1.5"/><use href="#bus" x="-5.5" y="-2.6" width="11" height="5"/></g>';}
     return '<svg class="v-s ttop" viewBox="0 0 '+W+' '+H.toFixed(1)+'" role="img" aria-label="'+esc(o.label||'הרחוב מלמעלה')+'">'+g+over+'</svg>';}
+  /* the block that stands for its street: of the blocks of 60 m or more, the one nearest to the street's own averages */
+  function typical(r){if(r._typ&&r._typf===S.future)return r._typ;let B=SEC.blocks(r).filter(b=>b.b-b.a>=60);if(!B.length)B=SEC.blocks(r);if(!B.length)return null;
+    const L=B.map(b=>[b,SEC.model(r,b)]),av=g=>{let s=0,w=0;for(const[b,m]of L){const v=g(m),l=b.b-b.a;if(v===v){s+=v*l;w+=l;}}return w?s/w:0;},K=[[m=>Math.log(500+(m.F.veh||0)),.5],[m=>m.F.act||0,6],[m=>m.F.shade||0,25],[m=>m.tot,8],[m=>m.bike?1:0,.7],[m=>m.lane?1:0,.7],[m=>m.ped?1:0,.4]].map(([g,q])=>[g,q,av(g)]);
+    let best=null,bd=1e9;for(const[b,m]of L){let d=0;for(const[g,q,a0]of K)d+=Math.abs(g(m)-a0)/q;d-=Math.min(.6,(b.b-b.a)/300);if(d<bd){bd=d;best=[b,m];}}r._typf=S.future;return r._typ=best;}
+  /* that block from above, alive: the cars, buses, people and trees by the figures of the place */
+  function portrait(r,o){const q=typical(r);if(!q)return null;const[b,Mo]=q,a=Mo.F.act||0,st=Mo.st.map(z=>z.k==='sw'&&!z.flex&&z.w>7+(z.bike?z.bike.w:0)?{...z,w:7+(z.bike?z.bike.w:0)}:z),M0={...Mo,st,tot:st.reduce((t,z)=>t+z.w,0)};/* front gardens are left out: the pavements are drawn at 7 m at most */
+    return{where:b.where,svg:top(M0,{people:cap(Math.round(1+a/4),1,7),bikes:!M0.bike&&(M0.F.veh||0)<6000?1:0,sun:(M0.shade||0)<12?1:0,...o,label:mlText(b.where)+', מלמעלה'})};}
   /* what each street idea looks like today and after */
   const LOOK={school:[{people:3},{closed:'school',people:4}],busgate:[{people:2},{busOnly:1,gateSign:1,people:4,bikes:2}],weekend:[{people:4},{closed:'weekend',people:6}],canopy:[{people:3,sun:1},{people:5,sails:1}],bikestreet:[{people:1,bikes:1},{people:2,bikes:4,slow:1,bigBike:1}],play:[{people:1},{closed:'play',people:3}],cellst:[{people:2},{closed:'cell',planters:1,people:3}],crossing:[{people:2,cross:0},{people:2,cross:1}]};
   function blk(f){const r=f.r||(f.r=streetProfile(f.sid,f.ed[f.ed.length>>1]));if(!r)return null;const B=SEC.blocks(r),e=f.ed[f.ed.length>>1];return[r,B.find(q=>q.ed.includes(e))||B[0]];}
@@ -278,5 +285,5 @@ const IDEA=(()=>{const Q=J('d-ideas'),I32=s=>dec(s,Int32Array),nm=sid=>goodName(
     const k=ev.target.closest&&ev.target.closest('[data-cnc]');if(k){const f=corner(+k.dataset.cnc);if(f)fixCard(f.i);return;}
     const t=ev.target.closest&&ev.target.closest('[data-ft]');if(t){const b=t.closest('.tflex');b.querySelectorAll('[data-ft]').forEach(x=>x.setAttribute('aria-pressed',x===t));b.querySelectorAll('[data-fv]').forEach(x=>x.hidden=x.dataset.fv!==t.dataset.ft);}});
   const RP=new Map();const rOf=sid=>{const p=S.prof;if(p&&p.sid===sid)return p;const R=ROADS.find(q=>q.sid===sid);if(R)return R;if(!RP.has(sid))RP.set(sid,streetProfile(sid));return RP.get(sid);};
-  return{T,PROOF,CK,CELLS,CELLOF,Q,NC,CXY,CT,CCR,CB,CSC,add,vis,scene,proofHTML,plan,top,name,why,legs,corner,cornersOf,streetClaim,hoodClaim,cityClaim,claimOf,cellSVG,cellStory,cellName,near,rOf,ready,rows,open,LOOK,streetVis,mini};})();
+  return{typical,portrait,T,PROOF,CK,CELLS,CELLOF,Q,NC,CXY,CT,CCR,CB,CSC,add,vis,scene,proofHTML,plan,top,name,why,legs,corner,cornersOf,streetClaim,hoodClaim,cityClaim,claimOf,cellSVG,cellStory,cellName,near,rOf,ready,rows,open,LOOK,streetVis,mini};})();
 /* ideas: end */

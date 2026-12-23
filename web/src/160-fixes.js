@@ -179,7 +179,7 @@ const FIX=(()=>{
   function card(i){const f=FIXES[i];if(!f)return;if(f.xc!=null){XC.card(f.xc);return;}S.ent={t:'fix',i};bump();const T=FIX_TYPES[f.type]||{label:'הצעה'};
     const eff=f.effect&&f.effect.length?'<table class="fx-eff"><thead><tr><th></th><th>היום</th><th>אחרי</th></tr></thead><tbody>'+f.effect.map(([l,a,b])=>'<tr><th>'+esc(l)+'</th><td>'+esc(a)+'</td><td><b>'+esc(b)+'</b></td></tr>').join('')+'</tbody></table>':'';
     const legacy=f.legacy?'<button type="button" class="backnw" id="fx-more">הנתונים המלאים של ההצעה ←</button>':'';
-    showCard(head(titleOf(f),(streetOf(f)?esc(streetOf(f))+' · ':'')+SCALE[f.scale||2]+' · '+(CONF[f.conf]||'הערכה'))+'<section><p class="verdict">'+(f.proof?ARG.rich(f.story||''):mlHTML(f.story||''))+'</p>'+(f.proof?'<div class="ax-c in lv fxv">'+visual(f)+'</div>':visual(f))+eff+legacy+'</section>'+(f.proof?'<section>'+IDEA.proofHTML(f.proof)+'</section>':'')+
+    showCard(head(titleOf(f),(streetOf(f)&&!mlText(titleOf(f)).includes(streetOf(f))?esc(streetOf(f))+' · ':'')+SCALE[f.scale||2]+' · '+(CONF[f.conf]||'הערכה'))+'<section><p class="verdict">'+(f.proof?ARG.rich(f.story||''):mlHTML(f.story||''))+'</p>'+(f.proof?'<div class="ax-c in lv fxv">'+visual(f)+'</div>':visual(f))+eff+legacy+'</section>'+(f.proof?'<section>'+IDEA.proofHTML(f.proof)+'</section>':'')+
       '<section class="foot">'+(f.basis?'<p class="note">'+esc(noSec(f.basis))+'</p>':'')+src('מקור: '+esc(noSec(f.src)||'האטלס'))+'</section>',p=>{const b=p.querySelector('#fx-more');if(b)b.onclick=()=>{const[t,j]=f.legacy;openEntity({t,i:j});};
         const v=p.querySelector('.fx-vis');if(v&&FIX_VIS[f.visual])FIX_VIS[f.visual](f,v);});
     if(f.proof){ARG.show(IDEA.scene(f));return;}

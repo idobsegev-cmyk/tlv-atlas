@@ -14,14 +14,11 @@ function warm(){const L=[()=>WAYTO.graph('walk'),()=>fixesFor(new Set()),()=>IDE
 window.addEventListener('resize',()=>{const r=mapEl.getBoundingClientRect();if(Math.abs(r.width-W)>1||Math.abs(r.height-H)>1){const c={...V};resize();Object.assign(V,c);dirty=true;if(S.prof)renderDrawer();}});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>setTimeout(boot,30));else setTimeout(boot,30);
 
-/* rethink-proto: the street card opens with a thumbnail of the street illustration (spec 3, 15). A press opens the full drawer */
+/* the street card opens with the street itself from above, one typical block of it, alive (spec 3, 15). A press opens the drawing of the whole street */
 const PROTO_THUMB=(()=>{const card=document.getElementById('card');
-  const put=()=>{if(!(S.ent&&S.ent.t==='road'&&S.prof))return;if(card.querySelector('.illthumb'))return;const ch=card.querySelector('.ch');/* while walking, the drawer holds the walk, not the illustration */const sv=S.dview==='walk'||drawerEl.classList.contains('wk-on')?(LASTILL&&LASTILL.r===S.prof?LASTILL.sv:null):illSvg();if(!ch||!sv)return;
+  const put=()=>{if(!(S.ent&&S.ent.t==='road'&&S.prof))return;if(card.querySelector('.illthumb'))return;const ch=card.querySelector('.ch');let q=null;try{q=IDEA.portrait(S.prof,{w:400,hm:132});}catch(e){console.error(e);}if(!ch||!q)return;
     const b=document.createElement('button');b.type='button';b.className='illthumb';b.setAttribute('aria-expanded',String(drawerOpen()));
-    const c=sv.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));c.setAttribute('preserveAspectRatio','xMidYMid meet');{const vb=(sv.getAttribute('viewBox')||'').split(/[ ,]+/).map(Number);if(vb.length===4&&vb[3]>60)c.setAttribute('viewBox',vb[0]+' '+(vb[1]+18)+' '+vb[2]+' '+(vb[3]-58));}c.style.cssText='display:block;width:100%;height:auto;max-height:140px';c.removeAttribute('width');c.removeAttribute('height');c.setAttribute('aria-hidden','true');
-    const cap=document.createElement('span');cap.className='illcap';cap.textContent=drawerOpen()?'האיור פתוח מתחת למפה · לחצו לסגירה':'איור הרחוב · לחצו להגדלה';
-    b.append(c,cap);b.onclick=()=>setDrawer(!drawerOpen());
-    ch.after(b);};
+    b.innerHTML=q.svg+'<span class="illcap"></span>';b.dataset.w=mlText(q.where);b.querySelector('.illcap').textContent=illCap(b,drawerOpen());b.onclick=()=>setDrawer(!drawerOpen());ch.after(b);};
   new MutationObserver(()=>put()).observe(card,{childList:true});
   return {put};})();
 

@@ -65,7 +65,7 @@ function setMode(k,keepCard){if(!keepCard)NAV.m0=null;if(S.origin)clearOrigin(tr
 function updateHint(){tabNames();const m=$('#hint');let t='';
   if(S.arg);
   else if(S.origin)t='זמני הליכה מהנקודה שבחרתם. לחיצה במקום אחר מזיזה אותה. <button class="linkish" id="h-clr">חזרה</button>';
-  else if(S.inspect)t='בדיקת רחוב: ריחוף מציג את נתוני המקטע, לחיצה פותחת כרטיס.';
+  else if(S.inspect)t='העכבר מעל רחוב מראה את נתוני המקטע, ולחיצה פותחת כרטיס';
   else if(S.mode==='bus')t=V.s<0.42?'התקרבו כדי לראות תחנות. לחצו על רחוב כדי לראות אילו קווים עוברים בו.':'לחצו על תחנה או על רחוב כדי לראות את הקווים.';
   else if(S.mode==='rail')t='לחצו על תחנה לטווח ההליכה, לתדירות ולקישוריות.';
   else if(ZB()===0&&S.mode==='car')t='בתצוגת העיר מוצגים רק החניונים הפתוחים, בקנה מידה. התקרבו כדי לראות את שאר החניונים.';
@@ -235,11 +235,13 @@ function renderPanel(){if(!AREA)computeArea();const mb=$('#mbody');let h=areaTit
   if(destOn()){const dv=DEST.map((o,i)=>i).filter(i=>AREA.f(DEST[i].x,DEST[i].y));
     if(dv.length)h+='<section>'+lbl('יעדים כאן','נגישות בכל אמצעי')+'<div class="dests">'+dv.slice(0,10).map(i=>'<button data-d="'+i+'" data-tip="'+esc(DICON[DCAT[i]].l)+'">'+dIconSVG(DCAT[i])+esc(DEST[i].n)+'</button>').join('')+(dv.length>10?'<span class="note">ועוד '+(dv.length-10)+'. התקרבו או חפשו.</span>':'')+'</div></section>';}
   mb.innerHTML=h;bindPanel(mb);if(m==='score')ARG.bind(mb);}
+/* the street check needs a pointer that can rest over a street */
+const CAN_HOVER=typeof matchMedia!=='function'||matchMedia('(hover:hover)').matches;
 function renderLayers(){const lb=$('#lbody');if(!AREA)computeArea();
-  let h='<section>'+lbl('תצוגה')+'<div class="tgl col">'+tog('l-hood',S.hoodLines,'גבולות שכונות','קו דק סביב כל שכונה')+tog('l-can',!!S.canopy,'חופות עצים (צל)','כתמי הצל של העצים לפי סקר החופות 2024, מזום של שכונה. במצב צל הם מוצגים תמיד')+'</div></section>';
+  let h='<section>'+lbl('תצוגה')+'<div class="tgl col">'+tog('l-hood',S.hoodLines,'גבולות שכונות','קו דק סביב כל שכונה')+tog('l-can',!!S.canopy,'חופות עצים (צל)','כתמי הצל של העצים לפי סקר החופות 2024, מזום של שכונה. במצב צל הם מוצגים תמיד')+(CAN_HOVER?tog('l-insp',!!S.inspect,'נתוני מקטע בריחוף','העכבר מעל רחוב מראה את הנתונים של המקטע שמתחתיו, ולחיצה פותחת את הכרטיס שלו'):'')+'</div></section>';
   const F=focusOf();h+='<section>'+lbl('מקומות על המפה',F?'כמה יש לאורך '+esc(F.name):'כמה יש באזור שעל המסך')+'<div class="chips">'+PCATS.filter(p=>p.k!=='dest').map(p=>{const s=poiSet(p.k),n=s.xy.length/2;let c=0;for(let i=0;i<n;i++){if(s.g&&s.g[i])continue;if(F?poiKeep(p.k,s.xy[2*i],s.xy[2*i+1]):AREA.f(s.xy[2*i],s.xy[2*i+1]))c++;}return '<button class="chip" data-p="'+p.k+'" aria-pressed="'+S.pois.has(p.k)+'">'+poiIcon(p)+p.label+' <small class="num">'+nice(c)+'</small></button>';}).join('')+'</div><p class="note">'+(F?(F.k==='walk'?'בתי קפה, מסעדות, מכולות ובתי מרקחת מוצגים רק כשהרחוב שהם עומדים עליו שייך לסביבה (ציון 60+) ואין עד 30 מ׳ מהם כביש עמוס (30+ אוטובוסים בשעה, או כביש ראשי בציון מתחת ל-50)'+(S.future?'':' או עד 25 מ׳ מהם אזור עבודות של הקו הסגול או הירוק')+'. מודגשים, בעיגול גדול עם מסגרת: בגינה, ברחוב בלי מכוניות או ברחוב שקט. שאר המקומות: עד 100 מ׳ מהסביבה. ':'מוצגים רק מקומות שעד '+F.R+' מ׳ מהדרך או מהרשת שבחרתם. ')+'סגירת הכרטיס מחזירה את כל המקומות. ':'')+'בזום רחוק נקודות צפופות מקובצות לעיגול עם מספר. לחיצה עליו מקרבת.</p></section>';
   lb.innerHTML=h;
-  $('#l-hood').onchange=e=>{S.hoodLines=e.target.checked;bump();};$('#l-can').onchange=e=>{S.canopy=e.target.checked;bump();};
+  $('#l-hood').onchange=e=>{S.hoodLines=e.target.checked;bump();};$('#l-can').onchange=e=>{S.canopy=e.target.checked;bump();};{const q=$('#l-insp');if(q)q.onchange=()=>{S.inspect=q.checked;updateHint();if(!S.inspect){S.hover=null;hideTip();dirty=true;}};}
   lb.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const k=b.dataset.p;S.pois.has(k)?S.pois.delete(k):S.pois.add(k);bump();renderLayers();});}
 function bindPanel(mb){const x=$('#hood-x');if(x)x.onclick=()=>selectHood(-1);if(typeof FIX!=='undefined'&&FIX.hoodSection)FIX.hoodSection(mb);
   mb.querySelectorAll('.sx-l').forEach(el=>el.onclick=()=>{setLens(el.dataset.lens);renderPanel();cardLens();});
@@ -280,7 +282,6 @@ function setSheet(l){if(!isMobile())return;SHEET=l;const G=$('.ex-grid').clientH
 $('#zin').onclick=()=>flyTo(V.cx,V.cy,clampS(V.s*1.8));$('#zout').onclick=()=>flyTo(V.cx,V.cy,clampS(V.s/1.8));
 $('#zfit').onclick=()=>{const t=fitBB(FIT);flyTo(t.cx,t.cy,t.s);};
 $('#t3d').onclick=()=>{S.tilt=S.tilt?0:1;$('#t3d').setAttribute('aria-pressed',!!S.tilt);if(S.tilt){const s=Math.max(V.s,1.0);flyTo(V.cx,V.cy,s,900,0.55);}else flyTo(V.cx,V.cy,V.s,600,1);bump();};
-$('#tins').onclick=()=>{S.inspect=!S.inspect;$('#tins').setAttribute('aria-pressed',S.inspect);updateHint();if(!S.inspect){S.hover=null;hideTip();dirty=true;}};
 
 /* ================= point analysis (address search or "walk from here") ================= */
 function setOrigin(x,y,label,node,offd){let n=node,o=offd;if(n==null){const nn=nearestNode(x,y,300);if(!nn)return;n=nn.n;o=nn.d;}

@@ -322,7 +322,9 @@ function openProfile(r,fit){if(S.dview==='walk')setDrawer(false);S.prof=r;S.road
     setTimeout(()=>{const t=fitBB([x0-120,y0-120,x1+120,y1+120],30);flyTo(t.cx,t.cy,Math.min(t.s,r.i>=0?1.2:Math.max(V.s,0.6)));},40);}dirty=true;}
 function openRoad(i){openProfile(ROADS[i]);}
 function openStreet(sid,e0){const r=streetProfile(sid,e0);if(r)openProfile(r);}
-function setDrawer(on){if(on)renderDrawer();else if(S.dview==='walk')WALK.leave();drawerEl.classList.toggle('on',!!on);const b=$('#card .illthumb');if(b){b.setAttribute('aria-expanded',String(!!on));b.querySelector('.illcap').textContent=on?'האיור פתוח מתחת למפה · לחצו לסגירה':'איור הרחוב · לחצו להגדלה';}if(on)setSheet(0);else if(isMobile()&&SHEET===0&&S.ent)setSheet(1);dirty=true;}
+/* under the picture of the street: which block it is, and what a press does */
+function illCap(b,on){return on?'האיור של כל הרחוב פתוח מתחת למפה · לסגירה':(b.dataset.w?b.dataset.w+', מלמעלה · ':'')+'לאיור של כל הרחוב ←';}
+function setDrawer(on){if(on)renderDrawer();else if(S.dview==='walk')WALK.leave();drawerEl.classList.toggle('on',!!on);const b=$('#card .illthumb');if(b){b.setAttribute('aria-expanded',String(!!on));b.querySelector('.illcap').textContent=illCap(b,on);}if(on)setSheet(0);else if(isMobile()&&SHEET===0&&S.ent)setSheet(1);dirty=true;}
 function closeRoad(fromCard){S.road=-1;S.prof=null;S.cfocus=null;S.cursor=null;if(drawerOpen())setDrawer(false);dirty=true;if(!fromCard&&S.ent&&S.ent.t==='road')closeCard();}
 /* ---------- the same profile for any named street, built in the browser the way the main axes are built offline:
    the stretch of that name around the clicked segment (fragments up to 350 m apart are joined), chainage along it,

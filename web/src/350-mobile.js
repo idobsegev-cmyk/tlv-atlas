@@ -26,8 +26,8 @@ const MOB=(()=>{
     const m=$('#mbody');if(tab==='area'&&m&&S.selHood>=0&&m.querySelector('.ctx'))return{root:m,from:'hood',key:'h:'+S.selHood};
     if(tab==='area'&&city&&m&&S.selHood<0&&m.querySelector('.ctx')&&m.querySelector('section.ax[data-ax]'))return{root:m,from:'city',key:'city'};return null;}
   /* the city's own story opens on a press, from the head of the area panel */
-  let city=false;function cityBtn(){const m=$('#mbody');if(!on()||!m||S.selHood>=0||st)return;const h=m.querySelector(':scope>.ctx');if(!h||h.querySelector('.ms-cb')||!m.querySelector('section.ax[data-ax]'))return;
-    const b=document.createElement('button');b.type='button';b.className='ms-cb';b.textContent='הסיפור של מה שעל המסך ←';b.onclick=()=>{city=true;dismissed=null;queue();};busy++;h.appendChild(b);flush();busy--;}
+  let city=false;function cityBtn(){const m=$('#mbody');if(!on()||!m||S.selHood>=0||st)return;const h=m.querySelector(':scope>.ctx');if(!h||m.querySelector(':scope>.ms-cb')||!m.querySelector('section.ax[data-ax]'))return;
+    const b=document.createElement('button');b.type='button';b.className='ms-cb';b.textContent=(macro()?'הסיפור של העיר':'הסיפור של האזור הזה')+' ←';b.onclick=()=>{city=true;dismissed=null;queue();};busy++;h.after(b);flush();busy--;}
   /* a copy of a part of the card; every control in the copy knows its original, which a press on the copy presses */
   const ACT='button,[role=button]:not(a.ml),a[href],input,select';
   let tkN=0;function take(n){if(!n)return null;const c=n.cloneNode(true);c.removeAttribute('id');/* ids inside a drawing (symbols, clip paths, gradients) get a suffix of their own, and what points at them follows, so the copy still draws; any other id is dropped */const tg='-k'+(++tkN),idm={};c.querySelectorAll('[id]').forEach(x=>{if(x.ownerSVGElement){idm[x.id]=x.id+tg;x.id=idm[x.id];}else{x.dataset.mid=x.id;x.removeAttribute('id');}});if(Object.keys(idm).length){const fx=v=>v.replace(/url\(\s*['"]?#([^'")\s]+)['"]?\s*\)/g,(m,k)=>idm[k]?'url(#'+idm[k]+')':m);c.querySelectorAll('svg *').forEach(e=>{for(const a of e.attributes){const v=a.value;if((a.localName==='href')&&v[0]==='#'){if(idm[v.slice(1)])a.value='#'+idm[v.slice(1)];}else if(v.indexOf('url(')>=0)a.value=fx(v);}});c.querySelectorAll('svg style').forEach(e=>{e.textContent=fx(e.textContent);});}
@@ -45,7 +45,7 @@ const MOB=(()=>{
     /* a place's own plan, north up */
     const pl=[...R.children].find(n=>n.tagName==='SECTION'&&!n.classList.contains('ax')&&n.querySelector(':scope>svg,:scope>div>svg')&&!n.querySelector('svg.strip,.stp')&&!n.classList.contains('st-main')&&(n.textContent||'').trim().length<60);if(pl){const w=document.createElement('div');w.className='ms-plan ms-site';w.appendChild(take(pl));st.plan=pl;return w;}
     const sky=R.querySelector('.gsky');if(sky){const k=sky.cloneNode(true);k.classList.add('lv');k.removeAttribute('data-tip');k.onclick=()=>GROUND.rush(k,1300);return k;}
-    const il=R.querySelector('.illthumb svg');if(il){const w=document.createElement('button');w.type='button';w.className='ms-plan ms-plan-b';w.appendChild(il.cloneNode(true));w.insertAdjacentHTML('beforeend','<span class="ms-plan-c">'+ic('full',14)+'<span>הרחוב מלמעלה</span></span>');w.onclick=e=>{e.stopPropagation();ILL.open();};return w;}
+    const il=R.querySelector('.illthumb svg');if(il){const w=document.createElement('button');w.type='button';w.className='ms-plan ms-plan-b';const v=il.cloneNode(true);v.setAttribute('preserveAspectRatio','xMidYMid slice');w.appendChild(v);w.insertAdjacentHTML('beforeend','<span class="ms-plan-c">'+ic('full',14)+'<span>כל הרחוב מלמעלה</span></span>');w.onclick=e=>{e.stopPropagation();ILL.open();};return w;}
     const g=R.querySelector(':scope>.ch>.cg');return g?grd(g):null;}
   function grd(cg){const w=document.createElement('div');w.className='ms-art';const h=cg.closest('.ch');w.style.setProperty('--g',(h&&h.style.getPropertyValue('--g'))||'#f4e9dc');w.appendChild(cg.cloneNode(true));return w;}
   /* a guided story: the map is the picture, the text a card at the foot, one step to a slide */
@@ -65,10 +65,12 @@ const MOB=(()=>{
     if(hv)cov.querySelector('.ms-hero').appendChild(hv);else cov.querySelector('.ms-hero').remove();
     cov.querySelector('.ms-k').textContent=kick;cov.querySelector('h2').textContent=title;cov.querySelector('.ms-sub').textContent=sub;if(!kick)cov.querySelector('.ms-k').remove();
     const body=cov.querySelector('.ms-body'),lead=R.querySelector('p.verdict,.hp-lead,p.pl-lead');if(lead)body.appendChild(take(lead));
-    const hs=R.querySelector('.hp-src');if(hs&&lead&&hs.closest('section')===lead.closest('section'))body.appendChild(take(hs));
+    const hs=R.querySelector('.hp-src');if(hs&&lead&&!lead.contains(hs)&&hs.closest('section')===lead.closest('section'))body.appendChild(take(hs));
     const sx=R.querySelector('.sx');if(sx)body.appendChild(take(sx));
     /* the rest of the opening's own section: a before/after drawing goes to the top, anything else stays under the scores */
     const ls=lead&&lead.closest('section');if(ls&&ls.parentNode===R)[...ls.children].forEach(n=>{if(n===lead||n===hs||n===sx||(lead&&n.contains(lead))||n.classList.contains('crs')||!(n.textContent||'').trim()&&!n.querySelector('svg,input'))return;
+      /* a drawing of today and after inside a figure of its own: it is the picture, and its caption stays under the text */
+      const fb=n.classList.contains('fxv')&&n.querySelector(':scope>.ba,:scope>.tflex');if(fb){let h=cov.querySelector('.ms-hero');if(!h){h=document.createElement('div');h.className='ms-hero';cov.prepend(h);}h.replaceChildren(take(fb));h.classList.add('ms-ba');[...n.children].forEach(q=>{if(q!==fb)body.appendChild(take(q));});return;}
       if(n.classList.contains('ba')&&cov.querySelector('.ms-hero')){const h=cov.querySelector('.ms-hero');h.replaceChildren(take(n));h.classList.add('ms-ba');return;}
       if(n.classList.contains('ba')){const h=document.createElement('div');h.className='ms-hero ms-ba';h.appendChild(take(n));cov.prepend(h);return;}body.appendChild(take(n));});
     /* the walk is the foot's own button on every slide of a street */
@@ -107,7 +109,7 @@ const MOB=(()=>{
       else if(k==='fb'){const b=st&&st.root.querySelector('.fb-hb');if(b)b.click();}};
     /* a press on a copy presses the original; a like keeps the mark it got in the card */
     /* on the window, before the page's own handlers on the document, so that a like or a feedback press is counted on the card's own element */
-    window.addEventListener('click',e=>{if(!box||!e.target.closest||!box.contains(e.target))return;const t=e.target.closest(ACT);if(!t||!t._o)return;e.preventDefault();e.stopPropagation();const o=t._o;if(!o.isConnected)return;
+    window.addEventListener('click',e=>{if(!box||!e.target.closest||!box.contains(e.target))return;const t=e.target.closest(ACT);if(!t||!t._o||t.closest('.tflex'))return;/* a drawing with its own buttons answers them itself, in the copy too */e.preventDefault();e.stopPropagation();const o=t._o;if(!o.isConnected)return;
       o.click();
       const mir=()=>{const grp=t.closest('.fb-lk,.sx,.ms-yr');const L=grp?[...grp.querySelectorAll(ACT)]:[t];for(const c of L)if(c._o&&c.isConnected&&c._o.isConnected){c.className=c._o.className;const ap=c._o.getAttribute('aria-pressed');if(ap!=null)c.setAttribute('aria-pressed',ap);if(c._o.hasAttribute('hidden'))c.setAttribute('hidden','');else c.removeAttribute('hidden');}};setTimeout(mir,60);setTimeout(mir,400);
       if(t.closest('.sx-l,.ax-f.plain,.v3,.pf-chip'))setTimeout(()=>{if(st&&!st.pk)peek(true);else if(st&&st.pk)detail();},160);},true);
