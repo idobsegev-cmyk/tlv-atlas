@@ -203,6 +203,23 @@ looked at; a place without a clear photograph keeps the ground of its kind, and 
 water or road). Works of art in the squares are left out on purpose. Motion classes are `pa-*` in `index.html`, all inside the
 reduced-motion query; `pa-m` and `pa-l` (things that cross the picture) are hidden without motion and in the mark, so a picture must read without them.
 
+### 35. How one gets there, and the line of a station (23.12.2026)
+
+- `wayto` module (after `stroll`): `WAYTO.find(o,d,mode)` is one way between two points. On foot the shortest one over streets, footbridges and
+  underpasses; by bicycle the cheapest one, where a metre costs 1 on a path and up to 3.6 among more than 10,000 vehicles a day (weights set for
+  the atlas, no standard behind them). A place round the corner is walked to also in bicycle mode. `fig` draws the way in a card (walk/bicycle
+  switch), `scene` on the map, `rows` and `pois` open the way under a row of a list, `dist` gives the walking distances the cards use.
+- `WAYTO.access(i,mode)` adds up the shortest way of every resident up to 10 minutes from a station: how many use each street, which hard roads
+  they cross, where the pavement is bare, which short cut would help. A road up to 90 m from the station's point is not counted, because no
+  source says on which side each entrance is. "No signal" is said only where the signals layer has none within 75 m.
+- `line` module (after `places`): the station's line as a diagram and a list, on the map to both ends, and the lines planned around it.
+  Red Line: GTFS, all 34 stations with minutes. Purple and green: the city's layers, only inside the city. Metro: layer 954, a line with no stations.
+- `RANKS` has a station list (`stn`), worked out in slices of 24 ms.
+- Data, all in `conn.json`: `pass` (`pipeline/passages_v35.py`: paths of the city plans that the street network lacks **and that are seen in the
+  city's aerial photo of August 2022**; 138 candidates, 67 seen, list in `passages_seen.json`), `join` (`pipeline/joins_v35.py`: 22 places near
+  stations where the street layer breaks off and the photo shows one simply walks on, `joins_seen.json`), `lines` (`pipeline/lines_v35.py`).
+- None of this touches the index, `D.*` or the neighbourhood walking times. They still run on the street network without the joins.
+
 ## 3. Data files
 
 All geometry is in a local projection in metres: `x=(lon-lon0)·kx`, `y=(lat-lat0)·ky` (`core.proj`).

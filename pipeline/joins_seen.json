@@ -1,0 +1,250 @@
+{
+"what": "Places near a rail station where two street nodes of the city's street layer stand a few metres apart and the layer does not join them, and the city's aerial photo of August 2022 shows that one simply walks on: the same pavement, or a painted crosswalk within 40 m. 80 places were looked at on 23.12.2026. Only the ways that the cards show use these joins; the index and the city-wide walking times do not.",
+"joins": [
+{
+"a": [
+-2065.6,
+-5492.5
+],
+"b": [
+-2059.4,
+-5491.0
+],
+"see": "same pavement"
+},
+{
+"a": [
+1200.8,
+5058.9
+],
+"b": [
+1196.7,
+5060.9
+],
+"see": "same pavement"
+},
+{
+"a": [
+603.8,
+-1706.8
+],
+"b": [
+590.6,
+-1655.0
+],
+"see": "crosswalk",
+"cross": "דרך בגין"
+},
+{
+"a": [
+662.4,
+-1639.9
+],
+"b": [
+634.4,
+-1617.1
+],
+"see": "crosswalk",
+"cross": "דרך בגין"
+},
+{
+"a": [
+-634.1,
+-2527.4
+],
+"b": [
+-659.2,
+-2506.7
+],
+"see": "crosswalk",
+"cross": "יהודה הלוי"
+},
+{
+"a": [
+-1741.3,
+-4568.5
+],
+"b": [
+-1743.5,
+-4572.5
+],
+"see": "same pavement"
+},
+{
+"a": [
+1540.7,
+2094.6
+],
+"b": [
+1535.4,
+2091.5
+],
+"see": "same pavement"
+},
+{
+"a": [
+-481.9,
+-129.5
+],
+"b": [
+-481.7,
+-129.3
+],
+"see": "same pavement"
+},
+{
+"a": [
+-694.0,
+-35.6
+],
+"b": [
+-695.8,
+-44.5
+],
+"see": "same pavement"
+},
+{
+"a": [
+1409.6,
+-857.0
+],
+"b": [
+1414.1,
+-849.7
+],
+"see": "same pavement"
+},
+{
+"a": [
+-2769.4,
+-5876.1
+],
+"b": [
+-2768.2,
+-5870.9
+],
+"see": "same pavement"
+},
+{
+"a": [
+5308.1,
+3688.5
+],
+"b": [
+5302.1,
+3688.2
+],
+"see": "same pavement"
+},
+{
+"a": [
+1405.6,
+2262.1
+],
+"b": [
+1407.2,
+2263.4
+],
+"see": "same pavement"
+},
+{
+"a": [
+-2587.6,
+-5812.0
+],
+"b": [
+-2587.8,
+-5811.7
+],
+"see": "same pavement"
+},
+{
+"a": [
+185.7,
+2521.3
+],
+"b": [
+185.5,
+2521.1
+],
+"see": "same pavement"
+},
+{
+"a": [
+-1908.5,
+-4649.0
+],
+"b": [
+-1908.0,
+-4647.2
+],
+"see": "same pavement"
+},
+{
+"a": [
+-2895.1,
+-5979.4
+],
+"b": [
+-2896.4,
+-5981.7
+],
+"see": "same pavement"
+},
+{
+"a": [
+1016.0,
+-793.3
+],
+"b": [
+1016.6,
+-783.4
+],
+"see": "same pavement"
+},
+{
+"a": [
+1092.2,
+-741.6
+],
+"b": [
+1063.1,
+-716.0
+],
+"see": "crosswalk"
+},
+{
+"a": [
+759.7,
+-199.7
+],
+"b": [
+766.3,
+-202.0
+],
+"see": "same pavement"
+},
+{
+"a": [
+1075.7,
+-532.5
+],
+"b": [
+1076.2,
+-530.9
+],
+"see": "same pavement"
+},
+{
+"a": [
+1095.4,
+-426.6
+],
+"b": [
+1095.4,
+-426.8
+],
+"see": "same pavement"
+}
+]
+}

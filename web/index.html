@@ -395,6 +395,13 @@ section>.lbl:not(:first-child),#cdet>.lbl:not(:first-child),.tiles+.tiles{margin
 .gsplit{position:absolute;inset:0 -60px;background:linear-gradient(104deg,#e3ecf0 49.7%,#fff 49.7% 50.3%,transparent 50.3%)}
 /* the head of a card, and the skyline */
 .ch.gh{position:relative;isolation:isolate;overflow:hidden;background:var(--g);min-height:112px;box-sizing:border-box}.ch.gh .x{background:#fff}.ch.gh .sub{color:var(--ink-2)}.ch.gh.gl-foot{padding-bottom:calc(var(--pt) + 10px)}.ch.gh.gl-side .cg>svg{left:64px}
+/* the way to a place (WAYTO): walking or riding, the strip, what is hard, what would shorten it */
+.wt{margin:0}.wt .wt-md{display:inline-flex;width:auto;margin:0 0 8px}.wt .wt-md button{min-width:84px}.wt-s{display:block;width:100%}.wt-p{margin:8px 0 0;line-height:1.55}.wt-g{border-inline-start:3px solid #1a7a43;padding-inline-start:10px}
+.wt-row{padding:12px 0 14px}.xfer button.on{background:var(--ink);color:#fff}.xfer button.on em{color:#fff}.row[data-poi]{cursor:pointer}.row[data-poi]:hover .c,.row[data-poi][aria-expanded="true"] .c{text-decoration:underline;text-underline-offset:3px}
+/* the stations of a line (LINE) */
+.ln-s{display:block;width:100%;overflow:visible}.ln-d.in{cursor:pointer}.ln-l{list-style:none;margin:6px 0 0;padding:0}.ln-l li{position:relative}.ln-l li::before{content:"";position:absolute;inset-inline-start:7px;top:0;bottom:0;width:4px;background:var(--c)}.ln-l li:first-child::before{top:50%}.ln-l li:last-child::before{bottom:50%}
+.ln-l li>button,.ln-l li.out{display:flex;align-items:center;gap:12px;width:100%;min-height:34px;padding:3px 0;background:none;border:0;font:inherit;color:inherit;text-align:start}.ln-l li>button{cursor:pointer}.ln-l li>button:disabled{cursor:default;font-weight:700;color:inherit;opacity:1}.ln-l li>button:not(:disabled):hover span{text-decoration:underline;text-underline-offset:3px}
+.ln-l i{position:relative;flex:none;width:18px;height:18px}.ln-l i::after{content:"";position:absolute;inset:3px;border-radius:50%;background:#fff;border:3px solid var(--c)}.ln-l .out{color:#5a564e}.ln-l .out i::after{inset:6px;border-width:2px;background:var(--c)}.ln-l .me i::after{inset:0;background:#121212;border-color:#fff;box-shadow:0 0 0 2px #121212}.ln-l span{flex:1}.ln-l em{font-style:normal;color:#5a564e}
 /* a known place, drawn (ART) */
 .gl-art{--pt:180px}.cg.pa{height:var(--pt);inset:0 0 auto}.cg.pa>svg{height:100%;overflow:hidden}
 /* on a phone the name comes first and the picture under it, so half a sheet shows both */

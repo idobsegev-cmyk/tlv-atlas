@@ -281,7 +281,8 @@ async function run(width) {
   });
   await step('lists: every subject from every end, on the map as well, and a street opened from a list leads back', async () => {
     let n = 0; T.closeCard(); T.setTab('lists'); await sleep(20); const B = () => w.document.querySelector('#rkbody'), heads = [...B().querySelectorAll('[data-l]')].map(b => b.dataset.l + b.dataset.end); if (heads.length !== T.RANKS.T.reduce((s, t) => s + t.ends.length, 0)) throw new Error('index: ' + heads.length);
-    for (const t of T.RANKS.T) for (let i = 0; i < t.ends.length; i++) for (const lv of t.rt ? ['st'] : ['st', 'hd']) {
+    T.RANKS.stations(true);
+    for (const t of T.RANKS.T) for (let i = 0; i < t.ends.length; i++) for (const lv of t.rt || t.sn ? ['st'] : ['st', 'hd']) {
       T.RANKS.open(t.id, i, null, lv); await sleep(5); const rows = [...B().querySelectorAll('.rk-l>.rb')], k = t.id + i + lv; if (rows.length < 5) throw new Error(k + ': ' + rows.length + ' rows'); if (/NaN|undefined|Infinity/.test(B().textContent)) throw new Error(k + ': ' + B().textContent.slice(0, 200));
       if (!T.S.arg || T.S.arg.key !== 'list') throw new Error(k + ': not on the map'); const v = T.RANKS.rows.slice(0, rows.length).map(t.v), up = t.ends[i][1]; if (!t.rt && v.some((x, j) => j && (x - v[j - 1]) * up < -1e-9)) throw new Error(k + ': out of order'); n += rows.length;
     }
@@ -290,6 +291,20 @@ async function run(width) {
     T.RANKS.open('quiet', 1); const nm = T.RANKS.rows[0].n; B().querySelector('.rk-l>.rb').click(); await sleep(60); const c = w.document.querySelector('#card'); if (!c.textContent.includes(nm)) throw new Error('street card: ' + nm); const bk = c.querySelector('.navb'); if (!bk || !/חזרה לרשימה/.test(bk.textContent)) throw new Error('no way back'); bk.click(); await sleep(20); if (!B().querySelector('.rk-l')) throw new Error('did not come back');
     T.setTab('area'); if (T.S.arg && T.S.arg.key === 'list') throw new Error('the list stays on the map'); T.closeCard(); const fl = T.HOODS.findIndex(h => h.name === 'פלורנטין'); T.selectHood(fl); await sleep(30); w.document.querySelector('#mbody [data-slist=worst]').click(); if (!B().textContent.includes('פלורנטין')) throw new Error('list of a neighbourhood'); T.selectHood(-1); T.setTab('area'); w.document.querySelector('#mbody [data-slist=all]').click(); if (!B().querySelector('[data-l=quiet]')) throw new Error('index from the city card'); T.setTab('area');
     console.log('    rows of lists read: ' + n);
+  });
+  await step('the way to a place: found on foot and by bicycle, with what is hard on it, and every station with its line', async () => {
+    const W = T.WAYTO, L = T.LINE, st = T.P ? T.P.rail_future : w.__E('P').rail_future, bad = x => /NaN|undefined|Infinity/.test(x), at = n => st.n.indexOf(n);
+    const red = L.all(L.seq('אדום')); if (red.length !== 34 || new Set(red.map(z => z.n)).size !== 34) throw new Error('red line: ' + red.length); if (red.filter(z => z.i >= 0).length !== 12) throw new Error('red stations in the city: ' + red.filter(z => z.i >= 0).length);
+    for (const l of ['סגול', 'ירוק']) { const q = L.all(L.seq(l)), n = st.l.filter(x => x === l).length; if (q.length !== n || new Set(q.map(z => z.i)).size !== n) throw new Error(l + ': ' + q.length + ' of ' + n); }
+    let ways = 0, hard = 0, sc = 0, near = 0; const o = W.at(-300, -900);
+    for (let i = 0; i < st.n.length; i += 3) for (const md of ['walk', 'bike']) { const R = W.find(o, W.ofStation(i), md); if (!R) continue; ways++; hard += R.hard.length; if (R.near) near++; const air = Math.hypot(o.x - st.xy[2 * i], o.y - st.xy[2 * i + 1]); if (!(R.len > air * .98 && R.len < 12000)) throw new Error('length ' + st.n[i] + ' ' + R.len + ' ' + air); if (bad(W.words(R)) || bad(W.gain(R))) throw new Error('words ' + st.n[i]); const g = W.scene(R); if (g.bb.some(v => !isFinite(v))) throw new Error('scene ' + st.n[i]); }
+    if (ways < 30) throw new Error('ways found: ' + ways);
+    for (const [a, b] of [[at('יהודית'), 'crossing at the station'], [at('רידינג'), 'Rokach'], [at('משה דיין'), 'a short cut']]) { const A = W.access(a, 'walk'); if (!(A.pop > 1500) || A.bad > A.pop || !(A.shade >= 0 && A.shade <= 100)) throw new Error(b); const c = L.accessClaims(a); if (!c.length || c.some(q => bad(q.t + q.p + q.v))) throw new Error('claims: ' + b); c.forEach(q => q.m()); sc += c.length; }
+    if (!(W.access(at('רידינג'), 'walk').X[0].n === 'שדרות רוקח')) throw new Error('Reading: ' + W.access(at('רידינג'), 'walk').X[0].n);
+    for (const l of [null, 'walk', 'bike', 'transit']) { T.S.lens = l; for (const n of ['יהודית', 'אבן גבירול', 'רכבת ישראל · דרך השלום']) { T.stationCard(at(n)); const c = w.document.querySelector('#card'); if (bad(c.innerHTML)) throw new Error(n + ' ' + l + ': ' + c.innerHTML.match(/.{60}(NaN|undefined|Infinity).{30}/)[0]); } }
+    T.S.lens = null; T.stationCard(at('יהודית')); const c = w.document.querySelector('#card'), b = c.querySelector('.xfer [data-st]'); b.click(); const f = c.querySelector('.wt-row .wt'); if (!f) throw new Error('the way does not open'); f.querySelector('[data-md=bike]').click(); if (!/רכיבה|ללכת/.test(c.querySelector('.wt-row').textContent)) throw new Error('no ride'); W.forced = null;
+    if (c.querySelectorAll('.ln-l li').length !== 34) throw new Error('list of stations'); c.querySelector('.ln-l button:not(:disabled)').click(); if (/תחנת יהודית/.test(w.document.querySelector('#card h2,#card h3').textContent)) throw new Error('a station of the list does not open');
+    T.closeCard(); console.log('    ways ' + ways + ', hard crossings ' + hard + ', short walks instead of a ride ' + near + ', station claims ' + sc);
   });
   await step('businesses: counted on the street of their address, and one address is never called a shopping street', async () => {
     const st = nm => { const i = T.SNAMES.indexOf(nm); if (i < 0) throw new Error('no street ' + nm); const r = T.streetProfile(i); return { act: T.NARR.of(r).act, t: T.ARG.streetClaims(r).map(c => c.t + ' ' + c.p).join(' | ') }; };
