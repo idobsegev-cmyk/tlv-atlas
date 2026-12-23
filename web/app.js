@@ -5886,10 +5886,11 @@ const MOB=(()=>{
       if(k==='full')full();else if(k==='close')close(true);else if(k==='auto'){auto=!auto;try{localStorage.setItem(AUTO_K,auto?'1':'0');}catch(_){}st.t0=performance.now();paint();}
       else if(k==='fb'){const b=st&&st.root.querySelector('.fb-hb');if(b)b.click();}};
     /* a press on a copy presses the original; a like keeps the mark it got in the card */
-    box.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest(ACT);if(!t||!t._o)return;e.preventDefault();e.stopPropagation();const o=t._o;if(!o.isConnected)return;
-      if(o.matches('details>summary')){return;}o.click();
-      setTimeout(()=>{if(t.isConnected&&o.isConnected){t.className=o.className;if(o.getAttribute('aria-pressed')!=null)t.setAttribute('aria-pressed',o.getAttribute('aria-pressed'));}},60);
-      if(t.closest('.sx-l,.ax-f.plain,.v3,.pf-chip'))setTimeout(()=>{if(st&&!st.pk)peek(true);else if(st&&st.pk)detail();},160);});
+    /* on the window, before the page's own handlers on the document, so that a like or a feedback press is counted on the card's own element */
+    window.addEventListener('click',e=>{if(!box||!e.target.closest||!box.contains(e.target))return;const t=e.target.closest(ACT);if(!t||!t._o)return;e.preventDefault();e.stopPropagation();const o=t._o;if(!o.isConnected)return;
+      o.click();
+      const mir=()=>{const grp=t.closest('.fb-lk,.sx,.ms-yr');const L=grp?[...grp.querySelectorAll(ACT)]:[t];for(const c of L)if(c._o&&c.isConnected&&c._o.isConnected){c.className=c._o.className;const ap=c._o.getAttribute('aria-pressed');if(ap!=null)c.setAttribute('aria-pressed',ap);if(c._o.hasAttribute('hidden'))c.setAttribute('hidden','');else c.removeAttribute('hidden');}};setTimeout(mir,60);setTimeout(mir,400);
+      if(t.closest('.sx-l,.ax-f.plain,.v3,.pf-chip'))setTimeout(()=>{if(st&&!st.pk)peek(true);else if(st&&st.pk)detail();},160);},true);
     gestures(box.querySelector('.ms-track'));}
   function menuSync(){if(!box)return;const m=box.querySelector('.ms-menu'),ln=m.querySelector('.ms-ln');if(!ln.children.length)ln.innerHTML=PROTO_LENSES.map(([k,l])=>'<button type="button" data-ml="'+(k||'')+'">'+esc(l)+'</button>').join('');
     ln.querySelectorAll('[data-ml]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.ml||null)===(S.lens||null))));m.querySelectorAll('.ms-yr [data-y]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.y==='1'===!!S.future)));}
@@ -5914,7 +5915,7 @@ const MOB=(()=>{
     B.forEach((b,k)=>{b.style.transform='scaleX('+(k<st.i?1:k>st.i?0:run||st.el?Math.min(1,st.el/(s.d||1)):0)+')';});
     const p=box.querySelector('.ms-p');p.hidden=!(auto&&s.d>0);p.innerHTML=ic(st.paused?'play':'pause');p.setAttribute('aria-label',st.paused?'המשך':'עצירה');}
   function loop(){cancelAnimationFrame(raf);const f=()=>{if(!st||box.hidden){raf=0;return;}const s=st.slides[st.i];
-      if(auto&&s.d>0&&!st.paused&&!st.holds.size&&!st.pk&&!document.hidden){st.el=performance.now()-st.t0;if(st.el>=s.d){if(st.i<st.slides.length-1)go(st.i+1);else{st.el=s.d;st.paused=true;}}paint();}else st.t0=performance.now()-st.el;
+      if(auto&&s.d>0&&!st.paused&&!st.holds.size&&!st.pk&&!document.hidden&&!document.querySelector('.fb-wrap:not([hidden])')){st.el=performance.now()-st.t0;if(st.el>=s.d){if(st.i<st.slides.length-1)go(st.i+1);else{st.el=s.d;st.paused=true;}}paint();}else st.t0=performance.now()-st.el;
       raf=requestAnimationFrame(f);};raf=requestAnimationFrame(f);}
   /* a finger on the story: tap a side, hold, swipe */
   function gestures(el){let p=null;const quiet=t=>t.closest('a,button,input,select,label,summary,details,[role=button],svg.strip,.v3,.fb-lk,.ms-scroll .srank,.ms-scroll .dests,.ms-fold.open');
