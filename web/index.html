@@ -464,9 +464,10 @@ html[dir=rtl] .fb-hov{box-shadow:inset -3px 0 0 var(--rule)}html[dir=rtl] .fb-on
 .fb-dn svg{transform:rotate(180deg)}.fb-v:hover,.fb-v:focus-visible{opacity:1;color:var(--ink);outline:none;background:var(--paper-2)}
 .fb-v.on{opacity:1;color:var(--ink)}.fb-v.on svg{fill:currentColor}.fb-v.on svg path{stroke:#fff;stroke-width:1}.fb-v.on svg path:first-child{stroke:currentColor}
 .fb-why{font:500 12px/1 var(--sans);color:var(--ink-2);border-bottom:1px solid currentColor;margin-inline-start:6px;cursor:pointer;padding:6px 0;margin-block:-6px}.fb-why[hidden]{display:none}
-@media (hover:hover) and (pointer:fine){.fb-lk .fb-v{opacity:.3}p:hover>.fb-lk .fb-v,.st-card:hover .fb-v{opacity:.6}}
+/* with a mouse the two thumbs wait under the paragraph and take no room in it */
+@media (hover:hover) and (pointer:fine){:has(>.fb-lk){position:relative}.fb-lk{position:absolute;inset-inline-end:0;top:calc(100% - 4px);margin:0;padding:6px 2px;background:#fff;border-radius:4px;z-index:3;opacity:0;pointer-events:none;transition:opacity .15s}:hover>.fb-lk,.fb-lk:focus-within,.fb-lk:has(.on){opacity:1;pointer-events:auto}}
 .fb-hb{width:auto;height:28px;border-radius:999px;padding:0 10px;gap:5px;font:600 12px/1 var(--sans)}.fb-hb span{white-space:nowrap}
-@media (hover:none){.fb-lk .fb-v{opacity:.75}}
+@media (hover:none){.fb-lk .fb-v{opacity:.45}}
 .fb-dbg{position:fixed;left:6px;bottom:6px;z-index:90;max-width:calc(100vw - 12px);background:#121212;color:#fff;font:500 11px/1.35 var(--sans);padding:5px 8px;border-radius:4px;opacity:.85;pointer-events:none}
 @media (max-width:340px){.fb-cats{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:no-preference){.fb-wrap:not(.side) .fb-sheet{animation:fbup .18s ease-out}@keyframes fbup{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}}
