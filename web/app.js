@@ -6106,7 +6106,7 @@ const MOB=(()=>{
     up:'<path d="M8 13V3.5M4 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
     nx:'<path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
     pv:'<path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
-    play:'<path d="M5 3v10l8-5z" fill="currentColor"/>',pause:'<path d="M4.5 3h2.6v10H4.5zM8.9 3h2.6v10H8.9z" fill="currentColor"/>'};
+    play:'<path d="M5 3v10l8-5z" fill="currentColor"/>',walk:'<g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.6" cy="2.6" r="1.3" fill="currentColor" stroke="none"/><path d="M8.4 5.4 7.6 9.6l2.4 2 .6 3M7.6 9.6 5.4 14.4M8.4 5.6 5.6 7v2.2M8.6 5.8l2 2.2h1.8"/></g>',full:'<path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',pause:'<path d="M4.5 3h2.6v10H4.5zM8.9 3h2.6v10H8.9z" fill="currentColor"/>'};
   const ic=(k,s)=>'<svg width="'+(s||16)+'" height="'+(s||16)+'" viewBox="0 0 16 16" aria-hidden="true">'+IC[k]+'</svg>';
   const flush=()=>{if(obs)obs.takeRecords();};
   /* what the story is told from: the open card, or the chosen neighbourhood in the area panel */
@@ -6133,7 +6133,7 @@ const MOB=(()=>{
     /* a place's own plan, north up */
     const pl=[...R.children].find(n=>n.tagName==='SECTION'&&!n.classList.contains('ax')&&n.querySelector(':scope>svg,:scope>div>svg')&&!n.querySelector('svg.strip,.stp')&&!n.classList.contains('st-main')&&(n.textContent||'').trim().length<60);if(pl){const w=document.createElement('div');w.className='ms-plan ms-site';w.appendChild(take(pl));st.plan=pl;return w;}
     const sky=R.querySelector('.gsky');if(sky){const k=sky.cloneNode(true);k.classList.add('lv');k.removeAttribute('data-tip');k.onclick=()=>GROUND.rush(k,1300);return k;}
-    const il=R.querySelector('.illthumb svg');if(il){const w=document.createElement('div');w.className='ms-plan';w.appendChild(il.cloneNode(true));return w;}
+    const il=R.querySelector('.illthumb svg');if(il){const w=document.createElement('button');w.type='button';w.className='ms-plan ms-plan-b';w.setAttribute('aria-label','הרחוב מלמעלה, במסך מלא');w.appendChild(il.cloneNode(true));w.insertAdjacentHTML('beforeend','<span class="ms-plan-c">'+ic('full',14)+'<span>הרחוב מלמעלה</span></span>');w.onclick=e=>{e.stopPropagation();ILL.open();};return w;}
     const g=R.querySelector(':scope>.ch>.cg');return g?grd(g):null;}
   function grd(cg){const w=document.createElement('div');w.className='ms-art';const h=cg.closest('.ch');w.style.setProperty('--g',(h&&h.style.getPropertyValue('--g'))||'#f4e9dc');w.appendChild(cg.cloneNode(true));return w;}
   /* a guided story: the map is the picture, the text a card at the foot, one step to a slide */
@@ -6159,7 +6159,7 @@ const MOB=(()=>{
     const ls=lead&&lead.closest('section');if(ls&&ls.parentNode===R)[...ls.children].forEach(n=>{if(n===lead||n===hs||n===sx||(lead&&n.contains(lead))||n.classList.contains('crs')||!(n.textContent||'').trim()&&!n.querySelector('svg,input'))return;
       if(n.classList.contains('ba')&&cov.querySelector('.ms-hero')){const h=cov.querySelector('.ms-hero');h.replaceChildren(take(n));h.classList.add('ms-ba');return;}
       if(n.classList.contains('ba')){const h=document.createElement('div');h.className='ms-hero ms-ba';h.appendChild(take(n));cov.prepend(h);return;}body.appendChild(take(n));});
-    const wk=R.querySelector('.wk-open');if(wk){const a=document.createElement('div');a.className='ms-act';a.appendChild(take(wk));body.appendChild(a);}
+    /* the walk is the foot's own button on every slide of a street */
     /* no opening paragraph: the claims themselves, as the opening's contents */
     const sec0=R.querySelector('section.ax[data-ax]');if((!lead||words(lead)<30)&&sec0){const ol=document.createElement('ol');ol.className='ms-idx';[...sec0.querySelectorAll('.ax-b .axb-t')].forEach((t,k)=>{const li=document.createElement('li');const b=document.createElement('button');b.type='button';b.textContent=t.textContent;b.onclick=e=>{e.stopPropagation();go(k+1);};li.appendChild(b);ol.appendChild(li);});if(ol.children.length)body.insertBefore(ol,sx?body.querySelector('.sx'):null);}
     slides.push({el:cov,k:'cover',t:title,d:dur(lead||sec0)});
@@ -6179,12 +6179,13 @@ const MOB=(()=>{
   function shell(){box=document.createElement('div');box.className='ms';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.hidden=true;
     box.innerHTML='<div class="ms-top"><div class="ms-bars"></div><div class="ms-row"><div class="ms-ti"><b></b><span class="num"></span></div><span class="ms-bk"></span><button type="button" class="ms-i ms-m" aria-label="עוד אפשרויות">'+ic('more')+'</button><button type="button" class="ms-i ms-x" aria-label="סגירה">'+ic('x')+'</button></div></div>'+
       '<div class="ms-track"></div>'+
-      '<div class="ms-foot"><button type="button" class="ms-map">'+ic('up')+'<span>על המפה</span></button><button type="button" class="ms-i ms-p" aria-label="עצירה"></button></div>'+
+      '<div class="ms-foot"><button type="button" class="ms-walk" hidden>'+ic('walk')+'<span></span></button><button type="button" class="ms-map">'+ic('up')+'<span>על המפה</span></button><button type="button" class="ms-i ms-p" aria-label="עצירה"></button></div>'+
       '<div class="ms-peek" hidden><div class="ms-pk"><button type="button" class="ms-i ms-pv" aria-label="הקודם">'+ic('pv')+'</button><button type="button" class="ms-pb"><b></b><small>נגיעה חוזרת לסיפור</small></button><button type="button" class="ms-i ms-nx" aria-label="הבא">'+ic('nx')+'</button></div><div class="ms-det"></div></div>'+
       '<div class="ms-menu" hidden><div class="ms-ln" role="group" aria-label="עדשה"></div><div class="ms-yr" role="group" aria-label="מתי"><button type="button" data-y="0">היום</button><button type="button" data-y="1">2031</button></div><button type="button" data-a="full">הכרטיס המלא, בגלילה</button><button type="button" data-a="fb">משוב על הכרטיס</button><button type="button" data-a="auto"></button><button type="button" data-a="close">סגירה</button></div>';
     document.body.appendChild(box);
     box.querySelector('.ms-x').onclick=()=>close(true);box.querySelector('.ms-m').onclick=e=>{e.stopPropagation();menu();};
-    box.querySelector('.ms-map').onclick=e=>{e.stopPropagation();peek(true);};box.querySelector('.ms-p').onclick=e=>{e.stopPropagation();st.paused=!st.paused;st.t0=performance.now()-st.el;paint();};
+    box.querySelector('.ms-map').onclick=e=>{e.stopPropagation();peek(true);};
+    box.querySelector('.ms-walk').onclick=e=>{e.stopPropagation();const o=st&&st.root.querySelector('.wk-open');if(o)o.click();};box.querySelector('.ms-p').onclick=e=>{e.stopPropagation();st.paused=!st.paused;st.t0=performance.now()-st.el;paint();};
     box.querySelector('.ms-pb').onclick=()=>peek(false);box.querySelector('.ms-pv').onclick=()=>peekStep(-1);box.querySelector('.ms-nx').onclick=()=>peekStep(1);
     /* the lens and the year, as in the masthead: a press there draws the card again and the story keeps its slide */
     box.querySelector('.ms-menu').addEventListener('click',e=>{const l=e.target.closest('[data-ml]'),y=e.target.closest('.ms-yr [data-y]');if(!l&&!y)return;e.stopPropagation();
@@ -6216,7 +6217,7 @@ const MOB=(()=>{
       const a=x.el.querySelector('.ax-c');if(a){a.classList.toggle('lv',k===i);if(k===i){a.classList.add('in');if(!now&&prev!==i)GROUND.rush(a,1100);}}
       const sk=x.el.querySelector('.gsky');if(sk)sk.classList.toggle('lv',k===i);const sc=x.el.querySelector('.ms-scene');if(sc)sc.classList.toggle('lv',k===i);});
     const s=st.slides[i];if(st.from==='story'&&s.k==='step'&&STORY.act!==s.sk)STORY.step(s.sk);
-    box.querySelector('.ms-map').hidden=s.k==='more'||st.from==='story';box.querySelector('.ms-ti .num').textContent=(i+1)+' מתוך '+st.slides.length;
+    box.querySelector('.ms-map').hidden=s.k==='more'||st.from==='story';{const wk=box.querySelector('.ms-walk'),o=st.from==='card'&&st.root.querySelector('.wk-open');wk.hidden=!o;if(o)wk.querySelector('span').textContent=/לרכוב/.test(o.textContent)?'לרכוב ברחוב':'ללכת ברחוב';box.classList.toggle('ms-has-walk',!!o);}box.querySelector('.ms-ti .num').textContent=(i+1)+' מתוך '+st.slides.length;
     const sc=s.el.querySelector('.ms-scroll,.ms-body');if(sc)sc.scrollTop=0;
     if(st.pk)showOnMap();paint();}
   function paint(){if(!st||!box)return;const B=box.querySelectorAll('.ms-bars i b'),s=st.slides[st.i],run=auto&&s.d>0&&!st.paused;
@@ -6306,6 +6307,34 @@ const MOB=(()=>{
     addEventListener('popstate',e=>{if(swallow){swallow=false;e.stopImmediatePropagation();return;}if(st&&st.pk&&pkH){e.stopImmediatePropagation();peek(false,true);}},true);
     document.addEventListener('keydown',e=>{if(!st||box.hidden)return;if(e.key==='ArrowLeft'){go(st.i+1);e.preventDefault();}else if(e.key==='ArrowRight'){go(st.i-1);e.preventDefault();}},true);
     queue();}
+  /* the street from above on a phone: the drawing at its own scale, a finger's width per house, scrolled along the street. The strip on
+     top is the whole street with the part on screen framed; a press on it goes there. "ללכת מכאן" goes down to the street at the
+     block in the middle of the screen */
+  const ILL=(()=>{let el=null,r=null,W_=0,L=0,R_=14,LW=106;
+    /* the drawing's own ids (clip paths, symbols) get a suffix, because the drawer under the map holds the same ids at its own width */
+    let nid=0;const uniq=h=>{const t='-m'+(++nid);const ids=new Set();h.replace(/\bid="([^"]+)"/g,(_,x)=>{ids.add(x);return _;});for(const x of ids){const q=x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');h=h.replace(new RegExp('\\bid="'+q+'"','g'),'id="'+x+t+'"').replace(new RegExp('#'+q+'([")])','g'),'#'+x+t+'$1');}return h;};
+    const draw=(r,w)=>{const iw=w-LW-R_-14,X=pos=>w-LW-((pos+25)/Math.max(r.len,50))*iw,BB=roadBusBins(r),HH=illHeight(r);return[uniq('<svg viewBox="0 0 '+w+' '+HH+'" width="'+w+'" height="'+HH+'" style="direction:ltr;display:block" role="img" aria-label="'+esc(r.name)+' מלמעלה">'+illBody(r,w,LW,iw,X,HH,BB)+'</svg>'),iw,HH];};
+    function open(){r=S.prof;if(!r)return;if(!el){el=document.createElement('div');el.className='mill';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el);}
+      W_=Math.round(clamp(r.len*.55+150,innerWidth*1.4,9000));const[sv,iw,HH]=draw(r,W_);L=iw;const ov=uniq(sv.replace(/ width="\d+" height="\d+"/,' preserveAspectRatio="none"'));
+      el.innerHTML='<div class="mill-top"><div><b></b><small>גוללים לאורך הרחוב · כל פס: 50 מ׳</small></div><button type="button" class="ms-i mill-x" aria-label="סגירה">'+ic('x')+'</button></div>'+
+        '<div class="mill-ov" aria-label="הרחוב כולו">'+ov+'<i class="mill-fr"></i></div><div class="mill-sc" dir="rtl"><div class="mill-in" style="width:'+W_+'px">'+sv+'</div></div>'+
+        '<div class="mill-foot"><span class="mill-at"></span><button type="button" class="mill-go">'+ic('walk')+'<span>'+(S.lens==='bike'?'לרכוב מכאן':'ללכת מכאן')+'</span></button></div>';
+      el.querySelector('.mill-top b').textContent=r.name+' מלמעלה';el.hidden=false;document.documentElement.classList.add('mill-on');if(st)hold(true,'ill');
+      const sc=el.querySelector('.mill-sc'),fr=el.querySelector('.mill-fr'),ovb=el.querySelector('.mill-ov'),at=el.querySelector('.mill-at');
+      /* the drawing as large as the screen lets it be, up to 1.8 times its own size */
+      const k=clamp((sc.clientHeight-16)/HH,1,1.5),svg=el.querySelector('.mill-in>svg');svg.setAttribute('width',Math.round(W_*k));svg.setAttribute('height',Math.round(HH*k));el.querySelector('.mill-in').style.width=Math.round(W_*k)+'px';
+      /* where on the street the middle of the screen is, in metres from its start (the drawing starts on the right) */
+      const posAt=()=>{const vw=sc.clientWidth,fromR=(Math.abs(sc.scrollLeft)+vw/2)/k;return clamp((fromR-LW)/L*r.len-25,0,r.len);};
+      const paint=()=>{const vw=sc.clientWidth,f=Math.abs(sc.scrollLeft)/(W_*k),fw=vw/(W_*k);fr.style.right=(f*100).toFixed(2)+'%';fr.style.width=(fw*100).toFixed(2)+'%';at.textContent=nearXs(r,posAt());};
+      sc.addEventListener('scroll',()=>requestAnimationFrame(paint),{passive:true});requestAnimationFrame(paint);
+      const jump=e=>{const b=ovb.getBoundingClientRect(),f=clamp((b.right-e.clientX)/b.width,0,1);sc.scrollTo({left:-(f*W_*k-sc.clientWidth/2),behavior:'auto'});};
+      ovb.addEventListener('pointerdown',e=>{jump(e);ovb.setPointerCapture&&ovb.setPointerCapture(e.pointerId);});ovb.addEventListener('pointermove',e=>{if(e.buttons)jump(e);});
+      el.querySelector('.mill-x').onclick=close;
+      el.querySelector('.mill-go').onclick=()=>{const pos=posAt(),B=SEC.blocks(r);let k=B.findIndex(b=>pos>=b.a&&pos<b.b);if(k<0)k=0;close();WALK.open(r,k);};
+      if(!calmUI()){el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter');}}
+    function close(){if(!el)return;el.hidden=true;document.documentElement.classList.remove('mill-on');if(st)hold(false,'ill');}
+    addEventListener('popstate',e=>{if(el&&!el.hidden){close();}},true);
+    return{open,close,get on(){return !!(el&&!el.hidden);}};})();
   /* the home screen on a phone: the map takes the screen; the panel waits low, with its tabs and the search */
   function home(){const set=()=>{const h=on();document.documentElement.classList.toggle('mh',h);if(!h)return;const ms=$('.mast');const top=ms?ms.getBoundingClientRect().height:0;document.documentElement.style.setProperty('--mh-top',Math.round(top)+'px');};
     set();if(on()&&!S.ent&&S.selHood<0&&typeof setSheet==='function')requestAnimationFrame(()=>{setSheet(0);});
@@ -6326,7 +6355,7 @@ const MOB=(()=>{
       const tm=b.querySelector('.w3-time');if(tm){g.appendChild(tm);}
       mk('להסתובב',()=>{b.querySelector('#w3-turn').click();sh.hidden=true;});mk('לצד השני של הרחוב',()=>{b.querySelector('#w3-side').click();sh.hidden=true;});mk('קצב',()=>{b.querySelector('#w3-rate').click();W3.tick(true);});
       mk('מה אמיתי כאן',()=>{const q=b.querySelector('.w3-q');let p=g.querySelector('.m3-tip');if(!p){p=document.createElement('p');p.className='m3-tip';p.textContent=q?q.dataset.tip:'';g.appendChild(p);}else p.remove();});
-      mk('איור הרחוב והגרפים',()=>{sh.hidden=true;document.documentElement.classList.toggle('mw3-dr');});
+      mk('הרחוב מלמעלה',()=>{sh.hidden=true;ILL.open();});mk('הבלוק מלמעלה והגרפים',()=>{sh.hidden=true;document.documentElement.classList.toggle('mw3-dr');});
       b.querySelector('.m3-more').onclick=e=>{e.stopPropagation();sh.hidden=!sh.hidden;};sh.onclick=e=>{if(e.target===sh)sh.hidden=true;};},
     out(){document.documentElement.classList.remove('mw3-dr');const b=$('#w3');if(b){const sh=b.querySelector('.m3-sheet');if(sh)sh.hidden=true;}},
     tick(force){wraf=0;if(!document.documentElement.classList.contains('mw3'))return;const b=$('#w3');if(b&&WSTAGE.r){const r=WSTAGE.r,v=WSTAGE.view,s=v&&v.state?v.state().s:0,n=b.querySelector('.m3-n');
