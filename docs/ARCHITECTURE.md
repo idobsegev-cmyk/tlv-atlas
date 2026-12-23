@@ -140,6 +140,14 @@ scrolling to a chapter lights its headline. One component does this for every ca
 | `STRIP_` | The living street under the title: people, bikes, buses and cars on one strip; the open lens is the row that stands out. |
 | street view | `street3d/`: time of day (light, shadows, how many people are out), before / after a fix. |
 
+| criterion detail | `focusComp(r,k)`: every criterion gives `val(e)` in its own unit and `col(v)`; the same pair paints the strip and the map. Then one sentence that says where (`NARR.where`), up to three numbers, a list only when the thing has names, and the method folded. |
+| strip | `compStrip` + `bindStrip`: a street as bars of 50 m. Hover, touch or arrow keys name the place and mark it on the map, a press flies there. The same component serves the score strip of the street card. |
+
+Words that carry a threshold, and must keep to it: "שקט" is 60 dB or less on half the street (`F.quiet`), as in the three conditions; "תנועה דלילה" is under
+3,000 vehicles a day; a street noisier than its own traffic (under 1,500 a day) says the noise comes from the streets around it.
+`F.bpath` is the share of a street with a bike path; `F.bike` is the cycling score. `inSt` turns "בהירקון" into "ברחוב הירקון" for every street name that opens with ה.
+Proposals on the map fade to a fifth while a card is open, and leave the legend.
+
 Colour: the red-green ramp is the only colour that says good or bad. Bus volumes, bus routes, proposals, parking and building sites are ink and
 grey; a bus lane is the yellow of the line painted on the road; rail lines keep their official colours.
 `LACT` is capped at 50 businesses per 100 m when it is decoded: more than that sits inside a building.
@@ -173,6 +181,9 @@ All geometry is in a local projection in metres: `x=(lon-lon0)·kx`, `y=(lat-lat
    three streets, segment, station, destination, all lenses, 2031 on and off, and all map modes.
    Fails on any runtime error. Drawing is mocked, so it does not catch visual regressions: look at
    the default view, a neighbourhood, a street, a station, a destination and mobile in a browser.
+   `ONLY='criteria' npm run smoke` runs only the steps whose name matches.
+   The text steps read about 450 streets, every neighbourhood and every place, and fail on a broken number, an empty line, a street without letters,
+   a bike path that is not there, or a 2031 ranking that falls.
 3. Before publishing to the artifact: `list_files` on it and compare the live `app.js` sha256 with
    `tools/live-manifest.txt`. If they differ, someone edited the page: pull and diff first.
 
