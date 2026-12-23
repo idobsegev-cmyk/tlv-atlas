@@ -6120,7 +6120,7 @@ const MOB=(()=>{
     const b=document.createElement('button');b.type='button';b.className='ms-cb';b.textContent='הסיפור של מה שעל המסך ←';b.onclick=()=>{city=true;dismissed=null;queue();};busy++;h.appendChild(b);flush();busy--;}
   /* a copy of a part of the card; every control in the copy knows its original, which a press on the copy presses */
   const ACT='button,[role=button]:not(a.ml),a[href],input,select';
-  function take(n){if(!n)return null;const c=n.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(x=>{x.dataset.mid=x.id;x.removeAttribute('id');});
+  let tkN=0;function take(n){if(!n)return null;const c=n.cloneNode(true);c.removeAttribute('id');/* ids inside a drawing (symbols, clip paths, gradients) get a suffix of their own, and what points at them follows, so the copy still draws; any other id is dropped */const tg='-k'+(++tkN),idm={};c.querySelectorAll('[id]').forEach(x=>{if(x.ownerSVGElement){idm[x.id]=x.id+tg;x.id=idm[x.id];}else{x.dataset.mid=x.id;x.removeAttribute('id');}});if(Object.keys(idm).length){const fx=v=>v.replace(/url\(\s*['"]?#([^'")\s]+)['"]?\s*\)/g,(m,k)=>idm[k]?'url(#'+idm[k]+')':m);c.querySelectorAll('svg *').forEach(e=>{for(const a of e.attributes){const v=a.value;if((a.localName==='href')&&v[0]==='#'){if(idm[v.slice(1)])a.value='#'+idm[v.slice(1)];}else if(v.indexOf('url(')>=0)a.value=fx(v);}});c.querySelectorAll('svg style').forEach(e=>{e.textContent=fx(e.textContent);});}
     const A=[n,...n.querySelectorAll('*')],B=[c,...c.querySelectorAll('*')];if(A.length===B.length)for(let k=0;k<A.length;k++){if(B[k].matches&&B[k].matches(ACT))B[k]._o=A[k];else if(B[k].matches&&B[k].matches('svg.strip'))B[k]._os=A[k];}return c;}
   function giveBack(){}
   const words=el=>((el&&el.textContent)||'').trim().split(/\s+/).filter(Boolean).length;
@@ -6219,7 +6219,7 @@ const MOB=(()=>{
       const a=x.el.querySelector('.ax-c');if(a){a.classList.toggle('lv',k===i);if(k===i){a.classList.add('in');if(!now&&prev!==i)GROUND.rush(a,1100);}}
       const sk=x.el.querySelector('.gsky');if(sk)sk.classList.toggle('lv',k===i);const sc=x.el.querySelector('.ms-scene');if(sc)sc.classList.toggle('lv',k===i);});
     const s=st.slides[i];if(st.from==='story'&&s.k==='step'&&STORY.act!==s.sk)STORY.step(s.sk);
-    box.querySelector('.ms-map').hidden=s.k==='more'||st.from==='story';{const wk=box.querySelector('.ms-walk'),o=st.from==='card'&&st.root.querySelector('.wk-open');wk.hidden=!o;if(o)wk.querySelector('span').textContent=/לרכוב/.test(o.textContent)?'לרכוב ברחוב':'ללכת ברחוב';box.classList.toggle('ms-has-walk',!!o);}box.querySelector('.ms-ti .num').textContent=(i+1)+' מתוך '+st.slides.length;
+    box.querySelector('.ms-map').hidden=st.from==='story';{const wk=box.querySelector('.ms-walk'),o=st.from==='card'&&st.root.querySelector('.wk-open');wk.hidden=!o;if(o)wk.querySelector('span').textContent=/לרכוב/.test(o.textContent)?'לרכוב ברחוב':'ללכת ברחוב';box.classList.toggle('ms-has-walk',!!o);}box.querySelector('.ms-ti .num').textContent=(i+1)+' מתוך '+st.slides.length;
     const sc=s.el.querySelector('.ms-scroll,.ms-body');if(sc)sc.scrollTop=0;
     if(st.pk)showOnMap();paint();}
   function paint(){if(!st||!box)return;const B=box.querySelectorAll('.ms-bars i b'),s=st.slides[st.i],run=auto&&s.d>0&&!st.paused;
