@@ -1,0 +1,36 @@
+# One-way direction from OpenStreetMap (Ido approved OSM as a community source, 21.12; asked for traffic direction 23.12).
+# Downloads Geofabrik's Israel extract, keeps highways with a oneway tag inside Tel Aviv-Yafo, and commits a small text
+# file under tools/osm/. Runs only on this branch. No secrets.
+name: osm-oneway
+
+on:
+  push:
+    branches: [osm-oneway]
+    paths: ['tools/osm/oneway.py', '.github/workflows/osm-oneway.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
+      - name: Download the Israel extract
+        run: curl -sSfL -m 900 -o /tmp/il.osm.pbf https://download.geofabrik.de/asia/israel-and-palestine-latest.osm.pbf && ls -la /tmp/il.osm.pbf
+      - name: Keep one-way highways in Tel Aviv-Yafo
+        run: |
+          osmium extract -b 34.73,32.02,34.86,32.15 /tmp/il.osm.pbf -o /tmp/tlv.osm.pbf --overwrite
+          osmium tags-filter /tmp/tlv.osm.pbf w/highway w/junction=roundabout -o /tmp/hw.osm.pbf --overwrite
+          osmium export /tmp/hw.osm.pbf -f geojsonseq -a type,id -o /tmp/hw.geojsonseq --overwrite
+          python3 -u tools/osm/oneway.py /tmp/hw.geojsonseq tools/osm/oneway-$(date -u +%F).txt
+      - name: Commit
+        run: |
+          git config user.name 'osm-bot'
+          git config user.email 'actions@users.noreply.github.com'
+          git add tools/osm/oneway-*.txt
+          git commit -m "osm: one-way highways in Tel Aviv-Yafo ($(date -u +'%F %H:%M') UTC)" || echo nothing to commit
+          git push
