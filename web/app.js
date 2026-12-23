@@ -5818,7 +5818,7 @@ const MOB=(()=>{
   /* a picture for the opening: a known place's drawing, the neighbourhood's skyline, or the street drawn from above */
   function hero(R){const art=R.querySelector(':scope>.ch.gl-art>.cg');if(art)return grd(art);
     /* a place's own plan, north up */
-    const pl=[...R.children].find(n=>n.tagName==='SECTION'&&!n.classList.contains('ax')&&n.querySelector(':scope>svg,:scope>div>svg')&&(n.textContent||'').trim().length<60);if(pl){const w=document.createElement('div');w.className='ms-plan ms-site';w.appendChild(take(pl));st.plan=pl;return w;}
+    const pl=[...R.children].find(n=>n.tagName==='SECTION'&&!n.classList.contains('ax')&&n.querySelector(':scope>svg,:scope>div>svg')&&!n.querySelector('svg.strip,.stp')&&!n.classList.contains('st-main')&&(n.textContent||'').trim().length<60);if(pl){const w=document.createElement('div');w.className='ms-plan ms-site';w.appendChild(take(pl));st.plan=pl;return w;}
     const sky=R.querySelector('.gsky');if(sky){const k=sky.cloneNode(true);k.classList.add('lv');k.removeAttribute('data-tip');k.onclick=()=>GROUND.rush(k,1300);return k;}
     const il=R.querySelector('.illthumb svg');if(il){const w=document.createElement('div');w.className='ms-plan';w.appendChild(il.cloneNode(true));return w;}
     const g=R.querySelector(':scope>.ch>.cg');return g?grd(g):null;}
@@ -5847,7 +5847,7 @@ const MOB=(()=>{
     if(sec)[...sec.querySelectorAll('.ax-c')].forEach((a,i)=>{const sl=document.createElement('section');sl.className='ms-s ms-c';sl.style.setProperty('--g',a.style.getPropertyValue('--g')||'#fff');
       const sc=bs[i]&&bs[i].querySelector('.axb-s');const cs=document.createElement('div');cs.className='ax-cs';
       if(sc){const w=document.createElement('div');w.className='ms-scene';w.setAttribute('aria-hidden','true');w.appendChild(sc.cloneNode(true));sl.appendChild(w);}
-      cs.appendChild(take(a));sl.appendChild(cs);const r_=a.querySelector('.ax-r');if(r_)fold(r_);
+      const ca=take(a);cs.appendChild(ca);sl.appendChild(cs);const r_=ca.querySelector('.ax-r');if(r_)fold(r_);
       slides.push({el:sl,k:'claim',i,t:(a.querySelector('.ax-h')||{}).textContent||'',d:dur(a.querySelector('.ax-p')),b:bs[i]});});
     /* what is left of the card: fixes, lists, destinations, the strip along the street, sources */
     const used=new Set([head,lead&&lead.closest('section'),sec,R.querySelector('#cdet'),st.plan]);const rest=[...R.children].filter(n=>n.nodeType===1&&!used.has(n)&&!n.classList.contains('navb')&&!n.classList.contains('illthumb')&&!n.classList.contains('gsky')&&!n.classList.contains('crs')&&!n.classList.contains('wk-open')&&n.id!=='cdet'&&(n.textContent||'').trim());
