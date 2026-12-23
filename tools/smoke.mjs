@@ -102,7 +102,7 @@ async function run(width) {
     const t = q('#t-nbr'); if (!t) throw new Error('no connections toggle'); if (!t.checked) { t.click(); await new Promise(r => setTimeout(r, 30)); }
     has('#mbody', 'חיבורי שכונה לאופניים'); has('#legend', 'ציון אופניים');
   });
-  await step('connection cards', () => { if (!T.NBCAND.length || !T.NWCAND.length) throw new Error('no connections in data'); T.nbrCard('nbcand', 0); has('#card', 'תושבים שמתחברים'); has('#card', 'קלות'); T.nbrCard('nwcand', 0); has('#card', 'מה צריך'); const src = T.NWCAND.findIndex(k => k.nsrc); if (src >= 0) { T.nbrCard('nwcand', src); has('#card', 'הרעש ברחוב מגיע מ'); } });
+  await step('connection cards', () => { if (!T.NBCAND.length || !T.NWCAND.length) throw new Error('no connections in data'); T.nbrCard('nbcand', 0); has('#card', 'מתחברים לרשת השבילים'); has('#card', 'קלות'); T.nbrCard('nwcand', 0); has('#card', 'מקבלים סביבת הליכה'); const src = T.NWCAND.findIndex(k => k.nsrc); if (src >= 0) { T.nbrCard('nwcand', src); has('#card', 'הרעש ברחוב מגיע מ'); } });
   await step('a street in a list opens its card, a card in a card leads back', async () => {
     T.closeCard(); T.setMode('score'); if (T.setTab) T.setTab('area'); await new Promise(r => setTimeout(r, 60));
     const row = q('#mbody .srank button[data-s]'); if (!row) throw new Error('no street list'); row.click(); await new Promise(r => setTimeout(r, 40));
@@ -182,7 +182,22 @@ async function run(width) {
     for (let i = 0; i < T.netList('bike').length; i++) { T.netCard('bnet', i); read('ride ' + i); }
     for (let i = 0; i < T.XCAND.length; i++) { T.crossCard(i); read('crossing ' + i); }
     for (let i = 0; i < T.BCAND.length; i++) { T.bikeCandCard(i); read('link ' + i); }
+    for (let i = 0; i < T.CAND.length; i++) { T.candCard(i); read('bus lane ' + i); }
+    for (const k of ['nbcand', 'nwcand']) for (let i = 0; i < (k === 'nbcand' ? T.NBCAND : T.NWCAND).length; i += 3) { T.nbrCard(k, i); read(k + ' ' + i); }
+    for (let i = 0; i < T.dbg.BUSSTOPS.n.length; i += 101) { T.stopCard(i); read('stop ' + i); }
+    for (const [x, y] of [[100, -400], [-2600, -4700], [3600, 3300], [1300, 6100], [2300, -4500], [-1700, -2500]]) for (const f of [0, 1]) { T.setFuture(!!f); T.setOrigin(x, y); read('point ' + x + ',' + y); T.clearOrigin && T.clearOrigin(); }
+    T.setFuture(false);
     if (n < 300) throw new Error('only ' + n + ' claims'); console.log('    claims of places read:', n);
+  });
+  await step('hand-written place texts: every name exists, every link opens, no figures', async () => {
+    const names = new Set(T.HOODS.map(h => h.name));
+    for (const [k, q] of T.PLACE_H) if (!names.has(k)) throw new Error('no neighbourhood ' + k);
+    for (const [k, q] of T.PLACE_S) { const i = T.SNAMES.indexOf(k); if (i < 0 || T.streetProfile(i).name !== k) throw new Error('no street ' + k); }
+    for (const M of [T.PLACE_H, T.PLACE_S]) for (const [k, q] of M) {
+      if (/[0-9]/.test(q[0])) throw new Error('a figure in ' + k); if (!q[1] || !q[1].length) throw new Error('no source: ' + k);
+      for (const m of q[0].matchAll(/\{([^}|]+)/g)) if (T.SNAMES.indexOf(m[1]) < 0) throw new Error(k + ': no street ' + m[1]);
+      if (/[{}]/.test(T.placeTxt(q[0]))) throw new Error('markup left in ' + k); }
+    console.log('    place texts:', T.PLACE_H.size, 'neighbourhoods,', T.PLACE_S.size, 'streets');
   });
   await step('close card', () => T.closeCard());
   const mean = k => { let s = 0, n = 0; for (const v of T.LS[k]) if (v === v) { s += v; n++; } return (s / n * 100).toFixed(1); };
