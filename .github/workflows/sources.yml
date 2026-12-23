@@ -16,9 +16,15 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Can the runner reach the sources?
+        run: |
+          curl -s -m 25 -o /dev/null -w 'gisn %{http_code} %{time_total}s\n' 'https://gisn.tel-aviv.gov.il/arcgis/rest/services?f=json' || echo 'gisn unreachable'
+          curl -s -m 25 -o /dev/null -w 'commons %{http_code} %{time_total}s\n' 'https://commons.wikimedia.org/w/api.php?action=query&meta=siteinfo&format=json' || echo 'commons unreachable'
       - name: Fetch
-        run: python3 tools/sources/fetch.py $(cat tools/sources/run.txt)
+        timeout-minutes: 45
+        run: python3 -u tools/sources/fetch.py $(cat tools/sources/run.txt)
       - name: Commit
+        if: always()
         run: |
           git config user.name 'sources-bot'
           git config user.email 'actions@users.noreply.github.com'
