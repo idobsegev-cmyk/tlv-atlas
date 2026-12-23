@@ -4095,9 +4095,10 @@ const STROLL=(()=>{let box=null,nar=null,mood=null,pill=null,on=false,q0=null,B=
   const nameOf=r=>st_(goodName(r.name)||r.i>=0?r.name:'');
   /* o: {ed, from, t (what it is called), mode, back (function: where the button at its end leads)} */
   function go(o){const p=order(o.ed,o.from);if(o.mode==='ride'&&o.from==null){let w=0,g=0;p.ed.forEach((e,i)=>{if(rideOut(e,p.nd[i]))w+=EW[e];if(rideOut(e,p.nd[i+1]))g+=EW[e];});if(g>w){p.nd.reverse();p.ed.reverse();}}
-    const L=legs(p,o.mode);if(!L.length)return false;const len=L.reduce((s,l)=>s+l.len,0);trip={L,i:0,t:o.t,to:o.to||'',mode:o.mode,len,done:0,off:false,back:o.back||null};been=[];LOG=[];return leg(0,false,true);}
-  function leg(i,auto,first){for(;i<trip.L.length;i++){const l=trip.L[i],W_=WSTREET.build(l.r),a=pr(W_,l.a),b=pr(W_,l.b);if(a!=null&&b!=null&&Math.abs(b-a)>=8)break;}if(i>=trip.L.length){arrive();return false;}
+    const L=legs(p,o.mode);if(!L.length)return false;const len=L.reduce((s,l)=>s+l.len,0);/* a way that ends on a bit of a ring one cannot walk along ends at the street before it */while(L.length>1&&!walkable(L[L.length-1]))L.pop();trip={L,i:0,t:o.t,to:o.to||'',mode:o.mode,len,done:0,off:false,back:o.back||null};been=[];LOG=[];return leg(0,false,true);}
+  function leg(i,auto,first){while(i<trip.L.length&&!walkable(trip.L[i]))i++;if(i>=trip.L.length){arrive();return false;}
     trip.i=i;trip.off=false;trip.done=trip.L.slice(0,i).reduce((s,l)=>s+l.len,0);const l=trip.L[i],B_=SEC.blocks(l.r);let k=0;if(auto)cont='ממשיכים ל'+nameOf(l.r)+'.';hold=true;openProfile(l.r,false);WALK.open(l.r,k,{x:NXY[2*l.a],y:NXY[2*l.a+1],tx:NXY[2*l.b],ty:NXY[2*l.b+1],mode:trip.mode,fly:!!first});return true;}
+  function walkable(l){const W_=WSTREET.build(l.r),a=pr(W_,l.a),b=pr(W_,l.b);return a!=null&&b!=null&&Math.abs(b-a)>=8;}
   const pr=(W_,v)=>{const p=W_.proj(NXY[2*v],NXY[2*v+1],90);return p?clamp(p[0],0,W_.len):null;};
   function along(q){const l=trip.L[trip.i],W_=WALK.cur&&WALK.cur.W;if(!l||!W_||WALK.cur.r!==l.r){pilled();return;}if(l.W!==W_){l.W=W_;l.s0=pr(W_,l.a);l.s1=pr(W_,l.b);l.dir=l.s1>=l.s0?1:-1;}
     const f=clamp((q.s-l.s0)/((l.s1-l.s0)||1),0,1);trip.at=trip.done+f*l.len;pilled();if(trip.off||trip.over)return;
