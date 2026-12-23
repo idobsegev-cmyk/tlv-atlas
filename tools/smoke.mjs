@@ -241,6 +241,17 @@ async function run(width) {
     T.selectHood(-1); for (const nm of ['דיזנגוף', 'אצ״ל', 'דרך בגין', 'לוינסקי', 'נורדאו', 'איינשטיין', 'ביאליק']) { const i = T.SNAMES.indexOf(nm); if (i < 0) continue; const L = T.ARG.streetClaims(T.streetProfile(i)); const d = w.document.createElement('div'); d.innerHTML = T.ARG.html('t' + i, L); look(d, nm); }
     console.log('    chapters read: ' + n); T.closeCard();
   });
+  // section 31: which way the traffic runs, for bicycles only
+  await step('riding with the traffic: junctions, streets and ways', async () => {
+    const id = n => T.SNAMES.indexOf(n), G = T.RIDE;
+    const at = (n, x, y, ux, uy) => G.rideWay(Array.from(G.streetEdges(id(n))), x, y, ux, uy);
+    // Carlebach runs north-west to Ibn Gabirol, Yehuda HaLevi runs south-west from it
+    if (at('קרליבך', 32, -1594, 0.68, -0.73) !== -1 || at('קרליבך', 32, -1594, -0.68, 0.73) !== 1) throw new Error('Carlebach');
+    if (at('יהודה הלוי', -20, -1625, -0.5, -0.87) !== 1 || at('יהודה הלוי', -20, -1625, 0.5, 0.87) !== -1) throw new Error('Yehuda HaLevi');
+    const W = T.RANKS.routes('walk'), B = T.RANKS.routes('bike'); if (!(W.off > 0 && B.off > 0 && W.length > 60 && B.length > 100)) throw new Error('ways ' + [W.length, W.off, B.length, B.off]);
+    for (const o of B) { let v = o.from; for (const e of o.ed.slice().reverse()) { if (!G.rideOut(e, v)) throw new Error('against the traffic: ' + o.n); v = G.E[2 * e] === v ? G.E[2 * e + 1] : G.E[2 * e]; } }
+    console.log('    ways: walk ' + W.length + ' + ' + W.off + ' not ranked, bike ' + B.length + ' + ' + B.off);
+  });
   await step('lists: every subject from every end, on the map as well, and a street opened from a list leads back', async () => {
     let n = 0; T.closeCard(); T.setTab('lists'); await sleep(20); const B = () => w.document.querySelector('#rkbody'), heads = [...B().querySelectorAll('[data-l]')].map(b => b.dataset.l + b.dataset.end); if (heads.length !== T.RANKS.T.reduce((s, t) => s + t.ends.length, 0)) throw new Error('index: ' + heads.length);
     for (const t of T.RANKS.T) for (let i = 0; i < t.ends.length; i++) for (const lv of t.rt ? ['st'] : ['st', 'hd']) {
@@ -279,7 +290,7 @@ async function run(width) {
 }
 
 const res = [];
-for (const width of [1440, 390]) res.push(await run(width));
+for (const width of (process.env.WIDTH || '1440,390').split(',').map(Number)) res.push(await run(width));
 console.log('city means (0-100):', JSON.stringify(res.filter(Boolean)));
 if (errors.length) { console.log('\n' + errors.length + ' error(s):\n' + errors.slice(0, 20).join('\n')); process.exit(1); }
 console.log('smoke OK: no runtime errors');

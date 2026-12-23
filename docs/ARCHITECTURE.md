@@ -74,8 +74,26 @@ proposals (`int.json: nwalk`); the cycling ones are kept, because a rerun drops 
 `act100` counts a business on the street of its registered address, not on the nearest segment. `pipeline/frontage_v30.py` runs after
 `noise_v27.py` and writes `act100`, `w_front`, `walk`, `b_comf`, `bike`, `score`, their 2031 twins and the neighbourhood averages. The two
 arrays it replaced are kept in `pipeline/data/front30.json`, which `noise_v27.py` reads so that the pair reproduces `lens.json`
-byte for byte (CI). `v30.one` lists streets where one address holds at least half of the trade (15 or more): `oneAddress`, `F.one` and `F.row` in `web/app.js` keep the texts
+(CI, `pipeline/check_lens.py`; the keys written by the OSM-lanes step of 23.12.2026, whose script is not in the repo, are left out). `v30.one` lists streets where one address holds at least half of the trade (15 or more): `oneAddress`, `F.one` and `F.row` in `web/app.js` keep the texts
 from calling them shopping streets; the score does not read it. After it: `proposals_v27.py` and `flows_v29.py` (needs `raw/` and `imagecodecs`).
+
+### Which way the traffic runs (section 31, live 23.12.2026)
+
+`pipeline/oneway_v31.py` writes `v3.json: edge_dir` (1 along the edge, 2 against it, 3 one-way for cars and both ways for bicycles, 0 two-way or
+unknown) from the city's streets layer (`k_kivun`), OSM (`lbl.json: osm.owdir`, matched in another session; its `tools/osm/match_oneway.py` is not in
+this repo) and the bus shapes of the GTFS. City and OSM agree on 203 of the 214 km both know; where they contradict each other, or only the city
+has a direction and buses run against it, the value is 0 and nothing is blocked (12.3 of 242 km). It needs `raw/streets.geojson` and GTFS
+`shapes.txt`, so it does not run from the repo alone. Run it after `stale_v23.py`, which rewrites `edge_type`. The scores do not read it.
+In `web/app.js`: `EDIR`, `rideOut(e,n)` (may a bicycle leave node n along e), `rideWay(edges,x,y,ux,uy)` (at a place, for a heading). Read by the
+junction arms of the street view (`EYE.armsOf`), the riding direction (`WSTAGE.flow`, `WALK.enter`) and the bike ways of the lists (`RANKS`).
+
+### Grounds and lists (23.12.2026)
+
+`GROUND`: 20 moving pictures behind the chapters, card heads and criteria; `pick` gives each chapter of a card its own, `rush` speeds it on a press.
+`RANKS`: the tab "רשימות". `T` lists the subjects with their ends, filters and method text; `get(id,end,level,scope,n)` returns the rows; `onMap` draws
+them through `ARG.show` with key `list`. Ways between destinations: `ways` (Dijkstra, a street at score 0 weighs 1.5 of one at 100; bikes by
+`rideOut`). `offPaths` is the graph of bicycle paths outside the street network (the promenade, Yarkon park): they have no score, so a way that is
+best made on them for a fifth of its length or more is counted in `routes(k).off` and not ranked.
 
 ### Cards and navigation (22.12.2026)
 

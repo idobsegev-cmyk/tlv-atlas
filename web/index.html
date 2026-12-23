@@ -269,7 +269,11 @@ a.ext{font:600 12px/1 var(--sans);text-decoration:none;border-bottom:1px solid c
 .ej-sl .ej-t{flex-direction:row-reverse;padding:8px 10px 8px 14px}
 .ej-t:hover,.ej-t:focus-visible{background:#000}.ej-t svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .ej-t span{display:block;min-width:0}.ej-t small{display:block;font:400 11px/1.2 var(--sans);opacity:.75}.ej-t b{display:block;font:700 15px/1.25 var(--sans);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ej-a .ej-t{background:rgba(255,255,255,.95);color:var(--ink);border:1px solid var(--rule)}.ej-a .ej-t:hover{background:var(--ink);color:#fff}
+.ej-a{display:flex;justify-content:center;gap:8px}.ej-a .ej-t{background:rgba(255,255,255,.95);color:var(--ink);border:1px solid var(--rule)}.ej-a .ej-t:hover{background:var(--ink);color:#fff}
+/* a street that cannot be ridden into: named, not a button */
+.ej-t.ej-no,.ej-a .ej-t.ej-no,.ej-a .ej-t.ej-no:hover{background:rgba(255,255,255,.82);color:#55524b;border:1px dashed #8b877d;box-shadow:none;cursor:default}.ej-t.ej-no svg{width:20px;height:20px}.ej-t.ej-no small{opacity:1}.ej-a .ej-t small{white-space:nowrap}
+/* a narrow map: the sign goes under the row of controls */
+@media (min-width:981px) and (max-width:1560px){.w3 .ej-top{top:60px}}
 .map.eyeon .ctrl,.map.eyeon .legend,.map.eyeon .scale,.map.eyeon .hint{display:none}
 .map.eyeon .drawer{max-height:46%}.map.eyeon .wk-txt h5{font-size:20px}.map.eyeon .wk-rib{margin:0 0 2px}
 .eyeplan{display:block;width:100%;height:auto;border:1px solid var(--rule-2)}
@@ -296,7 +300,7 @@ a.ext{font:600 12px/1 var(--sans);text-decoration:none;border-bottom:1px solid c
 .w3-st{position:absolute;left:50%;bottom:62px;transform:translate(-50%,6px);z-index:8;margin:0;opacity:0;transition:opacity .35s,transform .35s;pointer-events:none}.w3.live .w3-st:not(:empty){opacity:1;transform:translate(-50%,0)}
 .w3 #eyej{z-index:7;inset:0;width:auto;height:auto}.w3:not(.live) #eyej{display:none!important}.ej-top,.ej-side{animation:ejin .28s ease-out}@keyframes ejin{from{opacity:0;transform:translateY(-4px)}}.ej-top{animation-name:ejtop}@keyframes ejtop{from{opacity:0;transform:translate(-50%,-4px)}}
 @media (prefers-reduced-motion:reduce){.ej-top,.ej-side{animation:none}.w3-st{transition:none}}
-@media (max-width:700px){.w3-st em,.w3-st .eh-nx,.w3-st i+i{display:none}.w3-st{max-width:calc(100% - 24px)}.w3 .ej-top{top:60px}.w3 .ej-b small{display:none}.w3 .ej-b{padding:4px 10px}.w3 .ej-side{top:auto;bottom:118px}.w3 .ej-t{padding:6px 8px;max-width:46%}.w3 .ej-t small{display:none}.w3.live .w3-cap{display:none}}
+@media (max-width:700px){.w3-st em,.w3-st .eh-nx,.w3-st i+i{display:none}.w3-st{max-width:calc(100% - 24px)}.w3 .ej-top{top:60px}.w3 .ej-b small{display:none}.w3 .ej-b{padding:4px 10px}.w3 .ej-side{top:auto;bottom:118px}.w3 .ej-t{padding:6px 8px;max-width:44vw}.w3 .ej-t small{display:none}.w3 .ej-t.ej-no small{display:block;font-size:10px}.w3.live .w3-cap{display:none}}
 .wk-hb{display:flex;gap:8px;align-items:center}.wk-in{height:32px;background:var(--ink);color:#fff}.wk-fold{display:grid;place-items:center}
 .drawer.wk-on{overflow:hidden}.wk-row{display:flex;align-items:flex-start;gap:8px;margin:0 0 4px}.wk-row .wk-rib{flex:1;min-width:0;margin:0}.wk-row .go{flex:none;width:104px;height:32px;padding:0}.wk-row .go:disabled{opacity:.35;cursor:default}
 .wk-on .wk-main{grid-template-columns:minmax(0,62%) minmax(0,1fr);gap:16px}.wk-on .wk-sec{height:var(--ph)}.wk-plan{height:100%!important;border:1px solid var(--rule-2);cursor:pointer}.wk-on .wk-txt{height:var(--ph);overflow-y:auto}.wk-on .wk-f{margin:0}
