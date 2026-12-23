@@ -22,8 +22,18 @@ jobs:
       - name: City map service layer names
         continue-on-error: true
         run: |
-          curl -sS -m 120 -A 'tlv-atlas-research/1.0 (open-data audit)' 'https://gisn.tel-aviv.gov.il/arcgis/rest/services/IView2/MapServer/layers?f=json' -o /tmp/layers.json
-          python3 -c "import json;d=json.load(open('/tmp/layers.json'));open('tools/sources/iview2-layers.txt','w',encoding='utf-8').write(''.join('%s|%s|%s|%s\n'%(l['id'],l.get('name','').replace('|',' '),l.get('geometryType',''),','.join(f['name'] for f in (l.get('fields') or []))) for l in d.get('layers',[])));print(len(d.get('layers',[])))"
+          for u in IView2/MapServer IView2MapHeb/MapServer; do
+            curl -sS --http1.1 --retry 3 -m 180 -A 'tlv-atlas-research/1.0 (open-data audit)' "https://gisn.tel-aviv.gov.il/arcgis/rest/services/$u?f=json" -o "/tmp/$(echo $u | cut -d/ -f1).json" || true
+          done
+          python3 -c "
+          import json
+          out=open('tools/sources/iview2-layers.txt','w',encoding='utf-8')
+          for s in ('IView2','IView2MapHeb'):
+              try: d=json.load(open('/tmp/%s.json'%s))
+              except Exception as e: print(s,e); continue
+              for l in d.get('layers',[]): out.write('%s|%s|%s|%s\n'%(s,l['id'],l.get('name','').replace('|',' '),l.get('geometryType','')))
+              print(s,len(d.get('layers',[])))
+          "
       - name: Download the Israel extract
         run: curl -sSfL -m 900 -o /tmp/il.osm.pbf https://download.geofabrik.de/asia/israel-and-palestine-latest.osm.pbf && ls -la /tmp/il.osm.pbf
       - name: Keep what bears on crossing, inside Tel Aviv-Yafo
@@ -37,6 +47,7 @@ jobs:
         run: |
           git config user.name 'osm-bot'
           git config user.email 'actions@users.noreply.github.com'
-          git add tools/osm/crossing-*.txt tools/sources/iview2-layers.txt 2>/dev/null || true
+          git add tools/osm/crossing-*.txt || true
+          git add tools/sources/iview2-layers.txt || true
           git commit -m "osm: crossing data and city layer names ($(date -u +'%F %H:%M') UTC)" || echo nothing to commit
           git push
