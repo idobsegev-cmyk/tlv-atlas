@@ -33,7 +33,7 @@ Starts from the section-22 values ('v22_*') like noise_v24.py and replaces its o
 import argparse, base64, json, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lens_v18 import ROOT, load, dec, u8, enc_u8, wmean, lin, W_WALK_OLD, W_XING, W_LOT, PED_FLOOR, WEAK_XING
+from lens_v18 import ROOT, load, dec, u8, enc_u8, wmean, lin, W_WALK_OLD, W_XING, W_LOT, PED_FLOOR, WEAK_XING, XING_WID
 from width_v22 import stretches, R, CAP
 from noise_v24 import DIR_SCORE, PTS, W_NOISE_COMF, COMF_PATH, COMF_NOPATH, NOPATH_MAX, STREET_MAX, street_windows, despike
 
@@ -44,6 +44,34 @@ CLS_VEH = (3000.0, 6000.0)
 CLS_EST = ((6000.0, 2250.0, 1900.0), (12000.0, 6500.0, 4700.0))   # by the old class quiet / medium / busy
 MARGIN = {2: 1.0, 1: 1.5, 0: 2.0, 3: 1.0}   # by source of the traffic figure
 CALM, CALM_MAX = 15.0, 0.80        # section 24
+# Lanes in crossing (Ido, 23.12.2026, "נתיבים בציון החצייה"). OpenStreetMap is a community source (approved 21.12.2026).
+# On a street whose length is at least LANE_COVER tagged with lanes in OSM, the width term of crossing (building fronts)
+# gives way to the lanes crossed in one go: both directions, or one where a walkable median or the LRT splits the crossing.
+# 2 lanes = 100, 6 = 0: FHWA STEP Guide (2018) treats 3+ lanes as the point where a marked crosswalk alone is not enough;
+# the line between is a judgement. Streets below LANE_COVER keep the width term, since no tag does not mean fewer lanes.
+LANES_FILE = os.path.join(ROOT, 'tools', 'osm', 'lanes-2026-12-22.txt')
+LANE_COVER, XING_LANES = 0.70, (2.0, 6.0)
+
+
+def osm_lanes(snames):
+    """Our street index -> mean lanes per direction, for streets whose OSM length is LANE_COVER+ tagged."""
+    import re
+    norm = lambda n: re.sub(r'^(שדרות|שד\'|דרך|רחוב)\s+', '', n).replace('״', '"').replace("''", '"').replace('׳', "'").strip()
+    S = {s: i for i, s in enumerate(snames)}; NS = {}
+    for i, s in enumerate(snames): NS.setdefault(norm(s), set()).add(i)
+    out, best = {}, {}
+    for l in open(LANES_FILE, encoding='utf-8'):
+        r = l.strip().split('|')
+        if len(r) < 8 or not r[0]: continue
+        n = r[0]; cand = {S[n]} if n in S else NS.get(norm(n), set())
+        if not cand: cand = {i for i, s in enumerate(snames) if s and (norm(n).endswith(' ' + norm(s)) or norm(s).endswith(' ' + norm(n)))}
+        if len(cand) != 1: continue
+        k = next(iter(cand)); tot, tag = int(r[1]), int(r[2])
+        if tag <= best.get(k, -1): continue
+        best[k] = tag
+        if tot > 0 and tag / tot >= LANE_COVER: out[k] = float(r[3])
+        else: out.pop(k, None)
+    return out
 b64 = lambda a, t: base64.b64encode(np.asarray(a, t).tobytes()).decode('ascii')
 
 
@@ -56,6 +84,7 @@ def main():
     ap.add_argument('--bike', type=float, default=0.75)
     ap.add_argument('--window', type=float, default=150.0)
     ap.add_argument('--out', default=os.path.join(ROOT, 'data', 'lens.json'))
+    ap.add_argument('--no-lanes', dest='lanes', action='store_false', help='leave OSM lanes out of crossing (as before 23.12.2026)')
     a = ap.parse_args()
     Z = load('lens'); C = load('core'); V3 = load('v3'); X = load('extra'); MO = load('more')
     with open(os.path.join(ROOT, 'pipeline', 'data', 'noise27.json'), encoding='utf-8') as f: NZ = json.load(f)
@@ -80,6 +109,29 @@ def main():
     nmeas = (~np.isnan(corr)).astype(int) + (~np.isnan(xd0)).astype(int) + (~np.isnan(u8(Z['w_cross']))).astype(int)
     rest = xing0 * nmeas - np.nan_to_num(xd0); nrest = nmeas - (~np.isnan(xd0)).astype(int)
     xing = np.where(np.isnan(xing0), np.nan, np.clip((rest + xd1) / (nrest + 1.0), 0, 1))
+
+    # ---- lanes from OSM replace the width term of crossing on streets that are mostly tagged
+    lanes_km = 0.0
+    if a.lanes:
+        LN = osm_lanes(C['snames'])
+        lpd = np.array([LN.get(int(s_), np.nan) for s_ in ES], float)
+        NET = load('net'); median = (dec(Z['edge_wblvd'], np.uint8) == 1) | (dec(NET['red'], np.uint8) == 1)
+        once = np.where(median | ow, lpd, 2 * lpd)
+        xl = lin(once, *XING_LANES)
+        ST0 = stretches(ES, mid, R)
+        def wmed(v, idx):
+            vv, ww = v[idx], ew[idx]; ok = ~np.isnan(vv)
+            if not ok.any(): return np.nan
+            vv, ww = vv[ok], ww[ok]; o = np.argsort(vv); c = np.cumsum(ww[o]); return vv[o][np.searchsorted(c, c[-1] / 2)]
+        cm = np.array([wmed(corr, ST0[i]) for i in range(n)])
+        xw = lin(np.where(median, cm / 2, cm), *XING_WID)
+        has = ~np.isnan(xl) & ~np.isnan(xing)
+        swap = has & ~np.isnan(corr) & ~np.isnan(xw)
+        xing = np.where(swap, np.clip(xing + (xl - np.nan_to_num(xw)) / np.maximum(nmeas, 1), 0, 1), xing)
+        add = has & ~swap
+        xing = np.where(add, np.clip((xing * nmeas + np.nan_to_num(xl)) / (nmeas + 1.0), 0, 1), xing)
+        Z['lanes_xing'] = b64(np.where(has, np.round(np.nan_to_num(once) * 10), 0).astype(np.uint8), np.uint8)
+        lanes_km = float(ew[has].sum() / 1000)
 
     nocar = ped | (dec(NZ['src'], np.uint8) == 3); foot = (et & 4) > 0
     xing = np.where(nocar, np.nan, xing)
@@ -169,7 +221,8 @@ def main():
 
     Z['bclass'] = b64(np.vectorize({'quiet': 0, 'medium': 1, 'busy': 2, 'carfree': 3}.get)(k1), np.uint8)
     Z['noise_db'] = NZ['db']; Z['veh'] = NZ['veh']; Z['veh_src'] = NZ['src']
-    Z['v27'] = {'db': DB_X, 'points': DB_P, 'bike': a.bike, 'xing_veh': XING_VEH, 'class_veh': CLS_VEH, 'class_est': CLS_EST, 'window_m': a.window, 'margin': {str(k): v for k, v in MARGIN.items()}}
+    Z['v27'] = {'db': DB_X, 'points': DB_P, 'bike': a.bike, 'xing_veh': XING_VEH, 'class_veh': CLS_VEH, 'class_est': CLS_EST, 'window_m': a.window, 'margin': {str(k): v for k, v in MARGIN.items()},
+                 'lanes': {'src': 'OpenStreetMap (community), Geofabrik 2026-12-22', 'cover': LANE_COVER, 'xing_lanes': XING_LANES, 'km': round(lanes_km, 1)} if a.lanes else None}
     with open(a.out, 'w', encoding='utf-8') as f: json.dump(Z, f, ensure_ascii=False, separators=(',', ':'))
     km = lambda m: round(float(ew[m].sum() / 1000), 1)
     rank = {'carfree': 0, 'quiet': 1, 'medium': 2, 'busy': 3}; a0, a1 = (np.vectorize(rank.get)(k) for k in (k24, k1))
