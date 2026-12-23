@@ -61,7 +61,7 @@ def photo_points():
 def crossing_points(): return osm_points() + photo_points() + [(x, y, 'signal') for x, y in SIG]
 
 
-XP = crossing_points(); XT = cKDTree(np.array([p[:2] for p in XP])); OVER = [LineString(w) for w, k in zip(polys(CN['ways']), CN['ways']['k']) if len(w) > 1 and k in (2, 3, 4, 6)]
+XP = crossing_points(); XT = cKDTree(np.array([p[:2] for p in XP])); OVER = [(LineString(w), 'bridge' if k < 4 else 'under') for w, k in zip(polys(CN['ways']), CN['ways']['k']) if len(w) > 1 and k in (2, 3, 4, 6)]
 PATH = [LineString(w) for w in polys(CN['pass']) + [w for w, k in zip(polys(CN['ways']), CN['ways']['k']) if k in (1, 5)] if len(w) > 1]
 aT, bT, sT = cKDTree(AX), cKDTree(BZ), cKDTree(SXY); PT = {k: cKDTree(v[0]) for k, v in P.items()}
 gT = cKDTree(np.array([[g['x'], g['y']] for g in GR])); nT = cKDTree(XY); WT = cKDTree(np.concatenate([w for w, k in zip(polys(CN['ways']), CN['ways']['k']) if k in (1, 5)])); inc = defaultdict(list)
@@ -105,9 +105,9 @@ def points_on(ln, ch):
     for j in near:
         p = Point(XP[j][:2])
         if ln.distance(p) <= (30 if XP[j][2] == 'signal' and j >= len(XP) - len(SIG) else reach): pos.append((ln.project(p), XP[j][2]))
-    for w in OVER:
+    for w, k in OVER:
         if w.distance(ln) < .5:
-            q = w.intersection(ln); pos += [(ln.project(g.centroid), 'bridge') for g in getattr(q, 'geoms', [q]) if not g.is_empty]
+            q = w.intersection(ln); pos += [(ln.project(g.centroid), k) for g in getattr(q, 'geoms', [q]) if not g.is_empty]
     return sorted(pos)
 
 
@@ -149,14 +149,14 @@ def look(g, s):
     """what is on each side of the street at a point of the stretch"""
     ln = g['ln']; q = np.array(ln.interpolate(s).coords[0]); u = np.array(ln.interpolate(min(ln.length, s + 12)).coords[0]) - np.array(ln.interpolate(max(0, s - 12)).coords[0]); u /= np.hypot(*u) or 1
     side = lambda p: 1 if u[0] * (p[1] - q[1]) - u[1] * (p[0] - q[0]) > 0 else 0
-    sd = [dict(pop=0.0, stops=[], biz=0, att=[]) for _ in (0, 1)]
+    sd = [dict(pop=0.0, stops=[], biz=0, att=[], at={}) for _ in (0, 1)]
     for i in aT.query_ball_point(q, REACH_P): sd[side(AX[i])]['pop'] += AP[i]
     for i in bT.query_ball_point(q, 150): sd[side(BZ[i])]['biz'] += 1
     for i in sT.query_ball_point(q, 75):
-        if ln.distance(Point(SXY[i])) < 32: sd[side(SXY[i])]['stops'].append((float(np.hypot(*(SXY[i] - q))), ST['n'][i], int(SDAY[i])))
+        if ln.distance(Point(SXY[i])) < 32: sd[side(SXY[i])]['stops'].append((float(np.hypot(*(SXY[i] - q))), ST['n'][i], int(SDAY[i]), tuple(SXY[i])))
     for k, r in (('school', 220), ('kinder', 150), ('food', 150), ('clinic', 220), ('rail_future', 380)):
-        for i in PT[k].query_ball_point(q, r): sd[side(P[k][0][i])]['att'].append((float(np.hypot(*(P[k][0][i] - q))), k, P[k][1][i]))
-    for i in gT.query_ball_point(q, 220): sd[side((GR[i]['x'], GR[i]['y']))]['att'].append((float(np.hypot(GR[i]['x'] - q[0], GR[i]['y'] - q[1])), 'garden', GR[i]['n']))
+        for i in PT[k].query_ball_point(q, r): z = sd[side(P[k][0][i])]; o = (float(np.hypot(*(P[k][0][i] - q))), k, P[k][1][i]); z['att'].append(o); z['at'][o] = P[k][0][i]
+    for i in gT.query_ball_point(q, 220): z = sd[side((GR[i]['x'], GR[i]['y']))]; o = (float(np.hypot(GR[i]['x'] - q[0], GR[i]['y'] - q[1])), 'garden', GR[i]['n']); z['att'].append(o); z['at'][o] = (GR[i]['x'], GR[i]['y'])
     for z in sd: z['stops'].sort(); z['att'].sort()
     return q, u, sd
 
@@ -166,7 +166,7 @@ W_ATT = dict(school=1.0, kinder=.4, food=.6, clinic=.5, rail_future=2.0, garden=
 
 def draw(z):
     """how much there is to come for on one side, 0 to about 4"""
-    ks = {k for _, k, _ in z['att']}; return min(1.5, sum(d for _, _, d in z['stops']) / 250) + sum(W_ATT[k] for k in ks) + min(1.0, z['biz'] / 20)
+    ks = {k for _, k, _ in z['att']}; return min(1.5, sum(o[2] for o in z['stops']) / 250) + sum(W_ATT[k] for k in ks) + min(1.0, z['biz'] / 20)
 
 
 def reached(g, q, u):
@@ -199,7 +199,7 @@ def best(g):
     while s <= hi:
         q, u, sd = look(g, s); da, db = s - g['a'] + ea, g['b'] - s + eb; near = min(da, db)
         need = sd[0]['pop'] * draw(sd[1]) + sd[1]['pop'] * draw(sd[0]); hurt = sum(n for p, n in cr if abs(p - s) <= 60)
-        stop = min([d for z in sd for d, _, _ in z['stops']] or [99])
+        stop = min([o[0] for z in sd for o in z['stops']] or [99])
         v = need * min(near, 500) / 80 * (1.25 if stop <= 25 else 1.1 if stop <= 45 else 1) * (1 + .25 * hurt)
         way = max([k for z, k in pt if abs(z - s) <= 8] or [0]); v *= (1, 1.2, 1.6)[way]
         if v > 0 and near >= MIN_WALK and (top is None or v > top[0]) and reached(g, q, u): top = (v, s, q, u, sd, da, db, hurt, way)
@@ -213,9 +213,21 @@ def compass(v):
     a = (np.degrees(np.arctan2(v[0], v[1])) + 360) % 360; return ['צפון', 'מזרח', 'דרום', 'מערב'][int(((a + 45) % 360) // 90)]
 
 
+def things(z):
+    """what stands on one side, the nearest of each kind, with its place: [kind, name, metres, x, y]. Shops and kindergartens go without a name"""
+    out = []; seen = set()
+    for m, k, nm in sorted(z['att'], key=lambda a: (a[1] == 'food' and a[2] != 'סופרמרקט', a[0])):
+        if k in seen and k not in ('school', 'garden', 'rail_future') or sum(o[0] == k for o in out) > 1: continue
+        seen.add(k); p = z['at'][(m, k, nm)]; kind = k
+        if k == 'rail_future': kind = 'rail' if PT['rail_now'].query(p)[0] < 60 else 'rail_new'
+        if kind == 'food' and nm != 'סופרמרקט': kind = 'grocery'
+        out.append([kind, nm if k in ('school', 'garden', 'rail_future', 'clinic') else '', int(round(m)), int(round(p[0])), int(round(p[1]))])
+    return sorted(out, key=lambda o: o[2])
+
+
 def record(g, t):
     ln = g['ln']; n = np.array([-t['u'][1], t['u'][0]]); pa, pb = ln.interpolate(g['a']), ln.interpolate(g['b'])
-    def side(z, d): return dict(at=compass(d), pop=int(round(z['pop'], -1)), stops=[[nm, day, int(round(m))] for m, nm, day in z['stops'][:3]], biz=z['biz'], att=[[k, nm, int(round(m))] for m, k, nm in z['att'][:6]])
+    def side(z, d): return dict(at=compass(d), pop=int(round(z['pop'], -1)), stops=[[nm, day, int(round(m)), int(p[0]), int(p[1])] for m, nm, day, p in z['stops'][:3]], biz=z['biz'], att=things(z))
     ends = []
     for p, k, d, w in ((pa, t['ka'], t['da'], -t['u']), (pb, t['kb'], t['db'], t['u'])):
         c = cross_street(p.x, p.y, g['sid']); ends.append(dict(k=k, m=int(round(d)), at=compass(w), sid=c if c is not None else -1, x=int(round(p.x)), y=int(round(p.y))))

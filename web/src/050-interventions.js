@@ -33,7 +33,7 @@ const lensOn=k=>S.mode==='score'&&S.lens===k&&!S.origin;
 const crossOn=()=>lensOn('walk');
 const bikeLinksOn=()=>S.mode==='bike'||lensOn('bike');
 const laneCandOn=()=>S.mode==='bus'||lensOn('transit');
-function drawEntLink(c){const t=S.ent&&S.ent.t;if(t!=='bcand'&&t!=='xcand'&&t!=='nbcand'&&t!=='nwcand')return;const k=(t==='bcand'?BCAND:t==='nbcand'?NBCAND:t==='nwcand'?NWCAND:XCAND)[S.ent.i];
+function drawEntLink(c){const t=S.ent&&S.ent.t;if(t!=='bcand'&&t!=='xcand'&&t!=='nbcand'&&t!=='nwcand'||t==='xcand'&&S.arg)return;const k=(t==='bcand'?BCAND:t==='nbcand'?NBCAND:t==='nwcand'?NWCAND:XCAND)[S.ent.i];
   c.beginPath();for(const e of k.ed){const a=E[2*e],b=E[2*e+1];c.moveTo(sx(NXY[2*a]),sy(NXY[2*a+1]));c.lineTo(sx(NXY[2*b]),sy(NXY[2*b+1]));}
   c.strokeStyle='#fff';c.lineWidth=Math.max(9,V.s*17);c.stroke();c.strokeStyle=t==='xcand'?'#121212':CAND_COL;c.lineWidth=Math.max(5,V.s*10);c.stroke();
   if(t==='xcand'){dot(c,sx(k.x),sy(k.y),10,'#fff',CAND_COL,3);c.fillStyle=CAND_COL;c.font='700 14px '+SANS();c.textAlign='center';c.textBaseline='middle';c.fillText('+',sx(k.x),sy(k.y)+0.5);}}
@@ -58,7 +58,7 @@ function hitLinkEdge(x,y){const b=bikeLinksOn(),w=crossOn();if(!(b&&(S.showCand|
   return null;}
 function labelInterventions(t,i){
   if(t==='bcand'){const k=BCAND[i];return['חוליה חסרה '+(i+1)+': '+linkName(k.n),fmtM(k.len)+' שמחברים '+fmtM(k.gain)+' של שבילים · לחצו לפרטים'];}
-  if(t==='xcand'){const k=XCAND[i];return['מעבר חצייה מוצע '+(i+1)+': '+k.n,'בלוק של '+fmtM(k.len)+' בלי מקום לחצות · לחצו לפרטים'];}
+  if(t==='xcand'){const k=XCAND[i];return['מעבר חצייה מוצע '+(i+1)+': '+protoDisp(k.sid),'היום: '+XC.near(i)+' הליכה כדי להגיע אל המדרכה שממול · לחצו לפרטים'];}
   if(t==='nbcand'){const k=NBCAND[i];return['שביל חסר '+(i+1)+': '+k.n+' · ציון '+k.sc,NB_KIND[k.kind]+' · '+axLine(k)+' · לחצו לפרטים'];}
   if(t==='nwcand'){const k=NWCAND[i];return['חיבור שכונה להליכה '+(i+1)+': '+k.n+' · ציון '+k.sc,NW_FIX[k.fix]+' · '+axLine(k)+' · לחצו לפרטים'];}
   return null;}
@@ -75,8 +75,8 @@ function bikeCandSection(){const[list,scope]=inAreaList(BCAND);if(!list.length)r
   return '<section>'+lbl('איפה חוליה חסרה תחבר הכי הרבה','שביל שיתחבר')+'<div class="srank">'+list.slice(0,6).map(o=>'<button data-bcand="'+o.i+'"><i class="rk" style="background:'+CAND_COL+'">'+(o.i+1)+'</i><span>'+esc(linkName(o.k.n))+' <small class="num">'+fmtM(o.k.len)+'</small></span><b class="num">'+fmtM(o.k.gain)+'</b></button>').join('')+'</div>'+
     how(scope+'. הדירוג: כמה שביל מצטרף לרשת על כל מטר של השלמה, כשכל השלמה נבחרת אחרי שהקודמות כבר בוצעו.')+'</section>';}
 function crossSection(){const[list,scope]=inAreaList(XCAND);if(!list.length)return '';
-  return '<section>'+lbl('איפה מעבר חצייה יעזור הכי הרבה','אורך הבלוק')+'<div class="srank">'+list.slice(0,5).map(o=>'<button data-xcand="'+o.i+'"><i class="rk" style="background:'+CAND_COL+'">'+(o.i+1)+'</i><span>'+esc(o.k.n)+' <small class="num">'+nice(o.k.side)+' תושבים לפחות מכל צד</small></span><b class="num">'+fmtM(o.k.len)+'</b></button>').join('')+'</div>'+
-    how(scope+'. בלוקים בכביש ראשי או בשדרה שארוכים פי 1.5 ויותר מהתקן, מדורגים לפי מספר התושבים עד 300 מ׳ בצד הפחות מאוכלס של הכביש (מי שבאמת צריך לחצות), כפול החריגה מהתקן. הערכה: אין שכבה פתוחה של מעברי חצייה.')+'</section>';}
+  return '<section>'+lbl('איפה חסר מעבר חצייה','ההליכה היום אל המדרכה שממול')+'<div class="srank">'+list.slice(0,5).map(o=>'<button data-xcand="'+o.i+'"><i class="rk" style="background:'+CAND_COL+'">'+(o.i+1)+'</i><span>'+esc(protoDisp(o.k.sid))+' <small>'+esc(XC.between(o.k))+'</small></span><b class="num">'+XC.near(o.i)+'</b></button>').join('')+'</div>'+
+    how(scope+'. רחובות עמוסים שיש בהם 220 מ׳ ומעלה בין שני מקומות לחצות. בכל קטע כזה נבחרה הנקודה שחוסכת הכי הרבה הליכה, לפי מי שגרים בכל צד ומה שמחכה להם בצד השני, וכל נקודה נבדקה בתצלום האוויר העירוני.')+'</section>';}
 function nbrSection(list,kind){const[L,scope]=inAreaList(list),bike=kind==='bike';if(!L.length)return '';
   return '<section>'+lbl(bike?'חיבורי שכונה לאופניים':'חיבורי שכונה להליכה','ציון: מקום, קלות, צורך')+'<div class="srank">'+L.slice(0,6).map(o=>'<button data-n'+(bike?'b':'wc')+'="'+o.i+'"><i class="rk rko" style="color:'+CAND_COL+';border-color:'+CAND_COL+'">'+(o.i+1)+'</i><span>'+esc(o.k.n)+' <small class="num">'+(bike?NB_KIND[o.k.kind]:NW_FIX[o.k.fix])+' · '+fmtM(o.k.len)+' · '+nice(o.k.gain)+' תושבים</small></span><b class="num" data-tip="ציון כולל. '+esc(axLine(o.k))+'. הצורך במשקל כפול">'+o.k.sc+'</b></button>').join('')+'</div>'+
     how(scope+'. '+(bike?'שלב נוסף בחוליות החסרות: רחובות בלי שביל שבהם שינוי יחבר תושבים לרשת או יחבר חלקים שלה. כל הצעה מקבלת ציון על מקום, קלות וצורך, והצורך שווה חצי מהציון. הערכה.':'רחובות שקטים בתוך השכונות, צמודים לסביבת הליכה, שציון ההליכה שלהם מתחת ל-80. אם ישתפרו הם יצטרפו לסביבה ויקרבו אליה הכי הרבה תושבים (400 מ׳ = מלא, 800 מ׳ = אין). צירים מאספים לא נכללים. הערכה.'))+'</section>';}
@@ -95,10 +95,7 @@ function bikeCandCard(i){const k=BCAND[i];S.ent={t:'bcand',i};bump();
   showCard(head(k.n==='הולכי רגל'?'השלמת שביל במעבר להולכי רגל':'השלמת השביל ב'+k.n,'חוליה חסרה '+(i+1)+' בדירוג העירוני',CAND_COL)+PCL.html('bc'+i,PCL.link(k))+
     '<section class="foot">'+src('שכבת שבילי האופניים של עיריית תל אביב-יפו; רשת הרחובות העירונית; אוכלוסייה: אומדן עירוני. אורך ההשלמה: הדרך הקצרה ברשת הרחובות בין שני מקטעי שביל נפרדים. שביל שיתחבר: המקטע הקטן מבין השניים, ועוד ההשלמה עצמה.')+'</section>',p=>PCL.bind(p));
   fitEdges(k.ed,250);}
-function crossCard(i){const k=XCAND[i];S.ent={t:'xcand',i};bump();
-  showCard(head('מעבר חצייה ב'+k.n,'הצעה '+(i+1)+' בדירוג העירוני',CAND_COL)+PCL.html('xc'+i,PCL.crossing(k))+
-    '<section class="foot">'+src('הערכה: רשת הרחובות והרמזורים, עיריית תל אביב-יפו; אוכלוסייה: אומדן עירוני. הסימון על המפה מראה את אמצע הבלוק, לא מיקום הנדסי.')+'</section>',p=>PCL.bind(p));
-  fitEdges(k.ed,200);}
+function crossCard(i){XC.card(i);}
 
 /* five years ahead (2031): the same map with what is under construction or in the work plan — light rail, bike paths, approved housing */
 const futMeta=(planned,i)=>(planned?FUT.bike_planned:FUT.bike_committed).meta[i];

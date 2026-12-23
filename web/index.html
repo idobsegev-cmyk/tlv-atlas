@@ -866,13 +866,14 @@ html.mill-on,html.mill-on body{overflow:hidden}
 
 /* section 41: ideas. The street and the corner from above, what moves in them, and where the idea was tried */
 .ttop .tw,.tplan .tw{animation:tw var(--t) linear var(--d) infinite}.ttop .tw.r{animation-name:twr}@keyframes tw{from{transform:translateX(var(--a))}to{transform:translateX(var(--b))}}@keyframes twr{from{transform:translateX(var(--b)) scaleX(-1)}to{transform:translateX(var(--a)) scaleX(-1)}}
+.ttop .ty{animation:ty var(--t) linear var(--d) infinite}@keyframes ty{from{transform:translateY(var(--a))}to{transform:translateY(var(--b))}}
 .tx{animation:tx 6s ease-in-out var(--d) infinite alternate}@keyframes tx{0%,14%{transform:translate(var(--x0),var(--y0))}86%,100%{transform:translate(var(--x1),var(--y1))}}
 .tsail{transform-box:fill-box;transform-origin:50% 50%;animation:tsail 5s ease-in-out var(--d) infinite alternate}@keyframes tsail{from{transform:skewX(-1.6deg)}to{transform:skewX(1.6deg)}}
 .tsh{transform-box:fill-box;transform-origin:50% 50%;animation:tsh 4s ease-in-out var(--d) infinite alternate}@keyframes tsh{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
 .tj{animation:tj .9s ease-in-out var(--d) infinite alternate}@keyframes tj{from{transform:translateY(0)}to{transform:translateY(-4px)}}.tball{animation:tj .5s ease-in-out infinite alternate}
 .tway{animation:tway 4.4s linear var(--d) infinite}@keyframes tway{from{offset-distance:0%}to{offset-distance:100%}}
-.ax-c:not(.lv) :is(.tw,.tx,.tsail,.tsh,.tj,.tball,.tway){animation-play-state:paused}
-@media (prefers-reduced-motion:reduce){.tw,.tx,.tsail,.tsh,.tj,.tball,.tway{animation-play-state:paused!important}}
+.ax-c:not(.lv) :is(.tw,.ty,.tx,.tsail,.tsh,.tj,.tball,.tway){animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.tw,.ty,.tx,.tsail,.tsh,.tj,.tball,.tway{animation-play-state:paused!important}}
 .pf-w{margin:14px 0 0;padding:12px 14px;border:1px solid var(--ink);background:#fff}.pf-at{display:block;font:600 12px/1.3 var(--sans);color:var(--ink-3)}.pf-w p{margin:4px 0 0;font:400 16px/1.5 var(--serif);color:var(--ink)}.pf-w p b{font-weight:700}.pf-w .note{font:400 12px/1.5 var(--sans);color:var(--ink-2);margin-top:8px}.pf-w a{white-space:nowrap}
 .ax-c.fxv{padding:0;margin:0;background:none;border:0}.fxv .v-n{margin-bottom:4px}
 .tflex .seg2{margin-bottom:8px}.tflex .seg2 button{flex:1;padding:0 6px}

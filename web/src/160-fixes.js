@@ -15,7 +15,7 @@ const FIX=(()=>{
   /* the catalogue: label, size of the job (1 small: paint, signs, a stop, a fence; 2 medium: re-marking, a signal, a path; 3 large: a lane
      less, a street closed to cars), lenses, the trigger in words for the methods page, and what data is missing where there is none */
   Object.assign(FIX_TYPES,{
-    crossing:{label:'מעבר חצייה',scale:2,lens:['walk'],when:'בלוק בכביש ראשי ארוך פי 1.5 מהתקן (200 מ׳) בלי רמזור או צומת מלא, מדורג לפי התושבים בצד הפחות מאוכלס כפול החריגה מהתקן.'},
+    crossing:{label:'מעבר חצייה',scale:2,lens:['walk'],when:'ברחוב עמוס (ציר ראשי, או 8,000 כלי רכב ביום): 220 מ׳ ומעלה בין שני מקומות לחצות. הנקודה היא זו שחוסכת הכי הרבה הליכה, לפי התושבים עד 250 מ׳ בכל צד ומה שיש בצד השני: תחנה, בית ספר, גינה, עסקים. כל נקודה נבדקה בתצלום אוויר.'},
     bus_lane:{label:'נת״צ',scale:1,lens:['transit'],when:'מקטעים עם 6+ אוטובוסים בשעה, בלי נת״צ, שבהם אוטובוס נוסע בשעת שיא לאט מבמוקדם בבוקר (Open Bus). צביעת נתיב קיים, בלי עבודות.'},
     bike_link:{label:'חוליה בשביל',scale:1,lens:['bike'],when:'מקטע בלי שביל, עד 800 מ׳, שמחבר שני שבילים נפרדים. מדורג לפי השביל שמצטרף לרשת על כל מטר שנסלל.'},
     contraflow:{label:'רכיבה נגד הכיוון',scale:1,lens:['bike'],when:'רחוב חד-סטרי שקט שבו נמדד רוחב פנוי בין החונים (תצלום אוויר 2023), ושמחבר תושבים לרשת השבילים.'},
@@ -52,10 +52,7 @@ const FIX=(()=>{
     const o=[];if(cs.size)for(let e=0;e<M;e++)if(cs.has(BCOMP[e])&&EBIKE[e])o.push(e);return Int32Array.from(o);};
   /* the lists the pipeline already ranked, in the one format */
   function fromLists(){const r=[];
-    XCAND.forEach((k,i)=>r.push({id:'x-'+i,type:'crossing',scale:2,lens:['walk'],x:k.x,y:k.y,ed:k.ed,lt:new Int32Array(0),visual:'xsec',ops:[{op:'add',strip:'crossing'}],conf:'estimate',
-      story:[ 'היום יש כאן '+ML(m(k.len),{ed:k.ed})+' '+(k.std>=200?'בלי רמזור או צומת מלא':'בלי צומת באמצע')+'. מעבר מרומזר באמצע הבלוק נותן לכ-'+nice(k.res)+' תושבים שגרים עד 300 מ׳ מקום לחצות.', 'תושבים שרוצים לעבור לצד השני הולכים עד קצה הבלוק: '+ML(m(k.len),{ed:k.ed})+' '+(k.std>=200?'בלי רמזור':'בלי צומת')+'. כ-'+nice(k.res)+' תושבים גרים עד 300 מ׳ מכאן, ומעבר אחד באמצע חוצה את המרחק לשניים.'][i%2],
-      effect:[['המרחק הארוך בלי חצייה',m(k.len),m(Math.round(k.len/2))],['תושבים עד 300 מ׳',nice(k.res),nice(k.res)]],gain:{v:k.res,unit:'תושבים',label:'גרים עד 300 מ׳'},
-      basis:'תקן המרווח: 200 מ׳ בכביש ראשי. המרחק בין מעברים הוא הערכה לפי צמתים ורמזורים: אין שכבה פתוחה של מעברי חצייה.',src:'GIS עיריית תל אביב-יפו: רחובות ורמזורים; אוכלוסייה לפי אזורים סטטיסטיים 2022',legacy:['xcand',i],rk:k.score}));
+    XCAND.forEach((k,i)=>r.push(XC.fix(k,i)));
     CAND.forEach((k,i)=>{const tp=k.len/(k.vp/3.6),t0=k.len/(k.v0/3.6);r.push({id:'b-'+i,type:'bus_lane',scale:1,lens:['transit'],x:k.x,y:k.y,ed:k.ed,lt:new Int32Array(0),visual:'xsec',ops:[{op:'convert',strip:'lane',side:-1,to:'bus'}],conf:'measured',
       story:'בשעת שיא עוברים כאן '+k.bph+' אוטובוסים, וכל אחד מאבד '+fmtSec(Math.max(0,tp-t0))+' לעומת הבוקר המוקדם, כשהכביש ריק: '+nice(k.bmh)+' דקות נסיעה אבודות בכל שעה. נת״צ צבוע יכול להחזיר עד הזמן הזה, בלי עבודות.',
       effect:[['מהירות אוטובוס בשיא',Math.round(k.vp)+' קמ״ש','עד '+Math.round(k.v0)+' קמ״ש'],['דקות נסיעה אבודות בשעה',nice(k.bmh),'עד 0']],gain:{v:k.bmh,unit:'דקות',label:'נסיעה בכל שעה'},
@@ -179,7 +176,7 @@ const FIX=(()=>{
       '<use href="#stp" x="'+(xg-22)+'" y="'+(y0-34)+'" width="10" height="8"/><text x="'+(xg-17)+'" y="'+(y0-38)+'" font-size="12" text-anchor="middle" fill="#121212" font-weight="700">אחרי</text>'+
       '<path d="M'+xs+' '+(y0+34)+'H'+xg+'" stroke="#121212" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#fxa)"/><defs><marker id="fxa" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8z" fill="#121212"/></marker></defs>'+
       '<text x="'+((xs+xg)/2)+'" y="'+(y0+50)+'" font-size="12" text-anchor="middle" fill="#121212">'+m(Math.round(bd))+' עד הרמזור</text>'+ILL_DEFS+'</svg>';}
-  function card(i){const f=FIXES[i];if(!f)return;S.ent={t:'fix',i};bump();const T=FIX_TYPES[f.type]||{label:'הצעה'};
+  function card(i){const f=FIXES[i];if(!f)return;if(f.xc!=null){XC.card(f.xc);return;}S.ent={t:'fix',i};bump();const T=FIX_TYPES[f.type]||{label:'הצעה'};
     const eff=f.effect&&f.effect.length?'<table class="fx-eff"><thead><tr><th></th><th>היום</th><th>אחרי</th></tr></thead><tbody>'+f.effect.map(([l,a,b])=>'<tr><th>'+esc(l)+'</th><td>'+esc(a)+'</td><td><b>'+esc(b)+'</b></td></tr>').join('')+'</tbody></table>':'';
     const legacy=f.legacy?'<button type="button" class="backnw" id="fx-more">הנתונים המלאים של ההצעה ←</button>':'';
     showCard(head(titleOf(f),(streetOf(f)?esc(streetOf(f))+' · ':'')+SCALE[f.scale||2]+' · '+(CONF[f.conf]||'הערכה'))+'<section><p class="verdict">'+(f.proof?ARG.rich(f.story||''):mlHTML(f.story||''))+'</p>'+(f.proof?'<div class="ax-c in lv fxv">'+visual(f)+'</div>':visual(f))+eff+legacy+'</section>'+(f.proof?'<section>'+IDEA.proofHTML(f.proof)+'</section>':'')+

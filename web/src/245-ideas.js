@@ -57,10 +57,10 @@ const IDEA=(()=>{const Q=J('d-ideas'),I32=s=>dec(s,Int32Array),nm=sid=>goodName(
   const bikeG=(y,i)=>'<g transform="translate(-9 '+(y-4)+') scale(.8)"><path d="M1 5h22" stroke="#121212" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="11" cy="5" rx="3.4" ry="4.6" fill="'+['#c8452f','#33689c','#d08a2c'][i%3]+'"/><circle cx="11.5" cy="5" r="2.2" fill="#3b2a20"/></g>';
   /* o: how the street is used. cars, bus, people, shops, shade are counts read from the data; use: what the idea does to it */
   function top(M0,o){const W=o.w||340,K=cap((o.hm||172)/Math.max(9,M0.tot),3.2,o.km||6.4),dr=(y,dir,i,n,t,g)=>drive(y,dir,i,n,Math.round(t*W/340),g,W);let y=9,g='',over='';const ST=M0.st,ped=o.closed;
-    const H=M0.tot*K+18,road=[];g+='<rect width="'+W+'" height="'+H+'" fill="'+TOK.ill.bld+'"/>';
+    const H=M0.tot*K+18,road=[],kerb=[1e9,0],zx=W*.27;/* the crossing stands clear of the handle in the middle */g+='<rect width="'+W+'" height="'+H+'" fill="'+TOK.ill.bld+'"/>';
     const shops=(Y,up)=>{const n=cap(Math.round((M0.F.act||0)*W/K/100/2),0,9);let s='';for(let i=0;i<n;i++){const x=16+i*(W-20)/n+((i*37)%11);s+='<path d="M'+x+' '+Y+'h24l-2 '+(up?5.5:-5.5)+'h-20z" fill="'+['#c8452f','#2f7d5b','#33689c','#d08a2c'][i%4]+'"/>';}return s;};
     const trees=(Y,n,r)=>{let s='';for(let i=0;i<n;i++)s+=treeUse(14+(i+.5)*(W-20)/n+((i*53)%9)-4,Y,r,i);return s;};
-    ST.forEach((q,si)=>{const h=q.w*K,mid=y+h/2;
+    ST.forEach((q,si)=>{const h=q.w*K,mid=y+h/2;if(q.k!=='sw'&&q.k!=='paving'){kerb[0]=Math.min(kerb[0],y);kerb[1]=Math.max(kerb[1],y+h);}
       if(q.k==='sw'){const paved=q.flex||q.paved;g+='<rect y="'+y+'" width="'+W+'" height="'+(h+.5)+'" fill="'+(paved?'#efe6d2':TOK.ill.side)+'"/>';
         for(let x=22;x<W;x+=22)g+='<path d="M'+x+' '+y+'v'+h.toFixed(1)+'" stroke="#d9cfba" stroke-width=".6"/>';
         const n=Math.round((M0.shade||0)/100*W/K/6);if(n)over+=trees(q.side===-1?y+Math.max(4,h-6):y+Math.min(h-4,6),Math.min(n,9),cap(K*2.6,9,15));
@@ -73,7 +73,9 @@ const IDEA=(()=>{const Q=J('d-ideas'),I32=s=>dec(s,Int32Array),nm=sid=>goodName(
         const prev=ST[si-1];if(prev&&prev.k==='lane')g+='<path d="M0 '+y+'H'+W+'" stroke="#fff" stroke-width="1.2" stroke-dasharray="9 8"/>';
         const lanes=ST.filter(z=>z.k==='lane').length;if(!o.closed){/* one file of cars and buses at one speed, evenly spaced, so nothing drives through anything */
           const wf=W/340,nc=o.busOnly?0:Math.round(cap(Math.round((M0.veh||1500)/lanes/2600),0,6)*wf),own=q.bus||o.busOnly,nb=own?Math.max(1,Math.round(cap((M0.bus||0)/20,1,2)*wf)):lanes<3&&(M0.bus||0)>=8?Math.round(wf):0,nk=Math.round((o.bikes||0)*wf),nv=nc+nb+nk,t=o.slow?17:nk?15:10,at=(n,k)=>Array.from({length:n},(_,i)=>Math.floor((i+.5)*nv/n+k)%nv),bs=new Set(at(nb,si)),cs=nk?new Set(at(nc,si+1)):null;
-          for(let i=0;i<nv;i++)over+=dr(mid,q.dir||1,i+(si*.37)%1,nv,t,bs.has(i)?busG(mid):!cs||cs.has(i)?car(0,mid,CAR[(i*2+si)%5]):bikeG(mid+(i%2?2:-2),i+si));}}
+          if(o.cross){/* red for the cars: they stand behind the line */
+            const d=q.dir||1;let x=zx-d*30;for(let i=0;i<Math.min(6,nv+1);i++){const b=bs.has(i),w=b?60:26;x-=d*(b?17:0);over+='<g transform="translate('+x.toFixed(1)+' 0)'+(d<0?' scale(-1 1)':'')+'">'+(b?busG(mid):car(0,mid,CAR[(i*2+si)%5]))+'</g>';x-=d*(w-(b?17:0));if(x<-40||x>W+40)break;}}
+          else for(let i=0;i<nv;i++)over+=dr(mid,q.dir||1,i+(si*.37)%1,nv,t,bs.has(i)?busG(mid):!cs||cs.has(i)?car(0,mid,CAR[(i*2+si)%5]):bikeG(mid+(i%2?2:-2),i+si));}}
       else if(q.k==='bike'){g+='<rect y="'+y+'" width="'+W+'" height="'+(h+.5)+'" fill="'+TOK.ill.bike+'"/>';for(let i=0;i<2;i++)over+=dr(mid,i?-1:1,i,2,15,bikeG(mid,i+si));}
       else if(q.k==='median'){g+='<rect y="'+y+'" width="'+W+'" height="'+(h+.5)+'" fill="'+TOK.ill.green+'"/><rect y="'+(mid-3)+'" width="'+W+'" height="6" fill="'+TOK.ill.walkway+'"/>';over+=trees(mid-7,6,9)+trees(mid+7,6,9)+walker(-12,W+12,mid,2,26)+walker(W+12,-12,mid,5,30);}
       else if(q.k==='rail'){g+='<rect y="'+y+'" width="'+W+'" height="'+(h+.5)+'" fill="#d8d2c4"/>';for(const d of[.18,.36,.64,.82])g+='<path d="M0 '+(y+h*d)+'H'+W+'" stroke="#77746c" stroke-width="1.2"/>';}
@@ -81,6 +83,12 @@ const IDEA=(()=>{const Q=J('d-ideas'),I32=s=>dec(s,Int32Array),nm=sid=>goodName(
       y+=h;});
     g+='<g>'+shops(9,true)+shops(H-9,false)+'</g>';
     const y0=road.length?road[0][0]:H*.3,y1=road.length?road[road.length-1][0]+road[road.length-1][1]:H*.7,ym=(y0+y1)/2,rh=y1-y0;
+    if(o.cross!=null&&kerb[1]>kerb[0]){const[k0,k1]=kerb;/* a crossing from kerb to kerb: people waiting for a gap today, a zebra with a light after */
+      if(o.cross){g+='<rect x="'+(zx-15)+'" y="'+k0+'" width="30" height="'+(k1-k0).toFixed(1)+'" fill="'+TOK.ill.road+'"/>';const n=Math.max(4,Math.round((k1-k0)/7));for(let i=0;i<n;i++)g+='<rect x="'+(zx-12)+'" y="'+(k0+(i+.25)*(k1-k0)/n).toFixed(1)+'" width="24" height="'+((k1-k0)/n*.5).toFixed(1)+'" fill="#fff"/>';
+        for(const d of[-1,1])g+='<path d="M'+(zx+d*21)+' '+k0+'V'+k1.toFixed(1)+'" stroke="#fff" stroke-width="1.6"/>';
+        for(let i=0;i<7;i++)over+='<g class="ty" style="--a:'+(i%2?k0-12:k1+12).toFixed(0)+'px;--b:'+(i%2?k1+12:k0-12).toFixed(0)+'px;--t:'+(9+i%3)+'s;--d:-'+(i*1.6).toFixed(1)+'s">'+man(zx-9+(i*7)%19,0,i+1)+'</g>';
+        for(const[x,y]of[[zx-22,k0-3],[zx+22,k1+3]])over+='<g transform="translate('+x+' '+y.toFixed(1)+')"><circle r="4.4" fill="#121212"/><circle r="2.5" fill="#2f9d63"/></g>';}
+      else for(let i=0;i<8;i++)over+='<g class="tj" style="--d:-'+(i*.7)+'s;animation-duration:1.7s">'+man(zx-16+(i%4)*10,(i<4?k0-6-(i%2)*5:k1+6+(i%2)*5),i+1)+'</g>';}
     if(o.closed){const gate=x=>{let s='';const n=5;for(let i=0;i<n;i++)s+='<rect x="'+(x-2)+'" y="'+(y0+i*rh/n)+'" width="4" height="'+(rh/n+.4)+'" fill="'+(i%2?'#fff':'#d4220f')+'"/>';return s+'<circle cx="'+x+'" cy="'+(y0-1)+'" r="3" fill="#121212"/><circle cx="'+x+'" cy="'+(y1+1)+'" r="3" fill="#121212"/>';};
       if(o.closed==='school'){for(let i=0;i<13;i++)over+=walker(i%5===4?W+14:-14,i%5===4?-14:W+14,y0+4+((i*31)%100)/100*(rh-8),i,18+(i*7)%11).replace('</g></g>','<rect x="-5" y="-2.2" width="3.4" height="4.4" rx="1" fill="#f0c75e"/></g></g>');over+=gate(34)+gate(W-34);}
       if(o.closed==='play'){let h='';for(let i=0;i<5;i++)h+='<rect x="'+(120+i*13)+'" y="'+(ym-(i%2?11:5.5))+'" width="12" height="11" fill="none" stroke="#fff" stroke-width="1.6"/>'+(i%2?'<rect x="'+(120+i*13)+'" y="'+ym+'" width="12" height="11" fill="none" stroke="#fff" stroke-width="1.6"/>':'');
@@ -94,7 +102,7 @@ const IDEA=(()=>{const Q=J('d-ideas'),I32=s=>dec(s,Int32Array),nm=sid=>goodName(
     if(o.gateSign){over+='<g transform="translate(300 '+(y0-3)+')"><circle r="8" fill="#1f4fa8" stroke="#fff" stroke-width="1.5"/><use href="#bus" x="-5.5" y="-2.6" width="11" height="5"/></g>';}
     return '<svg class="v-s ttop" viewBox="0 0 '+W+' '+H.toFixed(1)+'" role="img" aria-label="'+esc(o.label||'הרחוב מלמעלה')+'">'+g+over+'</svg>';}
   /* what each street idea looks like today and after */
-  const LOOK={school:[{people:3},{closed:'school',people:4}],busgate:[{people:2},{busOnly:1,gateSign:1,people:4,bikes:2}],weekend:[{people:4},{closed:'weekend',people:6}],canopy:[{people:3,sun:1},{people:5,sails:1}],bikestreet:[{people:1,bikes:1},{people:2,bikes:4,slow:1,bigBike:1}],play:[{people:1},{closed:'play',people:3}],cellst:[{people:2},{closed:'cell',planters:1,people:3}]};
+  const LOOK={school:[{people:3},{closed:'school',people:4}],busgate:[{people:2},{busOnly:1,gateSign:1,people:4,bikes:2}],weekend:[{people:4},{closed:'weekend',people:6}],canopy:[{people:3,sun:1},{people:5,sails:1}],bikestreet:[{people:1,bikes:1},{people:2,bikes:4,slow:1,bigBike:1}],play:[{people:1},{closed:'play',people:3}],cellst:[{people:2},{closed:'cell',planters:1,people:3}],crossing:[{people:2,cross:0},{people:2,cross:1}]};
   function blk(f){const r=f.r||(f.r=streetProfile(f.sid,f.ed[f.ed.length>>1]));if(!r)return null;const B=SEC.blocks(r),e=f.ed[f.ed.length>>1];return[r,B.find(q=>q.ed.includes(e))||B[0]];}
   function streetVis(f){const q=blk(f);if(!q||!q[1])return '';const M0=SEC.model(q[0],q[1]);
     if(f.type==='flex'){const lab=['7–9 בבוקר: נת״צ','צהריים: פריקה','לילה: חניה'];return '<div class="tflex" data-t="0"><div class="seg2" role="group" aria-label="שעה ביום">'+lab.map((l,i)=>'<button type="button" data-ft="'+i+'" aria-pressed="'+(i===0)+'">'+l+'</button>').join('')+'</div>'+['bus','load','park'].map((s,i)=>'<div data-fv="'+i+'"'+(i?' hidden':'')+'>'+top(M0,{people:4,flex:s,label:lab[i]})+'</div>').join('')+'</div>';}
