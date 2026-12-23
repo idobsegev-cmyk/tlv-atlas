@@ -1,0 +1,68 @@
+/* guide: begin */
+/* guide (docs/ARCHITECTURE.md, section 42): the first visit, hand in hand. The door (index.html) greets whoever comes without a street in
+   the address; behind it the data loads. Then six steps: the colours, two streets to choose between, why one works, how the other could
+   change, where everything is on the site, and the visitor's own street in the real search box. Steps 1 to 4 cover the panel; from
+   step 5 the card moves aside and points at the real parts of the page. It can be left at any moment and opened again from the header. */
+const GUIDE=(()=>{const KEY='atlas.door',R=document.documentElement,door=document.getElementById('door'),phone=()=>window.innerWidth<=760;
+  const seen=()=>{try{localStorage.setItem(KEY,'1');}catch(e){}};
+  const m=v=>nice(v)+' מ׳';let box=null,at=-1,A=null,B=null,pickd=null,spots=[],before=null;
+  const road=n=>ROADS.find(r=>r.name===n)||streetProfile(SNAMES.indexOf(n));
+  /* the pair: two streets that meet by the sea, one shaded and calm, the other a road. Every figure is read from the data */
+  function pair(){if(A)return;const mk=n=>{const r=road(n),ed=Array.from(r.edges);return{n,r,ed,w:meanN(ed,e=>LS.walk[e]),sh:meanE(ed,e=>SH[e]),db:meanE(ed,e=>ENDB[e]),veh:meanE(ed,e=>EPED[e]===1?0:EVEH[e]*100)};};A=mk('גורדון');B=mk('הירקון');
+    let x=0,y=0,bd=1e9;for(const a of A.ed)for(const b of B.ed){const d=Math.hypot(EMX[a]-EMX[b],EMY[a]-EMY[b]);if(d<bd){bd=d;x=EMX[a];y=EMY[a];}}
+    for(const o of[A,B]){const b=SEC.blocks(o.r).map(q=>[Math.hypot(EMX[q.mid]-x,EMY[q.mid]-y),q]).filter(q=>q[0]>40).sort((p,q)=>p[0]-q[0])[0][1];o.b=b;o.M=SEC.model(o.r,b);o.near=o.ed.filter(e=>Math.hypot(EMX[e]-x,EMY[e]-y)<620);}A.x=x;A.y=y;}
+  const bbPair=()=>[A.x-560,A.y-420,A.x+620,A.y+420];
+  const sw=(a,b,t)=>'<li><i style="background:linear-gradient(to left,'+colRG(a)+','+colRG((a+b)/2)+','+colRG(b)+')"></i><span>'+t+'</span></li>';
+  const chip=v=>'<b class="gd-sc" style="'+onCol(colRG(v))+'">'+Math.round(v*100)+'</b>';
+  const cmp=(l,a,b,mx,f,good)=>{const w=v=>Math.max(3,Math.min(100,v/mx*100)).toFixed(0);return '<div class="gd-c"><span>'+l+'</span><div><small>'+esc(A.n)+'</small><i><em style="--w:'+w(a)+'%;background:'+colRG(good(a))+'"></em></i><b>'+f(a)+'</b></div><div><small>'+esc(B.n)+'</small><i><em style="--w:'+w(b)+'%;background:'+colRG(good(b))+'"></em></i><b>'+f(b)+'</b></div></div>';};
+  const TOOLS=()=>[['.srch .search','חיפוש','רחוב, כתובת, שכונה או תחנה'],['#ptabs [data-tab="lists"]','רשימות','הכי שקט, הכי מוצל, הכי קל לחצות'],['#ptabs [data-tab="story"]','סיפורים','המפה זזה לבד ומסבירה'],['.lensbar','ברגל, באופניים, באוטובוס','הציון של כל רחוב, לפי הדרך שבה עוברים בו'],['.yr','2031','העיר אחרי שהרק״ל תיפתח']];
+  const STEPS=[
+    {k:'colors',t:'כל קו כאן הוא רחוב',h:()=>'<p>האתר נותן ציון לכל רחוב בעיר, לפי שאלה אחת: <b>כמה טוב להיות בו בלי מכונית.</b></p><ul class="gd-l">'+sw(1,.68,'<b>ירוק.</b> נעים ללכת, קל לחצות, הכול קרוב')+sw(.5,.22,'<b>צהוב וכתום.</b> אפשר, אבל לא נעים')+sw(.14,0,'<b>אדום.</b> הרחוב נבנה למכוניות, ואנשים מסתדרים')+'</ul>',
+      on:()=>ARG.show({leg:[['ramp',['0 · לא נעים','נעים · 100']]],layers:[{ed:CITY.all,by:e=>colRG(LS.score[e]),w:.62,ms:2600,from:[-900,-1500]}],bb:FIT,wash:.92})},
+    {k:'choose',t:'שני רחובות שנפגשים ליד הים',h:()=>'<p class="gd-r" aria-live="polite">באיזה מהם הייתם הולכים הביתה?</p><div class="gd-2">'+[A,B].map((o,i)=>'<button type="button" class="gd-o" data-o="'+i+'"><span class="gd-d">'+IDEA.top(o.M,i?{people:2,sun:1,label:'רחוב ב מלמעלה'}:{people:5,label:'רחוב א מלמעלה'})+'</span><span class="gd-on"><b>'+(i?'רחוב ב':'רחוב א')+'</b></span></button>').join('')+'</div>',
+      on:()=>ARG.show({layers:[{ed:A.near,col:'#121212',w:1.5},{ed:B.near,col:'#77746c',w:1.5,delay:300}],labels:[{x:EMX[A.b.mid],y:EMY[A.b.mid],t:'א',inv:1},{x:EMX[B.b.mid],y:EMY[B.b.mid],t:'ב',inv:1}],bb:bbPair(),wash:.45}),
+      wait:()=>pickd==null},
+    {k:'why',t:'מה יש באחד וחסר בשני',h:()=>'<p>אותה שכונה, אותם תושבים. אבל ב'+esc(A.n)+' ציון ההליכה הוא '+chip(A.w)+' ובהירקון '+chip(B.w)+'. אלה ההבדלים:</p>'+cmp('המדרכה בצל עצים',A.sh,B.sh,100,v=>Math.round(v)+'%',v=>Math.min(1,v/60))+cmp('מכוניות ביום',A.veh,B.veh,Math.max(A.veh,B.veh),v=>nice(v),v=>1-Math.min(1,v/18000))+cmp('רעש על המדרכה',A.db-45,B.db-45,30,v=>LRI(Math.round(v+45)+' dB'),v=>1-Math.min(1,Math.max(0,(v-9)/18)))+'<p class="gd-s">מהדברים האלה, ומעוד כמה, יוצא הציון של כל רחוב.</p>',
+      on:()=>ARG.show({leg:[['ramp',['0','100']]],layers:[{ed:A.near.concat(B.near),by:e=>colRG(LS.walk[e]),w:1.7}],flow:[{ed:B.near,kind:'car',gap:24,v:74,max:26},{ed:A.near,kind:'walk',gap:22,v:26,max:26}],labels:[{x:EMX[A.b.mid],y:EMY[A.b.mid],t:A.n},{x:EMX[B.b.mid],y:EMY[B.b.mid],t:B.n}],bb:bbPair(),wash:.45})},
+    {k:'change',t:'רחוב הוא החלטה',h:()=>{const M1=SEC.apply(B.M,[{op:'remove',strip:'lane',side:1},{op:'add',strip:'trees'}]);M1.shade=60;return '<p>מישהו החליט כמה מקום יקבלו המכוניות וכמה האנשים. <b>אפשר להחליט אחרת.</b> גררו את הקו ותראו את הירקון עם נתיב אחד פחות:</p>'+FIX.beforeAfter(IDEA.top(B.M,{people:2,sun:1,label:'הירקון היום'}),IDEA.top(M1,{people:8,label:'הירקון עם נתיב אחד פחות'}))+'<p class="gd-s">זו הדמיה של אפשרות אחת. כמעט לכל רחוב ולכל פינה בעיר יש כאן רעיון משלהם, עם המקום שבו כבר ניסו אותו.</p>';},
+      on:()=>ARG.show({layers:[{ed:B.near,col:colRG(.95),w:1.8,ms:1500}],flow:[{ed:B.near,kind:'walk',gap:18,v:26,max:30}],labels:[{x:EMX[B.b.mid],y:EMY[B.b.mid],t:B.n}],bb:bbPair(),wash:.45})},
+    {k:'tools',dock:1,t:'מה עוד יש כאן',h:()=>'<ol class="gd-t">'+TOOLS().filter(q=>$$(q[0]).some(x=>x.offsetParent)).map((q,i)=>'<li><button type="button" data-s="'+i+'"><i>'+(i+1)+'</i><span><b>'+q[1]+'</b><small>'+q[2]+'</small></span></button></li>').join('')+'</ol>',
+      on:()=>{ARG.clear();fitAll();mark(TOOLS().map(q=>q[0]));}},
+    {k:'yours',dock:1,t:'ועכשיו הרחוב שלכם',h:()=>'<p>כתבו אותו בחיפוש, או לחצו עליו על המפה. ייפתח כרטיס: <b>למעלה הציון, באמצע מה עובד ומה לא, ובסוף איך אפשר לשפר.</b></p><p class="gd-s">אין לכם רחוב? התחילו כאן:</p><div class="gd-q">'+['דיזנגוף','אלנבי','שדרות ירושלים'].map(n=>'<button type="button" data-n="'+n+'">'+n+'</button>').join('')+'</div>',
+      on:()=>{ARG.clear();fitAll();mark(['.srch .search'],true);const q=$('#q');if(q&&!phone())setTimeout(()=>q.focus({preventScroll:true}),420);}}];
+  const fitAll=()=>{const t=fitBB(FIT,20);flyTo(t.cx,t.cy,t.s,900);};
+  /* rings around real parts of the page, numbered as in the card */
+  function mark(sel,plain){unmark();sel.map(s=>$$(s).find(x=>x.offsetParent)).filter(Boolean).forEach((el,i)=>{const r=document.createElement('i');r.className='gd-ring'+(plain?' pl':'');r.dataset.n=String(i+1);document.body.appendChild(r);spots.push([r,el]);});place();}
+  function place(){for(const[r,el]of spots){const b=el.getBoundingClientRect(),l=Math.max(8,b.left-4),e=Math.min(innerWidth-8,b.right+4);r.style.cssText='left:'+l+'px;top:'+(b.top-4)+'px;width:'+(e-l)+'px;height:'+(b.height+8)+'px;display:'+(b.width?'block':'none');}}
+  function unmark(){for(const[r]of spots)r.remove();spots=[];}
+  function mount(){if(box)return;box=document.createElement('section');box.id='guide';box.className='guide';box.setAttribute('role','dialog');box.setAttribute('aria-label','סיור ראשון באתר');box.innerHTML='<div class="gd-top"><span class="gd-p" role="img"></span><button type="button" class="gd-x">דלגו למפה</button></div><div class="gd-b"></div><div class="gd-f"><button type="button" class="gd-pv">חזרה</button><button type="button" class="gd-nx"></button></div>';
+    $('#panel').appendChild(box);box.querySelector('.gd-x').onclick=()=>end();box.querySelector('.gd-pv').onclick=()=>go(at-1);box.querySelector('.gd-nx').onclick=()=>at+1<STEPS.length?go(at+1):end();
+    box.addEventListener('click',ev=>{const o=ev.target.closest('[data-o]'),n=ev.target.closest('[data-n]'),s=ev.target.closest('[data-s]');if(o)choose(+o.dataset.o);else if(n){const r=road(n.dataset.n);end(true);if(r)openRoadOr(r);}else if(s){const q=spots[+s.dataset.s];if(q){q[0].classList.remove('hit');void q[0].offsetWidth;q[0].classList.add('hit');}}});}
+  const openRoadOr=r=>{if(ROADS.includes(r))openRoad(r.i);else openStreet(r.sid);};
+  function choose(i){pickd=i;box.querySelectorAll('.gd-o').forEach((b,k)=>{const o=[A,B][k];b.classList.toggle('on',k===i);b.setAttribute('aria-pressed',k===i);b.querySelector('.gd-on').innerHTML='<b>'+esc(o.n)+'</b><small>ציון הליכה</small>'+chip(o.w);});
+    box.querySelector('.gd-r').innerHTML=i===0?'גם לפי הנתונים: '+esc(A.n)+'. פונים בפינה, והרחוב מתחלף.':'יש מי שאוהבים רחוב סואן. אבל בשאלה כמה נעים וקל ללכת, '+esc(A.n)+' מנצח.';
+    ARG.show({leg:[['ramp',['0','100']]],layers:[{ed:A.near.concat(B.near),by:e=>colRG(LS.walk[e]),w:1.7}],labels:[{x:EMX[A.b.mid],y:EMY[A.b.mid],t:A.n},{x:EMX[B.b.mid],y:EMY[B.b.mid],t:B.n}],bb:bbPair(),wash:.45},false);foot();sheet();}
+  function foot(){const s=STEPS[at],nx=box.querySelector('.gd-nx');nx.textContent=at===STEPS.length-1?'סיימתי':s.wait&&s.wait()?'בחרו רחוב':'הבא';nx.disabled=!!(s.wait&&s.wait());box.querySelector('.gd-pv').hidden=at===0;
+    const p=box.querySelector('.gd-p');p.innerHTML=STEPS.map((q,i)=>'<i'+(i<=at?' class="on"':'')+'></i>').join('');p.setAttribute('aria-label','צעד '+(at+1)+' מתוך '+STEPS.length);}
+/* on a narrow screen the panel is the guide's sheet, as high as its text needs, and the map stays above it; for the last steps it goes back to a height of its own */
+  function sheet(d){if(!isMobile())return;const G=$('.ex-grid').clientHeight,p=$('#panel');if(d){p.style.height=Math.round(G*.34)+'px';return;}
+    p.style.height='200px';const b=box.querySelector('.gd-b'),need=box.offsetHeight-b.offsetHeight+b.scrollHeight;p.style.height=Math.round(Math.max(G*.38,Math.min(G*.72,need)))+'px';}
+  function go(i){if(i<0||i>=STEPS.length)return;unmark();at=i;const s=STEPS[i];box.classList.toggle('dock',!!s.dock);R.classList.toggle('tour-dock',!!s.dock);const b=box.querySelector('.gd-b');if(s.k==='choose')pickd=null;b.innerHTML='<h2 tabindex="-1">'+s.t+'</h2>'+s.h();b.scrollTop=0;box.classList.remove('in');void box.offsetWidth;box.classList.add('in');foot();sheet(s.dock);s.on();b.querySelector('h2').focus({preventScroll:true});}
+  function start(){pair();before={lens:S.lens,fut:S.future};if(S.future)setFuture(false);if(S.lens){S.lens=null;computeScore();recolor();updateLegend();if(typeof protoLensSync==='function')protoLensSync();}
+    if(typeof STROLL!=='undefined'&&STROLL.on&&STROLL.exit)STROLL.exit();closeCard();if(S.selHood>=0)selectHood(-1);setTab('area');mount();box.hidden=false;R.classList.add('tour');pickd=null;shut();go(0);addEventListener('resize',place);addEventListener('scroll',place,true);addEventListener('keydown',key);}
+  function key(e){if(e.key==='Escape'){e.stopPropagation();end();}else if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&!/INPUT|TEXTAREA/.test(e.target.tagName)){const nx=box.querySelector('.gd-nx');if(e.key==='ArrowLeft'){if(!nx.disabled&&at+1<STEPS.length)go(at+1);}else go(at-1);}}
+  function end(keep){if(!box||box.hidden)return;seen();unmark();box.hidden=true;at=-1;R.classList.remove('tour','tour-dock');removeEventListener('resize',place);removeEventListener('scroll',place,true);removeEventListener('keydown',key);setSheet(1);if(S.arg)ARG.clear();if(!keep&&!(S.ent||S.origin)){const t=fitBB(FIT,20);flyTo(t.cx,t.cy,t.s,700);}dirty=true;}
+  /* the tour ends by itself when the visitor opens a street, a neighbourhood or a place of their own */
+  const watch=new MutationObserver(()=>{if(box&&!box.hidden&&STEPS[at]&&STEPS[at].dock&&(S.ent||S.origin||S.selHood>=0))end(true);});watch.observe($('#card'),{childList:true});$('#q').addEventListener('focus',()=>{if(box&&!box.hidden&&STEPS[at].dock&&isMobile()){end(true);setSheet(2);}});watch.observe($('#mbody'),{childList:true});
+  const rest=v=>{for(const n of document.body.children)if(n!==door&&n.tagName!=='SCRIPT')n.inert=v;};
+  function shut(){if(!door||!R.classList.contains('door-on'))return;rest(false);R.classList.add('door-out');setTimeout(()=>R.classList.remove('door-on','door-out'),calmUI()?0:520);}
+  /* the button that brings it back */
+  {const b=document.createElement('button');b.type='button';b.className='gd-open';b.id='gd-open';b.innerHTML='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.2 2.2c1.3 0 1.9 1.3 1.7 2.9S6 8 5 8 3.4 6.7 3.4 5 4.100 2.200 5.200 2.200zM3.900 9h2.200c.200 1.600-.300 2.400-1.100 2.400S3.700 10.600 3.900 9zM11 4.600c1.100 0 1.800 1.100 1.800 2.800s-.600 3-1.600 3-1.700-1.200-1.900-2.900.400-2.900 1.700-2.900zM9.900 11.400h2.200c.200 1.600-.300 2.400-1.100 2.400s-1.300-.8-1.100-2.400z" fill="currentColor"/></svg><span>סיור<span class="gd-w"> באתר</span></span>';b.setAttribute('aria-label','סיור באתר');b.dataset.tip='דקה וחצי: מה רואים כאן, ומה אפשר לעשות';b.onclick=()=>start();const h=document.querySelector('.mast h1');h.after(b);}
+  /* the door: it may be pressed before the data is in */
+  let want=0;function doorGo(k){want=k;if(ready_)act();else if(door){door.classList.add('wait');}}
+  let ready_=false;function act(){const k=want;want=0;if(k===1)start();else if(k===2){seen();shut();}}
+  {const h=document.getElementById('home');if(h)h.onclick=e=>{if(e.metaKey||e.ctrlKey||!door)return;e.preventDefault();end();rest(true);R.classList.remove('door-out');R.classList.add('door-on');door.querySelector('#door-go').focus();};}
+  if(door){door.querySelector('#door-go').onclick=()=>doorGo(1);door.querySelector('#door-map').onclick=()=>doorGo(2);const w=window.__door;if(w)want=w;}
+  function init(){ready_=true;if(door)door.classList.add('ready');if(want)act();}
+  return{start,end,go,init,choose,STEPS,get at(){return at;}};})();
+/* guide: end */

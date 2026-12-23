@@ -52,11 +52,11 @@ const IDEA=(()=>{const Q=J('d-ideas'),I32=s=>dec(s,Int32Array),nm=sid=>goodName(
   const walker=(x0,x1,y,i,t)=>'<g class="tw" style="--a:'+x0+'px;--b:'+x1+'px;--t:'+t+'s;--d:-'+((i*3.7)%t).toFixed(1)+'s">'+man(0,y,i)+'</g>';
   const CAR=['#121212','#fbfaf6','#77746c','#d9d5cb','#c8452f'];
   const car=(x,y,c)=>'<g transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+')"><rect x="-10" y="-4.4" width="20" height="8.8" rx="2.8" fill="'+c+'" stroke="rgba(18,18,18,.35)" stroke-width=".6"/><rect x="-4.6" y="-3.2" width="3" height="6.4" rx="1" fill="#a8a49a"/><rect x="3" y="-3.2" width="3" height="6.4" rx="1" fill="#a8a49a"/></g>';
-  const drive=(y,dir,i,n,t,g)=>'<g class="tw'+(dir<0?' r':'')+'" style="--a:-30px;--b:380px;--t:'+t+'s;--d:-'+(i/n*t+i%3*.4).toFixed(1)+'s">'+g+'</g>';
+  const drive=(y,dir,i,n,t,g,W)=>'<g class="tw'+(dir<0?' r':'')+'" style="--a:-30px;--b:'+((W||340)+40)+'px;--t:'+t+'s;--d:-'+(i/n*t).toFixed(1)+'s">'+g+'</g>';
   const busG=y=>'<g transform="translate(-26 '+(y-5.6)+')"><rect width="52" height="11.2" rx="2.4" fill="#1f4fa8"/><rect x="4" y="2.2" width="36" height="6.8" rx="1.4" fill="#3d6fcc"/><rect x="45.5" y="1.2" width="3.4" height="8.8" rx="1" fill="#0c1f44"/></g>';
   const bikeG=(y,i)=>'<g transform="translate(-9 '+(y-4)+') scale(.8)"><path d="M1 5h22" stroke="#121212" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="11" cy="5" rx="3.4" ry="4.6" fill="'+['#c8452f','#33689c','#d08a2c'][i%3]+'"/><circle cx="11.5" cy="5" r="2.2" fill="#3b2a20"/></g>';
   /* o: how the street is used. cars, bus, people, shops, shade are counts read from the data; use: what the idea does to it */
-  function top(M0,o){const W=340,K=cap(172/Math.max(9,M0.tot),3.2,6.4);let y=9,g='',over='';const ST=M0.st,ped=o.closed;
+  function top(M0,o){const W=o.w||340,K=cap((o.hm||172)/Math.max(9,M0.tot),3.2,o.km||6.4),dr=(y,dir,i,n,t,g)=>drive(y,dir,i,n,Math.round(t*W/340),g,W);let y=9,g='',over='';const ST=M0.st,ped=o.closed;
     const H=M0.tot*K+18,road=[];g+='<rect width="'+W+'" height="'+H+'" fill="'+TOK.ill.bld+'"/>';
     const shops=(Y,up)=>{const n=cap(Math.round((M0.F.act||0)*W/K/100/2),0,9);let s='';for(let i=0;i<n;i++){const x=16+i*(W-20)/n+((i*37)%11);s+='<path d="M'+x+' '+Y+'h24l-2 '+(up?5.5:-5.5)+'h-20z" fill="'+['#c8452f','#2f7d5b','#33689c','#d08a2c'][i%4]+'"/>';}return s;};
     const trees=(Y,n,r)=>{let s='';for(let i=0;i<n;i++)s+=treeUse(14+(i+.5)*(W-20)/n+((i*53)%9)-4,Y,r,i);return s;};
@@ -67,14 +67,14 @@ const IDEA=(()=>{const Q=J('d-ideas'),I32=s=>dec(s,Int32Array),nm=sid=>goodName(
         if(q.bike)g+='<rect y="'+(q.side===-1?y+h-q.bike.w*K:y)+'" width="'+W+'" height="'+(q.bike.w*K)+'" fill="'+TOK.ill.bike+'"/>';
         const np=cap(Math.round((o.people||2)*(paved?2.2:1)),1,12);for(let i=0;i<np;i++)over+=walker(i%2?-12:W+12,i%2?W+12:-12,y+h*(paved?.12+((i*29)%77)/100:.5)+((i*5)%4-2),i+si*3,24+(i*5)%13);}
       else if(q.k==='park'){g+='<rect y="'+y+'" width="'+W+'" height="'+(h+.5)+'" fill="#a9a499"/>';const n=Math.floor(W/(5.6*K)),used=o.flex==='bus'?0:o.flex==='load'?.4:o.parkOff?0:.86;
-        if(o.flex==='bus'){g+='<rect y="'+y+'" width="'+W+'" height="'+h+'" fill="#e7a93f" opacity=".55"/>';for(let i=0;i<2;i++)over+=drive(mid,1,i,2,9,busG(mid));}
+        if(o.flex==='bus'){g+='<rect y="'+y+'" width="'+W+'" height="'+h+'" fill="#e7a93f" opacity=".55"/>';for(let i=0;i<2;i++)over+=dr(mid,1,i,2,9,busG(mid));}
         else for(let i=0;i<n;i++){const x=(i+.5)*5.6*K,k=(i*7+si*3)%10/10;if(k<used)g+='<g transform="translate('+x+' '+mid+') scale('+(K/5.2)+')">'+car(0,0,CAR[(i*3+si)%5])+'</g>';else if(o.flex==='load'&&i%3===1)g+='<g transform="translate('+x+' '+mid+')"><rect x="-15" y="-5.4" width="30" height="10.8" rx="1.6" fill="#fffaf0" stroke="#121212" stroke-width=".8"/><rect x="8" y="-4.4" width="5" height="8.8" fill="#a8a49a"/><rect x="-26" y="-3.6" width="6" height="6" fill="#d08a2c"/></g>';}}
       else if(q.k==='lane'){road.push([y,h,q]);const paint=!o.closed&&(o.busOnly||q.bus);g+='<rect y="'+y+'" width="'+W+'" height="'+(h+.5)+'" fill="'+(o.closed==='weekend'?'#c9c1b0':TOK.ill.road)+'"/>'+(paint?'<rect y="'+(y+1)+'" width="'+W+'" height="'+(h-2)+'" fill="#e7a93f" opacity=".5"/>':'');
         const prev=ST[si-1];if(prev&&prev.k==='lane')g+='<path d="M0 '+y+'H'+W+'" stroke="#fff" stroke-width="1.2" stroke-dasharray="9 8"/>';
-        const lanes=ST.filter(z=>z.k==='lane').length;if(!o.closed){const n=o.busOnly?0:cap(Math.round((M0.veh||1500)/lanes/2600),0,6),t=o.slow?17:10;for(let i=0;i<n;i++)over+=drive(mid,q.dir||1,i+.4,n,t,car(0,mid,CAR[(i*2+si)%5]));
-          const nb=q.bus||o.busOnly||lanes<3?cap(Math.round((M0.bus||0)/12),0,3):0;for(let i=0;i<nb;i++)over+=drive(mid,q.dir||1,i+(si*.37)%1,nb,o.busOnly?9:14,busG(mid));
-          if(o.bikes)for(let i=0;i<o.bikes;i++)over+=drive(mid,q.dir||1,i+.7,o.bikes,15,bikeG(mid+(i%2?3:-3),i+si));}}
-      else if(q.k==='bike'){g+='<rect y="'+y+'" width="'+W+'" height="'+(h+.5)+'" fill="'+TOK.ill.bike+'"/>';for(let i=0;i<2;i++)over+=drive(mid,i?-1:1,i,2,15,bikeG(mid,i+si));}
+        const lanes=ST.filter(z=>z.k==='lane').length;if(!o.closed){/* one file of cars and buses at one speed, evenly spaced, so nothing drives through anything */
+          const wf=W/340,nc=o.busOnly?0:Math.round(cap(Math.round((M0.veh||1500)/lanes/2600),0,6)*wf),own=q.bus||o.busOnly,nb=own?Math.max(1,Math.round(cap((M0.bus||0)/20,1,2)*wf)):lanes<3&&(M0.bus||0)>=8?Math.round(wf):0,nk=Math.round((o.bikes||0)*wf),nv=nc+nb+nk,t=o.slow?17:nk?15:10,at=(n,k)=>Array.from({length:n},(_,i)=>Math.floor((i+.5)*nv/n+k)%nv),bs=new Set(at(nb,si)),cs=nk?new Set(at(nc,si+1)):null;
+          for(let i=0;i<nv;i++)over+=dr(mid,q.dir||1,i+(si*.37)%1,nv,t,bs.has(i)?busG(mid):!cs||cs.has(i)?car(0,mid,CAR[(i*2+si)%5]):bikeG(mid+(i%2?2:-2),i+si));}}
+      else if(q.k==='bike'){g+='<rect y="'+y+'" width="'+W+'" height="'+(h+.5)+'" fill="'+TOK.ill.bike+'"/>';for(let i=0;i<2;i++)over+=dr(mid,i?-1:1,i,2,15,bikeG(mid,i+si));}
       else if(q.k==='median'){g+='<rect y="'+y+'" width="'+W+'" height="'+(h+.5)+'" fill="'+TOK.ill.green+'"/><rect y="'+(mid-3)+'" width="'+W+'" height="6" fill="'+TOK.ill.walkway+'"/>';over+=trees(mid-7,6,9)+trees(mid+7,6,9)+walker(-12,W+12,mid,2,26)+walker(W+12,-12,mid,5,30);}
       else if(q.k==='rail'){g+='<rect y="'+y+'" width="'+W+'" height="'+(h+.5)+'" fill="#d8d2c4"/>';for(const d of[.18,.36,.64,.82])g+='<path d="M0 '+(y+h*d)+'H'+W+'" stroke="#77746c" stroke-width="1.2"/>';}
       else if(q.k==='paving')g+='<rect y="'+y+'" width="'+W+'" height="'+(h+.5)+'" fill="#efe6d2"/>';
@@ -86,11 +86,11 @@ const IDEA=(()=>{const Q=J('d-ideas'),I32=s=>dec(s,Int32Array),nm=sid=>goodName(
       if(o.closed==='play'){let h='';for(let i=0;i<5;i++)h+='<rect x="'+(120+i*13)+'" y="'+(ym-(i%2?11:5.5))+'" width="12" height="11" fill="none" stroke="#fff" stroke-width="1.6"/>'+(i%2?'<rect x="'+(120+i*13)+'" y="'+ym+'" width="12" height="11" fill="none" stroke="#fff" stroke-width="1.6"/>':'');
         over+=h+'<circle cx="228" cy="'+ym+'" r="14" fill="none" stroke="#f0c75e" stroke-width="2"/><g class="tball"><circle cx="228" cy="'+ym+'" r="3.4" fill="#fff" stroke="#121212"/></g>';for(let i=0;i<8;i++)over+='<g class="tj" style="--d:-'+(i*.37)+'s">'+man(90+i*27,y0+5+((i*37)%100)/100*(rh-10),i,.9)+'</g>';over+=gate(34)+gate(W-34);}
       if(o.closed==='weekend'){for(let i=0;i<6;i++){const x=40+i*52,yy=i%2?y0+rh*.24:y1-rh*.24;over+='<circle cx="'+x+'" cy="'+yy+'" r="7" fill="#fffaf0" stroke="#121212" stroke-width=".8"/>'+man(x-10,yy,i,.95)+man(x+10,yy,i+2,.95);}
-        for(let i=0;i<8;i++)over+=walker(i%2?-12:W+12,i%2?W+12:-12,y0+4+((i*41)%100)/100*(rh-8),i+1,22+(i*5)%12);over+=drive(ym,1,0,1,13,bikeG(ym,0));}}
+        for(let i=0;i<8;i++)over+=walker(i%2?-12:W+12,i%2?W+12:-12,y0+4+((i*41)%100)/100*(rh-8),i+1,22+(i*5)%12);over+=dr(ym,1,0,1,13,bikeG(ym,0));}}
     if(o.sails){for(let i=0;i<6;i++){const x=8+i*56;over+='<path class="tsail" style="--d:-'+(i*.6)+'s" d="M'+x+' 6Q'+(x+22)+' '+(H*.5)+' '+(x+6)+' '+(H-6)+'L'+(x+48)+' '+(H-6)+'Q'+(x+34)+' '+(H*.5)+' '+(x+46)+' 6z" fill="'+['#f6ead0','#e9c9a0','#f3dcb8'][i%3]+'" opacity=".74" stroke="#c9a878" stroke-width=".8"/>';}}
     if(o.sun)over+='<rect width="'+W+'" height="'+H+'" fill="#ffd76a" opacity=".16"/>';
     if(o.bigBike)for(const x of[70,235])g+='<g transform="translate('+x+' '+(ym-9)+') scale(2)"><use href="#bk" width="16" height="10"/></g>';
-    if(o.planters){for(let i=0;i<3;i++){const yy=y0+(i+.5)*rh/3;over+='<rect x="'+(W/2-7)+'" y="'+(yy-rh/6+1.5)+'" width="14" height="'+(rh/3-3)+'" rx="2" fill="#7a6248"/><circle cx="'+(W/2)+'" cy="'+yy+'" r="5.4" fill="#5f9c4f"/>';}over+=drive(ym-3,1,.2,1,14,bikeG(ym-3,1));}
+    if(o.planters){for(let i=0;i<3;i++){const yy=y0+(i+.5)*rh/3;over+='<rect x="'+(W/2-7)+'" y="'+(yy-rh/6+1.5)+'" width="14" height="'+(rh/3-3)+'" rx="2" fill="#7a6248"/><circle cx="'+(W/2)+'" cy="'+yy+'" r="5.4" fill="#5f9c4f"/>';}over+=dr(ym-3,1,.2,1,14,bikeG(ym-3,1));}
     if(o.gateSign){over+='<g transform="translate(300 '+(y0-3)+')"><circle r="8" fill="#1f4fa8" stroke="#fff" stroke-width="1.5"/><use href="#bus" x="-5.5" y="-2.6" width="11" height="5"/></g>';}
     return '<svg class="v-s ttop" viewBox="0 0 '+W+' '+H.toFixed(1)+'" role="img" aria-label="'+esc(o.label||'הרחוב מלמעלה')+'">'+g+over+'</svg>';}
   /* what each street idea looks like today and after */

@@ -1,5 +1,6 @@
 /* data: decode the embedded JSON once into typed arrays and lookup tables. Read-only after load. */
-const J=id=>{const t=document.getElementById(id).textContent;return JSON.parse(id==='d-core'?t:t.replace(/שדה יצחק/g,'יצחק שדה').replace(/להטיילת/g,'לטיילת'));};/* the register writes this street surname first */
+/* the page's loader leaves the text of every file in window.__D; it is parsed once and then let go. The register writes one street surname first */
+const JD={},J=id=>{const k=id.slice(2);if(!(k in JD)){let t=window.__D[k];window.__D[k]=null;if(k!=='core'&&t.includes('שדה יצחק'))t=t.replace(/שדה יצחק/g,'יצחק שדה');if(k!=='core'&&t.includes('להטיילת'))t=t.replace(/להטיילת/g,'לטיילת');JD[k]=JSON.parse(t);}return JD[k];};
 const CORE=J('d-core'),BASE=J('d-base'),SHADE=J('d-shade'),X=J('d-extra'),MO=J('d-more'),V3=J('d-v3'),RT=J('d-routes'),LB=J('d-lbl'),LZ=J('d-lens');
 /* ---------- graph ---------- */
 const NXY=dec(CORE.nodes,Float32Array),N=NXY.length/2;
@@ -101,7 +102,7 @@ const BIZXY=Float32Array.from(dec(X.biz_xy,Int16Array)),BIZG=dec(X.biz_g,Uint8Ar
 
 /* ================= observed bus speeds (Open Bus / Hasadna SIRI positions) ================= */
 let OB=null,OBV=null,OBC=null,OBN=null,OB_MIN=12;
-try{const el=document.getElementById('d-obus');if(el&&el.textContent.trim().length>2){OB=JSON.parse(el.textContent);OBV=dec(OB.v,Uint8Array);OBC=dec(OB.c,Uint8Array);OBN=dec(OB.n,Uint16Array);OB_MIN=OB.min||12;}}catch(e){OB=null;}
+try{if(window.__D.obus){OB=J('d-obus');OBV=dec(OB.v,Uint8Array);OBC=dec(OB.c,Uint8Array);OBN=dec(OB.n,Uint16Array);OB_MIN=OB.min||12;}}catch(e){OB=null;}
 /* ---------- bus-lane candidates: how much time buses lose in the morning peak compared with early morning ---------- */
 const OBV0=OB&&OB.v0?dec(OB.v0,Uint8Array):null,OBN0=OB&&OB.n0?dec(OB.n0,Uint16Array):null;
 const CAND=OB&&OB.cand?OB.cand.map(c=>({...c,ed:dec(c.edges,Int32Array)})):[];

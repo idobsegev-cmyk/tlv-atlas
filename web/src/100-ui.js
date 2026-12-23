@@ -62,7 +62,7 @@ function buildModeBar(){$('#modes').innerHTML='<div class="lensbar" role="group"
   $$('#modes button[data-l]').forEach(b=>b.onclick=()=>{const k=b.dataset.l||null;NAV.m0=null;if(S.mode!=='score')setMode('score',true);if(S.lens!==k)setLens(k);protoLensSync();cardLens();renderPanel();updateHint();});protoSubSync();$$('#yr button').forEach(b=>b.onclick=()=>setFuture(+b.dataset.y===1));}
 function setMode(k,keepCard){if(!keepCard)NAV.m0=null;if(S.origin)clearOrigin(true);S.mode=k;if(!keepCard&&$('#card').innerHTML)closeCard(true);if(!keepCard){S.selRoutes=null;S.routeFocus=-1;}
   recolor();updateLegend();if($('#panel').dataset.tab!=='sel')setTab('area');else renderPanel();updateHint();}
-function updateHint(){const m=$('#hint');let t='';
+function updateHint(){tabNames();const m=$('#hint');let t='';
   if(S.arg);
   else if(S.origin)t='זמני הליכה מהנקודה שבחרתם. לחיצה במקום אחר מזיזה אותה. <button class="linkish" id="h-clr">חזרה</button>';
   else if(S.inspect)t='בדיקת רחוב: ריחוף מציג את נתוני המקטע, לחיצה פותחת כרטיס.';
@@ -136,6 +136,9 @@ function bindStreetList(mb){mb.querySelectorAll('[data-slist]').forEach(b=>b.onc
 function bindStreetRows(root){root.querySelectorAll('.srank button[data-s]').forEach(b=>b.onclick=()=>openStreetAt(+b.dataset.e));}
 
 /* ================= panel: three tabs (area · selected · layers) ================= */
+/* the first two tabs say what is in them: the city, the area on screen or the neighbourhood; and the street, station or place that was chosen. With nothing chosen the second one is not there */
+const ENT_TAB={road:'הרחוב',seg:'הרחוב',station:'התחנה',stop:'התחנה',lot:'החניון',ahz:'החניון',fix:'ההצעה',cand:'ההצעה',bcand:'ההצעה',xcand:'ההצעה',gate:'ההצעה',gchain:'ההצעה',way:'הדרך',constr:'הבנייה',permits:'הבנייה',taba:'התוכנית'};
+function tabNames(){const a=$('#ptabs [data-tab="area"]'),s=$('#ptabs [data-tab="sel"]'),has=!!$('#card').firstElementChild,ta=S.selHood>=0?'השכונה':macro()?'העיר':'באזור',ts=S.ent&&ENT_TAB[S.ent.t]||'המקום';if(a.textContent!==ta)a.textContent=ta;if(s.textContent!==ts)s.textContent=ts;s.hidden=!has;}
 /* the folded head of the open card: its name, one sentence about the place and the ×. It takes over when the full head scrolls away.
    pinTop is the height of all that stays at the top of the panel; on a phone the search scrolls away to leave room for it */
 function pinTop(){const s=$('.srch');const c=s&&getComputedStyle(s);return(c&&c.position==='sticky'&&c.display!=='none'?s.offsetHeight||68:0)+72;}
@@ -144,13 +147,13 @@ function pinTop(){const s=$('.srch');const c=s&&getComputedStyle(s);return(c&&c.
   const plain=el=>{if(!el)return '';const c=el.cloneNode(true);c.querySelectorAll('.fb-lk,.dl,button').forEach(n=>n.remove());return c.textContent.replace(/\s+/g,' ').trim();};
   const line=r=>{const t=plain(r.querySelector('.hp-lead .k1,.verdict,.pl-lead')),m=/^[\s\S]*?[.!?](?=\s|$)/.exec(t),s=m?m[0]:t;return s&&!/\?$/.test(s)?s:plain(r.querySelector('.axb-t'))||plain(hd.querySelector('.sub,small.num'));};
   const place=()=>{q=0;let on=false;if(hd&&hd.isConnected&&box.scrollTop>0)on=hd.getBoundingClientRect().bottom<=box.getBoundingClientRect().top+pinTop();bar.classList.toggle('on',on);};
-  const fill=()=>{const r=root();box.style.setProperty('--pin',pinTop()+'px');hd=r?r.querySelector('.ch,.ctx'):null;if(hd){cl=hd.querySelector('.x')||r.querySelector('#rk-back');bar.querySelector('b').textContent=plain(hd.querySelector('h3'));bar.querySelector('p').textContent=line(r);const ak=hd.dataset.art||'',am=bar.querySelector('.cb-m');if(am.dataset.k!==ak){am.dataset.k=ak;am.hidden=!ak;am.innerHTML=ak?(PH[ak]?phMark(PH[ak]):ART.mark(ak)):'';am.classList.toggle('isph',!!(ak&&PH[ak]));}bx.hidden=!cl;const g=hd.style.getPropertyValue('--g');if(g)bar.style.setProperty('--g',g);else bar.style.removeProperty('--g');}place();};
+  const fill=()=>{const r=root();box.style.setProperty('--pin',pinTop()+'px');hd=r?r.querySelector('.ch,.ctx'):null;if(hd){cl=hd.querySelector('.x')||r.querySelector('#rk-back');bar.querySelector('b').textContent=plain(hd.querySelector('h3'));bar.querySelector('p').textContent=line(r);const ak=hd.dataset.art||'',am=bar.querySelector('.cb-m');if(am.dataset.k!==ak){am.dataset.k=ak;am.hidden=!ak;am.innerHTML=ak?(PH[ak]?phMark(PH[ak]):ART.mark(ak)):'';am.classList.toggle('isph',!!(ak&&PH[ak]));}bx.hidden=!cl;const g=hd.style.getPropertyValue('--g');if(g)bar.style.setProperty('--g',g);else bar.style.removeProperty('--g');}place();tabNames();};
   bx.onclick=()=>{if(cl)cl.click();};
   box.addEventListener('scroll',()=>{if(!q)q=requestAnimationFrame(place);},{passive:true});addEventListener('resize',fill);
   const mo=new MutationObserver(fill);for(const el of [$('#mbody'),$('#card'),$('#rkbody')])if(el)mo.observe(el,{childList:true});mo.observe(pan,{attributes:true,attributeFilter:['data-tab']});fill();}}
 const TABTOP={};
-function setTab(t){const P_=$('#panel'),B_=$('#pbody'),was=P_.dataset.tab;if(t==='sel'&&!$('#card').innerHTML)t='area';if(was!==t){TABTOP[was]=B_.scrollTop;}P_.dataset.tab=t;$$('#ptabs button').forEach(b=>{b.setAttribute('aria-selected',b.dataset.tab===t);if(b.dataset.tab==='sel')b.disabled=!$('#card').innerHTML;});
-  if(t==='area')renderPanel();if(t==='layers')renderLayers();if(LISTTAB&&(t==='lists'||was==='lists'))LISTTAB(t);if(was!==t&&t!=='sel')keepTop(TABTOP[t]||0);}
+function setTab(t){const P_=$('#panel'),B_=$('#pbody'),was=P_.dataset.tab;if(t==='sel'&&!$('#card').firstElementChild)t='area';if(was!==t){TABTOP[was]=B_.scrollTop;}P_.dataset.tab=t;$$('#ptabs button').forEach(b=>{b.setAttribute('aria-selected',b.dataset.tab===t);});
+  if(t==='area')renderPanel();if(t==='layers')renderLayers();if(LISTTAB&&(t==='lists'||was==='lists'))LISTTAB(t);if(was!==t&&t!=='sel')keepTop(TABTOP[t]||0);tabNames();}
 let LISTTAB=null;/* set by RANKS */
 $$('#ptabs button').forEach(b=>b.onclick=()=>{setTab(b.dataset.tab);if(sheetLevel()===0)setSheet(1);});
 const tog=(id,on,label,tip)=>'<label class="sw" data-tip="'+esc(tip)+'"><input type="checkbox" id="'+id+'"'+(on?' checked':'')+'><span>'+label+'</span></label>';

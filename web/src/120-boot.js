@@ -7,7 +7,7 @@ function boot(){const t0=performance.now();
   resize();const t=fitBB(FIT,20);V.cx=t.cx;V.cy=t.cy;V.s=t.s;FITS=t.s;
   buildModeBar();recolor();updateLegend();computeArea();renderPanel();updateHint();
   try{method();}catch(e){console.error(e);}
-  $('#loading').classList.add('off');requestAnimationFrame(loop);}
+  $('#loading').classList.add('off');requestAnimationFrame(loop);GUIDE.init();}
 window.addEventListener('resize',()=>{const r=mapEl.getBoundingClientRect();if(Math.abs(r.width-W)>1||Math.abs(r.height-H)>1){const c={...V};resize();Object.assign(V,c);dirty=true;if(S.prof)renderDrawer();}});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>setTimeout(boot,30));else setTimeout(boot,30);
 
