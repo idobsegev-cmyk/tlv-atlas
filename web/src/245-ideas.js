@@ -124,6 +124,8 @@ const IDEA=(()=>{const Q=J('d-ideas'),I32=s=>dec(s,Int32Array),nm=sid=>goodName(
     out.sort((a,b)=>a.ang-b.ang);/* two halves of one street that leave in one direction are one arm */
     const L=[];for(const g of out){const h=L.find(o=>Math.abs(Math.atan2(Math.sin(o.ang-g.ang),Math.cos(o.ang-g.ang)))<.3);if(h){if(h.sid===g.sid){h.ang=Math.atan2(Math.sin(h.ang)+Math.sin(g.ang),Math.cos(h.ang)+Math.cos(g.ang));h.rw=Math.min(h.tot-3,Math.max(h.rw,g.rw*1.8));h.veh=Math.max(h.veh,g.veh);h.path=h.path.concat(g.path);}else if(g.veh>h.veh&&!h.name)Object.assign(h,g);continue;}L.push(g);}
     LEGS.set(i,L);return L;}
+  /* green for everyone at once needs three arms or more; with two there is no corner to cut across */
+  for(let i=0;i<NC;i++)if(CT[i]===2&&legs(i).length<3)CT[i]=4;
   const sigAt=(x,y)=>{for(let k=0;k<SIG.length/2;k++)if(Math.hypot(SIG[2*k]-x,SIG[2*k+1]-y)<=26)return true;return false;};
   /* on: null for today, or the idea drawn into the corner */
   function plan(i,on,o){o=o||{};const L=legs(i),W=340,H=o.h||236,R=cap(Math.max(...L.map(q=>q.rw),6)*1.1+15,23,40),K=Math.min(W,H)/2/R,cx=W/2,cy=H/2,A=CXY[2*i],B=CXY[2*i+1],sig=sigAt(A,B)||CT[i]===1;const P_=(a,r,s)=>[cx+(Math.cos(a)*r-Math.sin(a)*s)*K,cy-(Math.sin(a)*r+Math.cos(a)*s)*K],pt=q=>q[0].toFixed(1)+' '+q[1].toFixed(1);

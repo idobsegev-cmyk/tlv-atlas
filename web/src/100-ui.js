@@ -85,7 +85,7 @@ function updateLegend(){const L=$('#legend'),k=streetKind();let h='';
   const MINk=(t)=>'<b>'+t+'</b>'+grad(t=>colMin(t*20))+'<div class="lg-t"><span>0 דק׳</span><span>10</span><span>20+</span></div>';
   if(k==='iso')h=MINk('דקות הליכה מהכתובת');
   else if(k==='delta')h='<b data-tip="ההפרש בין הציון בעוד חמש שנים לציון היום, רק במקטעים שמשתפרים ב-'+DIMP+' נקודות ומעלה">כמה הרחוב ישתפר עד 2031</b>'+grad(f=>DELTA_COL(f))+'<div class="lg-t"><span>+'+DIMP+'</span><span>+15</span><span>+30</span></div>';
-  else if(k==='score'&&S.showCand&&S.lens&&!S.origin&&!S.ent&&!S.prof)h='<b>ציון '+lensName()+(S.future?' ב-2031':'')+', מול תקן</b>'+RGk('0','50','100')+'<div class="lg-k"><span><i style="background:'+CAND_COL+';border-radius:'+(S.lens==='walk'?'50%':'1px')+'"></i>'+({walk:'מעבר חצייה מוצע (אמצע הבלוק)',bike:'חוליה חסרה',transit:'הצעה לנת״צ'})[S.lens]+'</span>'+((S.lens==='bike'&&S.showNbr)||(S.lens==='walk'&&S.showNwk)?'<span><i style="background:repeating-linear-gradient(90deg,'+CAND_COL+' 0 3px,transparent 3px 6px)"></i>'+(S.lens==='bike'?'חיבור שכונה לאופניים':'חיבור שכונה להליכה')+'</span>':'')+'</div>'+FUTK();
+  else if(k==='score'&&S.showCand&&S.lens&&!S.origin&&!S.ent&&!S.prof)h='<b>ציון '+lensName()+(S.future?' ב-2031':'')+', מול תקן</b>'+RGk('0','50','100')+'<div class="lg-k"><span><i style="background:'+CAND_COL+';border-radius:'+(S.lens==='walk'?'50%':'1px')+'"></i>'+({walk:'מעבר חצייה מוצע',bike:'חוליה חסרה',transit:'הצעה לנת״צ'})[S.lens]+'</span>'+((S.lens==='bike'&&S.showNbr)||(S.lens==='walk'&&S.showNwk)?'<span><i style="background:repeating-linear-gradient(90deg,'+CAND_COL+' 0 3px,transparent 3px 6px)"></i>'+(S.lens==='bike'?'חיבור שכונה לאופניים':'חיבור שכונה להליכה')+'</span>':'')+'</div>'+FUTK();
   else if(k==='score')h='<b data-tip="'+(S.lens?esc(LENS[S.lens].tip):'ממוצע עדשות ההליכה, האופניים והתחבורה הציבורית')+' הציון נמדד מול תקן קבוע, לא יחסית לעיר.">ציון '+lensName()+(S.future?' ב-2031':'')+', מול תקן</b>'+RGk('0','50','100')+FUTK();
   else if(k==='walk')h=MINk('הליכה '+(S.svc==='basket'?'לכל 7 הצרכים':'ל'+esc(CAT[S.svc].one)));
   else if(k==='railiso')h=MINk('הליכה לתחנת רכבת או רק״ל');
@@ -156,6 +156,8 @@ function setTab(t){const P_=$('#panel'),B_=$('#pbody'),was=P_.dataset.tab;if(t==
   if(t==='area')renderPanel();if(t==='layers')renderLayers();if(LISTTAB&&(t==='lists'||was==='lists'))LISTTAB(t);if(was!==t&&t!=='sel')keepTop(TABTOP[t]||0);tabNames();}
 let LISTTAB=null;/* set by RANKS */
 $$('#ptabs button').forEach(b=>b.onclick=()=>{setTab(b.dataset.tab);if(sheetLevel()===0)setSheet(1);});
+/* the arrow keys move between the tabs, to the left is forward */
+$('#ptabs').addEventListener('keydown',ev=>{const d={ArrowLeft:1,ArrowRight:-1}[ev.key];if(!d)return;const L=[...$$('#ptabs button')].filter(b=>!b.hidden),i=L.indexOf(document.activeElement);if(i<0)return;ev.preventDefault();const b=L[(i+d+L.length)%L.length];b.focus();b.click();});
 const tog=(id,on,label,tip)=>'<label class="sw" data-tip="'+esc(tip)+'"><input type="checkbox" id="'+id+'"'+(on?' checked':'')+'><span>'+label+'</span></label>';
 /* the skyline above a neighbourhood's profile and the city's, from the same figures as the card */
 function skyOf(h){const S_=HP.stats(),a=h>=0?S_[h]:null,t=S_.filter(q=>q.pop>=2000),m=k=>t.reduce((s,q)=>s+q[k]*q.pop,0)/t.reduce((s,q)=>s+q.pop,0),q=a||{dens:m('dens'),shade:m('shade'),act:m('act'),loud:m('loud')};
@@ -177,7 +179,7 @@ function renderPanel(){if(!AREA)computeArea();const mb=$('#mbody');let h=areaTit
     if(hd>=0&&!pkH)try{h+=ARG.html('h'+hd+S.future+(S.lens||''),ARG.hoodClaims(hd));}catch(e){console.error(e);}
     else if(city)try{h+=ARG.html('city'+S.future+(S.lens||''),ARG.cityClaims());}catch(e){console.error(e);}
     if(S.future)h+=futureSection(ed);
-    if(S.lens==='walk')h+='<section><div class="tgl">'+tog('t-cand',S.showCand,'מעברי חצייה מוצעים','בלוקים ארוכים בכביש ראשי בלי מקום לחצות')+tog('t-nwk',S.showNwk,'חיבורי שכונה להליכה','רחובות שקטים בתוך השכונות, ליד סביבת הליכה, שאם ישתפרו יקרבו אליה הכי הרבה תושבים')+'</div></section>'+crossSection()+(S.showNwk?nbrSection(NWCAND,'walk'):'');
+    if(S.lens==='walk')h+='<section><div class="tgl">'+tog('t-cand',S.showCand,'מעברי חצייה מוצעים','רחובות עמוסים שיש בהם 220 מ׳ ומעלה בלי איפה לחצות')+tog('t-nwk',S.showNwk,'חיבורי שכונה להליכה','רחובות שקטים בתוך השכונות, ליד סביבת הליכה, שאם ישתפרו יקרבו אליה הכי הרבה תושבים')+'</div></section>'+crossSection()+(S.showNwk?nbrSection(NWCAND,'walk'):'');
     if(S.lens==='bike')h+='<section><div class="tgl">'+tog('t-cand',S.showCand,'חוליות חסרות','מקטעים בלי שביל, עד 800 מ׳, שיחברו בין שני שבילים נפרדים')+tog('t-nbr',S.showNbr,'חיבורי שכונה לאופניים','שלב נוסף: רחובות בתוך השכונות שיחברו הכי הרבה תושבים לרשת השבילים')+'</div></section>'+bikeCandSection()+(S.showNbr?nbrSection(NBCAND,'bike'):'');
     if(S.lens==='transit')h+='<section><div class="tgl">'+tog('t-cand',S.showCand,'הצעות לנת״צ','מקטעים עמוסים ואיטיים בלי נת״צ')+'</div></section>'+candSection();
     const mL=ed.length>20000?500:ed.length>4000?300:150;/* a city or district list of 150 m alleys says little: longer floor over larger areas */const rk=streetRank(ed,e=>SCORE[e],mL);if(rk.length>=6){const best=[...rk].sort((a,b)=>b.v-a.v||b.len-a.len).slice(0,3),worst=[...rk].sort((a,b)=>a.v-b.v||b.len-a.len).slice(0,3);

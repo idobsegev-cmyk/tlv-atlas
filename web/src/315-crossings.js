@@ -106,7 +106,7 @@ const XC=(()=>{const cap=(v,a,b)=>Math.max(a,Math.min(b,v)),m=v=>nice(v)+' מ׳'
     showCard(head(title(k),(w?esc(w)+' · ':'')+'הצעה '+(i+1)+' מתוך '+XCAND.length,CAND_COL)+'<section><p class="verdict">'+mlHTML(story(k))+'</p>'+visual(k)+'</section>'+PCL.html('xc'+i,claims(k))+'<section class="foot">'+src(SRC)+'</section>',p=>PCL.bind(p));
     ARG.show(scene(k));}
   /* the same proposal as a record of the fix list */
-  const fix=(k,i)=>{const I=info(k);return{id:'x-'+i,type:'crossing',scale:2,lens:['walk'],x:k.x,y:k.y,ed:k.ed,lt:new Int32Array(0),visual:'xc',ops:[],conf:'measured',where:between(k),xc:i,story:story(k),effect:[['כדי להגיע אל המדרכה שממול',m(I.walk)+' הליכה','חוצים במקום']],gain:{v:k.res,unit:'תושבים',label:'גרים עד 250 מ׳ מכאן'},basis:'',src:SRC,legacy:['xcand',i],rk:k.score};};
+  const fix=(k,i)=>{const I=info(k);return{id:'x-'+i,type:'crossing',scale:2,lens:['walk'],x:k.x,y:k.y,ed:k.ed,lt:new Int32Array(0),visual:'xc',ops:[],conf:'measured',where:between(k),street:protoDisp(k.sid),xc:i,story:story(k),effect:[['כדי להגיע אל המדרכה שממול',m(I.walk)+' הליכה','חוצים במקום']],gain:{v:k.res,unit:'תושבים',label:'גרים עד 250 מ׳ מכאן'},basis:'',src:SRC,legacy:['xcand',i],rk:k.score};};
   const near=i=>{const k=XCAND[i],I=info(k);return m(I.walk);};
   return{card,fix,title,sub,between,story,claims,strip,scene,info,visual,near,blk,kerbs};})();
 /* crossings: end */

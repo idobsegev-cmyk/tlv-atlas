@@ -14,7 +14,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>setTimeout
 /* rethink-proto: the street card opens with a thumbnail of the street illustration (spec 3, 15). A press opens the full drawer */
 const PROTO_THUMB=(()=>{const card=document.getElementById('card');
   const put=()=>{if(!(S.ent&&S.ent.t==='road'&&S.prof))return;if(card.querySelector('.illthumb'))return;const ch=card.querySelector('.ch');/* while walking, the drawer holds the walk, not the illustration */const sv=S.dview==='walk'||drawerEl.classList.contains('wk-on')?(LASTILL&&LASTILL.r===S.prof?LASTILL.sv:null):illSvg();if(!ch||!sv)return;
-    const b=document.createElement('button');b.type='button';b.className='illthumb';b.setAttribute('aria-label','פתיחת איור הרחוב המלא');b.setAttribute('aria-expanded',String(drawerOpen()));
+    const b=document.createElement('button');b.type='button';b.className='illthumb';b.setAttribute('aria-expanded',String(drawerOpen()));
     const c=sv.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));c.setAttribute('preserveAspectRatio','xMidYMid meet');{const vb=(sv.getAttribute('viewBox')||'').split(/[ ,]+/).map(Number);if(vb.length===4&&vb[3]>60)c.setAttribute('viewBox',vb[0]+' '+(vb[1]+18)+' '+vb[2]+' '+(vb[3]-58));}c.style.cssText='display:block;width:100%;height:auto;max-height:140px';c.removeAttribute('width');c.removeAttribute('height');c.setAttribute('aria-hidden','true');
     const cap=document.createElement('span');cap.className='illcap';cap.textContent=drawerOpen()?'האיור פתוח מתחת למפה · לחצו לסגירה':'איור הרחוב · לחצו להגדלה';
     b.append(c,cap);b.onclick=()=>setDrawer(!drawerOpen());

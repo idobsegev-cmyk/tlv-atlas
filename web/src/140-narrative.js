@@ -55,7 +55,7 @@ const NARR=(()=>{
 
   /* ---------- phrases: each returns the sentence and how much it moves the street, so the strongest point leads ---------- */
   const WHO=(db,sd)=>pick(sd+5,[(Math.round(db)-55)+' dB מעל סף המטרד של ארגון הבריאות העולמי',(Math.round(db)-55)+' dB יותר ממה שארגון הבריאות העולמי מגדיר כמטרד','הרבה מעל 55 dB, הסף של ארגון הבריאות העולמי']);
-  const XW=F=>F.std===200?'בלי רמזור או צומת מלא':'בלי צומת באמצע';
+  const XW=F=>F.std===200?'בלי רמזור או מעבר חצייה':'בלי צומת באמצע';
   const GEHL=25;
   function walkBits(F,said){said=said||new Set();const r=F.r,out=[];const sd=hash(r&&r.name||'');
     if(F.ped>0.5){out.push({k:'ped',s:+1,w:3,t:pick(sd,['אין בו תנועת רכב, והמדרכה היא כל הרחוב','הרחוב סגור לרכב: הולכים באמצע, לא בשוליים'])});}

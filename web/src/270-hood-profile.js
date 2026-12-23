@@ -99,7 +99,7 @@ const HP=(()=>{
     const bus=top(sr(h,e=>EVSRC[e]<3?EVEH[e]:0,300),o=>o.v),xg=xcandIn(h)[0];
     add('xing',pct('xing',s.xing),
       ()=>'רוב הרחובות צרים ושקטים, וקל לחצות אותם.',
-      ()=>(bus&&bus.v>=80?Ls(h,bus)+', עם כ-'+nice(bus.v*100)+' כלי רכב ביום, קשה לחצייה':'הכבישים כאן קשים לחצייה')+(xg?', וב'+(xg.k.n)+' יש '+L('בלוק של '+fmtM(xg.k.len)+' בלי מעבר',{ed:xg.k.ed}):'')+'.',
+      ()=>(bus&&bus.v>=80?Ls(h,bus)+', עם כ-'+nice(bus.v*100)+' כלי רכב ביום, קשה לחצייה':'הכבישים כאן קשים לחצייה')+(xg?', וב'+(xg.k.n)+' יש '+L('קטע של '+fmtM(xg.k.len)+' בלי איפה לחצות',{ed:xg.k.ed}):'')+'.',
       ()=>xg?{t:'xcand',i:xg.i,title:'מעבר חצייה ב'+xg.k.n,why:nice(xg.k.side)+' תושבים גרים בצד שלו שצריך לחצות'}:nwFix(h,['xing']));
     const loudEd=ED[h].filter(e=>ENDB[e]>65&&EPED[e]!==1),loudSt=top(sr(h,e=>EPED[e]===1?0:ENDB[e],200),o=>o.v);
     add('loud',1-pct('loud',s.loud),

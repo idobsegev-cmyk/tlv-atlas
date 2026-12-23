@@ -45,7 +45,7 @@ const MOB=(()=>{
     /* a place's own plan, north up */
     const pl=[...R.children].find(n=>n.tagName==='SECTION'&&!n.classList.contains('ax')&&n.querySelector(':scope>svg,:scope>div>svg')&&!n.querySelector('svg.strip,.stp')&&!n.classList.contains('st-main')&&(n.textContent||'').trim().length<60);if(pl){const w=document.createElement('div');w.className='ms-plan ms-site';w.appendChild(take(pl));st.plan=pl;return w;}
     const sky=R.querySelector('.gsky');if(sky){const k=sky.cloneNode(true);k.classList.add('lv');k.removeAttribute('data-tip');k.onclick=()=>GROUND.rush(k,1300);return k;}
-    const il=R.querySelector('.illthumb svg');if(il){const w=document.createElement('button');w.type='button';w.className='ms-plan ms-plan-b';w.setAttribute('aria-label','הרחוב מלמעלה, במסך מלא');w.appendChild(il.cloneNode(true));w.insertAdjacentHTML('beforeend','<span class="ms-plan-c">'+ic('full',14)+'<span>הרחוב מלמעלה</span></span>');w.onclick=e=>{e.stopPropagation();ILL.open();};return w;}
+    const il=R.querySelector('.illthumb svg');if(il){const w=document.createElement('button');w.type='button';w.className='ms-plan ms-plan-b';w.appendChild(il.cloneNode(true));w.insertAdjacentHTML('beforeend','<span class="ms-plan-c">'+ic('full',14)+'<span>הרחוב מלמעלה</span></span>');w.onclick=e=>{e.stopPropagation();ILL.open();};return w;}
     const g=R.querySelector(':scope>.ch>.cg');return g?grd(g):null;}
   function grd(cg){const w=document.createElement('div');w.className='ms-art';const h=cg.closest('.ch');w.style.setProperty('--g',(h&&h.style.getPropertyValue('--g'))||'#f4e9dc');w.appendChild(cg.cloneNode(true));return w;}
   /* a guided story: the map is the picture, the text a card at the foot, one step to a slide */

@@ -236,8 +236,8 @@ function focusComp(r,k){const el=$('#cdet');if(!el)return;const same=S.cfocus&&S
   if(k==='dest'){val=e=>LDEST[e]/10;col=t=>colRG(clamp((20-t)/15,0,1));O.pois=DAILY;const far=F.needs[0];
     key='הכי רחוק מכאן: <b>'+CAT[far[0]].label+'</b>, '+fmtMin(far[1])+' הליכה.';
     more='<div class="bars min">'+F.needs.map(([q,t])=>'<div class="br"><span>'+CAT[q].label+'</span><span class="bb"><i style="width:'+Math.min(100,Math.max(3,t/20*100)).toFixed(0)+'%;background:'+colMin(t)+'"></i></span><b class="num">'+fmtMin(t)+'</b></div>').join('')+'</div>';}
-  else if(k==='cross'){if(F.blockAt&&F.block>F.std)key='<b>'+m_(F.block)+' בלי מקום לחצות</b>: '+W(F.blockAt[0],F.blockAt[1])+'.';
-    T=[[F.block?nice(F.block):'—','מ׳ בבלוק הארוך','בלי רמזור או צומת מלא באמצע'],[pct(e=>CF.cross[e]>=0.99),'מהרחוב עומד בתקן','100 מ׳ ברחוב מקומי, 200 מ׳ בכביש ראשי']];}
+  else if(k==='cross'){if(F.blockAt&&F.block>F.std)key='<b>'+m_(F.block)+' בלי איפה לחצות</b>: '+W(F.blockAt[0],F.blockAt[1])+'.';
+    T=[[F.block?nice(F.block):'—','מ׳ בבלוק הארוך','בלי איפה לחצות באמצע'],[pct(e=>CF.cross[e]>=0.99),'מהרחוב עומד בתקן','100 מ׳ ברחוב מקומי, 200 מ׳ בכביש ראשי']];}
   else if(k==='front'){val=e=>LACT[e]/10;col=v=>colRG(Math.min(1,v/15));const v=vals(),dead=longRun(v,x=>x<0.5),full=longRun(v,x=>x>=6);
     const pts=nearStreet(r,BIZG.length,(i,a)=>BIZXY[2*i+a],40),cnt=new Array(7).fill(0);for(const[i] of pts)cnt[BIZG[i]]++;const mx=Math.max(1,...cnt.slice(1)),G=X.grp;
     const one=F.one;key=(one?'<b>'+(one.n===one.all?'כל '+one.n+' העסקים':one.n+' מתוך '+one.all+' העסקים')+' בכתובת אחת</b>. ':full&&full[1]-full[0]>=100?'<b>רצף של '+m_(full[1]-full[0])+' עם חנויות</b>: '+W(full[0],full[1])+'. ':'')+(dead&&dead[1]-dead[0]>=150?'<b>'+m_(dead[1]-dead[0])+' בלי אף עסק</b>: '+W(dead[0],dead[1])+'.':'');
