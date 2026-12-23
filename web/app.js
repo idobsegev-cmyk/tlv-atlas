@@ -121,6 +121,9 @@ const STANCH={sid:dec(LB.st_anchor.sid,Uint16Array),xy:dec(LB.st_anchor.xy,Int16
 const GARDENS=LB.gardens,PLACES=LB.places.filter(o=>hoodAt(o.x,o.y));
 /* works of art in public space: the city's sculptures layer (name, artist, year, technique, where, the city's page) */
 const ARTW=((LB.art||{}).list||[]).filter(o=>hoodAt(o.x,o.y));
+/* photos of known places and works, picked by hand on Wikimedia Commons (free licences), each with its credit */
+const PH=LB.photos||{};
+const phCredit=q=>q?'<p class="phc">צילום: '+esc(q.by||'לא ידוע')+' · '+esc(q.lic)+' · <a href="'+esc(q.page)+'" target="_blank" rel="noopener">ויקישיתוף</a></p>':'';
 /* posted speed (research thread, 23.12.2026): the city's GIS layer 387, loaded 6.12.2026, via tools/gis/merge_speed.py. Metres posted
    50/60/70/80 km/h per street id; a street that is not listed is posted 30. of(sid): top speed, share of the street at 50+, a label */
 /* right of way (research thread, 23.12.2026): width of the road parcel, property line to property line (city GIS layer 514, tools/gis/merge_row.py), metres per edge, 255 = none; ROWP 1 = from a proposed road parcel */
@@ -1371,7 +1374,8 @@ function toiletCard(i){const o=ACC.toilets[i];showCard(head('שירותים צי
 /* a work of art: what the city's layer says about it, and the works around it */
 function artCard(i){const o=ARTW[i];if(!o)return;S.ent={t:'art',i};bump();const hd=hoodAt(o.x,o.y);
   const near=artNear(o.x,o.y,250,i);
-  showCard(head(o.n,'פסל או אנדרטה'+(hd?' · '+esc(hd.name):''))+'<section>'+kv([o.a&&['אמן/ית',esc(o.a)],o.yr&&['שנה',esc(o.yr)],o.tk&&['חומרים',esc(o.tk)],o.m&&['מקום',esc(o.m)]])+
+  const q=PH['art-'+o.n];
+  showCard(head(o.n,'פסל או אנדרטה'+(hd?' · '+esc(hd.name):''))+(q?'<figure class="phf"><img src="'+esc(q.f)+'" alt="'+esc(o.n)+'" decoding="async">'+phCredit(q)+'</figure>':'')+'<section>'+kv([o.a&&['אמן/ית',esc(o.a)],o.yr&&['שנה',esc(o.yr)],o.tk&&['חומרים',esc(o.tk)],o.m&&['מקום',esc(o.m)]])+
     (o.u?'<p class="src"><a href="'+esc(o.u)+'" target="_blank" rel="noopener">הדף של הפסל באתר העירייה</a></p>':'')+'</section>'+
     (near?'<section><h4>עוד יצירות בסביבה</h4><p>'+near+'</p></section>':'')+
     '<section class="foot">'+svLink(o.x,o.y)+src(esc(LB.art.src)+'. הסמל במפה כללי ולא מתאר את היצירה.')+'</section>');
@@ -4988,7 +4992,7 @@ const GROUND=(()=>{
   /* the head of a card arrives in a rush and settles */
   function head(card){const ch=card.querySelector('.ch'),t=S.ent&&S.ent.t;if(!ch||!t||ch.querySelector('.cg'))return;
     /* a known place has a picture of its own, and its mark goes with the title */
-    const A=ART.of(S.ent);if(A){ch.classList.add('gh','lv','gl-top','gl-art');ch.dataset.art=A;ch.style.setProperty('--g',ART.tint(A));ch.insertAdjacentHTML('afterbegin',ART.html(A));if(NAV.gk!==navKey()){NAV.gk=navKey();rush(ch);}ch.addEventListener('click',e=>{if(!e.target.closest('button,a'))rush(ch);});return;}
+    const A=ART.of(S.ent);if(A){ch.classList.add('gh','lv','gl-top','gl-art');ch.dataset.art=A;ch.style.setProperty('--g',ART.tint(A));ch.insertAdjacentHTML('afterbegin',ART.html(A));{const q=PH[A],g=ch.querySelector('.cg.pa');if(q&&g){g.classList.add('hasph');g.insertAdjacentHTML('beforeend','<img class="ph" src="'+esc(q.f)+'" alt="" decoding="async">');ch.insertAdjacentHTML('afterend',phCredit(q));}}if(NAV.gk!==navKey()){NAV.gk=navKey();rush(ch);}ch.addEventListener('click',e=>{if(!e.target.closest('button,a'))rush(ch);});return;}
     let q=HEAD[t];if(t==='dest'){const c=String(DCAT[S.ent.i]||''),o=DHEAD.find(d=>d[0].test(c));q=o?[o[1],o[2]]:['steps','#f4e9dc'];}if(!q)return;
     ch.classList.add('gh','lv',cls(q[0]));ch.style.setProperty('--pt',pad(q[0])+'px');ch.style.setProperty('--g',q[1]);ch.insertAdjacentHTML('afterbegin',html(q[0],q[1]));lay(ch.firstElementChild);if(NAV.gk!==navKey()){NAV.gk=navKey();rush(ch);}ch.addEventListener('click',e=>{if(!e.target.closest('button,a'))rush(ch);});}
   /* the detail of one criterion */
