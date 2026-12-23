@@ -115,22 +115,18 @@ async function run(width) {
   await step('street fixes include connections', async () => { T.openStreet(T.ES[T.NBCAND[0].ed[0]]); await new Promise(r => setTimeout(r, 60)); has('#card', 'רכיבה נגד הכיוון'); const b = q('#card .fx-it[data-fix]'); if (!b) throw new Error('no fix item'); b.click(); await new Promise(r => setTimeout(r, 60)); has('#card', 'היום'); await new Promise(r => setTimeout(r, 900)); });
   await step('walk lens connections', async () => { T.closeCard(); T.setMode('score'); T.setLens('walk'); if (T.setTab) T.setTab('area'); else q('#ptabs [data-tab="area"]').click(); await new Promise(r => setTimeout(r, 300)); const t = q('#t-nwk'); if (!t) throw new Error('no walk toggle'); t.click(); await new Promise(r => setTimeout(r, 30)); T.setLens(null); });
   await step('walk along a street', async () => { T.__v0 = { ...T.V }; const r = T.ROADS[0]; T.openRoad(r.i); await new Promise(r => setTimeout(r, 80)); const b = q('#card .wk-open'); if (!b) throw new Error('no walk button'); b.click(); await new Promise(r => setTimeout(r, 60)); has('#drawer', 'בלוק'); const n = q('#wk-next'); if (n) n.click(); await new Promise(r => setTimeout(r, 30)); T.closeCard(); });
-  await step('walk at eye level', async () => { const r = T.ROADS[0]; T.openRoad(r.i); await new Promise(r => setTimeout(r, 80)); const m = q('#map');
-    m.getBoundingClientRect = () => ({ left: 0, top: 0, right: 1000, bottom: 700, width: 1000, height: 700, x: 0, y: 0 });
-    q('#card .wk-open').click(); await new Promise(r => setTimeout(r, 80)); if (!T.EYE.on) throw new Error('eye level did not start'); if (!q('#drawer .eyeplan')) throw new Error('no plan in the drawer');
-    for (const md of ['walk', 'bike']) for (const f of [0.1, 0.5, 0.9]) T.EYE.seek(r.len * f, md, f - 0.5);
-    T.EYE.seek(5, 'walk', 0); await new Promise(r => setTimeout(r, 60)); const n = q('#wk-next'); if (n) n.click(); await new Promise(r => setTimeout(r, 30));
-    q('#eyehud .eh-mode').click(); if (T.EYE.mode !== 'bike') throw new Error('mode button did not switch to riding'); q('#eyehud .eh-spd').click(); await new Promise(r => setTimeout(r, 60));
-    q('#eyehud .eh-back').click(); if (T.EYE.dir !== -1) throw new Error('turn around did not reverse'); T.EYE.seek(r.len * 0.5, 'walk', 0, -1); if (/NaN|undefined/.test(q('#eyehud').textContent)) throw new Error('bad value in the controls');
-    if (q('#drawer .eyx') && /NaN|undefined/.test(q('#drawer .wk-txt').textContent)) throw new Error('bad value in the area text');
-    /* a junction with a named cross street: its name over the picture, and a tap on its arrow walks into it */
-    const J = T.EYE.junctions().find(j => j.n > 0 && j.c > 30 && j.c < r.len - 30); let turned = false;
-    for (const dir of [1, -1]) { if (turned || !J) break; T.EYE.seek(J.c - dir * 20, 'walk', 0, dir); const jj = T.EYE.junction(); if (!jj || !(jj.R.length || jj.L.length)) continue;
-      if (!q('#eyej .ej-b') || !q('#eyej .ej-t')) throw new Error('junction name or arrow missing'); const nm = (jj.R[0] || jj.L[0]); q('#eyej .ej-t').click(); await new Promise(r => setTimeout(r, 60));
-      if (!T.EYE.on || !T.PROF || T.PROF.name !== nm) throw new Error('turn did not walk into ' + nm + ' (now ' + (T.PROF && T.PROF.name) + ')'); turned = true; }
-    if (!turned) throw new Error('no named junction to turn at on ' + r.name);
-    w.document.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); if (T.EYE.on) throw new Error('Esc did not leave eye level');
-    if (!q('#drawer .xsec')) throw new Error('section not back'); q('#wk-eye').click(); if (!T.EYE.on) throw new Error('toggle did not start'); T.closeCard(); if (T.EYE.on) throw new Error('eye level stayed after close'); delete m.getBoundingClientRect; });
+  await step('walk along a street, and the 3D overlay', async () => { const r = T.ROADS[0]; T.openRoad(r.i); await new Promise(r => setTimeout(r, 80));
+    q('#card .wk-open').click(); await new Promise(r => setTimeout(r, 80)); if (!q('#drawer .wk')) throw new Error('walk drawer missing');
+    /* no WebGL in jsdom: the drawer keeps the section; the 3D view itself is checked in a real browser */
+    if (!q('#drawer .xsec')) throw new Error('section missing without WebGL'); const n = q('#wk-next'); if (n) n.click(); await new Promise(r => setTimeout(r, 30));
+    /* the overlay over the 3D street, fed the walker's state by hand: a junction with a named cross street, and a turn into it */
+    const box = w.document.createElement('div'); box.className = 'w3 live'; q('#map').appendChild(box); let turned = false;
+    for (const rr of T.ROADS.slice(0, 40)) { if (turned) break; const W = T.WSTREET.build(rr); const J = (W.J || []).filter(j => j.name && !j.path && j.s > 40 && j.s < W.len - 40);
+      for (const j of J) { if (turned) break; for (const dir of [1, -1]) { T.EYE.extAttach(box, rr, W, 'walk'); const s = j.s - dir * 25, P = W.pos(s, 0); T.EYE.extMove({ s, x: P[0], y: P[1], dir, ride: false });
+          const t = box.querySelector('#eyej .ej-t'); if (!t) continue; if (!box.querySelector('#eyej .ej-b')) throw new Error('junction name missing'); if (/NaN|undefined/.test(box.textContent)) throw new Error('bad value in the overlay');
+          const nm = t.querySelector('b').textContent; t.click(); await new Promise(r => setTimeout(r, 60)); if (!T.PROF || T.PROF.name !== nm) throw new Error('turn did not open ' + nm + ' (now ' + (T.PROF && T.PROF.name) + ')'); turned = true; break; } } }
+    T.EYE.extDetach(); box.remove(); if (!turned) throw new Error('no junction to turn at in the first streets');
+    T.closeCard(); if (q('#drawer.on')) throw new Error('drawer stayed after close'); });
   await step('stories', async () => { const t = q('#ptabs [data-tab="story"]'); if (!t) throw new Error('no stories tab'); t.click(); await new Promise(r => setTimeout(r, 30)); const c = q('#stbody .st-card'); if (!c) throw new Error('no story list'); for (const k of [0, 1, 2, 3]) { const s = q('#stbody .st-card[data-s="' + k + '"]') || q('#st-back'); if (q('#st-back')) q('#st-back').click(); q('#stbody .st-card[data-s="' + k + '"]').click(); await new Promise(r => setTimeout(r, 30)); has('#stbody', '/'); } q('#ptabs [data-tab="area"]').click(); await new Promise(r => setTimeout(r, 30)); if (T.S.future) throw new Error('story left 2031 on');  await new Promise(r => setTimeout(r, 900)); Object.assign(T.V, T.__v0); });
   await step('segment cards lead with the active layer', () => {
     T.closeCard(); T.setMode('walk'); T.segmentCard(1000); has('#card', 'זמן הליכה');
