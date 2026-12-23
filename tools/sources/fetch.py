@@ -15,14 +15,15 @@ LOG = []
 GIS = 'https://gisn.tel-aviv.gov.il/arcgis/rest/services/'
 
 
-def get(url, tries=4):
+def get(url, tries=2):
     for i in range(tries):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=40) as r:
                 return json.loads(r.read().decode('utf-8'))
         except Exception as ex:
             LOG.append(f'retry {i} {url[:160]} {ex}')
-            time.sleep(3 + 5 * i)
+            print(LOG[-1], flush=True)
+            time.sleep(3)
     raise RuntimeError('failed ' + url[:160])
 
 
@@ -74,7 +75,7 @@ def fetch_layer(path, name, kind, where, fields):
                'fields': [[f['name'], f.get('alias')] for f in meta.get('fields', [])],
                'fetched': time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime()), 'features': feats},
               open(os.path.join(OUT, f'gis-{name}.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
-    LOG.append(f'{path} {name}: {len(feats)} of {cnt}')
+    LOG.append(f'{path} {name}: {len(feats)} of {cnt}'); print(LOG[-1], flush=True)
 
 
 def landuse_roads():
