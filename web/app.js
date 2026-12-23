@@ -2501,8 +2501,11 @@ const NARR=(()=>{
     else if(!ped&&F.c_xing>=0.45&&F.veh<3000&&F.block>=F.std*1.8)bad.push({w:1.2,t:pick(sd+2,['קטע ארוך בלי רחוב שחוצה אותו','קטע ארוך בלי פנייה לרחוב אחר'])});
     else if(!ped&&(F.c_xing<0.45||F.block>=F.std*1.8))bad.push({w:2,t:'קשה לחצות'});
     else if(!ped&&F.veh>=6000&&F.c_xing>=0.7)good.push({w:1,t:'מעברים נוחים למרות התנועה'});
+    /* a boulevard whose shops stand in its middle walk, not in the houses: kiosks and cafés within 10 m of the centre line */
+    const midB=r&&r.pos&&F.blvd>0.5&&!ped?nearStreet(r,BIZG.length,(i,a)=>BIZXY[2*i+a],10).filter(([i])=>BIZG[i]>=1&&BIZG[i]<=5):[];
     const mall=r&&!ped?PLACES.find(o=>o.c==='shop'&&dTo(o.x,o.y)<=180):null;
     if(mall&&(F.act<4||F.one))bad.push({w:2.4,t:'העסקים מרוכזים ב'+ML(mall.n,{x:mall.x,y:mall.y})+' ולא פתוחים לרחוב'});
+    else if(midB.length>=4&&F.act<4)good.push({w:1.6,t:ML('קיוסקים ובתי קפה',{pts:midB.map(([i])=>[BIZXY[2*i],BIZXY[2*i+1],14])})+' במרכז השדרה'});
     else if(!ped&&F.act<1.5&&(busy||F.veh>=6000))bad.push({w:2.2,t:pick(sd+3,['אין לאורכו עסקים שפתוחים לרחוב','אין חנויות או משהו שמזמין לעצור'])});
     else if(F.one&&!ped)bad.push({w:2,t:(F.one.n>=F.one.all*0.9?'כמעט כל העסקים מרוכזים ב':F.one.n>F.one.all/2?'רוב העסקים מרוכזים ב':'חצי מהעסקים מרוכזים ב')+ML('כתובת אחת',{pts:[[F.one.x,F.one.y,18]]})+' ולא לאורך הרחוב'});
     else if(F.row>=10&&!ped)good.push({w:1.4,t:'הרבה עסקים פתוחים לרחוב'});
