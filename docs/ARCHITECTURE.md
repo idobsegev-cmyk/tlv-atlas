@@ -194,6 +194,15 @@ while there is another. `go({ed,from,t,to,mode,back})` walks a whole way: `order
 `WSTAGE.snap/unsnap` keeps the last picture up while the next street is built.
 Tests: `tools/ui-tests/street_walk.py` (`ONLY=story`), smoke step "whole ways to walk and ride".
 
+**34. The known places, drawn (`ART`, 23 Dec 2026).** Sits before `GROUND`. `D[key]` = `[sky tint, () => svg inside a 400x180 box with the ground at 158,
+[x, y, w, h] of the crop for the small mark]`; the kit above it (`win`, `tree`, `palm`, `man`, `car`, `sea`, `boat`...) keeps all of them in one language.
+`DN`, `PN`, `GN`, `SN`, `WN` tie the layers' own names (destinations, places, gardens, railway stations, bridges) to a key; a name that changes in
+the data loses its picture, and the smoke step "known places have a drawing" says so. `GROUND.head` puts the picture at the head of the card
+(`gl-art`, `data-art`), and the folded head (`#cbar`) shows `ART.mark(key)` beside the title. Each building was drawn after a photograph of it was
+looked at; a place without a clear photograph keeps the ground of its kind, and a bridge without one is drawn by what is under it (`way(i)`:
+water or road). Works of art in the squares are left out on purpose. Motion classes are `pa-*` in `index.html`, all inside the
+reduced-motion query; `pa-m` and `pa-l` (things that cross the picture) are hidden without motion and in the mark, so a picture must read without them.
+
 ## 3. Data files
 
 All geometry is in a local projection in metres: `x=(lon-lon0)·kx`, `y=(lat-lat0)·ky` (`core.proj`).

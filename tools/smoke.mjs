@@ -269,6 +269,16 @@ async function run(width) {
     }
     console.log('    streets in the sampled ways: ' + legs);
   });
+  await step('known places have a drawing, and its mark goes with the title', async () => {
+    const A = T.ART, has = { DN: T.DEST.map(d => d.n), PN: T.PLACES.map(p => p.n), GN: T.GARDENS.map(g => g.n), SN: [...T.P.rail_future.n], WN: [...T.WAYS.D.n] };
+    for (const [k, l] of Object.entries(has)) for (const [n, key] of Object.entries(A.names[k])) { if (!l.includes(n)) throw new Error('no such name in the data: ' + n); if (!A.D[key]) throw new Error('no drawing ' + key); }
+    for (const d of T.DEST) if (!A.names.DN[d.n]) throw new Error('a destination without a drawing: ' + d.n);
+    for (const k of A.keys()) { const h = A.html(k) + A.mark(k); if (/NaN|undefined/.test(h)) throw new Error('bad drawing ' + k); }
+    T.destCard(0); if (!q('#card .ch.gl-art .pa svg')) throw new Error('no picture at the head'); await new Promise(r => setTimeout(r, 30)); if (!q('#cbar .cb-m svg')) throw new Error('no mark in the folded head');
+    T.placeCard(T.PLACES.findIndex(p => !A.names.PN[p.n])); await new Promise(r => setTimeout(r, 30)); if (q('#card .gl-art') || !q('#cbar .cb-m').hidden) throw new Error('a picture where there is none');
+    let river = 0, road = 0; T.WAYS.D.k.forEach((k, i) => { const a = A.of({ t: 'way', i }); if (a === 'brriver') river++; if (a === 'brroad') road++; if (a && k !== 2 && k !== 3) throw new Error('a path drawn as a bridge'); });
+    console.log('    drawings ' + A.keys().length + ', plain bridges over water ' + river + ', over a road ' + road);
+  });
   await step('lists: every subject from every end, on the map as well, and a street opened from a list leads back', async () => {
     let n = 0; T.closeCard(); T.setTab('lists'); await sleep(20); const B = () => w.document.querySelector('#rkbody'), heads = [...B().querySelectorAll('[data-l]')].map(b => b.dataset.l + b.dataset.end); if (heads.length !== T.RANKS.T.reduce((s, t) => s + t.ends.length, 0)) throw new Error('index: ' + heads.length);
     for (const t of T.RANKS.T) for (let i = 0; i < t.ends.length; i++) for (const lv of t.rt ? ['st'] : ['st', 'hd']) {
