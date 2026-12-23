@@ -1392,12 +1392,12 @@ function streetVal(k,ed){
   return '';}
 function roadBusBins(r){const nb=r.bins.length,peak=new Float32Array(nb),lane=new Uint8Array(nb);
   r.edges.forEach((e,k)=>{const b=roadBin(r,k);peak[b]=Math.max(peak[b],EBUSP[e]/2);if(EBL[e])lane[b]=1;});return{peak,lane};}
-function openProfile(r,fit){S.prof=r;S.road=r.i;renderDrawer();if(drawerOpen())setDrawer(false);profileCard(r);
+function openProfile(r,fit){if(S.dview==='walk')setDrawer(false);S.prof=r;S.road=r.i;renderDrawer();if(drawerOpen())setDrawer(false);profileCard(r);
   if(fit!==false){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const e of r.edges){x0=Math.min(x0,EMX[e]);x1=Math.max(x1,EMX[e]);y0=Math.min(y0,EMY[e]);y1=Math.max(y1,EMY[e]);}
     setTimeout(()=>{const t=fitBB([x0-120,y0-120,x1+120,y1+120],30);flyTo(t.cx,t.cy,Math.min(t.s,r.i>=0?1.2:Math.max(V.s,0.6)));},40);}dirty=true;}
 function openRoad(i){openProfile(ROADS[i]);}
 function openStreet(sid,e0){const r=streetProfile(sid,e0);if(r)openProfile(r);}
-function setDrawer(on){if(on)renderDrawer();drawerEl.classList.toggle('on',!!on);const b=$('#card .illthumb');if(b){b.setAttribute('aria-expanded',String(!!on));b.querySelector('.illcap').textContent=on?'האיור פתוח מתחת למפה · לחצו לסגירה':'איור הרחוב · לחצו להגדלה';}if(on)setSheet(0);else if(isMobile()&&SHEET===0&&S.ent)setSheet(1);dirty=true;}
+function setDrawer(on){if(on)renderDrawer();else if(S.dview==='walk')WALK.leave();drawerEl.classList.toggle('on',!!on);const b=$('#card .illthumb');if(b){b.setAttribute('aria-expanded',String(!!on));b.querySelector('.illcap').textContent=on?'האיור פתוח מתחת למפה · לחצו לסגירה':'איור הרחוב · לחצו להגדלה';}if(on)setSheet(0);else if(isMobile()&&SHEET===0&&S.ent)setSheet(1);dirty=true;}
 function closeRoad(fromCard){S.road=-1;S.prof=null;S.cfocus=null;S.cursor=null;if(drawerOpen())setDrawer(false);dirty=true;if(!fromCard&&S.ent&&S.ent.t==='road')closeCard();}
 /* ---------- the same profile for any named street, built in the browser the way the main axes are built offline:
    the stretch of that name around the clicked segment (fragments up to 350 m apart are joined), chainage along it,
@@ -1448,7 +1448,7 @@ function binAgg(r){if(r._agg)return r._agg;const nb=r.bins.length,a=Array.from({
 
 /* drawer: the profile drawer under the map (illustration or charts) */
 const drawerEl=$('#drawer');const drawerOpen=()=>drawerEl.classList.contains('on');const drawerH=()=>drawerEl.offsetHeight||260;
-function renderDrawer(){const r=S.prof;if(!r)return;if(S.dview==='walk'){WALK.render();return;}const w=Math.max(320,mapEl.clientWidth),LW=106,R=14,iw=w-LW-R-14;const bins=r.bins;const nb=bins.length;
+function renderDrawer(){const r=S.prof;if(!r)return;if(S.dview==='walk'){WALK.render();return;}if(drawerEl.classList.contains('wk-on')){const v=S.dview;WALK.leave();S.dview=v;}const w=Math.max(320,mapEl.clientWidth),LW=106,R=14,iw=w-LW-R-14;const bins=r.bins;const nb=bins.length;
   const X=pos=>w-LW-((pos+25)/Math.max(r.len,50))*iw;const bw=Math.max(1,iw/nb-1);
   const rows=[['הצטלבויות',34],['צל',28],['עסקים פעילים',28],['אוטובוסים בשיא',28],['נת״צ',8],['שביל אופניים',8]].concat(S.future||binRail(r).some(Boolean)?[['רק״ל',8]]:[]).concat([['ללא רכב',8],['חד-סטרי',8],['רעש',8],['סל יומי',26]]);const BB=roadBusBins(r);const mBus=Math.max(30,...BB.peak);let y=6;const Y={};rows.forEach(([n,h])=>{Y[n]=[y,h];y+=h+6;});const H2=y+6;
   const mAct=Math.max(5,...bins.filter(Boolean).map(b=>b[3]));
@@ -1473,7 +1473,7 @@ function renderDrawer(){const r=S.prof;if(!r)return;if(S.dview==='walk'){WALK.re
   }
   s+='<line id="dcur" x1="0" x2="0" y1="0" y2="'+HH+'" stroke="#d4220f" stroke-width="1.5" visibility="hidden"/></svg>';
   drawerEl.innerHTML='<div class="dh"><div><h4>'+esc(r.name)+'</h4><small class="num">'+(r.len/1000).toFixed(r.len<1000?2:1)+' ק״מ'+(S.future?' · <b class="futtag">2031</b>':'')+' · צל '+Math.round(meanE(r.edges,e=>SH[e]))+'% · שביל אופניים ב-'+Math.round(shareE(r.edges,e=>EBK[e]))+'% מהאורך'+dlt(shareE(r.edges,e=>EBK[e]),shareE(r.edges,e=>EBIKE[e]),1,'%')+' · עד '+Math.round(Math.max(0,...BB.peak))+' אוטובוסים בשעת שיא</small></div><div style="display:flex;gap:8px;align-items:center"><small id="dval" style="min-width:180px;text-align:left"></small><div class="seg2" role="group" aria-label="סוג התצוגה"><button data-v="chart" aria-pressed="'+(S.dview==='chart')+'" data-tip="כל נתון בשורה משלו, לאורך הרחוב">גרפים</button><button data-v="ill" aria-pressed="'+(S.dview!=='chart')+'" data-tip="מבט מלמעלה על הרחוב כולו: עצים, שטחים ירוקים, שביל אופניים, נת״צ ואוטובוסים">איור</button><button data-v="walk" aria-pressed="false" data-tip="חתך הרחוב בגובה העיניים, בלוק אחרי בלוק">הליכה</button></div><button class="x" id="d-x" aria-label="סגירת הפרופיל">×</button></div></div>'+s+(w<700&&S.dview!=='chart'?'<p class="src ill-src">איור סכמטי. עצים, ירוק, שבילים, רמזורים, תחנות וכיכרות במקומם לפי השכבות העירוניות. מספר הנתיבים משוער: אין שכבה פתוחה שלהם.</p>':'');
-  $('#d-x').onclick=()=>setDrawer(false);drawerEl.querySelectorAll('.seg2 button').forEach(b=>b.onclick=()=>{S.dview=b.dataset.v;renderDrawer();});
+  $('#d-x').onclick=()=>setDrawer(false);drawerEl.querySelectorAll('.seg2 button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='walk'){WALK.open(r);return;}S.dview=b.dataset.v;renderDrawer();});
   const svg=$('#dsvg');svg.addEventListener('pointermove',ev=>{const rc=svg.getBoundingClientRect();const x=(ev.clientX-rc.left)/rc.width*w;let best=null,bd=1e9;bins.forEach(b=>{if(!b)return;const d=Math.abs(X(b[0])-x);if(d<bd){bd=d;best=b;}});if(!best)return;
     const cur=$('#dcur');cur.setAttribute('x1',X(best[0]));cur.setAttribute('x2',X(best[0]));cur.setAttribute('visibility','visible');S.cursor=best[1];dirty=true;
     const kk=bins.indexOf(best);const PL=pointLens(r)[kk],P0=S.future?pointLens(r,true)[kk]:null;$('#dval').innerHTML=(PL?'<span class="ptsc">'+[['score','ציון כאן'],['walk','הליכה'],['bike','אופניים'],['transit','תח״צ']].map(([k,l])=>'<span><i style="background:'+colRG(PL[k])+';color:'+(PL[k]>0.3&&PL[k]<0.75?'#121212':'#fff')+'">'+Math.round(PL[k]*100)+'</i>'+l+(P0?dlt(PL[k],P0[k]):'')+'</span>').join('')+'</span>':'')+'<b>'+(best[0]/1000).toFixed(2)+' ק״מ</b> · צל '+best[2]+'% · '+best[3]+' עסקים · '+Math.round(BB.peak[kk])+' אוטובוסים/ש׳'+(BB.lane[kk]?' (נת״צ)':'');});
@@ -2094,6 +2094,7 @@ function findings(){const all=CITY.all;
    '<li><b>השפעת הרעש על הציון:</b> עד 50 dB עוד 10 נקודות בהליכה, בין 55 ל-60 dB בלי שינוי, ומשם פחות 2 נקודות על כל dB, עד 30 ב-75 dB. באופניים שלושה רבעים מזה. הנקודות מוצגות פעם אחת, בסקירה הכללית של הרחוב.</li>'+
    '<li><b>עומס הרחוב</b> (חצייה ואופניים) נקבע לפי כלי רכב ביום. ברחוב בלי ספירה הסיווג נשען על האומדן ועל המפה הישנה יחד, בספים שהפרידו הכי טוב בין הרחובות שנספרו. רחוב שהמפה הישנה סימנה כשקט יורד בסיווג רק כשהאומדן גבוה פי 2 מהסף.</li>'+
    '<li>רכיב שלא נמדד במקטע (למשל מהירות אוטובוס בלי מספיק מדידות) יוצא מהחישוב, והמשקל שלו מתחלק בין השאר.</li>'+
+   '<li><b>הליכה ורכיבה ברחוב בתלת-ממד:</b> קווי הבניינים ומספר הקומות, המרחק בין החזיתות, שבילי האופניים, הנת״צים, החניה, העצים וקוטר הצמרת, התחנות, הרמזורים והשמות באים מאותן שכבות. חזית של חנות מופיעה רק במקום שרשום בו עסק פתוח, ומעבר חצייה מצויר רק ברמזור, כי אין שכבה של מעברי חצייה. מספר הנתיבים משוער לפי סוג הרחוב, והם מוצרים היכן שלא נכנסו בין הבניינים. מראה החזיתות, עמודי התאורה, האנשים והמכוניות הם להמחשה: כמות המכוניות לפי כלי רכב ביום (בהנחה ששעת יום ממוצעת היא 6% מהיממה), האוטובוסים לפי שעת שיא, וההולכים לפי מספר העסקים הפתוחים. השמש עומדת כמו ב-15:00 בסוף ספטמבר.</li>'+
    '<li>תאונות עם הולכי רגל (הלמ״ס, '+CRYRS[0]+'–'+CRYRS[1]+') מוצגות כסימון בלבד ולא נכנסות לציון.</li></ul>'+
    '<h4>הרשת החזקה וסביבות ההליכה</h4><p>'+NET_RULE_BN+'</p><p>'+NET_RULE_B+'</p><p>'+NET_RULE_W+'</p><p>במצב אופניים, מרחוק כל רחוב עם שביל נצבע לפי איכות השביל, ומקרוב כל נתיב מצויר בנפרד לפי קו השביל בשכבה העירונית: קו כפול הוא שביל בשני כיוונים. השכבה לא אומרת לאיזה כיוון נוסע שביל חד-סטרי, ולכן אין חצים.</p>'+
    '<h4>הצעות: איפה השלמה אחת תתרום הכי הרבה</h4><ul><li><b>חוליות חסרות באופניים:</b> מקטע בלי שביל, עד 800 מ׳, שמחבר בין שני שבילים נפרדים. מדורגות לפי כמה שביל מצטרף לרשת על כל מטר שנסלל.</li><li><b>נת״צים:</b> מקטעים עמוסים ואיטיים בלי נת״צ, מדורגים לפי אורך הנת״צ הרציף שייווצר.</li><li><b>מעברי חצייה:</b> בלוקים ארוכים בכביש ראשי, מדורגים לפי התושבים בצד הפחות מאוכלס כפול החריגה מהתקן.</li></ul>'+
@@ -2188,6 +2189,7 @@ const MLX=(()=>{let hov=null;
   const bb=t=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const add=(x,y)=>{x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);};
     if(t.ed)for(const e of t.ed){add(NXY[2*E[2*e]],NXY[2*E[2*e]+1]);add(NXY[2*E[2*e+1]],NXY[2*E[2*e+1]+1]);}if(t.x!=null)add(t.x,t.y);return isFinite(x0)?[x0,y0,x1,y1]:null;};
   function go(id){const t=ML_T[id];if(!t)return;
+    if(S.dview==='walk')WALK.aside();
     if(t.go){t.go();return;}
     if(t.fix!=null){const i=typeof t.fix==='number'?t.fix:FIXID.get(t.fix);if(i!=null&&FIXES[i]){fixCard(i);return;}}
     if(t.gate!=null&&typeof gateCard==='function'){gateCard(t.gate);return;}
@@ -2771,6 +2773,238 @@ function fixOverlay(c){if(!(S.ent&&S.ent.t==='fix'))return;const f=FIXES[S.ent.i
   if(f.lt&&f.lt.length){path(f.lt);c.strokeStyle='#fff';c.lineWidth=lw*0.7+3;c.stroke();c.strokeStyle=colRG(0.95);c.lineWidth=lw*0.7;c.stroke();}
   path(f.ed);c.strokeStyle='#fff';c.lineWidth=lw+5;c.stroke();c.strokeStyle='#121212';c.lineWidth=lw;c.stroke();
   if(f.stop!=null){const x=sx(BUSSTOPS.xy[2*f.stop]),y=sy(BUSSTOPS.xy[2*f.stop+1]);dot(c,x,y,7,'#fff','#121212',2.5);}}
+/* walk-data: begin */
+/* the street in metres, for walking it (docs/ARCHITECTURE.md, street view): one smooth centre line, the strips of SEC.model laid along it, the real
+   distance to the buildings on each side, and what stands beside it. Both views read this: the eye-level scene (street3d.js) and the
+   plan under the map, so they always show the same street. u is metres from the centre line, right of the walking direction positive */
+const WSTREET=(()=>{
+  const STEP=4,GC=40;let BG=null;
+  /* buildings by 40 m cells */
+  function bgrid(){if(BG)return BG;BG=new Map();const L=BL.bld;for(let i=0;i<L.n;i++){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let k=L.st[i];k<L.st[i+1];k+=2){const x=L.xy[k],y=L.xy[k+1];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+      for(let gx=Math.floor(x0/GC);gx<=Math.floor(x1/GC);gx++)for(let gy=Math.floor(y0/GC);gy<=Math.floor(y1/GC);gy++){const k=gx+','+gy;let a=BG.get(k);if(!a)BG.set(k,a=[]);a.push(i);}}return BG;}
+  function bldNear(x0,y0,x1,y1){const g=bgrid(),s=new Set();for(let gx=Math.floor(x0/GC);gx<=Math.floor(x1/GC);gx++)for(let gy=Math.floor(y0/GC);gy<=Math.floor(y1/GC);gy++){const a=g.get(gx+','+gy);if(a)for(const i of a)s.add(i);}return s;}
+  /* distance along a ray to the first building wall, up to lim */
+  function ray(x,y,dx,dy,lim){const L=BL.bld,ids=bldNear(Math.min(x,x+dx*lim),Math.min(y,y+dy*lim),Math.max(x,x+dx*lim),Math.max(y,y+dy*lim));let best=lim;
+    for(const i of ids){const a=L.st[i],b=L.st[i+1];for(let k=a,j=b-2;k<b;j=k,k+=2){const ax=L.xy[j]-x,ay=L.xy[j+1]-y,bx=L.xy[k]-L.xy[j],by=L.xy[k+1]-L.xy[j+1];const den=dx*by-dy*bx;if(Math.abs(den)<1e-9)continue;const t=(ax*by-ay*bx)/den,q=(ax*dy-ay*dx)/den;if(t>0.05&&t<best&&q>=0&&q<=1)best=t;}}return best;}
+  const gauss=(A,sg,st)=>{const n=A.length,R=Math.max(1,Math.ceil(3*sg/st)),w=[];for(let i=0;i<=R;i++)w.push(Math.exp(-0.5*(i*st/sg)**2));const o=new Float64Array(n);for(let i=0;i<n;i++){let s=0,t=0;for(let j=-R;j<=R;j++){const k=i+j;if(k<0||k>=n)continue;s+=A[k]*w[Math.abs(j)];t+=w[Math.abs(j)];}o[i]=s/t;}return o;};
+  /* the centre line: chainage-weighted means of the street's own edges, twice: once to learn the direction, once with every edge laid along it */
+  function centre(r){const P0=[];const all=Array.from(r.edges);const st=10,n=Math.max(2,Math.ceil(r.len/st)+1);
+    const fit=(pts,sg)=>{const X=new Float64Array(n).fill(NaN),Y=new Float64Array(n).fill(NaN);pts.sort((a,b)=>a[0]-b[0]);let lo=0;
+      for(let i=0;i<n;i++){const p=i*st;while(lo<pts.length&&pts[lo][0]<p-3*sg)lo++;let sx_=0,sy_=0,w=0;const loc=[];for(let k=lo;k<pts.length&&pts[k][0]<=p+3*sg;k++){const q=pts[k];const g=q[3]*Math.exp(-0.5*((q[0]-p)/sg)**2);loc.push([q[1],q[2],g]);sx_+=q[1]*g;sy_+=q[2]*g;w+=g;}
+        if(w<1e-6)continue;let mx=sx_/w,my=sy_/w;/* a side spur of the same name should not pull the line: the far points count less */
+        for(let it=0;it<2;it++){sx_=sy_=w=0;for(const q of loc){const d=Math.hypot(q[0]-mx,q[1]-my),g=q[2]/(1+(d/(sg+12))**4);sx_+=q[0]*g;sy_+=q[1]*g;w+=g;}mx=sx_/w;my=sy_/w;}X[i]=mx;Y[i]=my;}
+      for(const A of [X,Y]){let a=-1;for(let i=0;i<n;i++)if(A[i]===A[i]){if(a>=0&&i-a>1)for(let k=a+1;k<i;k++)A[k]=A[a]+(A[i]-A[a])*(k-a)/(i-a);else if(a<0)for(let k=0;k<i;k++)A[k]=A[i];a=i;}if(a<0)A.fill(0);else for(let k=a+1;k<n;k++)A[k]=A[a];}
+      return[X,Y];};
+    all.forEach((e,j)=>P0.push([r.pos[j],EMX[e],EMY[e],EW[e]]));let[X,Y]=fit(P0,30);
+    const P1=[];all.forEach((e,j)=>{const i=clamp(Math.round(r.pos[j]/st),1,n-2),tx=X[i+1]-X[i-1],ty=Y[i+1]-Y[i-1];let a=E[2*e],b=E[2*e+1];if((NXY[2*b]-NXY[2*a])*tx+(NXY[2*b+1]-NXY[2*a+1])*ty<0)[a,b]=[b,a];
+      const m=Math.max(2,Math.ceil(EW[e]/5));for(let q=0;q<m;q++){const f=(q+.5)/m;P1.push([r.pos[j]+(f-.5)*EW[e],NXY[2*a]+(NXY[2*b]-NXY[2*a])*f,NXY[2*a+1]+(NXY[2*b+1]-NXY[2*a+1])*f,EW[e]/m]);}});
+    [X,Y]=fit(P1,9);
+    /* two carriageways, a loop or a spur of the same name can send the line back on itself: cut the detour, then ease what is still sharp */
+    let L=[];for(let i=0;i<n;i++)L.push([X[i],Y[i],i*st]);
+    for(let i=0;i<L.length-2;i++){let arc=0,cut=0;for(let j=i+1;j<L.length&&arc<700;j++){arc+=Math.hypot(L[j][0]-L[j-1][0],L[j][1]-L[j-1][1]);const d=Math.hypot(L[j][0]-L[i][0],L[j][1]-L[i][1]);if(arc>30&&(d<18&&d<arc*0.6||arc<120&&d<arc*0.3))cut=j;}if(cut)L.splice(i+1,cut-i-1);}
+    /* even 5 m steps again, chainage carried along */
+    {const o=[L[0]];for(let i=1;i<L.length;i++){const p=L[i-1],q=L[i],d=Math.hypot(q[0]-p[0],q[1]-p[1]),m=Math.max(1,Math.round(d/5));for(let k=1;k<=m;k++)o.push([p[0]+(q[0]-p[0])*k/m,p[1]+(q[1]-p[1])*k/m,p[2]+(q[2]-p[2])*k/m]);}L=o;}
+    for(let it=0;it<400;it++){let bad=0;const mv=[];for(let i=1;i<L.length-1;i++){const ax=L[i][0]-L[i-1][0],ay=L[i][1]-L[i-1][1],bx=L[i+1][0]-L[i][0],by=L[i+1][1]-L[i][1],la=Math.hypot(ax,ay),lb=Math.hypot(bx,by);if(la<1e-6||lb<1e-6||Math.acos(clamp((ax*bx+ay*by)/la/lb,-1,1))>0.26){bad++;for(let k=Math.max(1,i-2);k<=Math.min(L.length-2,i+2);k++)mv.push([k,(L[k-1][0]+L[k+1][0])/2,(L[k-1][1]+L[k+1][1])/2]);}}if(!bad)break;for(const[k,x,y] of mv){L[k][0]=(L[k][0]+x)/2;L[k][1]=(L[k][1]+y)/2;}}
+    /* a small street that forks or loops has no single chainage: walk its longest way through instead */
+    if(!ROADS.includes(r)){let far=0,tot=0;for(const e of all){let d=1e9;for(const q of L)d=Math.min(d,Math.hypot(q[0]-EMX[e],q[1]-EMY[e]));tot+=EW[e];if(d>12)far+=EW[e];}if(far>tot*0.2){const Q=longest(r,all);if(Q)L=Q;}}
+    return{X:L.map(q=>q[0]),Y:L.map(q=>q[1]),P:L.map(q=>q[2]),n:L.length};}
+  function longest(r,all){const G=new Map(),add=(a,b,w)=>{if(!G.has(a))G.set(a,[]);G.get(a).push([b,w]);};let s0=-1,pm=1e9;all.forEach((e,j)=>{const a=E[2*e],b=E[2*e+1];add(a,b,EW[e]);add(b,a,EW[e]);if(r.pos[j]<pm){pm=r.pos[j];s0=a;}});
+    const run=src=>{const D=new Map([[src,0]]),pr=new Map(),Q=new Set([src]);while(Q.size){let u=null,m=1e9;for(const v of Q)if(D.get(v)<m){m=D.get(v);u=v;}Q.delete(u);for(const[v,w] of G.get(u))if(!D.has(v)||D.get(v)>m+w){D.set(v,m+w);pr.set(v,u);Q.add(v);}}let f=src,m=0;for(const[v,d] of D)if(d>m){m=d;f=v;}return{f,m,pr};};
+    const A=run(s0),B=run(A.f);if(B.m<12)return null;const path=[B.f];while(path[path.length-1]!==A.f)path.push(B.pr.get(path[path.length-1]));const near=n=>{let v=1e9;all.forEach((e,j)=>{if(E[2*e]===n||E[2*e+1]===n)v=Math.min(v,r.pos[j]);});return v;};if(near(path[0])>near(path[path.length-1]))path.reverse();
+    const o=[[NXY[2*path[0]],NXY[2*path[0]+1]]];for(let i=1;i<path.length;i++){const x0=NXY[2*path[i-1]],y0=NXY[2*path[i-1]+1],x1=NXY[2*path[i]],y1=NXY[2*path[i]+1],m=Math.max(1,Math.round(Math.hypot(x1-x0,y1-y0)/5));for(let k=1;k<=m;k++)o.push([x0+(x1-x0)*k/m,y0+(y1-y0)*k/m]);}
+    for(let it=0;it<3;it++)for(let i=1;i<o.length-1;i++){o[i][0]=(o[i-1][0]+2*o[i][0]+o[i+1][0])/4;o[i][1]=(o[i-1][1]+2*o[i][1]+o[i+1][1])/4;}return o.map((q,i)=>[q[0],q[1],r.len*i/(o.length-1)]);}
+  function build(r){const key='_ws'+S.future;if(r[key])return r[key];
+    const C0=centre(r);/* arc length, then even samples of 4 m, each with its chainage */
+    const cum=new Float64Array(C0.n);for(let i=1;i<C0.n;i++)cum[i]=cum[i-1]+Math.hypot(C0.X[i]-C0.X[i-1],C0.Y[i]-C0.Y[i-1]);const len=cum[C0.n-1],n=Math.max(3,Math.floor(len/STEP)+1);
+    let X=new Float64Array(n),Y=new Float64Array(n);const CH=new Float64Array(n);for(let i=0,k=0;i<n;i++){const s=Math.min(len,i*STEP);while(k<C0.n-2&&cum[k+1]<s)k++;const f=cum[k+1]>cum[k]?(s-cum[k])/(cum[k+1]-cum[k]):0;X[i]=C0.X[k]+(C0.X[k+1]-C0.X[k])*f;Y[i]=C0.Y[k]+(C0.Y[k+1]-C0.Y[k])*f;CH[i]=C0.P[k]+(C0.P[k+1]-C0.P[k])*f;}
+    const tang=()=>{const tx=new Float64Array(n),ty=new Float64Array(n);for(let i=0;i<n;i++){const a=Math.max(0,i-2),b=Math.min(n-1,i+2);let dx=X[b]-X[a],dy=Y[b]-Y[a];const l=Math.hypot(dx,dy)||1;tx[i]=dx/l;ty[i]=dy/l;}return[tx,ty];};
+    let[TX,TY]=tang();const B=SEC.blocks(r);const sOfP=p=>{let lo=0,hi=n-1;while(lo<hi){const m=(lo+hi)>>1;if(CH[m]<p)lo=m+1;else hi=m;}return lo*STEP;};
+    const blocks=B.map((b,i)=>{const M=SEC.model(r,b);const st=M.st.filter(q=>q.k!=='sw').map(q=>({...q}));let rw=st.reduce((s,q)=>s+q.w,0);const car=!(M.ped||M.part);let u=-rw/2;for(const q of st){q.u0=u;u+=q.w;q.u1=u;}
+      const sw=M.st.filter(q=>q.k==='sw'),bk={'-1':null,'1':null};if(car)for(const q of sw)if(q.bike)bk[q.side]={w:q.bike.w,old:!!q.bike.old,two:!!(M.bike&&M.bike.two)};
+      return{i,b,M,rw:car?rw:0,car,st:car?st:[],bk,pedBike:!car&&M.bike?{w:M.bike.two?3:1.8,old:M.bike.old,two:M.bike.two}:null,s0:i?sOfP(b.a):0,s1:i<B.length-1?sOfP(b.b):(n-1)*STEP};});
+    const bi=new Uint16Array(n);for(let i=0,k=0;i<n;i++){while(k<blocks.length-1&&i*STEP>=blocks[k].s1)k++;bi[i]=k;}
+    /* the walls on both sides; where the drawn carriageway would run into them, the line moves to the middle of the real gap */
+    const LIM=45,dl=new Float64Array(n),dr=new Float64Array(n),sh=new Float64Array(n);const cast=()=>{for(let i=0;i<n;i++){const nx=TY[i],ny=-TX[i];dr[i]=ray(X[i],Y[i],nx,ny,LIM);dl[i]=ray(X[i],Y[i],-nx,-ny,LIM);}};
+    cast();for(let i=0;i<n;i++){const need=blocks[bi[i]].rw/2+1.8;let d=0;if(dl[i]<need&&dr[i]<need)d=(dr[i]-dl[i])/2;else if(dl[i]<need)d=Math.min(need-dl[i],dr[i]-need);else if(dr[i]<need)d=-Math.min(need-dr[i],dl[i]-need);sh[i]=clamp(d,-7,7);}
+    const sg=gauss(sh,14,STEP);if(sg.some(v=>Math.abs(v)>0.15)){for(let i=0;i<n;i++){X[i]+=TY[i]*sg[i];Y[i]-=TX[i]*sg[i];}[TX,TY]=tang();cast();}
+    /* where the drawing is still wider than the gap between the walls, its strips narrow to fit */
+    for(const q of blocks){if(!q.car)continue;const g=[];for(let i=Math.round(q.s0/STEP);i<=Math.round(q.s1/STEP)&&i<n;i++)if(Math.min(dl[i],dr[i])>1.2)g.push([dr[i],dl[i]]);if(!g.length)continue;const pc=f=>{const v=g.map(f).sort((a,b)=>a-b);return v[Math.floor(v.length*0.12)];};
+      const w=sd=>q.bk[sd]?q.bk[sd].w+0.35:0,f=clamp(Math.min((pc(v=>v[0])-1.4)/(q.rw/2+w(1)),(pc(v=>v[1])-1.4)/(q.rw/2+w(-1))),0.5,1);if(f<0.995){q.rw*=f;for(const z of q.st){z.u0*=f;z.u1*=f;}for(const sd of [1,-1])if(q.bk[sd])q.bk[sd].w*=f;}}
+    /* sidewalks: from the curb to the wall, at most 5 m (the rest is a front yard, or paved where there are shops) */
+    const outer=(D,side)=>{const raw=new Float64Array(n);for(let i=0;i<n;i++){const q=blocks[bi[i]],bkw=q.bk[side]?q.bk[side].w:0;const w=q.car?Math.max(1.3,Math.min(D[i]-q.rw/2-0.1,(q.M.biz[side]>=2?6.5:4.6)+bkw)):clamp(D[i],2.5,Math.max(4,q.M.tot/2));raw[i]=q.rw/2+w;}
+      const mn=new Float64Array(n);for(let i=0;i<n;i++){let v=1e9;for(let j=-1;j<=1;j++)v=Math.min(v,raw[clamp(i+j,0,n-1)]);mn[i]=v;}return gauss(mn,4,STEP);};
+    const oR=outer(dr,1),oL=outer(dl,-1);
+    const W={r,n,STEP,len:(n-1)*STEP,X,Y,TX,TY,CH,dl,dr,oL,oR,bi,blocks,sOfP};
+    const at=(A,s)=>{const f=clamp(s/STEP,0,n-1),i=Math.min(n-2,Math.floor(f)),t=f-i;return A[i]+(A[i+1]-A[i])*t;};W.at=at;
+    W.pos=(s,u)=>{const x=at(X,s),y=at(Y,s);let tx=at(TX,s),ty=at(TY,s);const l=Math.hypot(tx,ty)||1;tx/=l;ty/=l;/* past the two ends the line goes on straight */const o=s<0?s:s>W.len?s-W.len:0;return[x+tx*o+ty*u,y+ty*o-tx*u,tx,ty];};
+    W.blockAt=s=>blocks[bi[clamp(Math.round(s/STEP),0,n-1)]];
+    /* s and u of a map point near the street */
+    W.proj=(x,y,lim)=>{let bd=(lim||60)**2,bi_=-1;for(let i=0;i<n;i++){const d=(X[i]-x)**2+(Y[i]-y)**2;if(d<bd){bd=d;bi_=i;}}if(bi_<0)return null;const dx=x-X[bi_],dy=y-Y[bi_];return[bi_*STEP+dx*TX[bi_]+dy*TY[bi_],dx*TY[bi_]-dy*TX[bi_]];};
+    junctions(W);furniture(W);lines(W);return r[key]=W;}
+  /* where other streets meet this one: the curb is cut there, on the side they come from */
+  function roadW(e){if(EVSRC[e]>2||EPED[e]===1)return 2.6;if(ETYPE[e]&8)return PROTO_MAIN[e]?7:4.6;return PROTO_MAIN[e]?10:6;}
+  function junctions(W){const own=new Set([...W.r.edges,...W.r.link]);const nodes=new Set();for(const e of W.r.edges){nodes.add(E[2*e]);nodes.add(E[2*e+1]);}const J=[];
+    for(const nd of nodes)for(let q=off[nd];q<off[nd+1];q++){const e=ade[q];if(own.has(e)||ES[e]===W.r.sid)continue;const p=W.proj(NXY[2*nd],NXY[2*nd+1],30);if(!p)continue;const m=adj[q];const ux=NXY[2*m]-NXY[2*nd],uy=NXY[2*m+1]-NXY[2*nd+1],l=Math.hypot(ux,uy)||1;const i=clamp(Math.round(p[0]/W.STEP),0,W.n-1);const c=(ux*W.TY[i]-uy*W.TX[i])/l;if(Math.abs(c)<0.35)continue;
+      const path=EVSRC[e]>2||EPED[e]===1,w=roadW(e);J.push({s:p[0]+(ux*W.TX[i]+uy*W.TY[i])/l/Math.max(0.35,Math.abs(c))*W.blockAt(p[0]).rw/2,side:c>0?1:-1,w:Math.min(18,w/Math.max(0.5,Math.abs(c))),path,e,name:goodName(SNAMES[ES[e]])?protoDisp(ES[e]):''});}
+    J.sort((a,b)=>a.s-b.s);W.J=J;
+    const cut=side=>{const o=[];for(const j of J){if(j.side!==side||j.path)continue;const a=j.s-j.w/2-1.4,b=j.s+j.w/2+1.4;const l=o[o.length-1];if(l&&a<=l[1]+3)l[1]=Math.max(l[1],b);else o.push([a,b]);}return o;};W.cut={'1':cut(1),'-1':cut(-1)};
+    /* one pole per named cross street at a corner */
+    const seen=[];W.signs=[];for(const j of J){if(!j.name||j.path)continue;if(seen.some(q=>q[0]===j.name&&Math.abs(q[1]-j.s)<90))continue;seen.push([j.name,j.s]);W.signs.push({s:j.s-j.w/2-2,side:j.side,name:j.name});}}
+  const inCut=(W,side,s,m)=>W.cut[side].some(([a,b])=>s>a-(m||0)&&s<b+(m||0));
+  /* signals and stops, brought to the curb of this street */
+  function furniture(W){const xs=[];const n=SIG.length/2;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<W.n;i++){x0=Math.min(x0,W.X[i]);x1=Math.max(x1,W.X[i]);y0=Math.min(y0,W.Y[i]);y1=Math.max(y1,W.Y[i]);}const inb=(x,y,m)=>x>x0-m&&x<x1+m&&y>y0-m&&y<y1+m;
+    const sg=[];for(let i=0;i<n;i++){if(!inb(SIG[2*i],SIG[2*i+1],40))continue;const p=W.proj(SIG[2*i],SIG[2*i+1],32);if(p&&Math.abs(p[1])<W.blockAt(p[0]).rw/2+14)sg.push(p[0]);}sg.sort((a,b)=>a-b);
+    let last=-1e9;for(const s of sg){if(s-last<22)continue;last=s;const near=[...W.cut['1'],...W.cut['-1']].filter(([a,b])=>s>a-16&&s<b+16);if(near.length){const a=Math.min(...near.map(q=>q[0])),b=Math.max(...near.map(q=>q[1]));for(const q of [a-2.4,b+2.4])if(q>2&&q<W.len-2&&xs.every(z=>Math.abs(z.s-q)>9))xs.push({s:q,sig:true});}else if(xs.every(z=>Math.abs(z.s-s)>9))xs.push({s,sig:true});}
+    W.zebra=xs.filter(z=>W.blockAt(z.s).car).sort((a,b)=>a.s-b.s);
+    W.stops=[];for(let i=0;i<NSTOP;i++){const x=BUSSTOPS.xy[2*i],y=BUSSTOPS.xy[2*i+1];if(!inb(x,y,30))continue;const p=W.proj(x,y,30);if(!p||p[0]<0||p[0]>W.len)continue;const b=W.blockAt(p[0]);if(Math.abs(p[1])>b.rw/2+14||!b.car)continue;const side=p[1]>=0?1:-1;if(W.stops.some(q=>q.side===side&&Math.abs(q.s-p[0])<18))continue;W.stops.push({s:p[0],side,name:BUSSTOPS.n[i],i});}
+    /* places beside the street, named on their side */
+    W.names=[];const addN=(x,y,nm,kind)=>{if(!inb(x,y,70))return;const p=W.proj(x,y,70);if(!p||p[0]<0||p[0]>W.len||Math.abs(p[1])<W.blockAt(p[0]).rw/2)return;const side=p[1]>=0?1:-1;if(W.names.some(q=>q.name===nm||(q.side===side&&Math.abs(q.s-p[0])<28)))return;W.names.push({s:p[0],u:p[1],side,name:nm,kind});};
+    DEST.forEach(o=>addN(o.x,o.y,o.n,1));PLACES.forEach(o=>addN(o.x,o.y,o.n,0));}
+  /* trees with their real place; a big joined canopy becomes a few trees inside its circle. Trunks never stand on the carriageway */
+  function treesIn(W,s0,s1,wide){const out=[],C_=CAN.cell;const a=W.pos(clamp((s0+s1)/2,0,W.len),0),R=(s1-s0)/2+wide;const gx0=Math.max(0,Math.floor((a[0]-R)/C_)-CAN.x0),gx1=Math.min(CAN.nx-1,Math.floor((a[0]+R)/C_)-CAN.x0),gy0=Math.max(0,Math.floor((a[1]-R)/C_)-CAN.y0),gy1=Math.min(CAN.ny-1,Math.floor((a[1]+R)/C_)-CAN.y0);
+    for(let gy=gy0;gy<=gy1;gy++)for(let gx=gx0;gx<=gx1;gx++){const cid=gy*CAN.nx+gx;for(let t=CAN.start[cid];t<CAN.start[cid+1];t++){const X=CAN.xy[2*t],Y=CAN.xy[2*t+1],d=CAN.r[t];if(d<3)continue;const m=d<=13?1:Math.min(26,Math.round((d/9.5)**2*0.62));
+        for(let q=0;q<m;q++){const rr=m===1?0:Math.sqrt((q+.5)/m)*(d/2-3),an=q*2.39996+t;const x=X+rr*Math.cos(an),y=Y+rr*Math.sin(an);const p=W.proj(x,y,wide+20);if(!p)continue;let[s,u]=p;if(s<s0||s>=s1||Math.abs(u)>wide)continue;const b=W.blockAt(s);const dm=m===1?d:8+((t*7+q*13)%10)/4;
+          if(b.car&&Math.abs(u)<b.rw/2+0.75){const md=b.st.find(k=>k.k==='median');if(md&&u>md.u0-1&&u<md.u1+1){u=Math.abs(u-(md.u0+md.u1)/2)<1.6?(u<(md.u0+md.u1)/2?md.u0+0.8:md.u1-0.8):clamp(u,md.u0+0.7,md.u1-0.7);}else{const sd=u>=0?1:-1;u=sd*(b.rw/2+0.75);if(inCut(W,sd,s,0.6))continue;}}
+          const sd=u>=0?1:-1;const wall=(sd>0?W.at(W.dr,clamp(s,0,W.len)):W.at(W.dl,clamp(s,0,W.len)));if(wall<40&&Math.abs(Math.abs(u)-wall)<0.8)u=sd*Math.max(b.rw/2+0.75,wall-0.9);
+          out.push({s,u,d:clamp(dm,2.6,13),id:t*31+q});}}}
+    return out;}
+  /* where a person walks or rides: down the sidewalk, around trunks and poles; the middle of a boulevard; the bike path, or the lane when there is none */
+  function lines(W){const n=W.n,mk=f=>{const A=new Float64Array(n);for(let i=0;i<n;i++)A[i]=f(i,W.blocks[W.bi[i]]);return A;};
+    const T=treesIn(W,-20,W.len+20,24);W.T=T;
+    const side=sd=>{const A=mk((i,b)=>{const o=sd>0?W.oR[i]:W.oL[i];if(!b.car)return sd*o*0.42;const bk=b.bk[sd]?b.bk[sd].w:0,a=b.rw/2+bk+0.55;return sd*(a+Math.max(0.35,Math.min(2,(o-a)*0.52)));});let G=gauss(A,9,W.STEP);
+      const ob=T.filter(t=>t.u*sd>0).map(t=>[t.s,t.u]).concat(W.stops.filter(q=>q.side===sd).map(q=>[q.s,sd*(W.blockAt(q.s).rw/2+1.5),1.5]));const D=new Float64Array(n);
+      for(const[s,u,ex] of ob){const i=Math.round(s/W.STEP);if(i<0||i>=n)continue;const g=G[i]-u,need=1.25+(ex||0),o=sd>0?W.oR[i]:W.oL[i];if(Math.abs(g)>=need)continue;let dir=g>=0?1:-1;/* outward when there is room, else toward the curb */if(sd*(u+dir*need)>o-0.35&&!ex)dir=-dir;const v=u+dir*need-G[i];if(Math.abs(v)>Math.abs(D[i]))D[i]=v;}
+      for(let i=0;i<n;i++)if(D[i])for(let j=-2;j<=2;j++){const k=i+j;if(k<0||k>=n)continue;const v=D[i]*Math.exp(-0.5*(j/1)**2);if(Math.abs(v)>Math.abs(D[k])&&j)D[k]=v;}
+      const O=new Float64Array(n);for(let i=0;i<n;i++)O[i]=G[i]+D[i];
+      /* never through a wall: where the sidewalk closes, the way steps off the curb, as it does in the street */
+      const wl=sd>0?W.dr:W.dl,cp=new Float64Array(n);for(let i=0;i<n;i++){let v=1e9;for(let j=-2;j<=2;j++)v=Math.min(v,wl[clamp(i+j,0,n-1)]);cp[i]=Math.max(0.6,v-0.6);}
+      const lim=()=>{for(let i=0;i<n;i++)if(O[i]*sd>cp[i])O[i]=sd*cp[i];};lim();const Z=gauss(O,3,W.STEP);for(let i=0;i<n;i++)O[i]=Z[i];lim();return O;};
+    W.walk={'1':side(1),'-1':side(-1)};
+    const hasMed=W.blocks.some(b=>b.car&&b.M.blvd&&b.st.some(q=>q.k==='median'));W.med=hasMed;
+    if(hasMed)W.walk['0']=gauss(mk((i,b)=>{const m=b.car&&b.st.find(q=>q.k==='median');return m?(m.u0+m.u1)/2+(m.bike?(m.u1-m.u0)*0.22:0):W.walk['1'][i];}),7,W.STEP);
+    /* riding: with a path, on it; without one, in the right-hand lane with the cars */
+    W.ride=new Float64Array(n);W.onPath=new Uint8Array(n);for(let i=0;i<n;i++){const b=W.blocks[W.bi[i]];let u=0,p=0;
+      if(!b.car){u=b.pedBike?0:W.oR[i]*0.2;p=b.pedBike?1:0;}
+      else{const rd=b.st.find(q=>q.k==='bike'),md=b.st.find(q=>q.k==='median'&&q.bike);if(rd){u=(rd.u0+rd.u1)/2+(rd.two?0.7:0);p=1;}else if(md){u=(md.u0+md.u1)/2-(md.u1-md.u0)*0.22;p=1;}
+        else if(b.bk['1']){u=b.rw/2+b.bk['1'].w/2+(b.bk['1'].two?0.7:0);p=1;}else if(b.bk['-1']){u=-(b.rw/2+b.bk['-1'].w/2)+(b.bk['-1'].two?0.7:0);p=1;}
+        else{const ln=b.st.filter(q=>q.k==='lane'&&q.dir===1).pop()||b.st.filter(q=>q.k==='lane').pop();u=ln?ln.u1-(b.M.park>=1?1.05:0.8):0;}}
+      W.ride[i]=u;W.onPath[i]=p;}
+    W.ride=gauss(W.ride,5,W.STEP);}
+  /* a building standing over the carriageway (a bridge between two wings): it starts above the traffic */
+  function spans(W,Q,a,b){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let k=a;k<b;k+=2){x0=Math.min(x0,Q[k]);x1=Math.max(x1,Q[k]);y0=Math.min(y0,Q[k+1]);y1=Math.max(y1,Q[k+1]);}for(let i=0;i<W.n;i++){const x=W.X[i],y=W.Y[i];if(x<x0||x>x1||y<y0||y>y1)continue;let c=false;for(let k=a,j=b-2;k<b;j=k,k+=2){const yi=Q[k+1],yj=Q[j+1];if((yi>y)!==(yj>y)&&x<(Q[j]-Q[k])*(y-yi)/(yj-yi)+Q[k])c=!c;}if(c)return 1;}return 0;}
+  function inGreen(x,y){const Q=BL.green;if(!GBB)GBB=polyBB(Q);for(let i=0;i<Q.n;i++){if(x<GBB[4*i]||x>GBB[4*i+2]||y<GBB[4*i+1]||y>GBB[4*i+3])continue;let c=false;for(let k=Q.st[i],j=Q.st[i+1]-2;k<Q.st[i+1];j=k,k+=2){const yi=Q.xy[k+1],yj=Q.xy[j+1];if((yi>y)!==(yj>y)&&x<(Q.xy[j]-Q.xy[k])*(y-yi)/(yj-yi)+Q.xy[k])c=!c;}if(c)return true;}return false;}
+  /* everything within a stretch of the street, for the scene and the plan */
+  function chunk(W,s0,s1,wide){wide=wide||110;const c=W.pos(clamp((s0+s1)/2,0,W.len),0),R=(s1-s0)/2+wide,x0=c[0]-R,y0=c[1]-R,x1=c[0]+R,y1=c[1]+R;const L=BL.bld,out={bld:[],roads:[],green:[],sand:[],sea:[],water:[]};const mid=(x,y)=>{const p=W.proj(x,y,wide+60);return p&&Math.abs(p[1])<=wide+30?p[0]:null;};
+    const own=(s)=>s!=null&&(s>=s0||(s0<=0&&s<0))&&(s<s1||(s1>=W.len&&s>=s1));
+    for(const i of bldNear(x0,y0,x1,y1)){const a=L.st[i],b=L.st[i+1];let mx=0,my=0;for(let k=a;k<b;k+=2){mx+=L.xy[k];my+=L.xy[k+1];}const m=(b-a)/2;if(!own(mid(mx/m,my/m)))continue;out.bld.push({i,xy:L.xy.subarray(a,b),fl:Math.max(1,L.ex[i]||1),over:spans(W,L.xy,a,b)});}
+    const mine=new Set([...W.r.edges,...W.r.link]);for(let e=0;e<M;e++){if(EMX[e]<x0||EMX[e]>x1||EMY[e]<y0||EMY[e]>y1||mine.has(e))continue;if(!own(mid(EMX[e],EMY[e])))continue;const a=E[2*e],b=E[2*e+1];out.roads.push([NXY[2*a],NXY[2*a+1],NXY[2*b],NXY[2*b+1],roadW(e),EVSRC[e]>2||EPED[e]===1?1:0]);}
+    const pol=(Q,bb,to)=>{if(!Q)return;for(let i=0;i<Q.n;i++){if(bb[4*i+2]<x0||bb[4*i]>x1||bb[4*i+3]<y0||bb[4*i+1]>y1)continue;to.push({i,xy:Q.xy.subarray(Q.st[i],Q.st[i+1])});}};
+    if(!GBB)GBB=polyBB(BL.green);pol(BL.green,GBB,out.green);if(!BL.beach._bb)BL.beach._bb=polyBB(BL.beach);pol(BL.beach,BL.beach._bb,out.sand);if(BL.sea&&!BL.sea._bb)BL.sea._bb=polyBB(BL.sea);pol(BL.sea,BL.sea&&BL.sea._bb,out.sea);if(BL.water&&!BL.water._bb)BL.water._bb=polyBB(BL.water);pol(BL.water,BL.water&&BL.water._bb,out.water);
+    out.trees=treesIn(W,s0<=0?-60:s0,s1>=W.len?W.len+60:s1,Math.min(wide,70));
+    out.shops=[];for(let i=0;i<BIZG.length;i++){if(BIZG[i]<1||BIZG[i]>5)continue;const x=BIZXY[2*i],y=BIZXY[2*i+1];if(x<x0||x>x1||y<y0||y>y1)continue;const p=W.proj(x,y,45);if(!p||p[0]<s0||p[0]>=s1)continue;/* a business behind the front row belongs to another street */const wl=W.at(p[1]>=0?W.dr:W.dl,clamp(p[0],0,W.len));if(Math.abs(p[1])>wl+12)continue;out.shops.push({x,y,s:p[0],u:p[1],g:BIZG[i]});}
+    return out;}
+  /* tall buildings on the skyline, by floors */
+  function skyline(x,y,R,minFl){const L=BL.bld,o=[];for(let i=0;i<L.n;i++){if(L.ex[i]<minFl||Math.hypot(BLD_CX[i]-x,BLD_CY[i]-y)>R)continue;o.push({i,xy:L.xy.subarray(L.st[i],L.st[i+1]),fl:L.ex[i]});}return o;}
+  return {build,chunk,skyline,inCut,inGreen,roadW};})();
+/* walk-data: end */
+/* walk-view: begin */
+/* the block seen from straight above, for the drawer while the map area shows the street at eye level. It is the same street record
+   (WSTREET), so a tree, a stop or a wall stands in the same place in both. The start of the walk is on the right and the right-hand
+   side of the street on top, as in the big illustration */
+const WPLAN=(()=>{
+  function draw(W,i,w,h){const b=W.blocks[i],p0=W.pos(b.s0,0),p1=W.pos(b.s1,0);let dx=p1[0]-p0[0],dy=p1[1]-p0[1];const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;
+    const mx=(p0[0]+p1[0])/2,my=(p0[1]+p1[1])/2,k=clamp((w-36)/(L+8),h/96,h/44);const T=(x,y)=>[w/2-((x-mx)*dx+(y-my)*dy)*k,h/2-((x-mx)*dy-(y-my)*dx)*k],P=(s,u)=>{const q=W.pos(s,u);return T(q[0],q[1]);};
+    const vis=s=>{const x=P(s,0)[0];return x>-30&&x<w+30;};let a=b.s0,z=b.s1;while(a>0&&vis(a))a-=4;while(z<W.len&&vis(z))z+=4;a=Math.max(0,a);z=Math.min(W.len,z);
+    const f1=v=>v.toFixed(1),pt=q=>f1(q[0])+' '+f1(q[1]),val=(f,s)=>typeof f==='function'?f(s):f;
+    const band=(s0,s1,uA,uB)=>{const n=Math.max(1,Math.ceil((s1-s0)/4));let d='';for(let q=0;q<=n;q++){const s=s0+(s1-s0)*q/n;d+=(q?'L':'M')+pt(P(s,val(uA,s)));}for(let q=n;q>=0;q--){const s=s0+(s1-s0)*q/n;d+='L'+pt(P(s,val(uB,s)));}return d+'Z';};
+    const line=(s0,s1,u)=>{const n=Math.max(1,Math.ceil((s1-s0)/4));let d='';for(let q=0;q<=n;q++)d+=(q?'L':'M')+pt(P(s0+(s1-s0)*q/n,u));return d;};
+    const poly=xy=>{let d='';for(let q=0;q<xy.length;q+=2)d+=(q?'L':'M')+pt(T(xy[q],xy[q+1]));return d+'Z';};
+    const C=TOK.ill,D=WSTREET.chunk(W,a,z,Math.max(60,h/k/2+20));const pth=(d,fill,o)=>d?'<path d="'+d+'" fill="'+fill+'"'+(o||'')+'/>':'';let g='';
+    g+=pth(D.sea.concat(D.water).map(o=>poly(o.xy)).join(''),TOK.sea)+pth(D.sand.map(o=>poly(o.xy)).join(''),'#efe3c6')+pth(D.green.map(o=>poly(o.xy)).join(''),C.green);
+    /* cross streets under the sidewalk line of this one */
+    let r1='',r2='';for(const q of D.roads){const s0=T(q[0],q[1]),s1=T(q[2],q[3]);const d='<path d="M'+pt(s0)+'L'+pt(s1)+'" stroke-width="';if(q[5])r1+=d+f1(2.6*k)+'" stroke="'+C.walkway+'"/>';else{r1+=d+f1((q[4]+4.4)*k)+'" stroke="'+C.side+'"/>';r2+=d+f1(q[4]*k)+'" stroke="'+C.road+'"/>';}}
+    g+='<g fill="none" stroke-linecap="round">'+r1+r2+'</g>';
+    g+=D.bld.map(o=>'<path d="'+poly(o.xy)+'"><title>'+(o.fl===1?'מבנה של קומה אחת':'בניין של '+o.fl+' קומות')+'</title></path>').join('').replace(/^/,'<g fill="'+C.bld+'" stroke="'+C.bldEdge+'" stroke-width="1">')+'</g>';
+    const oR=s=>W.at(W.oR,s),oL=s=>-W.at(W.oL,s);
+    for(const q of W.blocks){const s0=Math.max(q.s0,a),s1=Math.min(q.s1,z);if(s1-s0<0.5)continue;const hw=q.rw/2;g+=pth(band(s0,s1,oL,oR),q.car?C.side:C.walkway);
+      if(q.pedBike)g+=pth(band(s0,s1,-q.pedBike.w/2,q.pedBike.w/2),q.pedBike.old?'#a8c9a6':C.bike);if(!q.car)continue;
+      for(const sd of [1,-1]){const o=sd>0?oR:oL;for(const[c0,c1] of W.cut[sd]){const x=Math.max(c0,s0),y=Math.min(c1,s1);if(y>x)g+=pth(band(x,y,sd*(hw-0.2),s=>sd*(Math.abs(o(s))+0.6)),C.road);}
+        if(q.bk[sd]){let x=s0;const put=(x0,x1)=>{if(x1-x0>0.5)g+=pth(band(x0,x1,sd*(hw+0.35),sd*(hw+0.35+q.bk[sd].w)),q.bk[sd].old?'#a8c9a6':C.bike);};for(const[c0,c1] of W.cut[sd]){if(c1<=s0||c0>=s1)continue;put(x,Math.min(c0,s1));x=Math.max(x,c1);}put(x,s1);}}
+      g+=pth(band(s0,s1,-hw,hw),C.road);
+      q.st.forEach((t,j)=>{const m=(t.u0+t.u1)/2,pv=q.st[j-1];
+        if(t.k==='park')g+=pth(band(s0,s1,t.u0,t.u1),'#c9c4ba');else if(t.k==='bike')g+=pth(band(s0,s1,t.u0,t.u1),C.bike);
+        else if(t.k==='median'){g+=pth(band(s0,s1,t.u0,t.u1),C.green);const v=Math.min(2.6,(t.u1-t.u0)*0.3);if(t.walk)g+=pth(band(s0,s1,m-v,m+v),C.walkway);if(t.bike)g+=pth(band(s0,s1,m-(t.u1-t.u0)*0.22-1.2,m-(t.u1-t.u0)*0.22+1.2),C.bike);}
+        else if(t.k==='rail'){g+=pth(band(s0,s1,t.u0,t.u1),'#c4bdb0');for(const c of [m-1.85,m+1.85])for(const e of [-0.72,0.72])g+='<path d="'+line(s0,s1,c+e)+'" fill="none" stroke="#7c776f" stroke-width="1"/>';}
+        if(pv&&pv.k==='lane'&&t.k==='lane'){const bus=pv.bus!==t.bus&&pv.dir===t.dir;g+='<path d="'+line(s0,s1,t.u0)+'" fill="none" stroke="'+(bus?C.yel:'#fff')+'" stroke-width="'+(bus?1.6:1.2)+'"'+(bus?'':' stroke-dasharray="'+f1(3*k)+' '+f1(4*k)+'"')+'/>';}});
+      /* parked cars and one bus in its lane, so the strips explain themselves */
+      for(const t of q.st){const m=(t.u0+t.u1)/2,sd=m>0?1:-1;if(t.k==='park')for(let x=Math.ceil(s0/5.7)*5.7+2.8;x<s1-2;x+=5.7){if((Math.round(x*7)%9)<1||WSTREET.inCut(W,sd,x,3.2)||W.zebra.some(o=>Math.abs(o.s-x)<7)||W.stops.some(o=>o.side===sd&&Math.abs(o.s-x)<10))continue;const c=P(x,m),n=P(x+1,m),an=Math.atan2(n[1]-c[1],n[0]-c[0])*180/Math.PI;g+='<rect x="'+f1(-2.1*k)+'" y="'+f1(-0.85*k)+'" width="'+f1(4.2*k)+'" height="'+f1(1.7*k)+'" rx="'+f1(0.5*k)+'" fill="#8d8a84" transform="translate('+pt(c)+') rotate('+f1(an)+')"/>';}
+        if(t.k==='bike'||t.k==='lane'&&t.bus){for(let x=s0+18;x<s1-8;x+=t.k==='bike'?46:70){const c=P(x,m),sz=t.k==='bike'?Math.min(16,(t.u1-t.u0)*k*1.1):Math.min(34,11*k);g+='<use href="#'+(t.k==='bike'?'bk':'bus')+'" x="'+f1(c[0]-sz/2)+'" y="'+f1(c[1]-sz*(t.k==='bike'?0.31:0.22))+'" width="'+f1(sz)+'" height="'+f1(sz*(t.k==='bike'?0.625:0.444))+'"/>';}}}}
+    /* crossings, only where there is a signal */
+    for(const q of W.zebra){if(q.s<a||q.s>z)continue;const t=W.blockAt(q.s),hw=t.rw/2,md=t.st.find(o=>o.k==='median');for(let u=-hw+0.4;u<hw-0.4;u+=1.1){if(md&&u>md.u0-0.4&&u<md.u1)continue;g+=pth(band(q.s-1.8,q.s+1.8,u,u+0.55),'#fff');}}
+    /* open businesses at street level: a dot where the licensing register puts them */
+    g+='<g fill="#44423d">'+D.shops.map(q=>{const c=T(q.x,q.y);return '<circle cx="'+f1(c[0])+'" cy="'+f1(c[1])+'" r="1.8"/>';}).join('')+'</g>';
+    for(const t of D.trees){const c=P(t.s,t.u);g+=treeUse(c[0],c[1],Math.max(2.4,t.d/2*k),t.id);}
+    for(const q of W.stops){if(q.s<a||q.s>z)continue;const t=W.blockAt(q.s),c=P(q.s,q.side*(t.rw/2+1.4+(t.bk[q.side]?t.bk[q.side].w:0)));g+='<g><title>'+esc('תחנת אוטובוס: '+q.name)+'</title><use href="#stp" x="'+f1(c[0]-7)+'" y="'+f1(c[1]-5.6)+'" width="14" height="11.2"/></g>';}
+    for(const q of W.zebra){if(q.s<a||q.s>z)continue;const t=W.blockAt(q.s),c=P(q.s,t.rw/2+1);g+='<use href="#tl" x="'+f1(c[0]-3.5)+'" y="'+f1(c[1]-8)+'" width="7" height="15"/>';}
+    /* the neighbouring blocks step back */
+    const xa=P(b.s0,0)[0],xz=P(b.s1,0)[0];g+='<g fill="#fff" opacity=".62">'+(b.s0>1?'<rect x="'+f1(xa)+'" y="0" width="'+f1(Math.max(0,w-xa))+'" height="'+h+'"/>':'')+(b.s1<W.len-1?'<rect x="0" y="0" width="'+f1(Math.max(0,xz))+'" height="'+h+'"/>':'')+'</g>';
+    /* names of the cross streets, each on its own side */
+    const seen=[];for(const j of W.J){if(!j.name||j.path||j.s<a||j.s>z)continue;const c=P(j.s,0);const y=j.side>0?14:h-7,tw=j.name.length*6.6+10;if(c[0]<tw/2||c[0]>w-tw/2||(y>20&&c[0]-tw/2<20*k+22)||seen.some(q=>q[1]===y&&Math.abs(q[0]-c[0])<(q[2]+tw)/2))continue;seen.push([c[0],y,tw]);g+='<text x="'+f1(c[0])+'" y="'+y+'" font-size="12" font-weight="600" fill="#44423d" text-anchor="middle" stroke="#fff" stroke-width="3.5" paint-order="stroke">'+esc(j.name)+'</text>';}
+    /* north and scale */
+    const na=Math.atan2(dx,-dy)*180/Math.PI+90,m20=20*k;
+    g+='<g transform="translate(16 '+(h/2)+')"><circle r="11" fill="#fff" stroke="#dad7cf"/><path d="M0 -8 4 5 0 2.4 -4 5Z" fill="#121212" transform="rotate('+f1(na)+')"><title>צפון</title></path></g>';
+    g+='<g transform="translate(10 '+(h-10)+')"><rect x="-4" y="-16" width="'+f1(m20+8)+'" height="21" fill="#fff" opacity=".85"/><path d="M0 0H'+f1(m20)+'M0 -3V3M'+f1(m20)+' -3V3" stroke="#44423d" fill="none"/><text x="'+f1(m20/2)+'" y="-5" font-size="12" text-anchor="middle" fill="#44423d" style="direction:rtl">20 מ׳</text></g>';
+    g+='<g id="wk-you" style="display:none"><path d="M0 0 50 -29A58 58 0 0 1 50 29Z" fill="#121212" opacity=".2"/><circle r="7" fill="#121212" stroke="#fff" stroke-width="2.5"/></g>';
+    return{svg:'<svg class="wk-plan" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc('הבלוק '+b.b.where+' במבט מלמעלה. לחיצה מעבירה לנקודה')+'" style="direction:ltr">'+ILL_DEFS+'<rect width="'+w+'" height="'+h+'" fill="'+C.paper+'"/>'+g+'</svg>',
+      /* a point of the drawing back to a place along the street */
+      sAt:(px,py)=>{let bs=b.s0,bd=1e9;for(let s=a;s<=z;s+=2){const c=P(s,0),d=Math.abs(c[0]-px)+Math.abs(c[1]-py)*0.1;if(d<bd){bd=d;bs=s;}}return bs;},
+      you:(x,y,hx,hy)=>{const c=T(x,y),e=T(x+hx,y+hy);return 'translate('+pt(c)+') rotate('+f1(Math.atan2(e[1]-c[1],e[0]-c[0])*180/Math.PI)+')';}};}
+  return {draw};})();
+/* the eye-level view over the map area. The 3D engine is its own file, loaded the first time someone goes down to the street */
+const WSTAGE=(()=>{let view=null,box=null,W=null,r=null,loading=null,onMove=null,tk=0;
+  const ok=()=>{if(ok.v==null){try{const c=document.createElement('canvas');ok.v=!!(window.WebGL2RenderingContext&&c.getContext('webgl2'));}catch(e){ok.v=false;}}return ok.v;};
+  const calm=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const load=()=>loading||(loading=new Promise((res,rej)=>{if(window.STREET3D)return res();const s=document.createElement('script');s.src='street3d.js';s.onload=()=>res();s.onerror=()=>{loading=null;rej(new Error('street3d'));};document.body.appendChild(s);}));
+  const TIP='מהנתונים: קווי הבניינים ומספר הקומות, רוחב הרחוב, שבילי אופניים, נת״צ, חניה, עצים וגודל הצמרת, תחנות, רמזורים, עסקים פתוחים ושמות. משוער: מספר הנתיבים, לפי סוג הרחוב. להמחשה בלבד: מראה החזיתות, עמודי התאורה, המכוניות והאנשים. כמות התנועה לפי כלי רכב ביום ואוטובוסים בשעה, וכמות ההולכים לפי העסקים הפתוחים. השמש כמו ב-15:00 בסוף ספטמבר.';
+  const IC={play:'<path d="M4 2.5v11l9-5.5z" fill="currentColor"/>',pause:'<path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor"/>',walk:'<g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.6" cy="2.6" r="1.3" fill="currentColor" stroke="none"/><path d="M8.4 5.4 7.6 9.6l2.4 2 .6 3M7.6 9.6 5.4 14.4M8.4 5.6 5.6 7v2.2M8.6 5.8l2 2.2h1.8"/></g>',bike:'<g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="3.6" cy="10.6" r="2.7"/><circle cx="12.4" cy="10.6" r="2.7"/><path d="M3.6 10.6 6.4 5.6h4.4l1.6 5M6.4 5.6l1.8 5 2.6-5M5.4 4.4h2M10.8 5.6l-.6-2h1.8"/></g>',side:'<g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h11M10 2.2 13 5l-3 2.8M14 11H3M6 8.2 3 11l3 2.8"/></g>',back:'<g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M1.8 3.6 6 2l4 1.6L14.2 2v10.4L10 14l-4-1.6L1.8 14zM6 2v10.4M10 3.6V14"/></g>'};
+  const ic=k=>'<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">'+IC[k]+'</svg>';
+  function build(){if(box)return;box=document.createElement('div');box.className='w3';box.id='w3';box.innerHTML='<div class="w3-c"></div><p class="w3-load" role="status">יורדים לרחוב…</p>'+
+      '<button type="button" class="w3-back" id="w3-back">'+ic('back')+'<span>חזרה למפה</span></button>'+
+      '<div class="w3-bar" role="toolbar" aria-label="הליכה ברחוב"><button type="button" class="w3-play" id="w3-play" data-tip="רווח עוצר וממשיך, ↑ ↓ מתקדמות ונסוגות, ← → עוברות בלוק. גרירה מסתכלת סביב">'+ic('pause')+'<span></span></button>'+
+      '<div class="seg2" role="group" aria-label="איך מתקדמים"><button type="button" data-m="walk">'+ic('walk')+'<span>הליכה</span></button><button type="button" data-m="ride">'+ic('bike')+'<span>רכיבה</span></button></div>'+
+      '<button type="button" id="w3-side" data-tip="מעבר למדרכה שממול">'+ic('side')+'<span>לצד השני</span></button><button type="button" id="w3-rate" aria-pressed="false" data-tip="קצב הליכה רגיל, או פי שלושה">×3</button></div>'+
+      '<p class="w3-cap" data-tip="'+esc(TIP)+'"><span></span> · <u>מה אמיתי כאן</u></p>';
+    mapEl.insertBefore(box,drawerEl);
+    box.querySelector('#w3-back').onclick=()=>setDrawer(false);box.querySelector('#w3-play').onclick=()=>toggle();box.querySelectorAll('.seg2 button').forEach(b=>b.onclick=()=>mode(b.dataset.m));
+    box.querySelector('#w3-side').onclick=()=>{st.side=next();view&&view.side(st.side);say();};box.querySelector('#w3-rate').onclick=()=>{st.rate=st.rate>1?1:3;view&&view.rate(st.rate);say();};
+    if(window.ResizeObserver)new ResizeObserver(fit).observe(drawerEl);}
+  const st={mode:'walk',side:1,rate:1,play:false};
+  /* the sidewalks one can cross to: right, left, and the middle of a boulevard */
+  const next=()=>{const L=W&&W.med?[0,1,-1]:[1,-1];return L[(L.indexOf(st.side)+1)%L.length];};
+  function fit(){if(!box)return;const mob=isMobile()?116:0;box.style.bottom=(drawerOpen()?Math.max(0,drawerEl.offsetHeight-1)+mob:0)+'px';}
+  function say(){if(!box)return;const p=box.querySelector('#w3-play'),v=st.mode==='ride'?['לרכוב','עצירה']:['ללכת','עצירה'];p.innerHTML=ic(st.play?'pause':'play')+'<span>'+v[st.play?1:0]+'</span>';box.querySelectorAll('.seg2 button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===st.mode)));
+    box.querySelector('#w3-side').hidden=st.mode==='ride';const rt=box.querySelector('#w3-rate');rt.setAttribute('aria-pressed',String(st.rate>1));}
+  function toggle(b){if(!view)return;st.play=b==null?!st.play:b;view.play(st.play);say();}
+  function mode(m){st.mode=m;if(view){view.mode(m);if(!st.play)toggle(true);}say();cap(null);}
+  let capT='',hint=0;function cap(q){const el=box&&box.querySelector('.w3-cap span');if(!el)return;if(q&&!hint)hint=performance.now()+9000;const t=q&&performance.now()<hint?'גררו כדי להסתכל סביב':st.mode==='ride'?(q&&q.path===false?'רכיבה על הכביש, אין כאן שביל':'רכיבה על השביל'):st.side===0?'הליכה בשדרה':'הדמיה לפי נתוני הרחוב';if(t!==capT){capT=t;el.textContent=t;}}
+  /* o: street, place along it, called with the position on every frame */
+  async function open(o){build();const my=++tk;onMove=o.onMove;st.mode=o.mode||'walk';r=o.r;W=WSTREET.build(r);st.side=W.med?0:1;st.rate=1;st.play=false;drop();box.classList.add('on');box.classList.remove('live');mapEl.classList.add('street');fit();say();cap(null);
+    try{await load();}catch(e){if(my===tk)fail();return;}if(my!==tk)return;
+    /* let the drawer settle, so the first picture has its final size */
+    await new Promise(q=>setTimeout(q,calm()?0:320));if(my!==tk)return;fit();mount(o.s||0,!calm());}
+  function mount(s,enter){const c=document.createElement('canvas');c.tabIndex=0;c.setAttribute('role','img');c.setAttribute('aria-label','הרחוב '+r.name+' בתלת-ממד, מגובה העיניים. גרירה מסתכלת סביב');box.querySelector('.w3-c').replaceChildren(c);
+    try{view=STREET3D.mount(c,W,WSTREET,{s,mode:st.mode,side:st.side,enter,mobile:isMobile(),fromH:150,onMove:q=>{if(!box.classList.contains('live'))box.classList.add('live');cap(q);onMove&&onMove(q);},onEnd:()=>{st.play=false;say();},onLost:lost});}catch(e){fail();return;}
+    view.rate(st.rate);if(!calm()){st.play=true;view.play(true);}say();}
+  function lost(){close();if(drawerOpen())WALK.render();}
+  /* no engine here: from now on the drawer shows the section at eye level instead */
+  function fail(){ok.v=false;lost();}
+  function drop(){if(view){view.dispose();view=null;}if(box)box.querySelector('.w3-c').replaceChildren();}
+  function close(){tk++;drop();W=r=null;onMove=null;if(box)box.classList.remove('on','live');mapEl.classList.remove('street');dirty=true;}
+  /* the same place after the year or the street record changed */
+  function refresh(){if(!r)return;const n=WSTREET.build(r);if(n===W||!view)return;const s=view.state(),p=s.play;W=n;drop();mount(s.s,false);if(!p)toggle(false);}
+  function goto(s){if(!view)return;const d=Math.abs(s-view.state().s);if(d<150){view.goto(s);return;}const c=box.querySelector('.w3-c');c.classList.add('cut');setTimeout(()=>{if(view)view.goto(s,true);c.classList.remove('cut');},calm()?0:190);}
+  return {open,close,goto,toggle,refresh,ok,get on(){return !!(box&&box.classList.contains('on'));},get view(){return view;},get r(){return r;},key:k=>view&&view.key(k),get mode(){return st.mode;}};})();
+/* walk-view: end */
 /* walk: a street block by block, as someone walking it meets it (spec section 30). The drawer under the map shows the section of
    the block, a line on what is here and what changed since the last block, and the whole street as a ribbon of blocks.
    Arrows, the keyboard and the mouse wheel step along it; the map follows */
@@ -2812,34 +3046,53 @@ const WALK=(()=>{let cur=null,lastWheel=0;
       s+='<rect data-i="'+i+'" x="'+(x0+0.5).toFixed(1)+'" y="'+(on?6:10)+'" width="'+Math.max(2,x1-x0-1).toFixed(1)+'" height="'+(on?22:14)+'" fill="'+(sc===sc?colRG(sc):MUTED)+'" stroke="'+(on?'#121212':'none')+'" stroke-width="2" style="cursor:pointer"><title>'+esc(b.where)+'</title></rect>';});
     const ends=r.dir==='ns'?['דרום','צפון']:['מערב','מזרח'];
     s+='<text x="'+(w-pad)+'" y="'+(h-4)+'" font-size="12" fill="#77746c" text-anchor="end">'+ends[0]+'</text><text x="'+pad+'" y="'+(h-4)+'" font-size="12" fill="#77746c" text-anchor="start">'+ends[1]+'</text>';
-    const b=B[cur.i];s+='<text x="'+Math.min(w-60,Math.max(60,w-pad-(b.a+b.b)/2*k))+'" y="'+(h-4)+'" font-size="12" font-weight="700" fill="#121212" text-anchor="middle">'+(cur.i+1)+' מתוך '+B.length+'</text>';
-    return s+'</svg>';}
-  function render(){const c=ensure();if(!c)return;const r=c.r,b=c.B[c.i],M=SEC.model(r,b);const w=Math.max(320,mapEl.clientWidth);const mob=w<700;
-    const secW=mob?w-24:Math.min(760,Math.round(w*0.58)),txt=story(r,c.i);
-    drawerEl.innerHTML='<div class="dh"><div><h4>'+esc(r.name)+'</h4><small>הליכה לאורך הרחוב, בלוק אחרי בלוק'+(S.future?' · <b class="futtag">2031</b>':'')+'</small></div><div style="display:flex;gap:8px;align-items:center"><div class="seg2" role="group" aria-label="סוג התצוגה"><button data-v="chart" aria-pressed="false" data-tip="כל נתון בשורה משלו, לאורך הרחוב">גרפים</button><button data-v="ill" aria-pressed="false" data-tip="מבט מלמעלה על הרחוב כולו">איור</button><button data-v="walk" aria-pressed="true" data-tip="חתך הרחוב בגובה העיניים, בלוק אחרי בלוק">הליכה</button></div><button class="x" id="d-x" aria-label="סגירת הפרופיל">×</button></div></div>'+
-      '<div class="wk">'+ribbon(r,w-24)+'<div class="wk-main"><div class="wk-sec" data-tip="'+esc(SEC.tip(M))+'">'+SEC.draw(M,{w:secW,h:mob?200:236,label:'חתך הרחוב '+b.where})+'</div>'+
-      '<div class="wk-txt"><h5>'+esc(b.where)+(b.of>1?' <small>חלק '+b.part+' מתוך '+b.of+'</small>':'')+'</h5><p class="wk-s">'+mlHTML(txt)+'</p><p class="wk-f">'+factsLine(M)+'</p>'+
-      '<div class="wk-nav"><button type="button" class="go" id="wk-prev"'+(c.i===0?' disabled':'')+' aria-label="הבלוק הקודם">→ הקודם</button><button type="button" class="go" id="wk-next"'+(c.i===c.B.length-1?' disabled':'')+' aria-label="הבלוק הבא">הבא ←</button></div>'+
-      '<p class="wk-h">חיצים במקלדת או גלילה מעל החתך זזים בלוק.</p></div></div></div>';
-    $('#d-x').onclick=()=>setDrawer(false);drawerEl.querySelectorAll('.seg2 button').forEach(q=>q.onclick=()=>{S.dview=q.dataset.v;renderDrawer();});
+    const b=B[cur.i];s+='<text x="'+Math.min(w-84,Math.max(84,w-pad-(b.a+b.b)/2*k))+'" y="'+(h-4)+'" font-size="12" font-weight="700" fill="#121212" text-anchor="middle" style="direction:rtl">'+(cur.i+1)+' מתוך '+B.length+'</text>';
+    s+='<g id="wk-rx" data-w="'+w+'" style="display:none"><path d="M0 8 -5 0H5Z" fill="#121212"/><path d="M0 6V29" stroke="#121212" stroke-width="2"/></g>';return s+'</svg>';}
+  const seg=()=>'<div class="seg2" role="group" aria-label="סוג התצוגה"><button data-v="chart" aria-pressed="false" data-tip="כל נתון בשורה משלו, לאורך הרחוב">גרפים</button><button data-v="ill" aria-pressed="false" data-tip="מבט מלמעלה על הרחוב כולו">איור</button><button data-v="walk" aria-pressed="true" data-tip="הליכה או רכיבה ברחוב, מגובה העיניים">הליכה</button></div>';
+  /* the drawer under the street: the ribbon of the whole street, and the block you are in from above with what there is to say about it.
+     Without WebGL there is no street view, and the drawer keeps the section at eye level */
+  let small=false;
+  function render(){const c=ensure();if(!c)return;const r=c.r,b=c.B[c.i],M=SEC.model(r,b);const w=Math.max(320,mapEl.clientWidth);const mob=w<700,eye=WSTAGE.ok();
+    const txt=story(r,c.i),n=c.B.length;if(eye){c.W=WSTREET.build(r);WSTAGE.refresh();}drawerEl.classList.toggle('wk-on',eye);drawerEl.classList.toggle('wk-min',eye&&small);
+    const mh=mapEl.clientHeight,secW=mob?w-24:eye?Math.min(1040,Math.round(w*0.62)):Math.min(760,Math.round(w*0.58)),secH=eye?(mob?132:clamp(Math.round(mh*0.2),128,200)):(mob?200:236);
+    c.plan=eye&&!small?WPLAN.draw(c.W,c.i,secW,secH):null;const rw=eye?w-24-(mob?104:224):w-24;
+    const prev='<button type="button" class="go" id="wk-prev"'+(c.i===0?' disabled':'')+' aria-label="הבלוק הקודם">→'+(eye&&mob?'':' הקודם')+'</button>',nxt='<button type="button" class="go" id="wk-next"'+(c.i===n-1?' disabled':'')+' aria-label="הבלוק הבא">'+(eye&&mob?'':'הבא ')+'←</button>';
+    const head='<h5>'+esc(b.where)+(b.of>1?' <small>חלק '+b.part+' מתוך '+b.of+'</small>':'')+'</h5><p class="wk-s">'+mlHTML(txt)+'</p><p class="wk-f">'+factsLine(M)+'</p>';
+    drawerEl.innerHTML='<div class="dh"><div><h4>'+esc(r.name)+'</h4><small>'+(eye?'הבלוק הנוכחי במבט מלמעלה':'הליכה לאורך הרחוב, בלוק אחרי בלוק')+(S.future?' · <b class="futtag">2031</b>':'')+'</small></div><div class="wk-hb">'+(eye&&!WSTAGE.on?'<button type="button" class="go wk-in" id="wk-in">חזרה לרחוב</button>':'')+seg()+(eye?'<button type="button" class="x wk-fold" id="wk-fold" aria-expanded="'+!small+'" aria-label="'+(small?'הצגת הבלוק מלמעלה':'הסתרת הבלוק מלמעלה')+'" data-tip="'+(small?'הצגת הבלוק מלמעלה':'יותר מקום לרחוב')+'"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="'+(small?'M2 8l4-4 4 4':'M2 4l4 4 4-4')+'" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>':'')+'<button class="x" id="d-x" aria-label="סגירת הפרופיל">×</button></div></div>'+
+      '<div class="wk">'+(eye?'<div class="wk-row">'+prev+ribbon(r,rw)+nxt+'</div>':ribbon(r,rw))+(eye&&small?'':'<div class="wk-main" style="'+(eye?'--ph:'+secH+'px':'')+'"><div class="wk-sec"'+(eye?'':' data-tip="'+esc(SEC.tip(M))+'"')+'>'+(eye?c.plan.svg:SEC.draw(M,{w:secW,h:secH,label:'חתך הרחוב '+b.where}))+'</div>'+
+      '<div class="wk-txt">'+head+(eye?'':'<div class="wk-nav">'+prev+nxt+'</div><p class="wk-h">חיצים במקלדת או גלילה מעל החתך זזים בלוק.</p>')+'</div></div>')+'</div>';
+    $('#d-x').onclick=()=>setDrawer(false);drawerEl.querySelectorAll('.seg2 button').forEach(q=>q.onclick=()=>{if(q.dataset.v==='walk'){if(eye&&!WSTAGE.on)enter();return;}S.dview=q.dataset.v;renderDrawer();});
     $('#wk-prev').onclick=()=>go(c.i-1);$('#wk-next').onclick=()=>go(c.i+1);drawerEl.querySelectorAll('.wk-rib [data-i]').forEach(q=>q.onclick=()=>go(+q.dataset.i));
-    const sec=drawerEl.querySelector('.wk-main');sec.addEventListener('wheel',ev=>{if(Math.abs(ev.deltaY)<8)return;ev.preventDefault();const t=performance.now();if(t-lastWheel<420)return;lastWheel=t;go(c.i+(ev.deltaY>0?1:-1));},{passive:false});
+    if(eye){$('#wk-fold').onclick=()=>{small=!small;render();};const bi=$('#wk-in');if(bi)bi.onclick=()=>enter();const sv=drawerEl.querySelector('.wk-plan');if(sv)sv.addEventListener('click',ev=>{const R=sv.getBoundingClientRect(),k=secW/R.width,s=c.plan.sAt((ev.clientX-R.left)*k,(ev.clientY-R.top)*k);if(WSTAGE.view)WSTAGE.goto(s);else{c.at=null;enter(s);}});if(c.at)mark(c.at);}
+    else{const sec=drawerEl.querySelector('.wk-main');sec.addEventListener('wheel',ev=>{if(Math.abs(ev.deltaY)<8)return;ev.preventDefault();const t=performance.now();if(t-lastWheel<420)return;lastWheel=t;go(c.i+(ev.deltaY>0?1:-1));},{passive:false});}
     S.cursor=null;dirty=true;}
+  /* where you stand: on the plan with the direction of the look, and on the ribbon */
+  function mark(q){const c=cur;if(!c||!c.W)return;const y=document.getElementById('wk-you');if(y&&c.plan){y.style.display='';y.setAttribute('transform',c.plan.you(q.x,q.y,q.hx,q.hy));}const m=document.getElementById('wk-rx');if(m){m.style.display='';m.setAttribute('transform','translate('+(+m.dataset.w-10-c.W.at(c.W.CH,q.s)*(+m.dataset.w-20)/c.r.len).toFixed(1)+' 0)');}}
+  function moved(q){const c=cur;if(!c||!c.W)return;c.at=q;const i=c.W.blockAt(q.s).i;if(i!==c.i){c.i=i;render();}else mark(q);}
+  function enter(s){const c=ensure();if(!c)return;if(!WSTAGE.ok()){render();return;}c.W=WSTREET.build(c.r);if(S.mlHi)S.mlHi=null;const at=s!=null?s:c.at?c.at.s:c.W.blocks[c.i].s0+6;c.at=null;WSTAGE.open({r:c.r,s:at,mode:S.lens==='bike'||S.mode==='bike'?'ride':'walk',onMove:moved});render();}
+  /* off the street and back to the map: when the drawer closes, when another tab opens, or when a link in the text points at the map */
+  function leave(){if(WSTAGE.on){WSTAGE.close();frame();}drawerEl.classList.remove('wk-on','wk-min');S.dview='ill';}
+  function aside(){if(!WSTAGE.on)return;WSTAGE.close();render();}
   function frame(fly){const c=cur;if(!c)return;const b=c.B[c.i];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const e of b.ed){x0=Math.min(x0,EMX[e]);x1=Math.max(x1,EMX[e]);y0=Math.min(y0,EMY[e]);y1=Math.max(y1,EMY[e]);}
     const t=fitBB([x0-140,y0-140,x1+140,y1+140],30);if(fly!==false)flyTo(t.cx,t.cy,clamp(t.s,0.9,2.4),450);}
-  function go(i){const c=ensure();if(!c)return;i=clamp(i,0,c.B.length-1);if(i===c.i&&drawerEl.querySelector('.wk'))return;c.i=i;render();frame();}
-  function open(r,i){S.dview='walk';cur={r,B:SEC.blocks(r),i:i||0};setDrawer(true);frame();}
+  function go(i){const c=ensure();if(!c)return;i=clamp(i,0,c.B.length-1);if(WSTAGE.view){WSTAGE.goto(c.W.blocks[i].s0+(i?3:6));return;}if(i===c.i&&drawerEl.querySelector('.wk'))return;c.i=i;c.at=null;render();frame();}
+  function open(r,i){S.dview='walk';cur={r,B:SEC.blocks(r),i:i||0};/* a low window keeps its height for the street; the plan is one press away */small=mapEl.clientHeight-(isMobile()?116:0)<(isMobile()?560:480);setDrawer(true);frame();if(WSTAGE.ok())enter();}
   document.addEventListener('keydown',ev=>{if(S.dview!=='walk'||!drawerOpen()||!cur)return;const t=ev.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))return;
-    if(ev.key==='ArrowLeft'){ev.preventDefault();go(cur.i+1);}else if(ev.key==='ArrowRight'){ev.preventDefault();go(cur.i-1);}});
+    if(ev.key==='ArrowLeft'){ev.preventDefault();go(cur.i+1);}else if(ev.key==='ArrowRight'){ev.preventDefault();go(cur.i-1);}
+    else if(WSTAGE.view&&(ev.key==='ArrowUp'||ev.key==='ArrowDown')){ev.preventDefault();WSTAGE.key(ev.key==='ArrowUp'?1:-1);}
+    else if(WSTAGE.view&&ev.key===' '&&!(t&&(t.tagName==='BUTTON'||t.getAttribute&&t.getAttribute('role')==='button'))){ev.preventDefault();WSTAGE.toggle();}});
+  document.addEventListener('keyup',ev=>{if(WSTAGE.view&&(ev.key==='ArrowUp'||ev.key==='ArrowDown'))WSTAGE.key(0);});
+  addEventListener('blur',()=>{if(WSTAGE.view)WSTAGE.key(0);});
+  let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(S.dview==='walk'&&drawerOpen()&&cur)render();},180);});
   /* the street card offers the walk under the illustration */
   new MutationObserver(()=>{const card=document.getElementById('card');if(!(S.ent&&S.ent.t==='road'&&S.prof))return;if(card.querySelector('.wk-open'))return;const th=card.querySelector('.illthumb');if(!th)return;
-    const b=document.createElement('button');b.type='button';b.className='wk-open';b.innerHTML='ללכת לאורך הרחוב, בלוק אחרי בלוק <span aria-hidden="true">←</span>';b.onclick=()=>open(S.prof);th.after(b);}).observe(document.getElementById('card'),{childList:true});
-  return {open,go,render,get cur(){return cur;},story};})();
+    const b=document.createElement('button');b.type='button';b.className='wk-open';b.innerHTML=(S.lens==='bike'?'לרכוב לאורך הרחוב':'ללכת לאורך הרחוב')+' <span aria-hidden="true">←</span>';b.dataset.tip='ירידה לרחוב בתלת-ממד, מגובה העיניים. למטה אותו בלוק מלמעלה';b.onclick=()=>open(S.prof);th.after(b);}).observe(document.getElementById('card'),{childList:true});
+  return {open,go,render,leave,aside,get cur(){return cur;},story};})();
 /* the map while walking: the block you are in, outlined like a chosen segment */
 function walkOverlay(c){if(S.dview!=='walk'||!drawerOpen()||!WALK.cur||WALK.cur.r!==S.prof)return;const b=WALK.cur.B[WALK.cur.i];if(!b)return;
   c.beginPath();for(const e of b.ed){const a=E[2*e],q=E[2*e+1];c.moveTo(sx(NXY[2*a]),sy(NXY[2*a+1]));c.lineTo(sx(NXY[2*q]),sy(NXY[2*q+1]));}
   c.strokeStyle='#121212';c.lineWidth=Math.max(9,V.s*18);c.stroke();c.strokeStyle='#fff';c.lineWidth=Math.max(4,V.s*8);c.stroke();
-  const m=b.mid,x=sx(EMX[m]),y=sy(EMY[m]);dot(c,x,y,7,'#d4220f','#fff',2.5);}
+  const m=b.mid,at=WALK.cur.at,x=sx(at?at.x:EMX[m]),y=sy(at?at.y:EMY[m]);dot(c,x,y,7,'#d4220f','#fff',2.5);}
 /* stories: four guided walks through the data, scrolled in the panel while the map follows (spec section 32). Every number is computed
    here from the same data that draws the map; a claim that rests on something else names its source, and an inference says so */
 const STORY=(()=>{let on=null,io=null,act=-1,saved=null;
