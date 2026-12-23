@@ -3668,10 +3668,14 @@ const EYE=(()=>{
     for(const j of L.J){const rel=(j.c-c)*dw;if(rel<-(j.hw+1.5)||rel>look)continue;if(!best||rel<best.rel)best={j,rel};}if(!best)return null;
     const j=best.j,o=armsOf(j);return{j,rel:best.rel,...o,end:dw>0?j.c>r.len-20:j.c<20};}
   /* a junction's named arms, as the walker sees them: to the right, to the left, straight ahead (behind ones are dropped) */
+  /* one-way direction from OSM (lbl.json osm.owdir, per edge): true when leaving node v along edge e goes against the traffic,
+     false when with it or when riders may go both ways, null when the data does not say */
+  const OWD=(typeof LB!=='undefined'&&LB.osm&&LB.osm.owdir)||'';
+  function owAgainst(e,v){const k=OWD[e];if(!k||k==='.'||k==='F'||k==='B')return k&&k!=='.'?false:null;const fromA=E[2*e]===v;return k==='f'?!fromA:fromA;}
   function armsOf(j){const L=centre(r),P=at(L,j.c),hx_=P.dx*dw,hy_=P.dy*dw,R=[],Lf=[],A=[];const seen=new Set();
     /* straight on is one arm only: of those within about 40 degrees, the most aligned, a main street first when two are nearly even.
        The others there are slight turns to their side. ow: a one-way street (the data has no direction for it) */
-    const cand=[];for(const a of j.arms){if(!armOk(a.e)||(r.i>=0&&EROAD[a.e]===r.i))continue;const nm=armName(a.e);if(nm===r.name)continue;const dot=a.ux*hx_+a.uy*hy_,cr=a.ux*hy_-a.uy*hx_;if(dot<-0.75)continue;cand.push({...a,name:nm,dot,cr,ow:!!(ETYPE[a.e]&8)});}
+    const cand=[];for(const a of j.arms){if(!armOk(a.e)||(r.i>=0&&EROAD[a.e]===r.i))continue;const nm=armName(a.e);if(nm===r.name)continue;const dot=a.ux*hx_+a.uy*hy_,cr=a.ux*hy_-a.uy*hx_;if(dot<-0.75)continue;const ow=!!(ETYPE[a.e]&8),ag=owAgainst(a.e,a.v);if(mode==='bike'&&ag)continue;cand.push({...a,name:nm,dot,cr,ow:ow&&ag==null});}
     let best=null;for(const a of cand)if(a.dot>0.75&&(!best||a.dot+(EROAD[a.e]>=0?0.12:0)>best.dot+(EROAD[best.e]>=0?0.12:0)))best=a;
     for(const a of cand){const k=a===best?'A':a.cr>0?'R':'L';if(seen.has(k+a.name))continue;seen.add(k+a.name);a.soft=k!=='A'&&a.dot>0.5;(k==='R'?R:k==='L'?Lf:A).push(a);}
     return{R,L:Lf,A};}
