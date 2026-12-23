@@ -223,6 +223,15 @@ async function run(width) {
     }
     T.setFuture(0); T.closeCard();
   });
+  await step('2031 rankings: every street against itself, so nothing falls', async () => {
+    let n = 0; T.closeCard(); T.setFuture(1);
+    for (const nm of ['יד אליהו', 'פלורנטין', 'בבלי', 'נוה שאנן', 'הצפון הישן – החלק הדרומי']) for (const lens of [null, 'bike', 'transit']) {
+      if (T.S.lens !== lens) T.setLens(lens || T.S.lens); T.selectHood(T.HOODS.findIndex(h => h.name === nm)); await sleep(30);
+      const rows = [...w.document.querySelectorAll('#mbody .srank button[data-s] .dl')]; n += rows.length;
+      const bad = rows.find(x => x.classList.contains('dn')); if (bad) throw new Error(nm + ' ' + lens + ': ' + bad.closest('button').textContent);
+    }
+    if (n < 40) throw new Error('only ' + n + ' deltas read'); if (T.S.lens) T.setLens(T.S.lens); T.selectHood(-1); T.setFuture(0);
+  });
   await step('hand-written place texts: every name exists, every link opens, no figures', async () => {
     const names = new Set(T.HOODS.map(h => h.name));
     for (const [k, q] of T.PLACE_H) if (!names.has(k)) throw new Error('no neighbourhood ' + k);
