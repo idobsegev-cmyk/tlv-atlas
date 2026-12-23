@@ -1,4 +1,4 @@
-"""Section 30 (proposal, 23.12.2026, NOT applied): a business belongs to the street of its registered address.
+"""Section 30 (applied 23.12.2026, Ido: "כן" at 09:39): a business belongs to the street of its registered address.
 
 What is wrong today. act100 (open businesses per 100 m of block) gives every business to the nearest street segment. The point of a
 business is the point of its address, which on a corner or a deep plot is often closer to the side street. On Levinsky market
@@ -10,8 +10,10 @@ whose address street is not in the network keeps its segment. The rest of the co
 15 = 100, and on a local street it counts only when it helps.
 
 Then: walking (the frontage part of the mean), cycling comfort (a third of it), the combined score with the weak-link rule, and 2031.
-  python3 pipeline/frontage_v30.py --out /tmp/lens_v30.json     (never writes to data/ unless asked to)
-  python3 pipeline/compare_lens.py data/lens.json /tmp/lens_v30.json
+It runs after noise_v27.py (the last step that rebuilds walk, bike and score) and starts from the counts before section 30, kept
+under v29_act100 and v29_w_front, so it can be rerun on its own output and gives the same bytes:
+  python3 pipeline/noise_v27.py --out /tmp/l27.json && python3 pipeline/frontage_v30.py --lens /tmp/l27.json --out /tmp/l30.json
+  cmp data/lens.json /tmp/l30.json
 """
 import argparse, base64, json, os, sys
 import numpy as np
@@ -58,8 +60,11 @@ def blocks(E, m):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--out', default='/tmp/lens_v30.json'); a = ap.parse_args()
-    C, X, Z, V3 = load('core'), load('extra'), load('lens'), load('v3')
+    ap = argparse.ArgumentParser(); ap.add_argument('--out', default='/tmp/lens_v30.json')
+    ap.add_argument('--lens', default=os.path.join(ROOT, 'data', 'lens.json'), help='input: the output of noise_v27.py'); a = ap.parse_args()
+    C, X, V3 = load('core'), load('extra'), load('v3')
+    with open(a.lens, encoding='utf-8') as f: Z = json.load(f)
+    Z.setdefault('v29_act100', Z['act100']); Z.setdefault('v29_w_front', Z['w_front'])   # the counts before section 30
     N = dec(C['nodes'], np.float32).reshape(-1, 2).astype(float); E = dec(C['edges'], np.int32).reshape(-1, 2)
     ew = dec(C['ew'], np.float32).astype(float); ES = dec(C['e_street'], np.uint16); m = len(ew)
     mid = (N[E[:, 0]] + N[E[:, 1]]) / 2; P0, P1 = N[E[:, 0]], N[E[:, 1]]
@@ -88,11 +93,11 @@ def main():
 
     g = blocks(E, m); L = np.bincount(g, ew, minlength=m)[g]
     cnt = lambda s: np.bincount(g, np.bincount(s[s >= 0], minlength=m), minlength=m)[g] / np.maximum(L, 1) * 100
-    act0 = dec(Z['act100'], np.uint16) / 10.0
+    act0 = dec(Z['v29_act100'], np.uint16) / 10.0
     same = float(np.mean(np.abs(cnt(near) - act0) <= 0.11))            # the stored measure is this count on nearly every segment
     act1 = np.clip(act0 + cnt(own) - cnt(near), 0, None)
     lin = lambda v: np.clip((v - ZERO) / (FULL - ZERO), 0, 1)
-    f0, f1 = u8(Z['w_front']), lin(act1)
+    f0, f1 = u8(Z['v29_w_front']), lin(act1)
     assert np.nanmax(np.abs(np.round(lin(act0), 2) - f0)) <= 0.011, 'w_front no longer follows act100'
 
     # ---- walking: only the frontage part of the weighted mean moves, before the noise points

@@ -137,7 +137,8 @@ def main():
     xing = np.where(nocar, np.nan, xing)
 
     # ---- walking: the section-16 block without noise, then the noise points
-    comps = {k: (wn_old if k == 'noise' else u8(Z['w_' + k])) for k in W_WALK_OLD}
+    # frontage as it was before section 30 (frontage_v30.py runs after this step and keeps it under v29_w_front)
+    comps = {k: (wn_old if k == 'noise' else u8(Z['v29_w_front' if k == 'front' and 'v29_w_front' in Z else 'w_' + k])) for k in W_WALK_OLD}
     def block(W):
         p_all, d_all = wmean([(comps[k], W[k]) for k in W])
         p_nof, d_nof = wmean([(comps[k], W[k]) for k in W if k != 'front'])
