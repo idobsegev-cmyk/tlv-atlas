@@ -669,8 +669,7 @@ html.ms-on .panel{visibility:hidden}html.ms-on #cbar{display:none!important}
 .ms-hero.ms-ba{display:block;padding-left:16px;padding-right:16px;padding-bottom:12px;background:#fbfaf7}.ms-hero.ms-ba .ba{margin:0}
 .ms-hero>.ms-art .cg{position:absolute;inset:auto 0 0;height:auto}
 .ms-hero>.ms-art .cg svg{display:block;width:100%;height:auto}
-.ms-hero>.gsky{position:absolute;inset:auto 0 0;height:150px}
-.ms-hero>.gsky svg{height:150px}
+.ms-hero>.gsky{position:absolute;bottom:0;right:0;left:auto;height:88px;width:calc(100% / 1.7);transform:scale(1.7);transform-origin:100% 100%}
 .ms-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px 20px calc(env(safe-area-inset-bottom) + 92px);-webkit-user-select:text;user-select:text}
 .ms-k{display:block;font:500 12px/1.2 var(--sans);color:var(--ink-3);letter-spacing:.02em}
 .ms-cover h2{margin:4px 0 6px;font:700 40px/1.04 var(--serif);text-wrap:balance}
@@ -763,6 +762,32 @@ html.mw3 .w3-bar .seg2 button{height:46px;padding:0 16px}
 .m3-b{all:unset;padding:14px 4px;font:600 16px/1.2 var(--sans);border-bottom:1px solid var(--rule-2)}
 .m3-tip{margin:4px 0 0;font:400 13px/1.5 var(--sans);color:var(--ink-2)}
 html.mw3.mw3-dr #drawer{z-index:13}
+}
+
+/* section 38: the phone's home, and a guided story over the map */
+@media (max-width:760px){
+html.mh .strt{display:none}
+html.mh .mast{padding:8px 12px 8px;gap:8px 10px}
+html.mh .mast h1{font-size:21px;line-height:1.1}
+html.mh .mast .lensbar button{padding:9px 6px;font-size:14px}
+html.mh .ex-grid{height:calc(100dvh - var(--mh-top,110px))!important;min-height:420px}
+html.mh #zin,html.mh #zout{display:none}
+html.mh .ctrl .tbtn,html.mh #zfit{width:40px!important;height:40px!important}
+html.mh .phead{padding-bottom:2px}
+html.ms-mst .ms{top:auto;height:min(54vh,460px);background:#fbfaf7;border-top:1px solid var(--ink);border-radius:14px 14px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.16);overflow:hidden}
+html.ms-mst .ms-top{background:linear-gradient(#fbfaf7 70%,rgba(251,250,247,0));padding-top:10px}
+html.ms-mst .ms-foot{background:none;padding-bottom:calc(env(safe-area-inset-bottom) + 10px)}
+.ms-sc{background:#fbfaf7;overflow-y:auto;overscroll-behavior:contain;padding:76px 20px calc(env(safe-area-inset-bottom) + 70px);box-sizing:border-box}
+.ms-sc>.ms-k{display:block;font:500 12px/1.2 var(--sans);color:var(--ink-3)}
+.ms-sc>h2{margin:4px 0 8px;font:700 30px/1.08 var(--serif);text-wrap:balance}
+.ms-dek{margin:0 0 14px;font:400 17px/1.5 var(--serif)}
+.ms-hint{margin:0;font:400 13px/1.4 var(--sans);color:var(--ink-3)}
+.ms-sc>.st-step{padding:0;margin:0;min-height:0;background:none;border:0}
+.ms-sc>.st-step h4{margin:0 0 10px;font:700 22px/1.2 var(--serif);text-wrap:balance}
+.ms-sc>.st-step .ax-p{font:400 16px/1.55 var(--serif);margin:0 0 10px}
+.ms-sc>.st-step .ax-v{margin:0 0 12px}
+.ms-sc>footer{padding:0}
+.ms-cb{all:unset;display:inline-block;margin-top:10px;padding:9px 14px;border-radius:18px;background:var(--ink);color:#fff;font:600 14px/1 var(--sans)}
 }
 </style>
 </head>

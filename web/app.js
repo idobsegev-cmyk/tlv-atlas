@@ -3396,7 +3396,7 @@ const STORY=(()=>{let on=null,io=null,act=-1,saved=null;
   {const tabs=document.getElementById('ptabs'),lay=tabs.querySelector('[data-tab="layers"]');const b=document.createElement('button');b.dataset.tab='story';b.setAttribute('role','tab');b.setAttribute('aria-selected','false');b.dataset.tip='שבעה סיפורים מהנתונים, עם המפה';b.textContent='סיפורים';b.onclick=()=>{setTab('story');if(sheetLevel()===0)setSheet(1);};tabs.insertBefore(b,lay);
     const sb=document.createElement('div');sb.id='stbody';document.getElementById('pbody').appendChild(sb);
     tabs.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return;if(t.dataset.tab==='story'){if(!on)list();else if(S.story==null&&act>=0){const k=act;act=-1;step(k);}}else if(S.story){exitTo();}},true);}
-  return {list,open,exit:exitTo,LIB,get on(){return on;}};})();
+  return {list,open,exit:exitTo,LIB,step:k=>step(k),get on(){return on;},get act(){return act;}};})();
 /* the map in a story: everything washed out but the street of the step, drawn in the colour of the open lens */
 function storyOverlay(c){const s=S.story;if(!s||$('#panel').dataset.tab!=='story'||!s.hi)return;c.fillStyle='rgba(251,250,247,.62)';c.fillRect(0,0,W,H);
   if(s.hi&&s.hi.length){const lw=Math.max(5,V.s*11);c.beginPath();for(const e of s.hi){const a=E[2*e],b=E[2*e+1];c.moveTo(sx(NXY[2*a]),sy(NXY[2*a+1]));c.lineTo(sx(NXY[2*b]),sy(NXY[2*b+1]));}c.strokeStyle='#121212';c.lineWidth=lw+4;c.stroke();
@@ -5806,8 +5806,14 @@ const MOB=(()=>{
   const ic=(k,s)=>'<svg width="'+(s||16)+'" height="'+(s||16)+'" viewBox="0 0 16 16" aria-hidden="true">'+IC[k]+'</svg>';
   const flush=()=>{if(obs)obs.takeRecords();};
   /* what the story is told from: the open card, or the chosen neighbourhood in the area panel */
-  function src(){const c=$('#card');if(c&&c.innerHTML.trim())return{root:c,from:'card',key:'c:'+navKey()};
-    const m=$('#mbody');if(m&&S.selHood>=0&&m.querySelector('.ctx'))return{root:m,from:'hood',key:'h:'+S.selHood};return null;}
+  function src(){const tab=$('#panel').dataset.tab;
+    if(tab==='story'&&STORY.on){const b=$('#stbody');const a=b&&b.querySelector('article.st');if(a)return{root:a,from:'story',key:'s:'+STORY.LIB.indexOf(STORY.on.s)};}
+    const c=$('#card');if(tab==='sel'&&c&&c.innerHTML.trim())return{root:c,from:'card',key:'c:'+navKey()};
+    const m=$('#mbody');if(tab==='area'&&m&&S.selHood>=0&&m.querySelector('.ctx'))return{root:m,from:'hood',key:'h:'+S.selHood};
+    if(tab==='area'&&city&&m&&S.selHood<0&&m.querySelector('.ctx')&&m.querySelector('section.ax[data-ax]'))return{root:m,from:'city',key:'city'};return null;}
+  /* the city's own story opens on a press, from the head of the area panel */
+  let city=false;function cityBtn(){const m=$('#mbody');if(!on()||!m||S.selHood>=0||st)return;const h=m.querySelector(':scope>.ctx');if(!h||h.querySelector('.ms-cb')||!m.querySelector('section.ax[data-ax]'))return;
+    const b=document.createElement('button');b.type='button';b.className='ms-cb';b.textContent='הסיפור של מה שעל המסך ←';b.onclick=()=>{city=true;dismissed=null;queue();};busy++;h.appendChild(b);flush();busy--;}
   /* a copy of a part of the card; every control in the copy knows its original, which a press on the copy presses */
   const ACT='button,[role=button]:not(a.ml),a[href],input,select';
   function take(n){if(!n)return null;const c=n.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(x=>{x.dataset.mid=x.id;x.removeAttribute('id');});
@@ -5823,7 +5829,15 @@ const MOB=(()=>{
     const il=R.querySelector('.illthumb svg');if(il){const w=document.createElement('div');w.className='ms-plan';w.appendChild(il.cloneNode(true));return w;}
     const g=R.querySelector(':scope>.ch>.cg');return g?grd(g):null;}
   function grd(cg){const w=document.createElement('div');w.className='ms-art';const h=cg.closest('.ch');w.style.setProperty('--g',(h&&h.style.getPropertyValue('--g'))||'#f4e9dc');w.appendChild(cg.cloneNode(true));return w;}
-  function build(s){const R=s.root,head=R.querySelector(':scope>.ch,:scope>.ctx');if(!head)return null;
+  /* a guided story: the map is the picture, the text a card at the foot, one step to a slide */
+  function buildStory(s){const R=s.root,hd=R.querySelector('header'),slides=[];const title=(hd.querySelector('h3')||{}).textContent||'';
+    const cov=document.createElement('section');cov.className='ms-s ms-sc';cov.innerHTML='<span class="ms-k"></span><h2></h2><p class="ms-dek"></p><p class="ms-hint">נגיעה בצד שמאל של הכרטיס: הצעד הבא. המפה זזה איתו.</p>';
+    cov.querySelector('.ms-k').textContent=(hd.querySelector('.kick')||{}).textContent||'';cov.querySelector('h2').textContent=title;cov.querySelector('.ms-dek').textContent=(hd.querySelector('p')||{}).textContent||'';
+    slides.push({el:cov,k:'cover',t:title,d:dur(hd)});
+    R.querySelectorAll('.st-step').forEach(n=>{const sl=document.createElement('section');sl.className='ms-s ms-sc';const c=take(n);c.classList.add('on','in','lv');const sn=c.querySelector('.st-n');if(sn)sn.remove();sl.appendChild(c);slides.push({el:sl,k:'step',sk:+n.dataset.k,t:(n.querySelector('h4')||{}).textContent||'',d:dur(n.querySelector('.ax-p'))});});
+    const ft=R.querySelector('footer');if(ft){const sl=document.createElement('section');sl.className='ms-s ms-sc';sl.appendChild(take(ft));slides.push({el:sl,k:'end',t:title,d:0});}
+    return{title,slides,back:null};}
+  function build(s){if(s.from==='story')return buildStory(s);const R=s.root,head=R.querySelector(':scope>.ch,:scope>.ctx');if(!head)return null;
     const title=(head.querySelector('h3')||{}).textContent||'',kick=(head.querySelector('.k')||{}).textContent||'',sub=(head.querySelector('.sub,small')||{}).textContent||'';
     const slides=[];
     /* the opening */
@@ -5879,7 +5893,7 @@ const MOB=(()=>{
   function hold(v,why){if(!st)return;if(v)st.holds.add(why);else st.holds.delete(why);if(!v&&!st.holds.size)st.t0=performance.now()-st.el;}
   function open(s){if(!box)shell();st={key:s.key,root:s.root,from:s.from,slides:[],title:'',i:0,bor:[],holds:new Set(),paused:false,el:0,t0:performance.now(),pk:false};const b=build(s);if(!b||!b.slides.length){giveBack();st=null;return;}
     st.slides=b.slides;st.title=b.title;st.b=b;}
-  function mount(b,keepI){const tr=box.querySelector('.ms-track');tr.replaceChildren(...st.slides.map(x=>x.el));box.dataset.src=st.from;box.setAttribute('aria-label',st.title);
+  function mount(b,keepI){const tr=box.querySelector('.ms-track');tr.replaceChildren(...st.slides.map(x=>x.el));box.dataset.src=st.from;box.classList.toggle('ms-onmap',st.from==='story');document.documentElement.classList.toggle('ms-mst',st.from==='story');if(st.from==='story')requestAnimationFrame(()=>{if(st&&st.from==='story')occ(box.offsetHeight);});box.setAttribute('aria-label',st.title);
     box.querySelector('.ms-ti b').textContent=st.title;const bk=box.querySelector('.ms-bk');bk.replaceChildren();if(b&&b.back){b.back.classList.add('ms-back');bk.appendChild(b.back);}
     box.querySelector('.ms-bars').innerHTML=st.slides.map(()=>'<i><b></b></i>').join('');
     st.i=Math.min(keepI||0,st.slides.length-1);box.hidden=false;document.documentElement.classList.add('ms-on');go(st.i,true);loop();}
@@ -5887,7 +5901,8 @@ const MOB=(()=>{
     st.slides.forEach((x,k)=>{x.el.classList.toggle('on',k===i);x.el.classList.toggle('past',k<i);x.el.classList.toggle('next',k>i);x.el.setAttribute('aria-hidden',String(k!==i));
       const a=x.el.querySelector('.ax-c');if(a){a.classList.toggle('lv',k===i);if(k===i){a.classList.add('in');if(!now&&prev!==i)GROUND.rush(a,1100);}}
       const sk=x.el.querySelector('.gsky');if(sk)sk.classList.toggle('lv',k===i);const sc=x.el.querySelector('.ms-scene');if(sc)sc.classList.toggle('lv',k===i);});
-    const s=st.slides[i];box.querySelector('.ms-map').hidden=s.k==='more';box.querySelector('.ms-ti .num').textContent=(i+1)+' / '+st.slides.length;
+    const s=st.slides[i];if(st.from==='story'&&s.k==='step'&&STORY.act!==s.sk)STORY.step(s.sk);
+    box.querySelector('.ms-map').hidden=s.k==='more'||st.from==='story';box.querySelector('.ms-ti .num').textContent=(i+1)+' / '+st.slides.length;
     const sc=s.el.querySelector('.ms-scroll,.ms-body');if(sc)sc.scrollTop=0;
     if(st.pk)showOnMap();paint();}
   function paint(){if(!st||!box)return;const B=box.querySelectorAll('.ms-bars i b'),s=st.slides[st.i],run=auto&&s.d>0&&!st.paused;
@@ -5906,7 +5921,7 @@ const MOB=(()=>{
       el.querySelectorAll('.ms-s').forEach(s=>s.style.transform='');box.classList.remove('drag');if(!st)return;
       const ax=Math.abs(dx),ay=Math.abs(dy),top=!q.sc||q.sc.scrollTop<=1,bot=!q.sc||q.sc.scrollHeight-q.sc.clientHeight-q.sc.scrollTop<4;
       if(ay>90&&ay>ax*1.3&&dy>0&&top&&dt<900){close(true);return;}
-      if(ay>70&&ay>ax*1.3&&dy<0&&bot&&dt<900&&st.slides[st.i].k!=='more'){peek(true);return;}
+      if(ay>70&&ay>ax*1.3&&dy<0&&bot&&dt<900&&st.slides[st.i].k!=='more'&&st.from!=='story'){peek(true);return;}
       if(ax>48&&ax>ay*1.2){go(st.i+(dx>0?1:-1));return;}
       if(!cancel&&!q.q&&!q.held&&ax<10&&ay<10&&dt<400){const w=el.clientWidth;go(st.i+(x<w*.6?1:-1));}};
     /* fingers by touch events, which still end after the page scrolled a little; a mouse by pointer events */
@@ -5922,7 +5937,9 @@ const MOB=(()=>{
   function showOnMap(){const s=st.slides[st.i];if(s.k==='claim'&&s.b){busy++;s.b.click();flush();busy--;}else if(typeof ARG!=='undefined')ARG.drop();
     box.querySelector('.ms-pb b').textContent=s.k==='cover'?st.title:s.t;
     const cl=st.slides.filter(x=>x.k!=='more');box.querySelector('.ms-pv').disabled=st.i<=0;box.querySelector('.ms-nx').disabled=st.i>=cl.length-1;}
-  function peek(v){if(!st)return;st.pk=v;box.classList.toggle('pk',v);box.querySelector('.ms-peek').hidden=!v;document.documentElement.classList.toggle('ms-pk',v);if(v){showOnMap();detail();}else{undetail();hold(false,'peek');}
+  /* the map frames what it shows above whatever covers its foot: the panel's height is what it reads, so the hidden panel takes the height of the story's bar */
+  function occ(px){const P=$('#panel');if(!P)return;if(px==null){if(typeof setSheet==='function')setSheet(SHEET);}else P.style.height=Math.round(px)+'px';}
+  function peek(v){if(!st)return;if(v){box.querySelector('.ms-peek').hidden=false;occ(box.querySelector('.ms-peek').offsetHeight+16);}else occ(null);st.pk=v;box.classList.toggle('pk',v);box.querySelector('.ms-peek').hidden=!v;document.documentElement.classList.toggle('ms-pk',v);if(v){showOnMap();detail();}else{undetail();hold(false,'peek');}
     if(v)hold(true,'peek');dirty=true;}
   function peekStep(d){const n=st.i+d;if(n<0||n>=st.slides.length||st.slides[n].k==='more')return;undetail();go(n,true);}
   /* a criterion opened from the story (the noise along the street, a lens) reads in the bar on the map */
@@ -5930,21 +5947,31 @@ const MOB=(()=>{
   function undetail(){if(!box)return;const h=box.querySelector('.ms-det');h.replaceChildren();h.hidden=true;}
   /* the old card, scrolled in the panel */
   function full(){if(!st)return;dismissed=st.key;hide();if(typeof setSheet==='function')setSheet(2);}
-  function hide(){if(!st)return;if(st.pk){st.pk=false;box.classList.remove('pk');box.querySelector('.ms-peek').hidden=true;document.documentElement.classList.remove('ms-pk');}undetail();giveBack();box.hidden=true;box.querySelector('.ms-track').replaceChildren();document.documentElement.classList.remove('ms-on');cancelAnimationFrame(raf);raf=0;st=null;}
-  function close(all){const s=st;hide();if(!s)return;dismissed=null;if(!all)return;if(s.from==='card')closeCard();else{const x=$('#hood-x');if(x)x.click();else selectHood(-1);}}
+  function hide(){if(!st)return;if(st.pk){st.pk=false;box.classList.remove('pk');box.querySelector('.ms-peek').hidden=true;document.documentElement.classList.remove('ms-pk');}undetail();giveBack();box.hidden=true;box.querySelector('.ms-track').replaceChildren();const wasMap=box.classList.contains('ms-onmap')||document.documentElement.classList.contains('ms-pk');document.documentElement.classList.remove('ms-on','ms-mst');box.classList.remove('ms-onmap');if(wasMap)occ(null);cancelAnimationFrame(raf);raf=0;st=null;}
+  function close(all){const s=st;hide();if(!s)return;dismissed=null;if(s.from==='city'){city=false;if(typeof setSheet==='function')setSheet(0);return;}if(!all)return;if(s.from==='story'){STORY.list();if(typeof setSheet==='function')setSheet(1);return;}if(s.from==='card')closeCard();else{const x=$('#hood-x');if(x)x.click();else selectHood(-1);}if(typeof setSheet==='function')setTimeout(()=>{if(!st&&on())setSheet(0);},60);}
   /* follow the card: a new one opens a story, a card drawn again (a lens, the year) keeps the slide, none closes it */
   function sync(){deb=0;if(busy)return;if(!on()){if(st)hide();dismissed=null;return;}const s=src();
-    if(!s){if(st)hide();dismissed=null;return;}if(s.key===dismissed)return;dismissed=null;
+    if(!s){if(st)hide();dismissed=null;cityBtn();return;}if(s.key===dismissed)return;dismissed=null;
     if(WSTAGE.on){if(st)hide();return;}
     const keep=st&&st.key===s.key?st.i:0,wasPk=st&&st.key===s.key&&st.pk;if(st){undetail();giveBack();}busy++;open(s);flush();busy--;if(!st)return;mount(st.b,keep);if(wasPk)peek(true);}
   function queue(){if(busy)return;if(!deb)deb=setTimeout(sync,90);}
-  function init(){if(!mq)return;obs=new MutationObserver(queue);['#card','#mbody'].forEach(q=>{const n=$(q);if(n)obs.observe(n,{childList:true});});
+  function init(){if(!mq)return;obs=new MutationObserver(queue);['#card','#mbody','#stbody'].forEach(q=>{const n=$(q);if(n)obs.observe(n,{childList:true});});obs.observe($('#panel'),{attributes:true,attributeFilter:['data-tab']});
+    home();
     mq.addEventListener?mq.addEventListener('change',()=>{queue();street();}):mq.addListener(()=>{queue();street();});
     /* a link in the story's text that lights a place leaves the story on the map; one that opens another card opens its story */
     window.addEventListener('click',e=>{if(!st||!e.target.closest)return;const t=e.target.closest('.ms a.ml');if(!t)return;const k=st.key;setTimeout(()=>{if(st&&st.key===k&&!st.pk)peek(true);else if(st&&st.pk){undetail();detail();}},140);},true);
     new MutationObserver(street).observe(mapEl,{attributes:true,attributeFilter:['class']});
     document.addEventListener('keydown',e=>{if(!st||box.hidden)return;if(e.key==='ArrowLeft'){go(st.i+1);e.preventDefault();}else if(e.key==='ArrowRight'){go(st.i-1);e.preventDefault();}},true);
     queue();}
+  /* the home screen on a phone: the map takes the screen; the panel waits low, with its tabs and the search */
+  function home(){const set=()=>{const h=on();document.documentElement.classList.toggle('mh',h);if(!h)return;const ms=$('.mast');const top=ms?ms.getBoundingClientRect().height:0;document.documentElement.style.setProperty('--mh-top',Math.round(top)+'px');};
+    set();if(on()&&!S.ent&&S.selHood<0&&typeof setSheet==='function')requestAnimationFrame(()=>{setSheet(0);});
+    let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(set,120);});
+    /* the masthead's height settles once the fonts load: the map is sized again then */
+    if(window.ResizeObserver&&$('.mast'))new ResizeObserver(()=>{const was=getComputedStyle(document.documentElement).getPropertyValue('--mh-top');set();if(getComputedStyle(document.documentElement).getPropertyValue('--mh-top')!==was)dispatchEvent(new Event('resize'));}).observe($('.mast'));
+    /* a tab pressed while the panel is low opens it halfway */
+    $('#ptabs').addEventListener('click',e=>{const b=e.target.closest('button');if(on()&&b&&SHEET===0&&typeof setSheet==='function')setTimeout(()=>{if(SHEET===0)setSheet(1);},0);});
+    const q=$('#q');if(q)q.addEventListener('focus',()=>{if(on()&&typeof setSheet==='function')setSheet(2);});}
   /* the street at eye level on a phone: one screen */
   let wraf=0;function street(){const w=on()&&mapEl.classList.contains('street');document.documentElement.classList.toggle('mw3',w);
     if(w){if(st)hide();window.scrollTo(0,0);W3.fit();if(!wraf)wraf=requestAnimationFrame(W3.tick);}else{W3.out();if(wraf){cancelAnimationFrame(wraf);wraf=0;}queue();}}
