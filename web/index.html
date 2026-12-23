@@ -508,6 +508,8 @@ article.st>header{padding-top:12px}article.st>header .kick{padding-top:2px}
 .w3-st i{font:600 14px/1.3 var(--sans);color:var(--ink)}.w3-st{padding:8px 14px}
 /* while walking, the card does not offer the walk again */
 .ex-grid:has(.map.street) :is(.wk-open,.illthumb){display:none}
+/* on a phone the street takes the whole screen */
+@media (max-width:980px){.ex-grid:has(.map.street){height:100dvh}}
 /* before and after: one drawing, one line to drag */
 @property --x{syntax:'<percentage>';inherits:true;initial-value:50%}
 .ba{--x:50%;position:relative;margin:12px 0 4px;overflow:hidden;cursor:ew-resize}.ba svg{display:block;width:100%;height:auto}.ba-b{position:absolute;inset:0;background:#fbfaf6;clip-path:inset(0 calc(100% - var(--x)) 0 0)}
