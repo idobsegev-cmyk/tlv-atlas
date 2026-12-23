@@ -260,6 +260,15 @@ async function run(width) {
     let seen = 0; for (let i = 0; i < n; i++) { const t = W.label(i).join(' '); if (/undefined|NaN|null/.test(t)) throw new Error(t); if (D.k[i] === 1 && i % 25 || D.k[i] === 5 && i % 6) continue; W.card(i); const h = w.document.querySelector('#card').textContent; if (/undefined|NaN|null/.test(h) || !h.includes(W.name(i))) throw new Error('card ' + i + ' ' + h.slice(0, 200)); seen++; }
     T.closeCard(); console.log('    ways ' + n + ', cards opened: ' + seen);
   });
+  await step('whole ways to walk and ride: every way becomes streets one after the other', async () => {
+    const S = T.STROLL, E = T.RIDE.E; let legs = 0;
+    for (const o of T.RANKS.routes('walk').filter((_, i) => i % 5 === 0).concat(T.RANKS.routes('bike').filter((_, i) => i % 7 === 0))) {
+      const p = S.order(o.ed, o.from), len = p.ed.reduce((s, e) => s + T.EW[e], 0); if (p.nd[0] !== o.from || Math.abs(len - o.len) > 1) throw new Error('order ' + o.n);
+      p.ed.forEach((e, i) => { const a = p.nd[i], b = p.nd[i + 1]; if (!((E[2 * e] === a && E[2 * e + 1] === b) || (E[2 * e] === b && E[2 * e + 1] === a))) throw new Error('broken ' + o.n); });
+      const L = S.legs(p); if (!L.length || L[0].a !== o.from) throw new Error('legs ' + o.n); L.forEach((l, i) => { if (i && L[i - 1].r === l.r) throw new Error('one street twice in a row ' + o.n); }); legs += L.length;
+    }
+    console.log('    streets in the sampled ways: ' + legs);
+  });
   await step('lists: every subject from every end, on the map as well, and a street opened from a list leads back', async () => {
     let n = 0; T.closeCard(); T.setTab('lists'); await sleep(20); const B = () => w.document.querySelector('#rkbody'), heads = [...B().querySelectorAll('[data-l]')].map(b => b.dataset.l + b.dataset.end); if (heads.length !== T.RANKS.T.reduce((s, t) => s + t.ends.length, 0)) throw new Error('index: ' + heads.length);
     for (const t of T.RANKS.T) for (let i = 0; i < t.ends.length; i++) for (const lv of t.rt ? ['st'] : ['st', 'hd']) {

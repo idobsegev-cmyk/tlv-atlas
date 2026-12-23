@@ -970,10 +970,10 @@ function netCard(t,i,keep){const r=netList('bike')[i],st=r.st,km=(st.len/1000).t
   const grp=[['יעדים מרכזיים',D.major],['תרבות',D.culture.map(n=>n.split(' · ')[0])],['פארקים וחופים',parks],['תחנות רכבת',D.rail],['רחובות מסחריים שהיא חוצה',D.comm]].filter(g=>g[1].length);
   showCard(head(r.name.join(' · '),'דרך אופניים'+(S.future?' ב-2031':'')+' · '+km+' ק״מ',colRG(st.score/100))+
     (nwi>=0?'<section class="tight"><button class="backnw" data-nw="bnw" data-ni="'+nwi+'">חלק מרשת '+esc(nwList('bike')[nwi].name.join(' · '))+' ←</button></section>':'')+
-    '<section>'+lbl('ציון לכל 100 מ׳','ממוצע '+st.score)+strip+'</section>'+
+    '<section>'+lbl('ציון לכל 100 מ׳','ממוצע '+st.score)+strip+(WSTAGE.ok()?'<button type="button" class="wk-open" data-go>לרכוב את כל הדרך, מגובה העיניים <span aria-hidden="true">←</span></button>':'')+'</section>'+
     PCL.html('rd'+i+':'+S.future,PCL.ride(r,{weak}))+gapSection()+destFold('לאן מגיעים בדרך הזו',grp)+
     '<section class="foot">'+src((r.ovr?'הטיילת הוגדרה כדרך רציפה בהחלטת עורך: הקו נמדד לאורך השביל עצמו, כי בצ׳ארלס קלור אין ברשת הרחובות מקטע שמתאים לו. לפי השכבה העירונית: '+r.ovr.map(f=>esc(f[0])+' ('+[f[1],f[2]?'במפלס '+f[2]:'בלי רישום מפלס',f[3]?'נבנה '+f[3]:'',f[4]?'רוחב '+f[4]+' מ׳':''].filter(Boolean).join(', ')+')').join('; ')+'. שביל בלי רישום מפלס מלפני 2016 נחשב שביל ישן, ולכן הציון לכל מקטע נמוך. רמזורים: נספרו אלה שעד 15 מ׳ מהקו. ':'')+NET_RULE_B+' מקורות: שכבת שבילי האופניים, הרמזורים, השטחים הירוקים והחופים של עיריית תל אביב-יפו; תאונות עם נפגעים: למ״ס, קובץ ציבורי '+NET.years_crashes.join('\u2060–\u2060')+' (הקובץ לא מפריד רוכבי אופניים); מוסדות תרבות: השכבה העירונית.')+'</section>',
-    p=>{PCL.bind(p);p.querySelectorAll('.flyto').forEach(b=>b.onclick=()=>flyTo(+b.dataset.fx,+b.dataset.fy,Math.max(V.s,1.4)));bindNet(p);bindGap(p);});
+    p=>{PCL.bind(p);p.querySelectorAll('.flyto').forEach(b=>b.onclick=()=>flyTo(+b.dataset.fx,+b.dataset.fy,Math.max(V.s,1.4)));bindNet(p);bindGap(p);const g=p.querySelector('[data-go]');if(g)g.onclick=()=>STROLL.go({ed:Array.from(r.ed),t:r.name.join(' · '),mode:'ride',back:()=>netCard(t,i)});});
   if(!keep)fitNet(r);}
 function fitNet(r){const t=fitBB([r.bb[0]-60,r.bb[1]-60,r.bb[2]+60,r.bb[3]+60],40);flyTo(t.cx,t.cy,Math.min(t.s,2));}
 function bindNet(root){bindGates(root);root.querySelectorAll('[data-net]').forEach(b=>b.onclick=()=>netCard(b.dataset.net,+b.dataset.ni));root.querySelectorAll('[data-nw]').forEach(b=>b.onclick=()=>nwCard(b.dataset.nw,+b.dataset.ni));}
@@ -2166,6 +2166,8 @@ function method(){const R3=ARG.c3city();
    '<li><b>עומס הרחוב</b> (חצייה ואופניים) נקבע לפי כלי רכב ביום. ברחוב בלי ספירה הסיווג נשען על האומדן ועל המפה הישנה יחד, בספים שהפרידו הכי טוב בין הרחובות שנספרו. רחוב שהמפה הישנה סימנה כשקט יורד בסיווג רק כשהאומדן גבוה פי 2 מהסף.</li>'+
    '<li>רכיב שלא נמדד במקטע (למשל מהירות אוטובוס בלי מספיק מדידות) יוצא מהחישוב, והמשקל שלו מתחלק בין השאר.</li>'+
    '<li><b>הליכה ורכיבה ברחוב בתלת-ממד:</b> קווי הבניינים ומספר הקומות, המרחק בין החזיתות, שבילי האופניים, הנת״צים, החניה, העצים וקוטר הצמרת, התחנות, הרמזורים והשמות באים מאותן שכבות. חזית של חנות מופיעה רק במקום שרשום בו עסק פתוח, ומעבר חצייה מצויר רק ברמזור, כי אין שכבה של מעברי חצייה. מספר הנתיבים משוער לפי סוג הרחוב, והם מוצרים היכן שלא נכנסו בין הבניינים. מראה החזיתות, עמודי התאורה, האנשים והמכוניות הם להמחשה: כמות המכוניות לפי כלי רכב ביום (בהנחה ששעת יום ממוצעת היא 6% מהיממה), האוטובוסים לפי שעת שיא, וההולכים לפי מספר העסקים הפתוחים. השמש והצל לפי מקום השמש מעל תל אביב ב-21 ביוני, בשעה שנבחרת בסרגל. אחוז הדרך בצל נמדד לאורך ההליכה עצמה, מול הבניינים והעצים שבהדמיה.</li>'+
+   '<li><b>הסיפור שמלווה את ההליכה:</b> כל משפט נשען על שכבה שכבר באטלס, בנקודה שבה עומדים: בתי עסק פתוחים, תחנות ותדירות, גינות, מקומות ידועים, צל, רעש, שבילי אופניים ותנועה. במרשם העסקים אין הפרדה בין בתי קפה למסעדות, ולכן הם נספרים יחד. הקו האדום הוא רעש התנועה באותו מקטע: ככל שרועש יותר, הקו ארוך, עבה ואדום יותר.</li>'+
+   '<li><b>הציור של החצייה:</b> הרוחב לפי מספר הנתיבים (OpenStreetMap, 3.25 מטר לנתיב; היכן שחסר, לפי סוג הרחוב), קצב ההליכה 1.2 מטר בשנייה, והמכוניות לפי כלי רכב ביום. אין נתונים פתוחים על תזמון הרמזורים, ולכן זמן ההמתנה ברמזור לא נכתב.</li>'+
    '<li>תאונות עם הולכי רגל (הלמ״ס, '+CRYRS[0]+'–'+CRYRS[1]+') מוצגות כסימון בלבד ולא נכנסות לציון.</li></ul>'+
    '<h4>הרשת החזקה וסביבות ההליכה</h4><p>'+NET_RULE_BN+'</p><p>'+NET_RULE_B+'</p><p>'+NET_RULE_W+'</p><p>במצב אופניים, מרחוק כל רחוב עם שביל נצבע לפי איכות השביל, ומקרוב כל נתיב מצויר בנפרד לפי קו השביל בשכבה העירונית: קו כפול הוא שביל בשני כיוונים. השכבה לא אומרת לאיזה כיוון נוסע שביל חד-סטרי, ולכן אין חצים.</p>'+
    '<h4>הצעות: איפה השלמה אחת תתרום הכי הרבה</h4><ul><li><b>חוליות חסרות באופניים:</b> מקטע בלי שביל, עד 800 מ׳, שמחבר בין שני שבילים נפרדים. מדורגות לפי כמה שביל מצטרף לרשת על כל מטר שנסלל.</li><li><b>נת״צים:</b> מקטעים עמוסים ואיטיים בלי נת״צ, מדורגים לפי אורך הנת״צ הרציף שייווצר.</li><li><b>מעברי חצייה:</b> בלוקים ארוכים בכביש ראשי, מדורגים לפי התושבים בצד הפחות מאוכלס כפול החריגה מהתקן.</li></ul>'+
@@ -3099,29 +3101,33 @@ const WSTAGE=(()=>{let view=null,box=null,W=null,r=null,loading=null,onMove=null
   const ok=()=>{if(ok.v==null){try{const c=document.createElement('canvas');ok.v=!!(window.WebGL2RenderingContext&&c.getContext('webgl2'));}catch(e){ok.v=false;}}return ok.v;};
   const calm=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
   const load=()=>loading||(loading=new Promise((res,rej)=>{if(window.STREET3D)return res();const s=document.createElement('script');s.src='street3d.js';s.onload=()=>res();s.onerror=()=>{loading=null;rej(new Error('street3d'));};document.body.appendChild(s);}));
-  const TIP='מהנתונים: קווי הבניינים ומספר הקומות, רוחב הרחוב, שבילי אופניים, נת״צ, חניה, עצים וגודל הצמרת, תחנות, רמזורים, עסקים פתוחים ושמות. משוער: מספר הנתיבים, לפי סוג הרחוב. להמחשה בלבד: מראה החזיתות, עמודי התאורה, המכוניות והאנשים. כמות התנועה לפי כלי רכב ביום ואוטובוסים בשעה, וכמות ההולכים לפי העסקים הפתוחים. השמש עומדת במקום שבו היא נמצאת מעל תל אביב ב-21 ביוני, בשעה שבחרתם.';
+  const TIP='מהנתונים: קווי הבניינים ומספר הקומות, רוחב הרחוב, שבילי אופניים, נת״צ, חניה, עצים וגודל הצמרת, תחנות, רמזורים, עסקים פתוחים ושמות. משוער: מספר הנתיבים, לפי סוג הרחוב. להמחשה בלבד: מראה החזיתות, עמודי התאורה, המכוניות והאנשים. רוחב הכביש בחצייה: לפי מספר הנתיבים (OpenStreetMap, או אומדן), בהליכה של 1.2 מ׳ בשנייה. קצב המכוניות: הכמות היומית מחולקת על פני 06:00–22:00. אין נתון פתוח על זמני הרמזורים. כמות התנועה לפי כלי רכב ביום ואוטובוסים בשעה, וכמות ההולכים לפי העסקים הפתוחים. השמש עומדת במקום שבו היא נמצאת מעל תל אביב ב-21 ביוני, בשעה שבחרתם.';
   const IC={play:'<path d="M4 2.5v11l9-5.5z" fill="currentColor"/>',pause:'<path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor"/>',walk:'<g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.6" cy="2.6" r="1.3" fill="currentColor" stroke="none"/><path d="M8.4 5.4 7.6 9.6l2.4 2 .6 3M7.6 9.6 5.4 14.4M8.4 5.6 5.6 7v2.2M8.6 5.8l2 2.2h1.8"/></g>',bike:'<g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="3.6" cy="10.6" r="2.7"/><circle cx="12.4" cy="10.6" r="2.7"/><path d="M3.6 10.6 6.4 5.6h4.4l1.6 5M6.4 5.6l1.8 5 2.6-5M5.4 4.4h2M10.8 5.6l-.6-2h1.8"/></g>',side:'<g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h11M10 2.2 13 5l-3 2.8M14 11H3M6 8.2 3 11l3 2.8"/></g>',turn:'<g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 14V6.5a3.5 3.5 0 0 1 7 0V10M9.5 7.6 12 10.2l2.5-2.6"/></g>',back:'<g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M1.8 3.6 6 2l4 1.6L14.2 2v10.4L10 14l-4-1.6L1.8 14zM6 2v10.4M10 3.6V14"/></g>'};
   const ic=k=>'<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">'+IC[k]+'</svg>';
   function build(){if(box)return;box=document.createElement('div');box.className='w3';box.id='w3';box.innerHTML='<div class="w3-c"></div><p class="w3-load" role="status">יורדים לרחוב…</p>'+
       '<button type="button" class="w3-back" id="w3-back">'+ic('back')+'<span>חזרה למפה</span></button>'+
       '<div class="w3-bar" role="toolbar" aria-label="הליכה ברחוב"><button type="button" class="w3-play" id="w3-play" data-tip="רווח עוצר וממשיך, ↑ ↓ מתקדמות ונסוגות, ← → עוברות בלוק. גרירה מסתכלת סביב">'+ic('pause')+'<span></span></button>'+
       '<div class="seg2" role="group" aria-label="איך מתקדמים"><button type="button" data-m="walk">'+ic('walk')+'<span>הליכה</span></button><button type="button" data-m="ride">'+ic('bike')+'<span>רכיבה</span></button></div>'+
-      '<button type="button" id="w3-turn" aria-label="להסתובב" data-tip="להסתובב וללכת לכיוון השני">'+ic('turn')+'</button><button type="button" id="w3-side" aria-label="לצד השני" data-tip="מעבר למדרכה שממול">'+ic('side')+'</button><button type="button" id="w3-rate" aria-pressed="false" data-tip="קצב הליכה רגיל, או פי שלושה">×3</button></div>'+
+      '<button type="button" id="w3-turn" aria-label="להסתובב" data-tip="להסתובב וללכת לכיוון השני">'+ic('turn')+'</button><button type="button" id="w3-side" aria-label="לצד השני" data-tip="מעבר למדרכה שממול">'+ic('side')+'</button><button type="button" id="w3-rate" aria-pressed="false" data-tip="הקצב: אמיתי, פי שלושה או פי שמונה">×1</button></div>'+
       '<label class="w3-time" data-tip="השעה ביום, ב-21 ביוני: השמש והצל זזים לפיה"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="4"/><path d="M10 1.5v2.4M10 16.1v2.4M1.5 10h2.4M16.1 10h2.4M4 4l1.7 1.7M14.3 14.3 16 16M4 16l1.7-1.7M14.3 5.7 16 4"/></svg><input type="range" id="w3-h" min="6" max="22" step="0.25" aria-label="השעה ביום"><output class="num"></output></label>'+
       '<button type="button" class="w3-q" data-tip="'+esc(TIP)+'" aria-label="מה אמיתי כאן ומה להמחשה">?</button><p class="w3-cap"><span></span></p>';
     mapEl.insertBefore(box,drawerEl);
     box.querySelector('#w3-back').onclick=()=>setDrawer(false);box.querySelector('#w3-play').onclick=()=>toggle();box.querySelectorAll('.seg2 button').forEach(b=>b.onclick=()=>mode(b.dataset.m));
-    box.querySelector('#w3-side').onclick=()=>{st.side=next();view&&view.side(st.side);say();};box.querySelector('#w3-turn').onclick=()=>turnBack();box.querySelector('#w3-rate').onclick=()=>{st.rate=st.rate>1?1:3;view&&view.rate(st.rate);say();};
+    box.querySelector('#w3-side').onclick=()=>{st.side=next();view&&view.side(st.side);say();};box.querySelector('#w3-turn').onclick=()=>turnBack();box.querySelector('#w3-rate').onclick=()=>{st.rate={1:3,3:8,8:1}[st.rate]||1;view&&view.rate(st.rate);say();};
     box.querySelector('#w3-h').oninput=e=>{st.hour=+e.target.value;view&&view.hour(st.hour);clock();};clock();
     if(window.ResizeObserver)new ResizeObserver(fit).observe(drawerEl);}
   const st={mode:'walk',side:1,rate:1,play:false,dir:1,hour:17};
+  /* what is to happen once the picture of this moment is drawn: a change of street keeps that picture until the next one is ready */
+  let thenF=null,snapEl=null,fresh=false;const then=f=>{if(!view){f();return;}thenF=f;setTimeout(()=>{if(thenF===f){thenF=null;f();}},600);};
+  function snap(){try{const c=box.querySelector('.w3-c canvas'),o=document.createElement('canvas');o.width=c.width;o.height=c.height;o.getContext('2d').drawImage(c,0,0);o.className='w3-snap';if(snapEl)snapEl.remove();box.insertBefore(snapEl=o,box.querySelector('.w3-c').nextSibling);const me=o;setTimeout(()=>{if(me.isConnected)unsnap(me);},6000);}catch(e){}}
+  function unsnap(o){o=o||snapEl;if(!o)return;if(o===snapEl)snapEl=null;o.classList.add('off');setTimeout(()=>o.remove(),700);}
   const hh=h=>Math.floor(h)+':'+String(Math.round((h%1)*60)).padStart(2,'0');
   function clock(){const i=box.querySelector('#w3-h');if(+i.value!==st.hour)i.value=st.hour;box.querySelector('.w3-time output').textContent=hh(st.hour);box.classList.toggle('dark',st.hour>=19.9||st.hour<6);}
   /* the sidewalks one can cross to: right, left, and the middle of a boulevard */
   const next=()=>{const L=W&&W.med?[0,1,-1]:[1,-1];return L[(L.indexOf(st.side)+1)%L.length];};
   function fit(){if(!box)return;const mob=isMobile()?116:0;box.style.bottom=(drawerOpen()?Math.max(0,drawerEl.offsetHeight-1)+mob:0)+'px';}
   function say(){if(!box)return;const p=box.querySelector('#w3-play'),v=st.mode==='ride'?['לרכוב','עצירה']:['ללכת','עצירה'];p.innerHTML=ic(st.play?'pause':'play')+'<span>'+v[st.play?1:0]+'</span>';box.querySelectorAll('.seg2 button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===st.mode)));
-    box.querySelector('#w3-side').hidden=st.mode==='ride';const rt=box.querySelector('#w3-rate');rt.setAttribute('aria-pressed',String(st.rate>1));}
+    box.querySelector('#w3-side').hidden=st.mode==='ride';const rt=box.querySelector('#w3-rate');rt.setAttribute('aria-pressed',String(st.rate>1));rt.textContent='×'+st.rate;rt.setAttribute('aria-label','קצב פי '+st.rate);}
   /* turn around: the other way along the street, on the sidewalk that is now on the right */
   /* riding: does the way you face run with the traffic here. Measured every few metres */
   let wayK='',wayV=1;function flow(s,dir){if(!W||!r)return 1;const k=r.name+'|'+Math.round(s/6)+'|'+dir+'|'+S.future;if(k!==wayK){wayK=k;const P=W.pos(clamp(s,0,W.len),0);wayV=rideWay(r.edges,P[0],P[1],P[2]*dir,P[3]*dir);}return wayV;}
@@ -3131,22 +3137,22 @@ const WSTAGE=(()=>{let view=null,box=null,W=null,r=null,loading=null,onMove=null
   function mode(m){st.mode=m;if(view){view.mode(m);if(m==='ride'){const s=view.state().s;if(flow(s,st.dir)<0&&flow(s,-st.dir)>0)turnBack();}if(!st.play)toggle(true);}say();cap(null);}
   let capT='',hint=0;function cap(q){const el=box&&box.querySelector('.w3-cap span');if(!el)return;if(q&&!hint)hint=performance.now()+9000;const t=st.mode==='ride'&&q&&flow(q.s,st.dir)<0?'נגד כיוון הנסיעה':q&&performance.now()<hint?'גררו כדי להסתכל סביב':q&&q.el>=2&&q.trod>=60?'בשעה '+hh(st.hour)+', '+Math.round(q.shade/q.trod*100)+'% מהדרך עד כאן בצל':st.mode==='ride'&&q&&q.path===false?'רכיבה על הכביש, אין כאן שביל':'';if(t!==capT){capT=t;el.textContent=t;el.parentNode.hidden=!t;}}
   /* o: street, place along it, called with the position on every frame */
-  async function open(o){build();const my=++tk;onMove=o.onMove;st.mode=o.mode||'walk';r=o.r;W=WSTREET.build(r);st.dir=o.dir||1;st.side=W.med?0:st.dir;st.rate=1;st.play=false;drop();EYE.extAttach(box,r,W,st.mode);box.classList.add('on');box.classList.remove('live');mapEl.classList.add('street');fit();say();cap(null);
+  async function open(o){build();const my=++tk;onMove=o.onMove;st.mode=o.mode||'walk';r=o.r;W=WSTREET.build(r);st.dir=o.dir||1;st.side=W.med?0:st.dir;if(!STROLL.going)st.rate=1;st.play=false;thenF=null;drop();EYE.extAttach(box,r,W,st.mode);STROLL.start(box,r,st.mode);box.classList.add('on');box.classList.toggle('live',!!snapEl);mapEl.classList.add('street');fit();say();cap(null);
     try{await load();}catch(e){if(my===tk)fail();return;}if(my!==tk)return;
     /* let the drawer settle, so the first picture has its final size */
     await new Promise(q=>setTimeout(q,calm()?0:320));if(my!==tk)return;fit();mount(o.s||0,o.enter!==false&&!calm());}
   function mount(s,enter){const c=document.createElement('canvas');c.tabIndex=0;c.setAttribute('role','img');c.setAttribute('aria-label','הרחוב '+r.name+' בתלת-ממד, מגובה העיניים. גרירה מסתכלת סביב');box.querySelector('.w3-c').replaceChildren(c);
-    try{view=STREET3D.mount(c,W,WSTREET,{s,mode:st.mode,side:st.side,enter,hour:st.hour,mobile:isMobile(),fromH:150,onMove:q=>{if(!box.classList.contains('live'))box.classList.add('live');cap(q);EYE.extMove(q);onMove&&onMove(q);},onEnd:()=>{st.play=false;say();},onLost:lost});}catch(e){fail();return;}
+    fresh=true;try{view=STREET3D.mount(c,W,WSTREET,{s,mode:st.mode,side:st.side,enter,hour:st.hour,mobile:isMobile(),fromH:150,onMove:q=>{if(fresh){fresh=false;box.classList.add('live');unsnap();}cap(q);EYE.extMove(q);STROLL.move(q);onMove&&onMove(q);if(thenF){const f=thenF;thenF=null;const v0=view;snap();f();if(view===v0)unsnap();}},onEnd:()=>{st.play=false;then(()=>{if(!STROLL.end())say();});},onLost:lost});}catch(e){fail();return;}
     view.rate(st.rate);if(st.dir<0)view.dir(-1);if(!calm()){st.play=true;view.play(true);}say();}
   function lost(){close();if(drawerOpen())WALK.render();}
   /* no engine here: from now on the drawer shows the section at eye level instead */
   function fail(){ok.v=false;lost();}
   function drop(){if(view){view.dispose();view=null;}if(box)box.querySelector('.w3-c').replaceChildren();}
-  function close(){tk++;drop();EYE.extDetach();W=r=null;onMove=null;if(box)box.classList.remove('on','live');mapEl.classList.remove('street');dirty=true;}
+  function close(){tk++;thenF=null;drop();EYE.extDetach();STROLL.stop();W=r=null;onMove=null;if(box)box.classList.remove('on','live');mapEl.classList.remove('street');dirty=true;}
   /* the same place after the year or the street record changed */
   function refresh(){if(!r)return;const n=WSTREET.build(r);if(n===W||!view)return;const s=view.state(),p=s.play;W=n;drop();EYE.extAttach(box,r,W,st.mode);mount(s.s,false);if(!p)toggle(false);}
   function goto(s){if(!view)return;const d=Math.abs(s-view.state().s);if(d<150){view.goto(s);return;}const c=box.querySelector('.w3-c');c.classList.add('cut');setTimeout(()=>{if(view)view.goto(s,true);c.classList.remove('cut');},calm()?0:190);}
-  return {open,close,goto,toggle,refresh,ok,flow:(W_,r_,s,d)=>{const P=W_.pos(clamp(s,0,W_.len),0);return rideWay(r_.edges,P[0],P[1],P[2]*d,P[3]*d);},get dir(){return st.dir;},get on(){return !!(box&&box.classList.contains('on'));},get view(){return view;},get r(){return r;},key:k=>view&&view.key(k),get mode(){return st.mode;}};})();
+  return {open,close,goto,toggle,refresh,ok,then,flow:(W_,r_,s,d)=>{const P=W_.pos(clamp(s,0,W_.len),0);return rideWay(r_.edges,P[0],P[1],P[2]*d,P[3]*d);},get dir(){return st.dir;},get on(){return !!(box&&box.classList.contains('on'));},get view(){return view;},get r(){return r;},key:k=>view&&view.key(k),get mode(){return st.mode;}};})();
 /* walk-view: end */
 /* walk: a street block by block, as someone walking it meets it (spec section 30). The drawer under the map shows the section of
    the block, a line on what is here and what changed since the last block, and the whole street as a ribbon of blocks.
@@ -3170,7 +3176,7 @@ const WALK=(()=>{let cur=null,lastWheel=0;
       if(M.corr&&P.corr&&M.corr-P.corr>=10)ch.push('הרחוב מתרחב: '+M.corr+' מ׳ בין החזיתות, במקום '+P.corr);else if(M.corr&&P.corr&&P.corr-M.corr>=10)ch.push('הרחוב נצר: '+M.corr+' מ׳ בין החזיתות, במקום '+P.corr);
       if(F.shade-PF.shade>=25)ch.push('נכנסים לצל: '+Math.round(F.shade)+'% מהמדרכות בצל עצים');else if(PF.shade-F.shade>=25)ch.push('הצל נגמר: '+(F.shade<1?'אין עץ שמצל על המדרכה':'רק '+Math.round(F.shade)+'% מהמדרכות בצל'));
       if(F.act-PF.act>=5)ch.push('מתחילות חנויות: '+Math.round(F.act)+' עסקים פתוחים בכל 100 מ׳');else if(PF.act-F.act>=5&&F.act<2)ch.push('החנויות נגמרות');
-      if(F.db-PF.db>=4)ch.push('הרעש עולה ל-'+LRI(Math.round(F.db)+' dB'));else if(PF.db-F.db>=4)ch.push('שקט יותר: '+LRI(Math.round(F.db)+' dB'));
+      if(F.db-PF.db>=4)ch.push('הרעש עולה');else if(PF.db-F.db>=4)ch.push('נהיה שקט יותר');
       if(M.park!==P.park&&M.psrc>0&&!M.ped){if(M.park>P.park)ch.push(M.park===2?'חונים משני הצדדים':'מתחילה חניה ברחוב');else ch.push(M.park===0?'אין כאן חניה ברחוב':'החניה רק בצד אחד');}}
     if(M.ped)here.push(F.act>=8?Math.round(F.act)+' עסקים פתוחים לרחוב בכל 100 מ׳, ואין מכוניות':'אין כאן מכוניות');
     else{if(!PF||Math.abs(F.veh-PF.veh)>Math.max(2000,PF.veh*0.3))here.push(veh(F.veh)+' כלי רכב ביום');
@@ -3200,7 +3206,7 @@ const WALK=(()=>{let cur=null,lastWheel=0;
     const mh=mapEl.clientHeight,secW=mob?w-24:eye?Math.min(1040,Math.round(w*0.62)):Math.min(760,Math.round(w*0.58)),secH=eye?(mob?132:clamp(Math.round(mh*0.2),128,200)):(mob?200:236);
     c.plan=eye&&!small?WPLAN.draw(c.W,c.i,secW,secH):null;const rw=eye?w-24-(mob?104:224):w-24;
     const prev='<button type="button" class="go" id="wk-prev"'+(c.i===0?' disabled':'')+' aria-label="הבלוק הקודם">→'+(eye&&mob?'':' הקודם')+'</button>',nxt='<button type="button" class="go" id="wk-next"'+(c.i===n-1?' disabled':'')+' aria-label="הבלוק הבא">'+(eye&&mob?'':'הבא ')+'←</button>';
-    const head='<h5>'+esc(b.where)+(b.of>1?' <small>חלק '+b.part+' מתוך '+b.of+'</small>':'')+'</h5><p class="wk-s">'+mlHTML(txt)+'</p><p class="wk-f">'+factsLine(M)+'</p>';
+    const head='<h5>'+esc(b.where)+(b.of>1?' <small>חלק '+b.part+' מתוך '+b.of+'</small>':'')+'</h5>'+(eye&&WSTAGE.on?'<ol class="wk-story" aria-label="הסיפור עד כאן">'+STROLL.html()+'</ol>':'')+'<p class="wk-s">'+mlHTML(txt)+'</p>'+(eye?'':'<p class="wk-f">'+factsLine(M)+'</p>');
     drawerEl.innerHTML='<div class="dh"><div><h4>'+esc(r.name)+'</h4><small>'+(eye?'הבלוק הנוכחי במבט מלמעלה':'הליכה לאורך הרחוב, בלוק אחרי בלוק')+(S.future?' · <b class="futtag">2031</b>':'')+'</small></div><div class="wk-hb">'+(eye&&!WSTAGE.on?'<button type="button" class="go wk-in" id="wk-in">חזרה לרחוב</button>':'')+seg()+(eye?'<button type="button" class="x wk-fold" id="wk-fold" aria-expanded="'+!small+'" aria-label="'+(small?'הצגת הבלוק מלמעלה':'הסתרת הבלוק מלמעלה')+'" data-tip="'+(small?'הצגת הבלוק מלמעלה':'יותר מקום לרחוב')+'"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="'+(small?'M2 8l4-4 4 4':'M2 4l4 4 4-4')+'" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>':'')+'<button class="x" id="d-x" aria-label="סגירת הפרופיל">×</button></div></div>'+
       '<div class="wk">'+(eye?'<div class="wk-row">'+prev+ribbon(r,rw)+nxt+'</div>':ribbon(r,rw))+(eye&&small?'':'<div class="wk-main" style="'+(eye?'--ph:'+secH+'px':'')+'"><div class="wk-sec"'+(eye?'':' data-tip="'+esc(SEC.tip(M))+'"')+'>'+(eye?c.plan.svg:SEC.draw(M,{w:secW,h:secH,label:'חתך הרחוב '+b.where}))+'</div>'+
       '<div class="wk-txt">'+head+(eye&&WSTAGE.on?EYE.panel(r,b):'')+(eye?'':'<div class="wk-nav">'+prev+nxt+'</div><p class="wk-h">חיצים במקלדת או גלילה מעל החתך זזים בלוק.</p>')+'</div></div>')+'</div>';
@@ -3214,11 +3220,11 @@ const WALK=(()=>{let cur=null,lastWheel=0;
   function moved(q){const c=cur;if(!c||!c.W)return;c.at=q;const i=c.W.blockAt(q.s).i;if(i!==c.i){c.i=i;render();}else mark(q);}
   /* p: a turn from another street, the point where it starts and the way it heads */
   function enter(s,p){const c=ensure();if(!c)return;if(!WSTAGE.ok()){render();return;}c.W=WSTREET.build(c.r);if(S.mlHi)S.mlHi=null;let at=s!=null?s:c.at?c.at.s:c.W.blocks[c.i].s0+6,dir=1;
-    if(p){const q=c.W.proj(p.x,p.y,80);if(q)at=clamp(q[0],3,c.W.len-3);const P=c.W.pos(at,0);dir=P[2]*p.dx+P[3]*p.dy>=0?1:-1;}
+    if(p){const q=c.W.proj(p.x,p.y,80);if(q)at=clamp(q[0],3,c.W.len-3);const P=c.W.pos(at,0);dir=p.tx!=null?((c.W.proj(p.tx,p.ty,90)||[at])[0]>=at?1:-1):P[2]*p.dx+P[3]*p.dy>=0?1:-1;}
     const md=p&&p.mode?p.mode:S.lens==='bike'||S.mode==='bike'?'ride':'walk';
     /* a ride starts with the traffic: on a street that runs the other way, from the far end of it (or of the block that was picked) */
     if(!p&&md==='ride'&&WSTAGE.flow(c.W,c.r,at,1)<0&&WSTAGE.flow(c.W,c.r,at,-1)>0){dir=-1;if(s==null&&!c.at){const b=c.W.blocks[c.i+1];at=c.i&&b?b.s0-4:c.W.len-6;}}c.at=null;
-    WSTAGE.open({r:c.r,s:at,dir,enter:!p,mode:md,onMove:moved});render();}
+    WSTAGE.open({r:c.r,s:at,dir,enter:!p||!!p.fly,mode:md,onMove:moved});render();}
   /* off the street and back to the map: when the drawer closes, when another tab opens, or when a link in the text points at the map */
   function leave(){if(WSTAGE.on){WSTAGE.close();frame();}drawerEl.classList.remove('wk-on','wk-min');S.dview='ill';}
   function aside(){if(!WSTAGE.on)return;WSTAGE.close();render();}
@@ -3777,7 +3783,7 @@ const EYE=(()=>{
     const on_=J.A[0];
     if(J.end)parts.push(!on_?nm+' מסתיים כאן':on_.no?nm+' מסתיים כאן, ואין המשך ישר ברכיבה':nm+' ממשיך '+(on_.dot>0.94?'ישר ':'')+'בשם '+on_.name);else if(cross.length)parts.push(nm+' ממשיך ישר');
     const title=cross.length?cross.slice(0,2).join(' · '):J.A.length?J.A[0].name:'סוף '+nm,dist=J.rel>J.j.hw+2?'בעוד '+nice(Math.max(5,Math.round(J.rel/5)*5))+' מ׳':'בצומת';
-    jArms=[];const btn=(a,k)=>{if(a.no)return '<span class="ej-t ej-no ej-'+k+'" data-tip="'+esc(a.name+' חד-סטרי לכיוון השני, ואין בו שביל דו-כיווני')+'">'+ARW.no+'<span><small>נגד כיוון הנסיעה</small><b>'+esc(a.name)+'</b></span></span>';const vr=k==='A'?veer(a):'',ar=(k==='A'?vr!=='ישר':a.soft)?(a.cr>0?ARW.AR:ARW.AL):ARW[k];jArms.push(a);return '<button type="button" class="ej-t ej-'+k+'" data-arm="'+(jArms.length-1)+'" aria-label="'+esc((k==='R'?'לפנות ימינה ל':k==='L'?'לפנות שמאלה ל':'להמשיך '+vr+' ל')+a.name+', '+way(a.ux,a.uy))+'">'+ar+'<span><small>'+(k==='A'?vr:(a.soft?'קצת ':'')+(k==='R'?'ימינה':'שמאלה'))+', '+way(a.ux,a.uy)+'</small><b>'+esc(a.name)+'</b></span></button>';};
+    jArms=[];const btn=(a,k)=>{if(a.no)return '<span class="ej-t ej-no ej-'+k+'" data-tip="'+esc(a.name+' חד-סטרי לכיוון השני, ואין בו שביל דו-כיווני')+'">'+ARW.no+'<span><small>נגד כיוון הנסיעה</small><b>'+esc(a.name)+'</b></span></span>';const vr=k==='A'?veer(a):'',ar=(k==='A'?vr!=='ישר':a.soft)?(a.cr>0?ARW.AR:ARW.AL):ARW[k];const go=ext&&STROLL.next()&&STROLL.recOf(a.e)===STROLL.next();jArms.push(a);return '<button type="button" class="ej-t ej-'+k+(go?' ej-go':'')+'" data-arm="'+(jArms.length-1)+'" aria-label="'+esc((k==='R'?'לפנות ימינה ל':k==='L'?'לפנות שמאלה ל':'להמשיך '+vr+' ל')+a.name+', '+way(a.ux,a.uy))+'">'+ar+'<span><small>'+(k==='A'?vr:(a.soft?'קצת ':'')+(k==='R'?'ימינה':'שמאלה'))+', '+(go?'המסלול':way(a.ux,a.uy))+'</small><b>'+esc(a.name)+'</b></span></button>';};
     jel.innerHTML='<div class="ej-top"><div class="ej-b"><b>'+esc(title)+'</b><small>'+esc(dist+(J.j.sig?' · רמזור':'')+(J.end?' · '+parts[parts.length-1]:''))+'</small></div>'+(J.A.length?'<div class="ej-a">'+J.A.map(a=>btn(a,'A')).join('')+'</div>':'')+'</div>'+
       (J.R.length?'<div class="ej-side ej-sr">'+J.R.slice(0,3).map(a=>btn(a,'R')).join('')+'</div>':'')+(J.L.length?'<div class="ej-side ej-sl">'+J.L.slice(0,3).map(a=>btn(a,'L')).join('')+'</div>':'');}
   /* turn: open the cross street's own walk where the arm leaves this street, heading away from the junction */
@@ -3861,13 +3867,13 @@ const EYE=(()=>{
 
   /* ---------- over the 3D street: the same junction names and turns, what you pass, and the drawer's area, following the 3D walker ---------- */
   let ext=false,xst=null,xW=null,xKey='',xC=-1e9,xD=0;
-  function extAttach(box,r_,W,m){grids();if(!jel){jel=document.createElement('div');jel.id='eyej';jel.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-arm]');if(!b)return;ev.preventDefault();const a=jArms[+b.dataset.arm];if(a)turn(a);});}
+  function extAttach(box,r_,W,m){grids();if(!jel){jel=document.createElement('div');jel.id='eyej';jel.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-arm]');if(!b)return;ev.preventDefault();const a=jArms[+b.dataset.arm];if(a)WSTAGE.then(()=>{if(!STROLL.turned(a))turn(a);});});}
     if(jel.parentNode!==box)box.appendChild(jel);if(!xst){xst=document.createElement('div');xst.className='eh-st w3-st';xst.setAttribute('aria-live','polite');}if(xst.parentNode!==box)box.appendChild(xst);
     xW=W;r=r_;mode=m==='ride'?'bike':'walk';ext=true;on=true;dw=1;c=0;jel.style.display='block';jel.innerHTML='';xst.innerHTML='';jKey='';xKey='';xC=-1e9;xD=0;}
   /* q: the 3D walker's state. Its place and its way along this street's own centre line */
   function extMove(q){if(!ext||!r||!xW)return;const L=centre(r);let bi=0,bd=1e18;for(let i=0;i<L.nb;i++){const d=(L.X[i]-q.x)**2+(L.Y[i]-q.y)**2;if(d<bd){bd=d;bi=i;}}
     c=clamp(bi*ST+(q.x-L.X[bi])*L.DX[bi]+(q.y-L.Y[bi])*L.DY[bi],0,r.len);const P=xW.pos(clamp(q.s,0,xW.len),0),P2=at(L,c);dw=(P[2]*P2.dx+P[3]*P2.dy)*(q.dir||1)>=0?1:-1;mode=q.ride?'bike':'walk';
-    if(Math.abs(c-xC)<1.5&&dw===xD)return;xC=c;xD=dw;jTick();extStatus();}
+    if(Math.abs(c-xC)<1.5&&dw===xD)return;xC=c;xD=dw;jTick();}
   function extStatus(){if(!xst)return;const bi=blockAt(c),p=passing(),done=dw>0?c:r.len-c,txt=(p.crossed?'חציתם את '+p.crossed+(p.bits.length?' · ':''):'')+p.bits.join(' · '),fe=feel(bi),nx=ahead(bi);
     const Ph=at(centre(r),c),wy=way(Ph.dx*dw,Ph.dy*dw),k=r.name+'|'+wy+'|'+txt+'|'+fe+'|'+nx+'|'+Math.round(done/10);if(k===xKey)return;xKey=k;
     /* only what one passes right now; the block's own figures are in the drawer below */
@@ -3891,7 +3897,180 @@ const EYE=(()=>{
   /* a link in the drawer's text shows its place on the map: leave the picture first */
   window.addEventListener('click',ev=>{if(!on||ext)return;const a=ev.target&&ev.target.closest?ev.target.closest('a.ml'):null;if(!a||!drawerEl.contains(a))return;want=false;stop();},true);
   function bindPanel(root){root.querySelectorAll('.eyfx-it').forEach(b=>b.onclick=()=>{WALK.aside();FIX.card(+b.dataset.fix);});}
-  return{panel,bindPanel,extAttach,extMove,extDetach};})();
+  const X_={ST,centre,at,passList,nextJ,rideArm,turn,way:(r_,s,d)=>{const p=at(centre(r_),s);return way(p.dx*d,p.dy*d);},blockOf:(r_,s)=>{const B=SEC.blocks(r_);for(let i=0;i<B.length;i++)if(s<B[i].b||i===B.length-1)return i;return 0;},get r(){return r;},get c(){return c;},get dw(){return dw;}};
+  return{X:X_,panel,bindPanel,extAttach,extMove,extDetach};})();
+/* stroll: begin */
+/* the story of a walk, told where you stand (street view). One sentence at a time over the street, a line for the noise that grows longer, thicker
+   and redder with it, a crossing drawn at its real width with cars at their real rate, and the edges of the picture warm or calm by the score of the place.
+   The drawer keeps the story so far. At the end of a street the walk goes on: straight on where there is such a street, otherwise the most pleasant
+   turn. A trip is a whole way (a way of the lists, a bicycle ride): its streets one after the other, to its end. */
+const STROLL=(()=>{let box=null,nar=null,mood=null,pill=null,on=false,q0=null,B=null,fired=null,last=0,lastC=0,cur=null,LOG=[],trip=null,been=[],raf=0,X=null,nz=0,nzT=0,said='',quietC=0;
+  const still=()=>calmUI(),NUM=['','אחד','שני','שלושה','ארבעה','חמישה','שישה','שבעה','שמונה','תשעה','עשרה'],num=n=>NUM[n]||String(n);
+  const m5=v=>Math.max(5,Math.round(v/5)*5);
+  /* a street in a sentence: with the word street, unless its name has a word of its own */
+  const st_=n=>!n?'רחוב בלי שם':/^(דרך|שדרות|שד׳|כיכר|ככר|כביש|נתיבי|מעלה|סמטת|סמטה|ה?טיילת|רחבת|מדרחוב|רחוב|משעול|מבוא|גשר)/.test(n)?n:'רחוב '+n;
+  /* ---------- the street as a run of 10 m bins: noise, shade, lens scores, cars, path ---------- */
+  function prof(r){const k='_strl'+S.future;if(r[k])return r[k];const n=Math.ceil(r.len/10)+1,o={n,db:new Float32Array(n),sh:new Float32Array(n),walk:new Float32Array(n),bike:new Float32Array(n),veh:new Float32Array(n),path:new Float32Array(n)},w=new Float32Array(n);
+    r.edges.forEach((e,j)=>{const a=Math.max(0,Math.floor((r.pos[j]-26)/10)),b=Math.min(n-1,Math.ceil((r.pos[j]+26)/10));for(let i=a;i<=b;i++){const g=EW[e]*Math.exp(-0.5*((i*10-r.pos[j])/11)**2);w[i]+=g;o.db[i]+=g*ENDB[e];o.sh[i]+=g*SH[e];const s=LS.walk[e],t=LS.bike[e];o.walk[i]+=g*(s===s?s:.5);o.bike[i]+=g*(t===t?t:.5);o.veh[i]+=g*(EPED[e]===1?0:EVEH[e]*100);o.path[i]+=g*(EBK[e]?1:0);}});
+    for(let i=0;i<n;i++){let j=i;if(!w[j]){let d=1;while(d<n&&!w[Math.max(0,i-d)]&&!w[Math.min(n-1,i+d)])d++;j=w[Math.max(0,i-d)]?Math.max(0,i-d):Math.min(n-1,i+d);}if(j!==i&&w[j]>0)for(const a of [o.db,o.sh,o.walk,o.bike,o.veh,o.path])a[i]=j<i?a[j]:a[j]/w[j];else if(w[i])for(const a of [o.db,o.sh,o.walk,o.bike,o.veh,o.path])a[i]/=w[i];}
+    return r[k]=o;}
+  const val=(P_,k,c)=>P_[k][clamp(Math.round(c/10),0,P_.n-1)];
+  /* cars: a day's count is spread over 06:00-22:00 */
+  const every=v=>{const s=57600/Math.max(1,v);return s>=90?'כל '+(s>=170?Math.round(s/60)+' דקות':'שתי דקות'):s>=7?'כל '+(s>=20?m5(s):Math.round(s))+' שניות':'';};
+  const cars=v=>v<700?'כמעט אין כאן מכוניות':every(v)?'מכונית עוברת כאן '+every(v):'עוברות כאן כ-'+Math.round(v/960)+' מכוניות בדקה';
+  const loud=d=>d<=55?'שקט':d<=60?'רחוב רגוע':d<=65?'המיה של תנועה':d<=70?'רועש':'רועש מאוד';
+  /* ---------- the story of one street, one way, by place ---------- */
+  function beats(r,dw,md){const P_=prof(r),out=[],L=EYE.X.centre(r),at=(c,t,k,pr,o)=>out.push({c,t,k,pr:pr||1,...o});const hand=s=>s*dw>0?'מימינך':'משמאלך';
+    let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<L.nb;i++){x0=Math.min(x0,L.X[i]);x1=Math.max(x1,L.X[i]);y0=Math.min(y0,L.Y[i]);y1=Math.max(y1,L.Y[i]);}
+    const near=(x,y,R)=>{if(x<x0-R||x>x1+R||y<y0-R||y>y1+R)return null;let b=-1,bd=R*R;for(let i=0;i<L.nb;i++){const d=(L.X[i]-x)**2+(L.Y[i]-y)**2;if(d<bd){bd=d;b=i;}}return b<0?null:{c:b*EYE.X.ST,side:((x-L.X[b])*L.DY[b]-(y-L.Y[b])*L.DX[b])>0?1:-1,d:Math.sqrt(bd)};};
+    const pts=(k,R)=>{const s=P[k],o=[];for(let i=0;i<s.xy.length/2;i++){const p=near(s.xy[2*i],s.xy[2*i+1],R);if(p)o.push({...p,i});}return o.sort((a,b)=>(a.c-b.c)*dw);};
+    /* places to sit: groups with no more than 24 m between one and the next */
+    {const C=pts('cafe',30);let g=[];const flush=()=>{if(!g.length)return;const a=g.filter(p=>p.side*dw>0).length,b=g.length-a,n=g.length,sp=Math.abs(g[n-1].c-g[0].c);const c=g[0].c;
+        if(n===1)at(c,hand(g[0].side)+' בית קפה או מסעדה.','cafe',1);
+        else if(n<=4)at(c,a&&b?'לצידך '+num(n)+' בתי קפה ומסעדות, משני צדי הרחוב.':hand(g[0].side)+' '+num(n)+' בתי קפה ומסעדות.','cafe',2);
+        else if(sp<22)at(c,hand(g[0].side)+', בכתובת אחת, '+n+' בתי קפה ומסעדות.','cafe',2);
+        else at(c,'מכאן מתחיל רצף: '+n+' בתי קפה ומסעדות ב-'+m5(sp+10)+' המטרים הבאים.','cafe',3);g=[];};
+      for(const p of C){if(g.length&&(Math.abs(p.c-g[g.length-1].c)>24||Math.abs(p.c-g[0].c)>140))flush();g.push(p);}flush();}
+    /* stations: one line on the way, and one at the door */
+    {const s=P.rail_now,seen=new Set();for(let i=0;i<s.n.length;i++){const p=near(s.xy[2*i],s.xy[2*i+1],95);if(!p||seen.has(s.n[i]))continue;seen.add(s.n[i]);const nm=s.l[i]==='rail'?'תחנת הרכבת '+s.n[i]:'תחנת הרק״ל '+s.n[i];at(p.c,nm+(p.d<45?' ממש כאן, '+hand(p.side)+'.':' '+m5(p.d)+' מ׳ מכאן, '+hand(p.side)+'.'),'rail',5);if(p.c*dw+(dw<0?r.len:0)>190)at(p.c-dw*130,'עוד כ-130 מ׳: '+nm+'.','rail1',2);}}
+    if(S.future){const s=P.rail_future;for(let i=0;i<s.n.length;i++){if(s.l[i]!=='סגול'&&s.l[i]!=='ירוק')continue;const p=near(s.xy[2*i],s.xy[2*i+1],80);if(p)at(p.c,'כאן תעמוד תחנת '+s.n[i]+' של הקו ה'+s.l[i]+'.','rail',4);}}
+    /* buses: how long one waits at rush hour */
+    {const seen=new Set();for(let i=0;i<NSTOP;i++){const h=BUSSTOPS.peak[i]/2;if(h<8)continue;const p=near(BUSSTOPS.xy[2*i],BUSSTOPS.xy[2*i+1],24);if(!p||(p.side*dw<0))continue;const k=Math.round(p.c/60);if(seen.has(k))continue;seen.add(k);const w=60/h;at(p.c,'תחנת אוטובוס. בשעת שיא '+(w<1.5?'עוצר כאן אוטובוס כמעט כל דקה.':'עוצר כאן אוטובוס כל '+(w<2.5?'שתי':Math.round(w))+' דקות.'),'bus',h>=20?2:1);}}
+    /* gardens, squares and landmarks beside the street */
+    {const gov=new Set(PLACES.filter(p=>p.c==='gov').map(p=>p.n)),nm=l=>l.replace(/^חורשה (?=[^ ])/,'חורשת ').replace(/^גינה (?=[^ ])/,'גינת ').replace(/^פארק גדול /,'פארק ');
+      for(const o of EYE.X.passList()){if(o.k==='g')at(o.s,hand(o.side)+' '+nm(/^(גן|גינ|פארק|כיכר|חורש|בוסתן|טיילת)/.test(o.label)?o.label:'גינה '+o.label)+'.','green',3);else if(o.k==='q')at(o.s,o.label+' '+hand(o.side)+'.','green',3);else if(o.k==='p'&&!gov.has(o.label))at(o.s,hand(o.side)+' '+o.label+'.','place',2);}
+      for(const o of DEST){const p=near(o.x,o.y,110);if(p)at(p.c,p.d<45?'הגעת אל '+o.n+'.':hand(p.side)+' '+o.n+'.','dest',4);}}
+    /* what changes along the way: shade, noise, the bicycle path */
+    {const n=P_.n,st=dw>0?1:-1,i0=dw>0?0:n-1,go=md==='bike'?'רוכבים':'הולכים',V=(A,k)=>A[k%A.length];let inS=null,db=null,pt=null,ls=-99,ld=-99,a_=0,b_=0,c_=0,d_=0;
+      for(let q=0,i=i0;q<n;q++,i+=st){const a=P_.sh[i],d=P_.db[i],pa=P_.path[i]>0.5,v=P_.veh[i];if(inS==null){inS=a>=45;db=d;pt=pa;continue;}
+        if(!inS&&a>=52&&q-ls>7){at(i*10,V(['נכנסים לצל. העצים סוגרים מעל המדרכה.','שוב צל, ונעים יותר ללכת.'.replace('ללכת',md==='bike'?'לרכוב':'ללכת'),'עצים גדולים משני צדי הדרך, ורוב המדרכה בצל.'],a_++),'shade',3);inS=true;ls=q;}
+        else if(inS&&a<=22&&q-ls>7){at(i*10,V(['הצל נגמר. מכאן '+go+' בשמש.','יוצאים מהצל.','כאן אין עצים שיסתירו את השמש.'],b_++),'sun',3);inS=false;ls=q;}
+        if(d-db>=5&&q-ld>12){at(i*10,V(['נהיה רועש יותר','הרעש חוזר','מכאן צריך להרים את הקול'],c_++)+why(r,i*10,P_),'loud',3);db=d;ld=q;}else if(db-d>=5&&q-ld>12){at(i*10,V(d<=60?['הרעש נשאר מאחור.','נהיה שקט. אפשר לדבר בלי להרים את הקול.']:['קצת פחות רועש.','הרעש יורד.'],d_++),'calm',3);db=d;ld=q;}
+        if(md==='bike'&&pa!==pt){let L_=0;for(let k=i;k>=0&&k<n&&(P_.path[k]>.5)===pa;k+=st)L_+=10;if(L_>=60){at(i*10,pa?'מתחיל כאן שביל אופניים.':'השביל נגמר כאן. ממשיכים בין המכוניות'+(v>=8000?', ויש מהן הרבה.':'.'),pa?'path':'nopath',4);pt=pa;}}}}
+    /* stretches with nothing to tell get what is most felt there */
+    {const have=out.map(b=>b.c).sort((a,b)=>a-b),used=new Set();const step=95;for(let c=dw>0?45:r.len-45;c>20&&c<r.len-20;c+=dw*step){if(have.some(v=>Math.abs(v-c)<42))continue;const T=feelAt(r,P_,c,md);const t=T.find(z=>!used.has(z[0]));if(!t)continue;used.add(t[0]);if(used.size>5)used.clear();at(c,t[1],'feel',1);}}
+    /* one thing at a time: of two that fall together the stronger is told, and small things keep quiet beside big ones */
+    out.sort((a,b)=>b.pr-a.pr);const keep=[];for(const b of out)if(!keep.some(o=>Math.abs(o.c-b.c)<(b.pr===1?34:b.k===o.k?30:13)))keep.push(b);return keep.sort((a,b)=>(a.c-b.c)*dw);}
+  /* why it is loud: the cars of this street, or a road close by */
+  function why(r,c,P_){const v=val(P_,'veh',c);if(v>=9000)return '. '+cars(v)+'.';const L=EYE.X.centre(r),p=EYE.X.at(L,c);let best=null;for(let e=0;e<M;e++){if(EVEH[e]<150||EPED[e]===1)continue;const d=Math.hypot(EMX[e]-p.x,EMY[e]-p.y);if(d>170||r.edges.includes(e))continue;const w=EVEH[e]/(d+20);if(!best||w>best.w)best={w,e};}
+    const n=best&&(EROAD[best.e]>=0?ROADS[EROAD[best.e]].name:goodName(SNAMES[ES[best.e]])?protoDisp(ES[best.e]):'');return n?', בגלל '+st_(n)+'.':'. '+cars(v)+'.';}
+  function feelAt(r,P_,c,md){const v=val(P_,'veh',c),sh=val(P_,'sh',c),db=val(P_,'db',c),s=val(P_,md==='bike'?'bike':'walk',c),bi=EYE.X.blockOf(r,c);let M_=null;try{M_=SEC.model(r,SEC.blocks(r)[bi]);}catch(e){}const T=[];
+    if(v>0)T.push(['cars',cars(v)+'.',Math.abs(Math.log10(Math.max(300,v)/3000))]);else T.push(['cars','אין כאן מכוניות בכלל.',1.2]);
+    if(sh>=55)T.push(['shade','רוב המדרכה כאן בצל עצים.',.8]);else if(sh<8)T.push(['shade','אין כאן כמעט צל. בצהרי קיץ זה מורגש.',.7]);
+    if(M_&&!M_.ped){const f=Math.max(M_.fl['-1'],M_.fl['1']);if(M_.corr&&M_.corr<=14)T.push(['wide','רחוב צר: '+M_.corr+' מ׳ מבניין לבניין.',.5]);else if(M_.corr>=38)T.push(['wide','הרחוב רחב מאוד: '+M_.corr+' מ׳ מבניין לבניין.',.6]);if(f>=12)T.push(['tall','הבניינים כאן גבוהים, עד '+f+' קומות.',.4]);}
+    const a=M_&&M_.F?M_.F.act:0;if(a>=12)T.push(['shops','חלון ראווה כמעט בכל כמה צעדים.',.8]);else if(M_&&a<1&&v>=8000)T.push(['shops','אין כאן אף חנות, רק תנועה.',.6]);
+    if(s>=.75)T.push(['mood',md==='bike'?'נעים לרכוב כאן.':'נעים ללכת כאן.',.45]);else if(s<=.3)T.push(['mood',md==='bike'?'לא נעים לרכוב כאן.':'לא נעים ללכת כאן.',.55]);
+    return T.sort((x,y)=>y[2]-x[2]);}
+
+  /* ---------- the crossing ahead: how wide, how long on the road, how many cars ---------- */
+  const recOf=e=>EROAD[e]>=0?ROADS[EROAD[e]]:streetProfile(ES[e],e);
+  /* does a street carry traffic both ways: two-way edges, or two carriageways that run against each other */
+  function bothWays(r){if(r._2w!=null)return r._2w;let one=0,all=0,f=0,b=0;const L=EYE.X.centre(r);r.edges.forEach((e,j)=>{if(EPED[e]===1)return;all+=EW[e];if(!(ETYPE[e]&8))return;one+=EW[e];if(EDIR[e]!==1&&EDIR[e]!==2)return;const p=EYE.X.at(L,r.pos[j]),a=E[2*e],c=E[2*e+1],d=((NXY[2*c]-NXY[2*a])*p.dx+(NXY[2*c+1]-NXY[2*a+1])*p.dy)*(EDIR[e]===1?1:-1);if(d>0)f+=EW[e];else b+=EW[e];});return r._2w=one<all*.5||Math.min(f,b)>.25*Math.max(f,b);}
+  /* the road one crosses: lanes and metres. Lanes by OSM where at least 40% of the street is tagged (3.25 m each), otherwise the drawing's own estimate */
+  function roadOf(e){const k=e+'|'+S.future;if(roadOf.m.has(k))return roadOf.m.get(k);let w=0,n=0;try{const r=recOf(e),j=r.edges.indexOf(e),B_=SEC.blocks(r),c=j>=0?r.pos[j]:0;const b=B_.find(z=>c<z.b)||B_[B_.length-1],M_=SEC.model(r,b);w=M_.ped?0:M_.st.filter(z=>z.k!=='sw').reduce((s,z)=>s+z.w,0);
+      const O=LB.osm&&LB.osm.lanes&&LB.osm.lanes[r.name];if(w&&O&&O[0]>=r.len*.4){n=Math.max(1,Math.round(O[1]*(bothWays(r)?2:1)));w=n*3.25+(n>=5?2:0);}}catch(x){w=0;}
+    if(!w)w=EPED[e]===1?0:EVEH[e]>=80?10:6;const o={w,n:n||Math.max(1,Math.round(w/3.3)),osm:!!n};roadOf.m.set(k,o);return o;}roadOf.m=new Map();
+  function crossing(q){const J=EYE.X.nextJ();if(!J||J.rel>(q.ride?48:30)||J.rel<-1)return null;const h=q.side*(q.dir||1);const A=q.ride||!h?J.R.concat(J.L):h>0?J.R:J.L;const C=A.filter(a=>EPED[a.e]!==1&&EVSRC[a.e]!==3);if(!C.length)return null;const a=C.reduce((x,y)=>EVEH[y.e]>EVEH[x.e]?y:x),v=EVEH[a.e]*100,rd=roadOf(a.e),w=Math.round(rd.w);if(!w)return null;
+    const x=CF.xing[a.e],g=x===x?x:v<3000?.9:.5;return{a,v,w,n:rd.n,osm:rd.osm,ride:q.ride,s:Math.max(1,Math.round(w/(q.ride?3.2:1.2))),sig:J.j.sig,g:v<1500?Math.max(g,.85):g,key:a.name+'|'+Math.round(J.j.c)+'|'+q.ride+'|'+(q.dir||1)};}
+  function crossText(z,ride){const n=z.a.name,r=z.sig?', יש רמזור':', בלי רמזור',wd=(z.osm&&z.n>=3?z.n+' נתיבים, ':'')+'כ-'+z.w+' מ׳',flow=z.v<1500?'כמעט אין מכוניות':every(z.v)?'מכונית '+every(z.v):'כ-'+Math.round(z.v/960)+' מכוניות בדקה';
+    const sec=ride?'':', '+(z.s===1?'שנייה אחת':z.s===2?'שתי שניות':z.s+' שניות')+(z.g>=.75||z.v<1500?'':' מצד לצד');
+    if(z.g>=.75||z.v<1500)return n+': '+(ride?'צומת קל. ':'חצייה קלה. ')+wd+' של כביש'+sec+', ו'+flow+(z.sig?', ויש רמזור.':'.');
+    if(z.g>=.45)return n+': '+wd+' של כביש'+sec+r+'. '+flow+'.';
+    return (ride?'צומת קשה. ':'כאן קשה לחצות. ')+n+': '+wd+' של כביש'+sec+', '+flow+r+'.';}
+  function drawCross(z,dt){const c=nar.querySelector('.nar-x'),W_=c.clientWidth,H_=c.clientHeight;if(!W_)return;const dp=Math.min(2,devicePixelRatio||1);if(c.width!==Math.round(W_*dp)){c.width=Math.round(W_*dp);c.height=Math.round(H_*dp);}const g=c.getContext('2d');g.setTransform(dp,0,0,dp,0,0);g.clearRect(0,0,W_,H_);
+    const k=Math.min(9.5,(W_-64)/Math.max(8,z.w)),rw=z.w*k,xr=W_/2+rw/2,xl=xr-rw,n=z.n,lw=rw/n;
+    g.fillStyle='#e9e4d8';g.fillRect(0,0,W_,H_);g.fillStyle='#8f8b83';g.fillRect(xl,0,rw,H_);g.strokeStyle='#cfcabf';g.lineWidth=2;g.beginPath();g.moveTo(xl,0);g.lineTo(xl,H_);g.moveTo(xr,0);g.lineTo(xr,H_);g.stroke();
+    g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=1.4;g.setLineDash([7,8]);g.beginPath();for(let i=1;i<n;i++){g.moveTo(xl+i*lw,0);g.lineTo(xl+i*lw,H_);}g.stroke();g.setLineDash([]);
+    const y0=H_/2-9,y1=H_/2+9;g.fillStyle='#f4f1ea';for(let x=xl+3;x<xr-2;x+=Math.max(5,k*.95))g.fillRect(x,y0,Math.max(2.6,k*.48),18);
+    /* the walker: at the curb until the road is clear for the time it takes (with a signal, the cars stop) */
+    const rate=z.v/57600,cl=Math.max(14,k*4.3),cw=Math.max(6,Math.min(lw*.62,k*1.8)),sp=k*11;z.t=(z.t||0)+dt;z.cars=z.cars||[];const busy=z.p>0&&z.p<1;
+    const hold=z.sig&&busy;if(!still()&&!hold&&Math.random()<Math.min(.9,rate*dt)){const i=Math.floor(Math.random()*n);if(!z.cars.some(q=>q.i===i&&q.y<cl*1.4))z.cars.push({i,y:-cl,c:['#f4f1ea','#2c2a27','#9a3a2c','#3f5f86','#b9b4a8','#d8c48a'][Math.floor(Math.random()*6)]});}
+    for(const q of z.cars){const stop=z.sig&&busy&&q.y+cl<(H_/2-11)&&q.y+cl+sp*dt*3>=(H_/2-13);if(!stop)q.y+=sp*dt;const x=xl+(q.i+.5)*lw-cw/2,up=q.i<n/2,y=up?H_-q.y-cl:q.y;g.fillStyle=q.c;g.beginPath();g.roundRect?g.roundRect(x,y,cw,cl,2.5):g.rect(x,y,cw,cl);g.fill();g.fillStyle='rgba(30,30,30,.55)';g.fillRect(x+1.5,y+cl*(up?.24:.58),cw-3,cl*.18);}
+    z.cars=z.cars.filter(q=>q.y<H_+cl);
+    if(z.p==null){z.p=0;z.w8=1.2;}if(z.p===0){z.w8-=dt;const clear=z.sig?z.cars.every(q=>q.y>H_*.5||q.y+cl<H_/2-12):z.cars.length===0&&(z.v<6000||Math.random()<dt*.6);if(z.w8<=0&&clear)z.p=1e-4;}else{z.p+=dt/Math.max(2,z.s);if(z.p>=1){z.p=0;z.w8=1.6;}}
+    if(still())z.p=.5;const px=xr+11-(rw+22)*z.p,py=H_/2+(z.p>0?Math.sin(z.t*9)*1.1:0);g.fillStyle='#fff';g.beginPath();g.arc(px,py,8.5,0,7);g.fill();g.fillStyle='#121212';g.beginPath();g.arc(px,py-2.4,2.7,0,7);g.fill();g.beginPath();g.ellipse(px,py+3.2,4,2.8,0,0,7);g.fill();}
+
+  /* ---------- the noise: a line as long, as thick and as red as it is loud ---------- */
+  function drawNoise(dt){const c=nar.querySelector('.nar-n'),W_=c.clientWidth,H_=c.clientHeight;if(!W_)return;nz+=(nzT-nz)*Math.min(1,dt*1.8);const dp=Math.min(2,devicePixelRatio||1);if(c.width!==Math.round(W_*dp)){c.width=Math.round(W_*dp);c.height=Math.round(H_*dp);}const g=c.getContext('2d');g.setTransform(dp,0,0,dp,0,0);g.clearRect(0,0,W_,H_);
+    const u=clamp((nz-48)/28,0,1),L=W_*(.12+.88*Math.pow(u,1.15)),th=1.6+u*u*13,am=still()?0:u*u*(H_/2-th/2-1),t=performance.now()/1000,col=colRG(clamp(1-(nz-52)/20,0,1));
+    g.strokeStyle='#e6e2d8';g.lineWidth=1.5;g.lineCap='round';g.beginPath();g.moveTo(2,H_/2);g.lineTo(W_-2,H_/2);g.stroke();
+    g.strokeStyle=col;g.lineWidth=th;g.lineJoin='round';g.beginPath();const x1=W_-2-th/2;for(let i=0;i<=60;i++){const f=i/60,x=x1-(L-th)*f,e=Math.sin(Math.PI*Math.min(1,f*1.02));const y=H_/2+am*e*(Math.sin(f*L/13+t*9)*.55+Math.sin(f*L/7.3-t*13)*.45);i?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();}
+
+  /* ---------- the frame ---------- */
+  function build(b){box=b;if(!nar){nar=document.createElement('div');nar.className='w3-nar';nar.innerHTML='<canvas class="nar-x" role="img" aria-label="החצייה שלפניך"></canvas><p class="nar-t" aria-live="polite"></p><div class="nar-z" data-tip="הרעש על המדרכה כאן: ככל שרועש יותר, הקו ארוך, עבה ואדום יותר. חישוב מנפחי התנועה, 06:00–20:00"><canvas class="nar-n" aria-hidden="true"></canvas><span></span></div>';
+      mood=document.createElement('div');mood.className='w3-mood';pill=document.createElement('div');pill.className='w3-trip';pill.hidden=true;pill.addEventListener('click',e=>{const b_=e.target.closest('button');if(!b_)return;if(b_.dataset.t==='x')endTrip();else if(b_.dataset.t==='back')leg(trip.i,false);else if(b_.dataset.t==='list')home();});}
+    for(const n of [mood,nar,pill])if(n.parentNode!==box)box.appendChild(n);}
+  function tick(){if(!on)return;raf=requestAnimationFrame(tick);const n=performance.now(),dt=Math.min(.08,(n-(tick.t||n))/1000);tick.t=n;drawNoise(dt);if(X)drawCross(X,dt);}
+  function start(b,r,md){build(b);on=true;B=null;q0=null;X=null;cur=null;nar.classList.remove('xing');if(!hold)nar.querySelector('.nar-t').textContent='';said='';cancelAnimationFrame(raf);tick.t=0;raf=requestAnimationFrame(tick);
+    if(!trip&&!hold){been=[];LOG=[];}hold=false;been.push(r);if(been.length>8)been.shift();pilled();}
+  let hold=false;
+  function stop(){on=false;cancelAnimationFrame(raf);X=null;q0=null;B=null;if(!hold){trip=null;been=[];if(pill)pill.hidden=true;}}
+  function say(t,k,pr){if(!t||t===said)return;said=t;const p=nar.querySelector('.nar-t');p.classList.remove('in');void p.offsetWidth;p.textContent=t;p.classList.add('in');last=performance.now();cur={k,pr:pr||1};if(k!=='x'&&k!=='sys')LOG.unshift(t);else if(k==='sys')LOG.unshift(t);if(LOG.length>40)LOG.length=40;paint();}
+  /* the story so far, in the drawer */
+  function paint(){const el=document.querySelector('.wk-story');if(el)el.innerHTML=html();}
+  const html=()=>LOG.length?LOG.slice(0,7).map((t,i)=>'<li'+(i?' style="opacity:'+Math.max(.35,1-.16*i).toFixed(2)+'"':'')+'>'+esc(t)+'</li>').join(''):'<li>הסיפור נכתב תוך כדי הליכה.</li>';
+
+  /* ---------- every step ---------- */
+  function move(q){if(!on||!EYE.X.r)return;const r=EYE.X.r,c=EYE.X.c,dw=EYE.X.dw,md=q.ride?'bike':'walk',P_=prof(r);const key=(r.i>=0?'r'+r.i:'s'+r.sid+'/'+r.edges[0])+dw+md+S.future;
+    if(!B||B.key!==key){const first=!B;B={key,L:beats(r,dw,md)};fired=new Set();for(const b of B.L)if((b.c-c)*dw<-3)fired.add(b);lastC=c;
+      if(first){const w=EYE.X.way(r,c,dw);say(cont?cont:trip&&trip.i===0?'יוצאים לדרך, '+trip.t+'. '+(trip.len/1000).toFixed(1)+' ק״מ, כ-'+Math.round(trip.len/(md==='bike'?250:80))+' דקות.':(md==='bike'?'רוכבים ב':'הולכים ב')+st_(r.name)+', '+w+'. '+(feelAt(r,P_,c,md)[0]||['',''])[1],'sys',3);cont='';}}
+    nzT=val(P_,'db',c);if(!nz)nz=nzT;const lb=nar.querySelector('.nar-z span'),l=loud(nzT);if(lb.textContent!==l)lb.textContent=l;
+    const s=val(P_,md,c);mood.style.setProperty('--m',colRG(s));mood.style.opacity=clamp(Math.abs(s-.5)*1.7,0,.8).toFixed(2);mood.classList.toggle('hot',s<.32);
+    const now=performance.now(),idle=now-last;
+    /* a crossing takes the stage from 30 m before it until the far curb */
+    const z=crossing(q);if(z){if(!X||X.key!==z.key){X=z;nar.classList.add('xing');nar.style.setProperty('--cr',colRG(z.g));nar.classList.toggle('low',box.clientHeight<480);say(crossText(z,q.ride),'x',4);if(z.g<.45)LOG.unshift('קשה לחצות את '+z.a.name+'.');paint();}}else if(X){X=null;nar.classList.remove('xing');}
+    /* the beats one passes; a stronger one may cut in, the rest wait their turn */
+    if(!z){let b=null;for(const o of B.L){if(fired.has(o))continue;const rel=(o.c-c)*dw;if(rel>(q.ride?14:7))break;if(rel<-(q.ride?40:18)){fired.add(o);continue;}if(!b||o.pr>b.pr)b=o;}
+      if(b&&(idle>4200||cur&&b.pr>cur.pr+1&&idle>1500||cur&&cur.k==='x')){fired.add(b);say(b.t,b.k,b.pr);}}
+    if(trip)along(q);}
+
+  /* ---------- going on: at the end of a street ---------- */
+  let cont='';
+  function onward(){const r=EYE.X.r;if(!r)return false;const W_=WALK.cur&&WALK.cur.W,q=WSTAGE.view&&WSTAGE.view.state();if(!W_||!q)return false;const dir=q.dir||1,E_=W_.pos(dir>0?W_.len:0,0),hx=E_[2]*dir,hy=E_[3]*dir,md=q.ride?'bike':'walk';
+    const own=new Set(r.edges),nd=new Set();let seed=-1,bd=60;for(const e of r.edges)for(const v of [E[2*e],E[2*e+1]]){const d=Math.hypot(NXY[2*v]-E_[0],NXY[2*v+1]-E_[1]);if(d<bd){bd=d;seed=v;}}if(seed<0)return false;
+    /* the junction may be a few nodes wide */
+    const Q=[[seed,0]];nd.add(seed);while(Q.length){const[v,d]=Q.pop();for(let k=off[v];k<off[v+1];k++){const e=ade[k],w=adj[k];if(d+EW[e]<=32&&!nd.has(w)&&(own.has(e)||!goodName(SNAMES[ES[e]]))){nd.add(w);Q.push([w,d+EW[e]]);}}}
+    const O=[];for(const v of nd)for(let k=off[v];k<off[v+1];k++){const e=ade[k],w=adj[k];if(own.has(e)||ES[e]===r.sid||nd.has(w))continue;const l=Math.hypot(NXY[2*w]-NXY[2*v],NXY[2*w+1]-NXY[2*v+1])||1,ux=(NXY[2*w]-NXY[2*v])/l,uy=(NXY[2*w+1]-NXY[2*v+1])/l,a={e,v,w,ux,uy};a.dot=ux*hx+uy*hy;a.cr=ux*hy-uy*hx;if(a.dot<-.6)continue;if(q.ride&&!EYE.X.rideArm(a))continue;const nm=EROAD[e]>=0?ROADS[EROAD[e]].name:goodName(SNAMES[ES[e]])?protoDisp(ES[e]):'';if(!nm)continue;let r2;try{r2=recOf(e);}catch(x){continue;}if(!r2||r2.len<50)continue;
+      /* how pleasant it is: the lens over the first 200 m that way */
+      let t=0,s=0,p=w,pe=e;const seen=new Set([e]);for(let g=0;g<18&&t<200;g++){const z=LS[md][pe];s+=(z===z?z:.4)*EW[pe];t+=EW[pe];let bx=-1,bdot=.3;for(let j=off[p];j<off[p+1];j++){const f=ade[j];if(seen.has(f)||ES[f]!==ES[e])continue;const x=NXY[2*adj[j]]-NXY[2*p],y=NXY[2*adj[j]+1]-NXY[2*p+1],h=Math.hypot(x,y)||1,dd=(x*ux+y*uy)/h;if(dd>bdot){bdot=dd;bx=j;}}if(bx<0)break;pe=ade[bx];seen.add(pe);p=adj[bx];}
+      a.s=s/Math.max(1,t);a.name=nm;a.r=r2;a.old=been.includes(r2);O.push(a);}
+    if(!O.length)return false;const fresh=O.filter(a=>!a.old),L=fresh.length?fresh:O;const str=L.filter(a=>a.dot>.75).sort((a,b)=>(b.dot+(EROAD[b.e]>=0?.12:0))-(a.dot+(EROAD[a.e]>=0?.12:0)))[0];const pick=str||L.sort((a,b)=>(b.s+.25*b.dot)-(a.s+.25*a.dot))[0];
+    cont=str?'ממשיכים ישר, ומכאן הרחוב נקרא '+pick.name+'.':r.name+' נגמר. ממשיכים '+(pick.cr>0?'ימינה':'שמאלה')+' ל'+st_(pick.name)+(L.length>1?', הדרך הנעימה יותר מכאן.':'.');hold=true;const ok=EYE.X.turn(pick);if(!ok){hold=false;cont='';}return ok;}
+  /* the 3D view reached an end: true when the walk goes on */
+  function end(){if(trip){if(trip.off)return onward();if(trip.i<trip.L.length-1)return leg(trip.i+1,true);arrive();return false;}if(onward())return true;say('כאן הרחוב נגמר, ואין לאן להמשיך. אפשר להסתובב.','sys',5);return false;}
+  /* a turn that was chosen by hand */
+  function turned(a){if(trip){const n=trip.L[trip.i+1];let r2=null;try{r2=recOf(a.e);}catch(e){}if(n&&r2===n.r&&!trip.off){hold=true;leg(trip.i+1,true);return true;}trip.off=true;}hold=true;cont='פונים ל'+st_(a.name)+'.';return false;}
+
+  /* ---------- a trip: a whole way, street after street ---------- */
+  /* edges in any order become one path from end to end; from: the node it starts at, when known */
+  function order(ed,from){const G=new Map(),add=(a,b,e)=>{let l=G.get(a);if(!l)G.set(a,l=[]);l.push([b,e]);};for(const e of ed){add(E[2*e],E[2*e+1],e);add(E[2*e+1],E[2*e],e);}
+    const far=src=>{const D_=new Map([[src,0]]),pr=new Map(),Q=[src];while(Q.length){let k=0;for(let i=1;i<Q.length;i++)if(D_.get(Q[i])<D_.get(Q[k]))k=i;const v=Q.splice(k,1)[0];for(const[w,e]of G.get(v)){const d=D_.get(v)+EW[e];if(!D_.has(w)||d<D_.get(w)-1e-6){if(!D_.has(w))Q.push(w);D_.set(w,d);pr.set(w,[v,e]);}}}let f=src,m=0;for(const[v,d]of D_)if(d>m){m=d;f=v;}return{f,m,pr};};
+    let a=from;if(a==null||!G.has(a)){let best=null;const seen=new Set();for(const v of G.keys()){if(seen.has(v))continue;const x=far(v);seen.add(v);for(const k of x.pr.keys())seen.add(k);const y=far(x.f);if(!best||y.m>best.m)best={m:y.m,a:x.f};}a=best.a;}
+    const t=far(a),N_=[t.f],P_=[];let v=t.f;while(v!==a){const[p,e]=t.pr.get(v);P_.push(e);N_.push(p);v=p;}return{nd:N_.reverse(),ed:P_.reverse()};}
+  function legs(o,md){const L=[];let k=null;o.ed.forEach((e,i)=>{let r=null;try{r=recOf(e);}catch(x){}if(!r)return;if(!k||k.r!==r){k={r,a:o.nd[i],b:o.nd[i+1],len:0};L.push(k);}k.b=o.nd[i+1];k.len+=EW[e];});
+    /* a few metres of another street at a junction are not a leg */
+    for(let i=L.length-1;i>=0;i--)if(L[i].len<36&&L.length>1){if(i<L.length-1)L[i+1].a=L[i].a;else L[i-1].b=L[i].b;L.splice(i,1);}for(let i=L.length-1;i>0;i--)if(L[i].r===L[i-1].r){L[i-1].b=L[i].b;L[i-1].len+=L[i].len;L.splice(i,1);}
+    return L;}
+  const nameOf=r=>st_(goodName(r.name)||r.i>=0?r.name:'');
+  /* o: {ed, from, t (what it is called), mode, back (function: where the button at its end leads)} */
+  function go(o){const p=order(o.ed,o.from);if(o.mode==='ride'&&o.from==null){let w=0,g=0;p.ed.forEach((e,i)=>{if(rideOut(e,p.nd[i]))w+=EW[e];if(rideOut(e,p.nd[i+1]))g+=EW[e];});if(g>w){p.nd.reverse();p.ed.reverse();}}
+    const L=legs(p,o.mode);if(!L.length)return false;const len=L.reduce((s,l)=>s+l.len,0);trip={L,i:0,t:o.t,to:o.to||'',mode:o.mode,len,done:0,off:false,back:o.back||null};been=[];LOG=[];return leg(0,false,true);}
+  function leg(i,auto,first){for(;i<trip.L.length;i++){const l=trip.L[i],W_=WSTREET.build(l.r),a=pr(W_,l.a),b=pr(W_,l.b);if(a!=null&&b!=null&&Math.abs(b-a)>=8)break;}if(i>=trip.L.length){arrive();return false;}
+    trip.i=i;trip.off=false;trip.done=trip.L.slice(0,i).reduce((s,l)=>s+l.len,0);const l=trip.L[i],B_=SEC.blocks(l.r);let k=0;if(auto)cont='ממשיכים ל'+nameOf(l.r)+'.';hold=true;openProfile(l.r,false);WALK.open(l.r,k,{x:NXY[2*l.a],y:NXY[2*l.a+1],tx:NXY[2*l.b],ty:NXY[2*l.b+1],mode:trip.mode,fly:!!first});return true;}
+  const pr=(W_,v)=>{const p=W_.proj(NXY[2*v],NXY[2*v+1],90);return p?clamp(p[0],0,W_.len):null;};
+  function along(q){const l=trip.L[trip.i],W_=WALK.cur&&WALK.cur.W;if(!l||!W_||WALK.cur.r!==l.r){pilled();return;}if(l.W!==W_){l.W=W_;l.s0=pr(W_,l.a);l.s1=pr(W_,l.b);l.dir=l.s1>=l.s0?1:-1;}
+    const f=clamp((q.s-l.s0)/((l.s1-l.s0)||1),0,1);trip.at=trip.done+f*l.len;pilled();if(trip.off||trip.over)return;
+    if(!X&&!trip.half&&trip.at>trip.len/2){trip.half=1;say('חצי הדרך מאחוריך.','sys',4);}if(!X&&!trip.near&&trip.len-trip.at<260&&trip.len>900){trip.near=1;say('עוד '+Math.round((trip.len-trip.at)/50)*50+' מ׳'+(trip.to?' עד '+trip.to:' לסוף המסלול')+'.','sys',4);}
+    if(q.play&&q.dir===l.dir&&(l.s1-q.s)*l.dir<=3.5){if(trip.i<trip.L.length-1)WSTAGE.then(()=>leg(trip.i+1,true));else arrive();}}
+  function arrive(){trip.over=true;trip.at=trip.len;WSTAGE.toggle(false);say((trip.to?'הגעת אל '+trip.to:'הגעת לסוף המסלול')+'. '+(trip.len/1000).toFixed(1)+' ק״מ, '+trip.L.length+' רחובות.','sys',6);pilled();}
+  function endTrip(){trip=null;pilled();}
+  function home(){const f=trip&&trip.back;setDrawer(false);if(f)f();}
+  let pk='';function pilled(){if(!pill)return;pill.hidden=!trip;if(!trip){pk='';return;}const d=trip.at||0,k=trip.i+'|'+Math.round(d/50)+'|'+trip.off+'|'+!!trip.over;if(k===pk)return;pk=k;
+    pill.innerHTML='<span class="tr-t"><b>'+esc(trip.t)+'</b><small>'+(trip.off?'יצאת מהמסלול':(d/1000).toFixed(1)+' מתוך '+(trip.len/1000).toFixed(1)+' ק״מ')+'</small></span>'+(trip.over&&trip.back?'<button type="button" data-t="list">חזרה למסלול</button>':trip.off?'<button type="button" data-t="back">חזרה למסלול</button>':'')+'<button type="button" class="tr-x" data-t="x" aria-label="לא לעקוב אחרי המסלול" data-tip="להמשיך ללכת בלי המסלול">×</button><i style="width:'+(100*d/trip.len).toFixed(1)+'%"></i>';}
+  /* the arm of a junction that the trip takes */
+  const next=()=>{if(!trip||trip.off||trip.over)return null;const n=trip.L[trip.i+1],l=trip.L[trip.i];return n&&l&&WALK.cur&&WALK.cur.r===l.r&&l.s1!=null&&Math.abs(l.s1-(WSTAGE.view?WSTAGE.view.state().s:0))<130?n.r:null;};
+  return{start,stop,move,end,turned,go,leg,order,legs,beats,prof,crossText,roadOf,html,next,onward,get trip(){return trip;},get log(){return LOG;},get on(){return on;},get going(){return hold;},set hold(v){hold=v;},recOf};})();
+/* stroll: end */
 /* eyelevel: end */
 /* flows: walking and cycling chains (רצפים) and the gateways between them (מעברים), section 29.
    Reads gate.json (pipeline/flows_v29.py). Chains of the walking environments and the cycling networks
@@ -5322,12 +5501,13 @@ const RANKS=(()=>{
     $('#rk-back').onclick=()=>{index();$('#pbody').scrollTop=0;};
     box.querySelectorAll('[data-end]').forEach(b=>b.onclick=()=>{st.end=+b.dataset.end;st.n=t.rt?12:20;st.pick=null;list(true);});box.querySelectorAll('[data-lvl]').forEach(b=>b.onclick=()=>{st.lvl=b.dataset.lvl;st.n=20;list(true);});
     const mo=$('#rk-more');if(mo)mo.onclick=()=>{const y=$('#pbody').scrollTop;st.n+=20;list(false,1);$('#pbody').scrollTop=y;};const al=$('#rk-all');if(al)al.onclick=()=>{st.sc=null;st.n=20;list(true);};
+    {const g=box.querySelector('[data-go]'),o=st.pick!=null&&top[st.pick];if(g&&o)g.onclick=()=>STROLL.go({ed:o.ed,from:o.from,t:o.n,to:o.b.n,mode:t.rt==='bike'?'ride':'walk',back:()=>setTab('lists')});}
     box.querySelectorAll('.rk-l>.rb').forEach(b=>{const o=top[+b.dataset.i];if(!o.rt){b.onpointerenter=e=>{if(e.pointerType==='mouse')lit(o);};b.onpointerleave=()=>lit(null);}
       b.onclick=()=>{lit(null);if(o.rt){const y=$('#pbody').scrollTop;st.pick=st.pick===+b.dataset.i?null:+b.dataset.i;list(true,1);$('#pbody').scrollTop=y;return;}
         if(o.h!=null){from={hood:o.h};selectHood(o.h,true);return;}from=null;NAV.src='map';openStreet(o.s,o.e);from={key:navKey()};put();};});
     onMap(fly);}
   /* one way, opened in its row: what is met along it */
-  function detail(o,t){const mn=o.len/(t.rt==='walk'?80:250);return '<div class="rk-d">'+tiles([[Math.round(mn),'דקות'],[pc(o.shade),'בצל עצים'],t.rt==='walk'?[LRI(Math.round(o.db)+' dB'),'על המדרכה']:[pc(o.path*100),'על שביל אופניים']])+'<p class="ck-s">'+(o.via.length?'לאורך '+o.via.map(esc).join(', ')+'. ':'')+(o.hard>=.1?'<b>'+pc(o.hard*100)+' מהדרך</b> לאורך כביש שקשה לחצות.':'')+'</p></div>';}
+  function detail(o,t){const mn=o.len/(t.rt==='walk'?80:250);return '<div class="rk-d">'+tiles([[Math.round(mn),'דקות'],[pc(o.shade),'בצל עצים'],t.rt==='walk'?[LRI(Math.round(o.db)+' dB'),'על המדרכה']:[pc(o.path*100),'על שביל אופניים']])+'<p class="ck-s">'+(o.via.length?'לאורך '+o.via.map(esc).join(', ')+'. ':'')+(o.hard>=.1?'<b>'+pc(o.hard*100)+' מהדרך</b> לאורך כביש שקשה לחצות.':'')+'</p>'+(WSTAGE.ok()?'<button type="button" class="wk-open" data-go>'+(t.rt==='walk'?'ללכת':'לרכוב')+' את כל המסלול, מגובה העיניים <span aria-hidden="true">←</span></button>':'')+'</div>';}
   /* a street opened from a list leads back to it */
   function put(){const c=$('#card');if(!st||!from||!from.key||from.key!==navKey()||!c.innerHTML||c.querySelector('.navb'))return;const b=document.createElement('button');b.type='button';b.className='navb';b.textContent='→ חזרה לרשימה: '+ID[st.id].ends[st.end][0];b.onclick=()=>setTab('lists');c.prepend(b);}
   function tab(t){if(t!=='lists'){if(S.arg&&S.arg.key==='list')ARG.clear();lit(null);return;}if(S.story)STORY.exit();if(st)list(true,1);else index();}
@@ -5336,6 +5516,6 @@ const RANKS=(()=>{
   LISTTAB=tab;new MutationObserver(()=>put()).observe($('#card'),{childList:true});
   return{open,index,get,T,streets,hoods,routes,biz,get st(){return st;},get rows(){return rows;}};})();
 /* ranks: end */
-window.__T={WAYS,RIDE:{rideOut,rideWay,streetEdges,E},RANKS,GROUND,setTab,ARG,PCL,NARR,SEC,COMP,EBK,EW,binVals,focusComp,CAND,PLACE_H,PLACE_S,placeTxt,HOODS,nwList,netList,XCAND,BCAND,nwCard,netCard,crossCard,bikeCandCard,EYE,WALK,WSTREET,WSTAGE,HP,GATES,GCH,gateCard,chainCard,flyTo,gardenCard,GARDENS,nbrCard,get NBCAND(){return NBCAND;},get NWCAND(){return NWCAND;},PROTO_ROUTE,SNAMES,LS,setLens,binAgg,EPED,setFuture,futBikeCard,FST,clearOrigin,openStreet,streetProfile,get PROF(){return S.prof;},candCard,EROAD,ES,get PLACED(){return PLACED;},get dbg(){return {stopsWithin,dijkstra,BUSSTOPS,snapXY,NSTOP,stopRoutes};},S,V,setMode,selectHood,openRoad,setOrigin,flyTo,HOODS,ROADS,stationCard,destCard,segmentCard,stopCard,lotCard,bump,fitBB,FIT,get AREA(){return AREA;},SCORE,CF,DEST,P,M,EMX,EMY,EBUSP,nearestEdgeAt,hoverAt,clickAt,routesAtEdge,closeCard,get OB(){return OB;}};
+window.__T={openProfile,STROLL,WAYS,RIDE:{rideOut,rideWay,streetEdges,E},RANKS,GROUND,setTab,ARG,PCL,NARR,SEC,COMP,EBK,EW,binVals,focusComp,CAND,PLACE_H,PLACE_S,placeTxt,HOODS,nwList,netList,XCAND,BCAND,nwCard,netCard,crossCard,bikeCandCard,EYE,WALK,WSTREET,WSTAGE,HP,GATES,GCH,gateCard,chainCard,flyTo,gardenCard,GARDENS,nbrCard,get NBCAND(){return NBCAND;},get NWCAND(){return NWCAND;},PROTO_ROUTE,SNAMES,LS,setLens,binAgg,EPED,setFuture,futBikeCard,FST,clearOrigin,openStreet,streetProfile,get PROF(){return S.prof;},candCard,EROAD,ES,get PLACED(){return PLACED;},get dbg(){return {stopsWithin,dijkstra,BUSSTOPS,snapXY,NSTOP,stopRoutes};},S,V,setMode,selectHood,openRoad,setOrigin,flyTo,HOODS,ROADS,stationCard,destCard,segmentCard,stopCard,lotCard,bump,fitBB,FIT,get AREA(){return AREA;},SCORE,CF,DEST,P,M,EMX,EMY,EBUSP,nearestEdgeAt,hoverAt,clickAt,routesAtEdge,closeCard,get OB(){return OB;}};
 
 })();

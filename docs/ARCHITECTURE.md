@@ -183,6 +183,17 @@ Colour: the red-green ramp is the only colour that says good or bad. Bus volumes
 grey; a bus lane is the yellow of the line painted on the road; rail lines keep their official colours.
 `LACT` is capped at 50 businesses per 100 m when it is decoded: more than that sits inside a building.
 
+**33. The story of a walk (`STROLL`, 23 Dec 2026).** Sits after `EYE`, drives the narrator over the street view (`.w3-nar`), the noise line,
+the crossing card and trips. `beats(r,dir,mode)` turns a street into sentences by place: every sentence comes from a layer already in the
+atlas (businesses, stations, bus frequency, gardens, landmarks, shade, noise, bicycle paths, cars a day), and nothing is written that has no
+layer: signal timing has no open data, so no sentence says how long one waits at a light. `roadOf(e)` is the width of the road at a crossing
+(OSM lanes x 3.25 m where 40% of the street is tagged, otherwise `SEC.model`). `onward()` picks the next street at an end: straight on
+(cosine above .75), otherwise the best lens score over 200 m, never against the traffic when riding and never back to one of the last streets
+while there is another. `go({ed,from,t,to,mode,back})` walks a whole way: `order` makes a path of its edges, `legs` cuts it to streets, and
+`end()` moves from one leg to the next. A turn by hand leaves the way and the bar offers to return. Buttons with `data-go` start it (lists, rides).
+`WSTAGE.snap/unsnap` keeps the last picture up while the next street is built.
+Tests: `tools/ui-tests/street_walk.py` (`ONLY=story`), smoke step "whole ways to walk and ride".
+
 ## 3. Data files
 
 All geometry is in a local projection in metres: `x=(lon-lon0)·kx`, `y=(lat-lat0)·ky` (`core.proj`).

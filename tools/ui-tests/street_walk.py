@@ -54,14 +54,45 @@ def run(pg, errs, street, mob):
     if pg.evaluate("!!document.querySelector('.wk-s a.ml')"):
         pg.evaluate("document.querySelector('.wk-s a.ml').click()"); pg.wait_for_timeout(700)
         if pg.evaluate("!!document.querySelector('#wk-in')"): check(tag + ': a link in the text shows the map', not pg.evaluate(ON) and pg.evaluate(OPEN)); pg.evaluate("document.querySelector('#wk-in').click()"); pg.wait_for_function(LIVE, timeout=60000); check(tag + ': and back to the street', True)
-    pg.evaluate("[...document.querySelectorAll('button')].find(b=>/2031/.test(b.textContent)&&b.offsetParent).click()"); pg.wait_for_timeout(2500); check(tag + ': 2031 keeps you in the street', pg.evaluate(ON) and pg.evaluate("!!document.querySelector('#drawer .futtag')") and pg.evaluate("document.querySelectorAll('#w3 canvas').length") == 1)
+    pg.evaluate("[...document.querySelectorAll('button')].find(b=>/2031/.test(b.textContent)&&b.offsetParent).click()"); pg.wait_for_timeout(2500); check(tag + ': 2031 keeps you in the street', pg.evaluate(ON) and pg.evaluate("!!document.querySelector('#drawer .futtag')") and pg.evaluate("document.querySelectorAll('#w3 .w3-c canvas').length") == 1)
     pg.evaluate("[...document.querySelectorAll('button')].find(b=>/^היום$/.test(b.textContent.trim())&&b.offsetParent).click()"); pg.wait_for_timeout(1500); check(tag + ': and back to today', pg.evaluate(ON) and not pg.evaluate("!!document.querySelector('#drawer .futtag')"))
     pg.evaluate("document.querySelector('#wk-fold').click()"); check(tag + ': the plan folds', pg.evaluate("!document.querySelector('.wk-plan')")); pg.evaluate("document.querySelector('#wk-fold').click()"); check(tag + ': and opens', pg.evaluate("!!document.querySelector('.wk-plan')"))
     pg.evaluate("document.querySelector('#drawer .seg2 [data-v=chart]').click()"); check(tag + ': graphs leave the street', not pg.evaluate(ON) and pg.evaluate(OPEN) and not pg.evaluate("document.querySelector('#drawer').classList.contains('wk-on')"))
     pg.evaluate("document.querySelector('#drawer .seg2 [data-v=walk]').click()"); pg.wait_for_function(LIVE, timeout=60000); check(tag + ': the walk tab returns to it', True)
     pg.keyboard.press('Escape'); pg.wait_for_timeout(500); check(tag + ': Esc returns to the map and keeps the card', not pg.evaluate(ON) and not pg.evaluate(OPEN) and pg.evaluate("!!document.querySelector('.wk-open')"))
     pg.evaluate("document.querySelector('.illthumb').click()"); check(tag + ': the illustration opens as before', pg.evaluate(OPEN) and pg.evaluate("!!document.querySelector('#dsvg')")); pg.keyboard.press('Escape')
-    pg.evaluate("document.querySelector('.wk-open').click()"); pg.wait_for_timeout(200); pg.evaluate("document.querySelector('#c-close').click()"); pg.wait_for_timeout(1500); check(tag + ': closing the card while it loads leaves nothing behind', not pg.evaluate(ON) and not pg.evaluate(OPEN) and pg.evaluate("document.querySelectorAll('#w3 canvas').length") == 0)
+    pg.evaluate("document.querySelector('.wk-open').click()"); pg.wait_for_timeout(200); pg.evaluate("document.querySelector('#c-close').click()"); pg.wait_for_timeout(1500); check(tag + ': closing the card while it loads leaves nothing behind', not pg.evaluate(ON) and not pg.evaluate(OPEN) and pg.evaluate("document.querySelectorAll('#w3 .w3-c canvas').length") == 0)
+    check(tag + ': no errors', not errs, errs[:3]); errs.clear()
+
+
+
+def story(pg, errs, mob):
+    """The story of the walk (STROLL): a sentence for the place, the crossing ahead, going on at the end of a street, and a whole way to its end."""
+    tag = 'story' + (' (mobile)' if mob else '')
+    say = "document.querySelector('.nar-t').textContent"
+    pg.goto(f'http://localhost:{PORT}/index.html?{time.time()}'); pg.wait_for_function("document.querySelector('.loading.off')", timeout=60000); errs.clear()
+    pg.evaluate("(()=>{const T=window.__T,r=T.STROLL.recOf(T.RIDE.streetEdges(T.SNAMES.indexOf('ארלוזורוב'))[0]);T.openProfile(r,false);T.WALK.open(r,0);})()"); pg.wait_for_function(LIVE, timeout=60000)
+    check(tag + ': it opens with the street and what it is like', waits(pg, f"/^הולכים ברחוב ארלוזורוב/.test({say})", 20000), pg.evaluate(say))
+    check(tag + ': the noise is a line, not a figure', pg.evaluate("document.querySelector('.nar-n').width>40&&!/dB/.test(document.querySelector('.w3-nar').textContent)"))
+    pg.evaluate("(()=>{const T=window.__T,X=T.EYE.X,j=X.centre(X.r).J.find(j=>j.arms.some(a=>/נמיר/.test(T.SNAMES[T.ES[a.e]])));T.WSTAGE.view.goto(T.WALK.cur.W.sOfP(j.c)-22,true);})()")
+    check(tag + ': a hard crossing says so, with its road drawn', waits(pg, f"/^כאן קשה לחצות. דרך נמיר/.test({say})&&document.querySelector('.w3-nar').classList.contains('xing')", 30000), pg.evaluate(say))
+    pg.evaluate("window.__T.WSTAGE.view.goto(window.__T.WALK.cur.W.len-6,true)")
+    check(tag + ': the walk goes on where the street ends', waits(pg, "window.__T.EYE.X.r&&window.__T.EYE.X.r.name!=='ארלוזורוב'&&" + LIVE, 90000), pg.evaluate(say))
+    check(tag + ': and says where', waits(pg, f"/^ממשיכים|נגמר/.test({say})", 20000), pg.evaluate(say))
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(600); check(tag + ': Esc ends it', not pg.evaluate(ON) and not pg.evaluate("window.__T.STROLL.on"))
+    pg.evaluate("window.__T.RANKS.open('rwalk',0)"); pg.wait_for_timeout(300); pg.evaluate("document.querySelector('.rk-l>.rb').click()"); pg.wait_for_timeout(300)
+    check(tag + ': a way in the lists can be walked', pg.evaluate("!!document.querySelector('.rk-d [data-go]')")); pg.evaluate("document.querySelector('.rk-d [data-go]').click()"); pg.wait_for_function(LIVE, timeout=60000)
+    n = pg.evaluate("window.__T.STROLL.trip.L.length"); check(tag + ': the trip has its streets and a bar', n > 3 and pg.evaluate("!document.querySelector('.w3-trip').hidden"), n)
+    seen = []
+    for _ in range(2):
+        i = pg.evaluate("window.__T.STROLL.trip.i"); seen.append(i); waits(pg, "(()=>{const S=window.__T.STROLL,l=S.trip.L[S.trip.i];return l.s1!=null&&window.__T.WALK.cur.W===l.W})()", 30000)
+        pg.evaluate("(()=>{const S=window.__T.STROLL,l=S.trip.L[S.trip.i];window.__T.WSTAGE.view.goto(l.s1-l.dir*6,true);})()")
+        if not waits(pg, f"window.__T.STROLL.trip&&window.__T.STROLL.trip.i>{i}&&" + LIVE, 90000): break
+    check(tag + ': one street leads to the next by itself', pg.evaluate("window.__T.STROLL.trip.i") >= 2, seen)
+    pg.evaluate("(()=>{const S=window.__T.STROLL;S.leg(S.trip.L.length-1);})()"); waits(pg, "(()=>{const S=window.__T.STROLL,l=S.trip.L[S.trip.L.length-1];return l.s1!=null&&window.__T.WALK.cur.W===l.W})()", 60000)
+    pg.evaluate("(()=>{const S=window.__T.STROLL,l=S.trip.L[S.trip.i];window.__T.WSTAGE.view.goto(l.s1-l.dir*6,true);})()")
+    check(tag + ': it arrives', waits(pg, f"/^הגעת אל/.test({say})&&window.__T.STROLL.trip.over", 60000), pg.evaluate(say))
+    pg.evaluate("document.querySelector('.w3-trip [data-t=list]').click()"); pg.wait_for_timeout(700); check(tag + ': and leads back to the list', not pg.evaluate(ON) and pg.evaluate("document.querySelector('#panel').dataset.tab") == 'lists')
     check(tag + ': no errors', not errs, errs[:3]); errs.clear()
 
 
@@ -72,7 +103,8 @@ try:
         for vw, vh, mob, streets in ((1280, 860, False, ['יגאל אלון', 'שדרות רוטשילד', 'ראש פינה']), (390, 844, True, ['דיזנגוף'])):
             pg = b.new_page(viewport={'width': vw, 'height': vh}) if not mob else b.new_context(viewport={'width': vw, 'height': vh}, has_touch=True, is_mobile=True).new_page(); errs = []
             pg.on('pageerror', lambda e: errs.append(str(e)[:300])); pg.on('console', lambda m: errs.append(m.text[:300]) if m.type == 'error' and '404' not in m.text else None)
-            for s in streets: run(pg, errs, s, mob)
+            for s in ([] if os.environ.get('ONLY') == 'story' else streets): run(pg, errs, s, mob)
+            story(pg, errs, mob)
         b.close()
 finally:
     srv.kill()
