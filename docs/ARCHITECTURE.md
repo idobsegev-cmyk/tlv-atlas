@@ -122,6 +122,28 @@ is drawn only at a signal. There is no verified shoreline near the promenade, so
 Speed: a slow machine first gets fewer pixels, then shadows refreshed every fourth frame. `python3 tools/ui-tests/street_walk.py dist`
 walks it in a real browser (software WebGL).
 
+### Claims, places and motion (night of 23.12.2026)
+
+Every card is told as claims: a short list of headlines drawn as a zebra crossing, and under it one chapter per headline with a
+drawing, a short paragraph and, where there is one, a fix. A press on a headline shows the claim on the map and scrolls to its chapter;
+scrolling to a chapter lights its headline. One component does this for every card, `ARG`; do not add another card layout.
+
+| Part | What it does |
+|---|---|
+| `ARG` | `html(key, claims)`, `bind(root)`, `show(scene)`, `live()`, `clear()`. A claim is `{k, s, w, t, p, v, src, fix, m}`: key, sign (1 good, 0 neutral, -1 bad), weight, headline, paragraph (`**bold**` and `ML` links), drawing, research note (`RSC`), fix, and the map scene as a function. `hoodClaims`, `streetClaims`, `cityClaims` choose the claims of the three levels, and put the open lens first. |
+| scene | `{leg, layers:[{ed, col or by, w, ms, delay, from}], lines:[{xy, …}], flow:[{ed or xy, kind: walk, car, bus, bike, tram, gap, v}], rings, labels, bb}`. Everything else on the map is washed out. A scene belongs to the entity that was open when it was shown; opening another one ends it. |
+| `ARG.V_` | The small drawings. They animate when they scroll into view, and stand still with `prefers-reduced-motion`. |
+| `PCL` | The claims of everything that is not a street or a neighbourhood: station, garden, destination, gateway, network, ride, crossing, link, bus stop (`stop`), address (`point`), bus-lane proposal (`lane`), neighbourhood link (`hoodLink`). |
+| three conditions | `ARG.c3`: shaded (50% of the sidewalk and up), lively (6 open businesses per 100 m and up), quiet (60 dB and down), all on the same stretch. Not part of the index. |
+| `PLACE_H`, `PLACE_S` | Hand-written openings with a source, by the exact neighbourhood name and the street's display name. `{street}` or `{street|text}` becomes a link. No figures in them. The smoke test checks that every name and link exists. |
+| `STORY` | Seven stories. A step has a sentence, a drawing and a scene, so the map moves with the text. |
+| `STRIP_` | The living street under the title: people, bikes, buses and cars on one strip; the open lens is the row that stands out. |
+| street view | `street3d/`: time of day (light, shadows, how many people are out), before / after a fix. |
+
+Colour: the red-green ramp is the only colour that says good or bad. Bus volumes, bus routes, proposals, parking and building sites are ink and
+grey; a bus lane is the yellow of the line painted on the road; rail lines keep their official colours.
+`LACT` is capped at 50 businesses per 100 m when it is decoded: more than that sits inside a building.
+
 ## 3. Data files
 
 All geometry is in a local projection in metres: `x=(lon-lon0)·kx`, `y=(lat-lat0)·ky` (`core.proj`).
