@@ -69,6 +69,14 @@ Walking environments (`net.json`) use the walking score before noise points. `pi
 proposals (`int.json: nwalk`); the cycling ones are kept, because a rerun drops 16 contraflow openings that still need a sign.
 `pipeline/buses_v28.py` (before `noise_v27.py`) moves the bus lines that had been matched to the seafront promenade to Herbert Samuel.
 
+### Businesses per street (section 30, live 23.12.2026)
+
+`act100` counts a business on the street of its registered address, not on the nearest segment. `pipeline/frontage_v30.py` runs after
+`noise_v27.py` and writes `act100`, `w_front`, `walk`, `b_comf`, `bike`, `score`, their 2031 twins and the neighbourhood averages. The two
+arrays it replaced are kept in `pipeline/data/front30.json`, which `noise_v27.py` reads so that the pair reproduces `lens.json`
+byte for byte (CI). `v30.one` lists streets where one address holds at least half of the trade (15 or more): `oneAddress`, `F.one` and `F.row` in `web/app.js` keep the texts
+from calling them shopping streets; the score does not read it. After it: `proposals_v27.py` and `flows_v29.py` (needs `raw/` and `imagecodecs`).
+
 ### Cards and navigation (22.12.2026)
 
 One card at a time. `showCard` is the only way to open one; `NAV` (card shell, top of the cards module) keeps the way back:

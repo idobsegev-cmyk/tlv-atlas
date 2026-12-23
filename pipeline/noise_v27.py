@@ -86,6 +86,11 @@ def main():
 
     # ---- walking: the section-16 block without noise, then the noise points
     comps = {k: (wn_old if k == 'noise' else u8(Z['w_' + k])) for k in W_WALK_OLD}
+    # section 30 runs after this one and replaces the frontage component: start from the one it replaced
+    p30 = os.path.join(ROOT, 'pipeline', 'data', 'front30.json')
+    if os.path.exists(p30):
+        with open(p30, encoding='utf-8') as f: comps['front'] = u8(json.load(f)['w_front'])
+    Z.pop('v30', None)
     def block(W):
         p_all, d_all = wmean([(comps[k], W[k]) for k in W])
         p_nof, d_nof = wmean([(comps[k], W[k]) for k in W if k != 'front'])

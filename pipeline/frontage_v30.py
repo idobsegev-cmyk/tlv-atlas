@@ -1,17 +1,20 @@
-"""Section 30 (proposal, 23.12.2026, NOT applied): a business belongs to the street of its registered address.
+"""Section 30 (approved by Ido, 23.12.2026): a business belongs to the street of its registered address.
 
-What is wrong today. act100 (open businesses per 100 m of block) gives every business to the nearest street segment. The point of a
+What was wrong. act100 (open businesses per 100 m of block) gave every business to the nearest street segment. The point of a
 business is the point of its address, which on a corner or a deep plot is often closer to the side street. On Levinsky market
-or on Etzel in HaTikva most shops are counted on the lanes that cross it, and the main street looks dead.
+or on Etzel in HaTikva most shops were counted on the lanes that cross it, and the main street looked dead.
 
 What this does. 99% of the points in the municipal business register sit on a point of the municipal address layer (under 1.5 m), so
 the street of the address is known. The business is counted on the nearest segment of that street, up to 60 m away. A business
 whose address street is not in the network keeps its segment. The rest of the component is as it was: per 100 m of block, 6 = 0,
 15 = 100, and on a local street it counts only when it helps.
 
-Then: walking (the frontage part of the mean), cycling comfort (a third of it), the combined score with the weak-link rule, and 2031.
-  python3 pipeline/frontage_v30.py --out /tmp/lens_v30.json     (never writes to data/ unless asked to)
-  python3 pipeline/compare_lens.py data/lens.json /tmp/lens_v30.json
+Then: walking (the frontage part of the mean), cycling comfort (a third of it), the combined score with the weak-link rule, 2031,
+and the neighbourhood averages. The values it replaced are kept in pipeline/data/front30.json, outside the site. It runs after
+noise_v27.py, which starts from them:
+
+  python3 pipeline/noise_v27.py --out /tmp/a.json
+  python3 pipeline/frontage_v30.py --lens /tmp/a.json --out data/lens.json
 """
 import argparse, base64, json, os, sys
 import numpy as np
@@ -23,6 +26,8 @@ from noise_v27 import DB_X, DB_P
 
 ON_ADDRESS, REACH, ZERO, FULL = 1.5, 60.0, 6.0, 15.0
 CELL = 80.0
+ONE_MIN, ONE_SHARE = 15, 0.5
+BASE = os.path.join(ROOT, 'pipeline', 'data', 'front30.json')
 
 
 def grid(xy):
@@ -58,8 +63,13 @@ def blocks(E, m):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--out', default='/tmp/lens_v30.json'); a = ap.parse_args()
-    C, X, Z, V3 = load('core'), load('extra'), load('lens'), load('v3')
+    ap = argparse.ArgumentParser(); ap.add_argument('--lens', required=True, help='the output of noise_v27.py'); ap.add_argument('--out', default='/tmp/lens_v30.json'); a = ap.parse_args()
+    C, X, V3 = load('core'), load('extra'), load('v3')
+    with open(a.lens, encoding='utf-8') as f: Z = json.load(f)
+    if 'v30' in Z: sys.exit('section 30 is already in this file: run noise_v27.py first and give its output')
+    if not os.path.exists(BASE):
+        with open(BASE, 'w', encoding='utf-8') as f: json.dump({k: Z[k] for k in ('act100', 'w_front')}, f, separators=(',', ':'))
+    with open(BASE, encoding='utf-8') as f: Z.update(json.load(f))
     N = dec(C['nodes'], np.float32).reshape(-1, 2).astype(float); E = dec(C['edges'], np.int32).reshape(-1, 2)
     ew = dec(C['ew'], np.float32).astype(float); ES = dec(C['e_street'], np.uint16); m = len(ew)
     mid = (N[E[:, 0]] + N[E[:, 1]]) / 2; P0, P1 = N[E[:, 0]], N[E[:, 1]]
@@ -85,6 +95,19 @@ def main():
         if not len(c): continue
         q = seg_dist(b, P0[c], P1[c]); j = int(np.argmin(q))
         if q[j] <= REACH: own[k] = c[j]; moved += 1
+
+    # streets where one address holds at least half of the trade, on the whole street or on its part in that neighbourhood (a mall,
+    # an office tower, a bus station): for the words, not for the index
+    nh = dec(X['node_hood'], np.uint8); eh = nh[E[:, 0]]
+    at, inh = {}, {}
+    for k in np.nonzero(own >= 0)[0]:
+        s, h, q = int(ES[own[k]]), int(eh[own[k]]), (int(B[k][0]), int(B[k][1]))
+        c = at.setdefault(s, {}); c[q] = c.get(q, 0) + 1
+        c = inh.setdefault((s, h), {}); c[q] = c.get(q, 0) + 1
+    one = []
+    for (s, h), c in sorted(inh.items()):
+        q = max(c, key=lambda p: (c[p], p)); n, th, t = c[q], sum(c.values()), sum(at[s].values())
+        if n >= ONE_MIN and n >= ONE_SHARE * th: one.append([s, h, n, th, t, q[0], q[1]])
 
     g = blocks(E, m); L = np.bincount(g, ew, minlength=m)[g]
     cnt = lambda s: np.bincount(g, np.bincount(s[s >= 0], minlength=m), minlength=m)[g] / np.maximum(L, 1) * 100
@@ -128,7 +151,14 @@ def main():
         s0 = u8(Z[k]); out[k] = np.where(still, s0, v)
     Z.update({k: enc_u8(v) for k, v in out.items()})
     Z['act100'] = base64.b64encode(np.round(np.minimum(act1, 6500) * 10).astype(np.uint16).tobytes()).decode('ascii')
-    Z['v30'] = {'on_address': ON_ADDRESS, 'reach_m': REACH}
+    # neighbourhood averages, by the rule of noise_v27.py
+    for h, o in enumerate(Z['hoods']):
+        if not o: continue
+        i = np.nonzero(eh == h)[0]
+        for k, v in (('walk', 'walk'), ('bike', 'bike'), ('score', 'score'), ('score_f', 'f_score')):
+            q = avg(u8(Z[v]), i)
+            if q == q: o[k] = round(float(q) * 100, 1)
+    Z['v30'] = {'on_address': ON_ADDRESS, 'reach_m': REACH, 'one': one}    # street id, neighbourhood, businesses at that address, on the street in the neighbourhood, on the whole street, x, y
     with open(a.out, 'w', encoding='utf-8') as f: json.dump(Z, f, ensure_ascii=False, separators=(',', ':'))
     print(json.dumps({'businesses': int(len(B)), 'on_an_address_point': round(on / len(B), 4), 'moved_to_their_street': moved,
                       'stored_measure_reproduced': round(same, 4), 'walking_lens_reproduced': round(follows, 4), 'segments_changed_km': round(float(ew[~still].sum() / 1000), 1)}))

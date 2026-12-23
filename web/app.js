@@ -150,6 +150,17 @@ const EWBLVD=dec(LZ.edge_wblvd,Uint8Array),LDEST=dec(LZ.dest_min,Uint16Array),LB
 /* more than 50 businesses along 100 m do not fit on a street front: they sit inside a building (the central bus station on Levinsky,
    Dizengoff Center). For the words and the averages such a block counts as 50; the score is full from 15, so it does not change */
 for(let e=0;e<LACT.length;e++)if(LACT[e]>500)LACT[e]=500;
+/* one address (a mall, a tower, a bus station) that holds at least half of the trade of a street, or of its part in neighbourhood h.
+   Null when the rest of it still makes a row of shops: 6 or more per 100 m (section 30) */
+const ONEADR=((LZ.v30||{}).one||[]).map(r=>({s:r[0],h:r[1],n:r[2],inHood:r[3],all:r[4],x:r[5],y:r[6]}));
+function oneAddress(sid,h,len){let best=null;for(const o of ONEADR){if(o.s!==sid||(h!=null&&o.h!==h))continue;const all=h!=null?o.inHood:o.all;
+  if(o.n<all*0.5||(all-o.n)/Math.max(100,len||SLEN[sid])*100>=6)continue;if(!best||o.n>best.n)best={n:o.n,all,x:o.x,y:o.y};}return best;}
+/* the shops of this block are those of that one address (its middle is up to 120 m away), so they are not a row along the street */
+function inBuilding(ed){const o=oneAddress(ES[ed[0]]);if(!o)return false;for(const e of ed)if(Math.hypot(EMX[e]-o.x,EMY[e]-o.y)<=120)return true;return false;}
+const ONETXT=o=>o.n>=o.all*0.7?'המסחר מרוכז במקום אחד, ולא נפרש לאורך הרחוב.':(o.n>o.all/2?'רוב המסחר':'חצי מהמסחר')+' נמצא במקום אחד, ולא לאורך הרחוב.';
+/* its name on the map, when a shopping centre of the atlas stands there */
+const ONENM=o=>{const q=PLACES.find(p=>p.c==='shop'&&Math.hypot(p.x-o.x,p.y-o.y)<=130);return q?', '+ML(q.n,{x:q.x,y:q.y}):'';};
+const ONEALL=sid=>{const o=ONEADR.find(q=>q.s===sid);return o?o.all:0;};
 const LBDIRS=dec(LZ.bdirs,Uint8Array),LBQ=dec(LZ.bq,Uint8Array);
 const CRPED=dec(LZ.cr_ped,Uint8Array),CRSEV=dec(LZ.cr_ped_sev,Uint8Array),CRALL=dec(LZ.cr_all,Uint8Array),CRYRS=LZ.years_crashes,LHOODS=LZ.hoods;
 /* context around the city (scripts/context.py): the sea and the neighbouring municipalities, outline only */
@@ -216,7 +227,7 @@ function verdict(val,tot){const g={hi:[],mid:[],lo:[]};let sum=0,n=0;for(const l
 const COMP=[
  {k:'dest',lens:'walk',w:26,label:'יעדים יומיים',tip:'ממוצע דקות ההליכה ל-7 הצרכים היומיים: מכולת, בית מרקחת, קופת חולים, גן ילדים, בית ספר יסודי, גינה ובית קפה. 5 דק׳ = 100, 20 דק׳ = 0.'},
  {k:'cross',lens:'walk',w:10.5,label:'מעברים',tip:'אורך הבלוק בין נקודות חצייה. ברחוב מקומי כל צומת; בכביש ראשי רק רמזור או צומת מלא. תקן: 100 מ׳ ברחוב מקומי, 200 מ׳ בכביש ראשי או בשדרה. פי שניים מהתקן = 0. הערכה: אין שכבה פתוחה של מעברי חצייה.'},
- {k:'front',lens:'walk',w:16,label:'חזיתות פעילות',tip:'עסקים פעילים (מזון, קפה ומסעדות, קמעונאות, שירותים, בילוי) עד 40 מ׳, לכל 100 מ׳ של בלוק. 15 = 100, 6 ומטה = 0. בציר ראשי ובשדרה חזית מתה מורידה את הציון; ברחוב מקומי עסקים רק מוסיפים, והרכיב נספר רק כשהוא מעלה את הציון. מעל 50 ל-100 מ׳ נספרים 50: היתר נמצאים בתוך בניין, כמו בתחנה המרכזית. לפי רישוי העסקים העירוני.'},
+ {k:'front',lens:'walk',w:16,label:'חזיתות פעילות',tip:'עסקים פעילים (מזון, קפה ומסעדות, קמעונאות, שירותים, בילוי) לכל 100 מ׳ של בלוק. כל עסק נספר ברחוב של הכתובת שלו, גם כשהוא בפינה. 15 = 100, 6 ומטה = 0. בציר ראשי ובשדרה חזית מתה מורידה את הציון; ברחוב מקומי עסקים רק מוסיפים, והרכיב נספר רק כשהוא מעלה את הציון. מעל 50 ל-100 מ׳ נספרים 50: היתר נמצאים בתוך בניין, כמו בתחנה המרכזית. לפי רישוי העסקים ושכבת הכתובות של העירייה.'},
  {k:'shade',lens:'walk',w:10.5,label:'צל',tip:'אחוז מהמקטע שהמדרכות בו בצל חופת עצים: נמדד 3 ו-6 מ׳ לפני קו הבניין משני הצדדים, לפי סקר החופות 2024. עצים באי תנועה שאי אפשר ללכת בו לא נספרים. 60% = 100, 15% = 0. צל של בניינים וקולונדות לא נכלל: אין לו שכבה פתוחה.'},
  {k:'noise',lens:'street',w:0,label:'רעש ברחוב',tip:'רעש התנועה על המדרכה ביום (6:00–20:00). מחושב מספירות תנועה של משרד התחבורה 2015–2026, ממודל שנלמד מהן לרחובות בלי ספירה, ומחסימה של בניינים, כולל נתיבי איילון ובלי רכבות. מוסיף או מוריד נקודות מציון ההליכה ומציון האופניים אחרי הממוצע של הרכיבים. בהליכה: עד 50 dB עוד 10, בין 55 ל-60 dB בלי שינוי, ומשם פחות 2 נקודות על כל dB, עד 30 ב-75 dB. באופניים שלושה רבעים מזה. 50 ו-55 dB הם ספי המטרד של ארגון הבריאות העולמי (1999).'},
  {k:'wid',lens:'walk',w:10.5,label:'רוחב החתך',tip:'המרחק בין חזיתות הבניינים משני צדי הרחוב, כאומדן למרחב שהכביש תופס. עד 25 מ׳ = 100: מרחק שבו עוד מזהים פנים מצד לצד (יאן גל, "ערים לאנשים"). 70 מ׳ ומעלה = 0. נמדד כחציון לאורך 120 מ׳ של אותו רחוב, כדי שפתח של צומת, גן או רווח בין בניינים לא ייחשב כרוחב הרחוב. הערכה: אין שכבה פתוחה של רוחב כביש ומדרכות. לא נמדד ברחוב בלי רכב ובשביל.'},
@@ -1686,9 +1697,9 @@ function focusComp(r,k){const el=$('#cdet');if(!el)return;const same=S.cfocus&&S
     T=[[F.block?nice(F.block):'—','מ׳ בבלוק הארוך','בלי רמזור או צומת מלא באמצע'],[pct(e=>CF.cross[e]>=0.99),'מהרחוב עומד בתקן','100 מ׳ ברחוב מקומי, 200 מ׳ בכביש ראשי']];}
   else if(k==='front'){val=e=>LACT[e]/10;col=v=>colRG(Math.min(1,v/15));const v=vals(),dead=longRun(v,x=>x<0.5),full=longRun(v,x=>x>=6);
     const pts=nearStreet(r,BIZG.length,(i,a)=>BIZXY[2*i+a],40),cnt=new Array(7).fill(0);for(const[i] of pts)cnt[BIZG[i]]++;const mx=Math.max(1,...cnt.slice(1)),G=X.grp;
-    key=(full&&full[1]-full[0]>=100?'<b>רצף של '+m_(full[1]-full[0])+' עם חנויות</b>: '+W(full[0],full[1])+'. ':'')+(dead&&dead[1]-dead[0]>=150?'<b>'+m_(dead[1]-dead[0])+' בלי אף עסק</b>: '+W(dead[0],dead[1])+'.':'');
+    const one=F.one;key=(one?'<b>'+(one.n===one.all?'כל '+one.n+' העסקים':one.n+' מתוך '+one.all+' העסקים')+' בכתובת אחת</b>. ':full&&full[1]-full[0]>=100?'<b>רצף של '+m_(full[1]-full[0])+' עם חנויות</b>: '+W(full[0],full[1])+'. ':'')+(dead&&dead[1]-dead[0]>=150?'<b>'+m_(dead[1]-dead[0])+' בלי אף עסק</b>: '+W(dead[0],dead[1])+'.':'');
     T=[[F.act.toFixed(F.act<10?1:0),'עסקים ל-100 מ׳, בממוצע'],[pct(e=>LACT[e]>=60),'מהרחוב עם 6 עסקים ומעלה ל-100 מ׳']];
-    if(pts.length)more=lbl('סוגי העסקים','עד 40 מ׳, כולל הפינות')+'<div class="bars">'+[1,2,3,4,5,6].map(g=>'<div class="br"><span><i class="sw" style="background:'+GRPC[g]+'"></i>'+G[g]+(g===6?' (לא נספרים)':'')+'</span><span class="bb"><i style="width:'+(cnt[g]/mx*100).toFixed(0)+'%;background:'+GRPC[g]+'"></i></span><b class="num">'+cnt[g]+'</b></div>').join('')+'</div>';
+    if(pts.length)more=lbl('סוגי העסקים','עד 40 מ׳, גם בכתובות של רחובות צמודים')+'<div class="bars">'+[1,2,3,4,5,6].map(g=>'<div class="br"><span><i class="sw" style="background:'+GRPC[g]+'"></i>'+G[g]+(g===6?' (לא נספרים)':'')+'</span><span class="bb"><i style="width:'+(cnt[g]/mx*100).toFixed(0)+'%;background:'+GRPC[g]+'"></i></span><b class="num">'+cnt[g]+'</b></div>').join('')+'</div>';
     O.pts=pts.filter(([i])=>BIZG[i]>=1).map(([i])=>[BIZXY[2*i],BIZXY[2*i+1],GRPC[BIZG[i]]]);}
   else if(k==='shade'){val=e=>SH[e];col=v=>colRG(Math.min(1,v/60));const[bi,wi,ww]=bestWorst(r,vals());let tr=0;for(const e of ed)tr+=ETREES[e];
     if(bi>=0&&ww[bi]-ww[wi]>=10)key='<b>הכי מוצל</b>: '+at2(bi)+'. <b>הכי חשוף</b>: '+at2(wi)+', '+Math.round(ww[wi])+'% צל.';
@@ -2051,7 +2062,7 @@ function pick(g){$('#sugg').style.display='none';$('#q').value='';$('#q').blur()
 function method(){const R3=ARG.c3city();
   $('#method').innerHTML='<h3>איך זה חושב, ומה חסר</h3>'+
    '<div><h4>שלושת התנאים: מוצל, חי, שקט</h4><p>מדד שנבנה לאטלס בעקבות סקר "הרחובות הטובים" של מינהל התכנון, שבו צל, מגוון שימושים ושקט חזרו שוב ושוב כשאנשים תיארו רחוב אהוב. מקטע רחוב הוא <b>מוצל</b> כשלפחות חצי מהמדרכה בצל עצים, <b>חי</b> כשיש 6 עסקים פתוחים או יותר במרחק של עד 100 מ׳, ו<b>שקט</b> כשהרעש על המדרכה ביום הוא עד '+LRI('60 dB')+'. '+Math.round(R3.all*100)+'% מאורך הרחובות בעיר, '+Math.round(R3.km)+' ק״מ, עומדים בשלושתם. הספים הם בחירה של האטלס: עם סף רעש של '+LRI('65 dB')+' השיעור עולה לכ-10%. המדד לא נכנס לציון.</p>'+
-   '<h4>הטיעונים בכרטיסים</h4><p>כל כותרת נבחרת ומנוסחת מהנתונים של אותו מקום: כמה הוא רחוק מהשכונה הטיפוסית, מתוך '+HP.stats().filter(q=>q.pop>=2000).length+' שכונות המגורים שיש בהן 2,000 תושבים ומעלה. "קיר" הוא כביש עמוס שקשה לחצות ושמשני צדיו שכונות שונות. מגרש כדורגל: 7,140 מ״ר. טויוטה קורולה: 4.63 על 1.78 מ׳, 8.2 מ״ר. האיורים בתוך הפסקאות מצוירים מהמספרים; המכוניות וההולכים שזזים על המפה הם להמחשה.</p><p>משפטי הפתיחה ב-'+PLACE_H.size+' שכונות וב-'+PLACE_S.size+' רחובות נכתבו ביד, לפי המקור שמקושר מתחתיהם: ברובם ויקיפדיה העברית. בשאר המקומות הפתיחה נבנית מהנתונים.</p><p>בלוק שרשומים בו יותר מ-50 עסקים ל-100 מ׳ נספר כ-50: היתר יושבים בתוך בניין, כמו בתחנה המרכזית בלוינסקי או בדיזנגוף סנטר. הציון מלא כבר מ-15, ולכן הוא לא משתנה.</p>'+
+   '<h4>הטיעונים בכרטיסים</h4><p>כל כותרת נבחרת ומנוסחת מהנתונים של אותו מקום: כמה הוא רחוק מהשכונה הטיפוסית, מתוך '+HP.stats().filter(q=>q.pop>=2000).length+' שכונות המגורים שיש בהן 2,000 תושבים ומעלה. "קיר" הוא כביש עמוס שקשה לחצות ושמשני צדיו שכונות שונות. מגרש כדורגל: 7,140 מ״ר. טויוטה קורולה: 4.63 על 1.78 מ׳, 8.2 מ״ר. האיורים בתוך הפסקאות מצוירים מהמספרים; המכוניות וההולכים שזזים על המפה הם להמחשה.</p><p>משפטי הפתיחה ב-'+PLACE_H.size+' שכונות וב-'+PLACE_S.size+' רחובות נכתבו ביד, לפי המקור שמקושר מתחתיהם: ברובם ויקיפדיה העברית. בשאר המקומות הפתיחה נבנית מהנתונים.</p><p>כל עסק נספר ברחוב של הכתובת שלו, בקטע הקרוב אליו. ל-99% מהעסקים ברישוי העירוני יש כתובת בשכבת הכתובות. לפני כן נספר כל עסק ברחוב הקרוב ביותר לנקודה שלו, וחנויות בפינה עברו לרחוב הצדדי: באצ״ל שבהתקווה נספרו 8 עסקים ל-100 מ׳ במקום 20.</p><p>בלוק שרשומים בו יותר מ-50 עסקים ל-100 מ׳ נספר כ-50: היתר יושבים בתוך בניין, כמו בתחנה המרכזית בלוינסקי או בדיזנגוף סנטר. הציון מלא כבר מ-15, ולכן הוא לא משתנה.</p><p>כשחצי מהעסקים של רחוב ומעלה, ו-15 לפחות, רשומים בכתובת אחת, הכרטיס אומר זאת ולא קורא לו רחוב מסחרי. גם זה משנה את הטקסט ולא את הציון, כי ברישוי אין הבחנה בין חנות שפתוחה לרחוב לבין חנות בתוך קניון.</p>'+
    '<h4>המחקר שהאטלס מצטט</h4><ul>'+Object.values(RSC).filter((r,i,a)=>a.findIndex(q=>q[2]===r[2])===i).map(r=>'<li>'+ARG.rich(r[0])+' <a href="'+r[2]+'" target="_blank" rel="noopener">'+esc(r[1])+'</a></li>').join('')+'</ul>'+
    '<h4>ציון הרחוב: שלוש עדשות מול תקן</h4><p>כל מקטע רחוב מקבל ציון 0–100 בשלוש עדשות, וכל רכיב נמדד מול תקן קבוע מהמחקר ולא יחסית לעיר: 100 = עומד ביעד, 0 = רחוק ממנו. הציון המשולב הוא ממוצע שלוש העדשות, חוץ מכלל אחד: מקטע שקשה לחצות (רכיב חציית הרחוב מתחת ל-30) לא מקבל במשולב יותר מציון החצייה שלו ועוד 15, גם ב-2031.</p><ul>'+
    '<li><b>מונחים:</b> <b>מקטע</b> הוא חלק קצר של רחוב, בדרך כלל פחות מ-20 מ׳; בגרף לאורך רחוב כל פס הוא 50 מ׳. <b>שביל</b> הוא שביל אופניים לפי השכבה העירונית, ו<b>מקטע שביל</b> הוא שביל, או כמה שבילים שנוגעים זה בזה, שלא מחובר לשאר הרשת. מקטע רחוב בלי שביל מסומן "אין שביל". <b>חוליה חסרה</b> היא רק מקטע בלי שביל שמחבר בין שני שבילים נפרדים.</li>'+
@@ -2218,6 +2229,8 @@ const NARR=(()=>{
       bpath:shareE(ed,e=>EBK[e])/100,two:shareE(ed,e=>EBK[e]&&BDK[e]===2)/100,road:shareE(ed,e=>EBK[e]&&BQK[e]>=10)/100,old:shareE(ed,e=>EBK[e]&&BQK[e]<7)/100,
       bus:protoBusMed(ed),dest:meanE(ed,e=>LDEST[e]/10),lot:shareE(ed,e=>LLOT[e]>0)/100,
       rail:railM(ed,S.future?FRAILM:LRAILM),maj:meanE(ed,e=>(S.future?FMAJ:LMAJ)[e])};
+    /* row: businesses per 100 m that line the street. Those of one address (a mall, a tower) are left out */
+    F.one=r&&r.edges?oneAddress(ES[r.edges[0]]):null;F.row=F.one?(F.one.all-F.one.n)/Math.max(100,L)*100:F.act;
     {const busy=ed.filter(e=>EBUSP[e]/2>=6);F.busy=busy.length?busy.reduce((s,e)=>s+EW[e],0)/L:0;F.lane=busy.length?shareE(busy,e=>EBL[e])/100:0;
      const ok=ed.filter(e=>obOK(e));F.speed=ok.length>2?ok.reduce((a,e)=>a+EW[e],0)/ok.reduce((a,e)=>a+EW[e]/OBV[e],0):0;}
     for(const k of ['score','walk','bike','transit'])F[k]=meanN(ed,e=>LS[k][e]);
@@ -2253,7 +2266,7 @@ const NARR=(()=>{
     if(F.shade<=25){const ex=r?run(r,b=>b[2]<10):null;out.push({k:'shade',s:-1,w:(30-F.shade)/22,t:(F.shade<1?'אין עץ אחד שמצל על המדרכה':'רק '+Math.round(F.shade)+'% מהמדרכות בצל עצים')+(F.shade>=1&&ex&&ex[1]-ex[0]>=150?'; '+where(r,ex[0],ex[1])+', '+m(ex[1]-ex[0])+', אין עץ אחד שמצל':'')});}
     else if(F.shade>=55)out.push({k:'shade',s:+1,w:(F.shade-45)/25,t:pick(sd+3,['עצים מצלים על '+Math.round(F.shade)+'% מהמדרכות','הולכים בצל: '+Math.round(F.shade)+'% מהמדרכות מתחת לחופות עצים'])});
     /* shops */
-    if(F.act>=8&&!said.has('act')){const best=r?run(r,b=>b[3]>=6):null;out.push({k:'front',s:+1,w:Math.min(1.4,F.act/12),t:Math.round(F.act)+' עסקים פתוחים לרחוב בכל 100 מ׳'+(best&&best[1]-best[0]>=150?', והרצף הצפוף ביותר '+where(r,best[0],best[1]):'')});}
+    if(F.row>=8&&!said.has('act')){const best=r?run(r,b=>b[3]>=6):null;out.push({k:'front',s:+1,w:Math.min(1.4,F.act/12),t:Math.round(F.act)+' עסקים פתוחים לרחוב בכל 100 מ׳'+(best&&best[1]-best[0]>=150?', והרצף הצפוף ביותר '+where(r,best[0],best[1]):'')});}
     else if(F.main>0.5&&F.act<2){const dead=r?run(r,b=>b[3]===0):null;out.push({k:'front',s:-1,w:0.9,t:dead&&dead[1]-dead[0]>=200?where(r,dead[0],dead[1])+', '+m(dead[1]-dead[0])+', אין עסק אחד שפתוח לרחוב':'כמעט אין עסקים שפתוחים לרחוב: קירות, גדרות וחניות'});}
     /* daily needs */
     if(F.dest>=11&&F.needs){const far=F.needs[0];out.push({k:'dest',s:-1,w:(F.dest-8)/6,t:'הצרכים היומיים רחוקים: '+CAT[far[0]].label+' '+fmtMin(far[1])+' הליכה'+(F.needs[1]&&F.needs[1][1]>=12?', '+CAT[F.needs[1][0]].label+' '+fmtMin(F.needs[1][1]):'')});}
@@ -2290,7 +2303,7 @@ const NARR=(()=>{
      joined by what they are to each other; the kind of street opens only when it adds something */
   
   
-  function said(F){const k=new Set();if(F.ped<=0.5&&(F.blvd>0.5||F.veh>=15000||F.act<10))k.add('veh');if(F.act>=10||F.ped>0.5&&F.act>=8)k.add('act');if(F.veh>=15000&&F.corr&&F.blvd<=0.5)k.add('corr');return k;}
+  function said(F){const k=new Set();if(F.ped<=0.5&&(F.blvd>0.5||F.veh>=15000||F.row<10))k.add('veh');if(F.row>=10||F.ped>0.5&&F.row>=8)k.add('act');if(F.veh>=15000&&F.corr&&F.blvd<=0.5)k.add('corr');return k;}
   /* neighbourhoods on each side of a street: points 90 m off its edges */
   function sides(r){if(r._sides)return r._sides;const L=new Map(),Rt=new Map(),n=r.edges.length,st=Math.max(1,Math.floor(n/16));
     for(let j=0;j<n;j+=st){const e=r.edges[j],a=E[2*e],b=E[2*e+1];let dx=NXY[2*b]-NXY[2*a],dy=NXY[2*b+1]-NXY[2*a+1];const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;
@@ -2344,8 +2357,8 @@ const NARR=(()=>{
     const busy=F.veh>=15000||F.main>0.5,ped=F.ped>0.5||!!(pdO&&pdO[0]>=r.len*0.6&&F.veh<4000),blvd=F.blvd>0.5;
     const rn=r?(()=>{const s=new Set();for(const e of r.edges){s.add(E[2*e]);s.add(E[2*e+1]);}return [...s];})():[];
     const dTo=(x,y)=>{let d=1e9;for(const n of rn)d=Math.min(d,Math.hypot(NXY[2*n]-x,NXY[2*n+1]-y));return d;};
-    const central=r&&(blvd?r.len>=1200&&(F.bus>=30||F.veh>=10000):r.len>=1500&&F.act>=10&&(F.act>=15||F.bus>=30));
-    const word=ped?'רחוב בלי מכוניות':blvd?(central?'אחת השדרות המרכזיות בעיר':'שדרה'):F.veh>=40000?'כביש עמוס מאוד':busy?'כביש עמוס':F.act>=10?(central?'אחד הרחובות המסחריים המרכזיים בעיר':'רחוב מסחרי'):F.veh<3000?'רחוב מגורים שקט':'רחוב עירוני';
+    const central=r&&(blvd?r.len>=1200&&(F.bus>=30||F.veh>=10000):r.len>=1500&&F.row>=10&&(F.row>=15||F.bus>=30));
+    const word=ped?'רחוב בלי מכוניות':blvd?(central?'אחת השדרות המרכזיות בעיר':'שדרה'):F.veh>=40000?'כביש עמוס מאוד':busy?'כביש עמוס':F.row>=10?(central?'אחד הרחובות המסחריים המרכזיים בעיר':'רחוב מסחרי'):F.veh<3000?'רחוב מגורים שקט':'רחוב עירוני';
     const fem=!ped&&blvd;const bar=r&&!ped?barrier(r,F):null;let s1;
     if(bar){F._used.add('barrier');const pa=PARKY.test(bar.a),pb=PARKY.test(bar.b);
       if(pa!==pb){const park=pa?bar.a:bar.b,other=pa?bar.b:bar.a;s1=word+' ש'+ML(fem?'מנתקת':'מנתק',{ed:bar.weak})+' את '+hoodLink(other)+' מ'+hoodLink(park);}
@@ -2353,9 +2366,9 @@ const NARR=(()=>{
     else if(r&&!ped&&busy&&F.c_xing<0.45&&(()=>{const[L0,R0]=sides(r).n;F._thru=[...L0.keys()].filter(k=>Math.min(L0.get(k),R0.get(k)||0)>=3).sort((a,b)=>Math.min(R0.get(b),L0.get(b))-Math.min(R0.get(a),L0.get(a))).slice(0,2);return F._thru.length;})()){
       const wk=Array.from(r.edges).filter(e=>CF.xing[e]<0.3&&EPED[e]!==1);F._used.add('barrier');
       s1=word+' '+pick(sd,['שעובר באמצע ','שחוצה את '])+and2(F._thru.map(hoodLink))+' ו'+ML(F._thru.length>1?'מפריד בין חלקיהן':'מפריד בין שני חלקיה',{ed:wk});}
-    else if(ped)s1=F.act>=8?'רחוב בלי מכוניות, מלא עסקים פתוחים לרחוב':'רחוב בלי מכוניות';
-    else if(blvd)s1=(central?'אחת השדרות המרכזיות בעיר, ':'שדרה ')+'עם שביל הליכה באמצע'+(F.act>=6?' וחנויות לאורכה':'');
-    else if(F.act>=10)s1=central?pick(sd,['אחד הרחובות המסחריים המרכזיים בעיר, מלא חנויות ובתי קפה','רחוב מסחר מרכזי של העיר, עם חנויות ובתי קפה לאורכו']):pick(sd,['רחוב מסחרי חי','רחוב של חנויות ובתי קפה']);
+    else if(ped)s1=F.row>=8?'רחוב בלי מכוניות, מלא עסקים פתוחים לרחוב':'רחוב בלי מכוניות';
+    else if(blvd)s1=(central?'אחת השדרות המרכזיות בעיר, ':'שדרה ')+'עם שביל הליכה באמצע'+(F.row>=6?' וחנויות לאורכה':'');
+    else if(F.row>=10)s1=central?pick(sd,['אחד הרחובות המסחריים המרכזיים בעיר, מלא חנויות ובתי קפה','רחוב מסחר מרכזי של העיר, עם חנויות ובתי קפה לאורכו']):pick(sd,['רחוב מסחרי חי','רחוב של חנויות ובתי קפה']);
     else if(F.veh<3000&&F.act<4)s1=F.quiet>=0.5?pick(sd,['רחוב מגורים שקט','רחוב מגורים קטן ושקט']):'רחוב מגורים';
     else s1=word;
     let half='';if(r&&r.len>=1500&&r.pos&&!F._noHalf){const xs0=crossings(r).filter(x=>x[0]>r.len*0.3&&x[0]<r.len*0.7).sort((p,q)=>Math.abs(p[0]-r.len/2)-Math.abs(q[0]-r.len/2));const cx0=xs0[0]||null,mid=cx0?cx0[0]:r.len/2,A0=[],B0=[];r.edges.forEach((e,j)=>(r.pos[j]<mid?A0:B0).push(e));
@@ -2377,9 +2390,10 @@ const NARR=(()=>{
     else if(!ped&&(F.c_xing<0.45||F.block>=F.std*1.8))bad.push({w:2,t:'קשה לחצות'});
     else if(!ped&&F.veh>=6000&&F.c_xing>=0.7)good.push({w:1,t:'מעברים נוחים למרות התנועה'});
     const mall=r&&!ped?PLACES.find(o=>o.c==='shop'&&dTo(o.x,o.y)<=180):null;
-    if(mall&&F.act<4)bad.push({w:2.4,t:'העסקים מרוכזים ב'+ML(mall.n,{x:mall.x,y:mall.y})+' ולא פתוחים לרחוב'});
+    if(mall&&(F.act<4||F.one))bad.push({w:2.4,t:'העסקים מרוכזים ב'+ML(mall.n,{x:mall.x,y:mall.y})+' ולא פתוחים לרחוב'});
     else if(!ped&&F.act<1.5&&(busy||F.veh>=6000))bad.push({w:2.2,t:pick(sd+3,['אין לאורכו עסקים שפתוחים לרחוב','אין חנויות או משהו שמזמין לעצור'])});
-    else if(F.act>=10&&!ped)good.push({w:1.4,t:'הרבה עסקים פתוחים לרחוב'});
+    else if(F.one&&!ped)bad.push({w:2,t:(F.one.n>=F.one.all*0.9?'כמעט כל העסקים מרוכזים ב':F.one.n>F.one.all/2?'רוב העסקים מרוכזים ב':'חצי מהעסקים מרוכזים ב')+ML('כתובת אחת',{pts:[[F.one.x,F.one.y,18]]})+' ולא לאורך הרחוב'});
+    else if(F.row>=10&&!ped)good.push({w:1.4,t:'הרבה עסקים פתוחים לרחוב'});
     if(F.lot>=0.2)bad.push({w:1.6,t:'חניונים פתוחים במקום חזית'});
     if(F.db>=66.5&&!ped)bad.push({w:1.4,k:'noise',t:F.bus>=30?pick(sd+4,['הרעש של המכוניות והאוטובוסים מעיק על ההולכים','הרבה רעש ממכוניות ומאוטובוסים']):F.veh<1500?'רעש חזק מהרחובות שמסביב':pick(sd+4,['רעש חזק של תנועה','הרעש מהמכוניות חזק'])});else if(F.db<=57&&!ped)good.push({w:0.8,t:'שקט'});
     if(F.shade>=55)good.push({w:1.2,t:pick(sd+5,['צל טוב','מדרכות מוצלות','צל לאורך הדרך'])});else if(F.shade<=15)bad.push({w:1.1,k:'shade',t:pick(sd+5,['כמעט אין צל','המדרכות חשופות לשמש'])});
@@ -2605,7 +2619,7 @@ const FIX=(()=>{
     path_upgrade:{label:'הורדת השביל מהמדרכה לכביש',scale:2,lens:['bike','walk'],when:'שביל ישן על המדרכה ברחוב שיש בו חניה או שני נתיבים לכיוון: השביל יורד לכביש, מופרד, והמדרכה חוזרת להולכי רגל.'},
     road_diet:{label:'נתיב פחות',scale:3,lens:['bike','walk'],when:'שני נתיבים לכל כיוון (לפי כלל האיור) ופחות מ-20,000 כלי רכב ביום, בלי רק״ל: נתיב אחד לכיוון מספיק (מדריך ה-Road Diet של מינהל הכבישים הפדרלי בארה״ב, FHWA 2014). הנתיב שמתפנה הופך לשביל מוגן, או למדרכה ועצים כשיש כבר שביל.'},
     bus_paint:{label:'נת״צ',scale:1,lens:['transit'],when:'30+ אוטובוסים בשעת שיא לכל כיוון, שני נתיבים לכיוון ואין נת״צ: צביעת הנתיב הימני.'},
-    pedestrian:{label:'רחוב בלי רכב',scale:3,lens:['walk'],when:'12+ עסקים פתוחים לרחוב בכל 100 מ׳, פחות מ-7,000 כלי רכב ביום ופחות מ-6 אוטובוסים בשעה, בלי רק״ל.'},
+    pedestrian:{label:'רחוב בלי רכב',scale:3,lens:['walk'],when:'12+ עסקים פתוחים לרחוב בכל 100 מ׳ שלא מרוכזים בכתובת אחת, פחות מ-7,000 כלי רכב ביום ופחות מ-6 אוטובוסים בשעה, בלי רק״ל.'},
     trees:{label:'שורת עצים',scale:1,lens:['walk','bike'],when:'פחות מ-20% מהמדרכות בצל עצים. ברחוב עם חניה: עץ בכל שלישי ממקומות החניה; בלי חניה: רק כשהמדרכה המשוערת רחבה מ-3.5 מ׳.'},
     stop_move:{label:'הזזת תחנה',scale:1,lens:['transit','walk'],when:'תחנת אוטובוס בכביש שקשה לחצות, 50–250 מ׳ מהרמזור הקרוב: הזזה לצד הרמזור, כך שמי שיורד יכול לחצות שם.'},
     slow30:{label:'30 קמ״ש',scale:1,lens:['walk','bike'],when:'רחוב מקומי (לא ציר ראשי) עם 2,500–10,000 כלי רכב ביום ורעש של 63 dB ומעלה על המדרכה. המהירות המותרת היום לא ידועה: אין שכבה פתוחה שלה.'},
@@ -2674,7 +2688,7 @@ const FIX=(()=>{
     B.forEach((b,bi)=>{const Mo=SEC.model(r,b),F=Mo.F;const isMain=F.main>0.5||F.blvd>0.5;const sw=Mo.st.filter(q=>q.k==='sw'&&!q.flex);const swW=sw.length?Math.min(...sw.map(q=>q.w)):0;
       if(Mo.lpd>=2&&!Mo.ow&&Mo.bus>=30&&!Mo.lane&&!b.ed.some(e=>candE.has(e)))push('bus_paint',bi);
       if(Mo.lpd>=2&&!Mo.ow&&!Mo.rail&&F.veh>0&&F.veh<20000&&!(Mo.bus>=30))push('road_diet',bi);
-      if(F.act>=12&&F.veh<7000&&Mo.bus<6&&!Mo.rail&&!Mo.ped)push('pedestrian',bi);
+      if(F.act>=12&&F.veh<7000&&Mo.bus<6&&!Mo.rail&&!Mo.ped&&!inBuilding(b.ed))push('pedestrian',bi);
       if(Mo.bike&&!Mo.bike.road&&(Mo.park>=1||Mo.lpd>=2)&&!Mo.blvd)push('path_upgrade',bi);
       if(F.shade<20&&!Mo.ped&&(Mo.park>=1||swW>=3.5))push('trees',bi);
       if(!isMain&&F.veh>=2500&&F.veh<=10000&&F.db>=63&&F.act<8)push('slow30',bi);
@@ -4295,6 +4309,12 @@ const ARG=(()=>{
   V_.front=(n,ref,rl)=>{const row=(k,y,l,op)=>{let g='';const N_=20,c=cap(Math.round(k),0,20),w=312/N_;for(let i=0;i<N_;i++){const on=Math.floor((i+1)*c/N_)>Math.floor(i*c/N_),x=(312-(i+1)*w).toFixed(1);g+=on?'<g class="sh" style="--i:'+i+'"><rect x="'+x+'" y="'+(y+6)+'" width="'+(w-1.4).toFixed(1)+'" height="22" fill="#fff" stroke="#121212" stroke-width="1"/><path d="M'+x+' '+(y+4)+'h'+(w-1.4).toFixed(1)+'l1 6h-'+(w+0.6).toFixed(1)+'z" fill="'+['#121212','#77746c'][i%2]+'"/><rect x="'+(+x+3).toFixed(1)+'" y="'+(y+15)+'" width="4" height="13" fill="#121212"/></g>':'<rect x="'+x+'" y="'+(y+2)+'" width="'+w.toFixed(1)+'" height="26" fill="'+TOK.ill.bld+'"/>';}
       return '<g opacity="'+op+'">'+g+'</g><text x="308" y="'+(y+42)+'" text-anchor="start" font-size="12" fill="#44423d" style="direction:rtl">'+esc(l)+'</text>';};
     return '<svg class="v-s" viewBox="0 0 312 '+(ref!=null?98:50)+'" role="img" aria-label="'+Math.round(n)+' עסקים בכל 100 מטר">'+row(n,0,'כאן: '+(n>=1?Math.round(n):'פחות מ-1')+' עסקים בכל 100 מ׳',1)+(ref!=null?row(ref,50,rl+': '+(ref>=1?Math.round(ref):'פחות מ-1'),.62):'')+'</svg>';};
+  /* every square is one business: the ones of the single address stacked in a building, the others along the street */
+  V_.oneAddr=(n,all)=>{const c=Math.min(18,Math.max(5,Math.ceil(Math.sqrt(n*2)))),rows=Math.ceil(n/c),u=8,bw=c*u+6,bh=rows*u+5,H=bh+14,x0=156-bw/2,gy=H-3,rest=all-n;let g='<rect x="'+x0+'" y="'+(gy-bh)+'" width="'+bw+'" height="'+bh+'" fill="'+TOK.ill.bld+'"/>';
+    for(let i=0;i<n;i++)g+='<rect class="nd" style="--i:'+(i%20)+'" x="'+(x0+4+(i%c)*u)+'" y="'+(gy-bh+4+Math.floor(i/c)*u)+'" width="6" height="6" fill="#121212"/>';
+    const side=(312-bw)/2-10,k=Math.ceil(rest/2),st=k?Math.min(14,side/k):0,w=Math.min(6,Math.max(1.4,st-1.2));
+    for(let i=0;i<rest;i++){const j=i>>1,off=(j+0.5)*(side/k);g+='<rect class="nd" style="--i:'+(j%20)+'" x="'+((i%2?x0-6-off:x0+bw+6+off)-w/2).toFixed(1)+'" y="'+(gy-7)+'" width="'+w.toFixed(1)+'" height="6" fill="#77746c"/>';}
+    return '<svg class="v-s" viewBox="0 0 312 '+(H+18)+'" role="img" aria-label="'+n+' מתוך '+all+' העסקים בכתובת אחת">'+g+'<path d="M0 '+gy+'H312" stroke="#121212" stroke-width="1"/><text x="308" y="'+(H+13)+'" text-anchor="start" font-size="12" fill="#44423d" style="direction:rtl">כל ריבוע: עסק אחד'+(rest?'. באפור: שאר הרחוב':'')+'</text></svg>';};
   /* many small points: one per neighbourhood */
   V_.scat=(pts,xl,yl,hi)=>{const mx=Math.max(...pts.map(p=>p[0])),my=Math.max(...pts.map(p=>p[1]));let g='<path d="M300 8V118H12" fill="none" stroke="#121212"/>';pts.forEach((p,i)=>{g+='<circle class="nd" style="--i:'+(i%20)+'" cx="'+(300-p[0]/mx*276).toFixed(1)+'" cy="'+(118-p[1]/my*104).toFixed(1)+'" r="4" fill="'+(hi&&hi(p)?'#121212':'#a8a49a')+'" data-tip="'+esc(p[2])+'"/>';});
     return '<svg class="v-s" viewBox="0 0 312 138" role="img" aria-label="'+esc(xl+' מול '+yl)+'">'+g+'<text x="156" y="134" text-anchor="middle" font-size="12" fill="#44423d" style="direction:rtl">'+esc(xl)+'</text><text x="296" y="14" text-anchor="start" font-size="12" fill="#44423d" style="direction:rtl">'+esc(yl)+'</text></svg>';};
@@ -4332,8 +4352,11 @@ const ARG=(()=>{
     const SH_=shops(ed),t1=SH_.l[0],ap=pct('act',s.act);
     if(t1&&SH_.all>=12){const e1=strEd(ed,t1.s),rows=SH_.l.slice(0,4).map((o,i)=>({l:ML(o.nm,{ed:strEd(ed,o.s)}),v:o.v,c:i?'#a8a49a':'#121212'}));
       const act6=ed.filter(e=>LACT[e]>=60);const m=()=>({layers:[{ed:act6,col:'#121212',w:.9}],flow:[{ed:e1,kind:'walk',gap:15,v:26}].concat(SH_.l.slice(1,3).map(o=>({ed:strEd(ed,o.s),kind:'walk',gap:26,v:26}))),labels:SH_.l.slice(0,3).map(o=>topSt(strEd(ed,o.s),o)),bb:HOODS[h].bb});
-      if(t1.sh>=0.36&&t1.v>=5)add({k:'shops',s:0,w:0.75+(t1.sh-0.36),t:t1.nm+': רחוב אחד מחזיק את השכונה',p:'**'+pc(t1.sh*100)+' מהעסקים הפתוחים** נמצאים ב'+stL({nm:t1.nm,ed:e1})+', '+Math.round(t1.v)+' בכל 100 מ׳. '+(SH_.l[1]?'השני אחריו, '+stL({nm:SH_.l[1].nm,ed:strEd(ed,SH_.l[1].s)})+', מחזיק '+pc(SH_.l[1].sh*100)+'.':'')+' **בלעדיו כמעט לא נשאר רחוב מסחרי**.',v:V_.bars(rows),src:'front',m});
-      else if(ap>=0.7&&c.s[1]>=0.3)/* many shops, and on the streets: a mall alone does not make a lively neighbourhood */add({k:'shops',s:1,w:0.5+x2(ap)*0.7,t:pick(sd+1,['כל כמה צעדים יש סיבה לעצור','החיים כאן בקומת הקרקע',t1.v>=12?t1.nm+': עסק כל '+Math.round(100/t1.v)+' מטרים':'החיים כאן מתחילים '+inSt(t1.nm)]),p:'**'+Math.round(s.act)+' עסקים פתוחים בכל ק״מ רחוב**, מול '+Math.round(med('act'))+' בשכונה הטיפוסית. הרצף הצפוף ביותר הוא ב'+stL({nm:t1.nm,ed:e1})+': '+Math.round(t1.v)+' בכל 100 מ׳.',v:V_.bars(rows),src:'front',m});
+      const t2=SH_.l[1],one=oneAddress(t1.s,h,t1.len)||(inBuilding(e1)?oneAddress(t1.s):null)/* the street may run along the boundary */;
+      if(t1.sh>=0.36&&t1.v>=5&&one)add({k:'shops',s:0,w:0.75+(t1.sh-0.36),t:one.n+' עסקים בכתובת אחת',p:(one.n===one.all?'**כל '+one.n+' העסקים ב':'**'+one.n+' מתוך '+one.all+' העסקים ב')+stL({nm:t1.nm,ed:e1})+(one.all<ONEALL(t1.s)?', בתחום השכונה':'')+'** רשומים ב'+ML('כתובת אחת',{pts:[[one.x,one.y,18]]})+ONENM(one)+'. '+ONETXT(one),v:V_.oneAddr(one.n,one.all),src:'front',m:()=>({...m(),flow:[],labels:[{x:one.x,y:one.y,t:one.n+' עסקים'}]})});
+      else if(t1.sh>=0.36&&t1.v>=5&&t2&&t2.sh>=0.2)add({k:'shops',s:0,w:0.75+(t1.sh-0.36),t:t1.nm+' ו'+t2.nm+' מחזיקים את השכונה',p:'**'+pc((t1.sh+t2.sh)*100)+' מהעסקים הפתוחים** נמצאים בשני רחובות: '+stL({nm:t1.nm,ed:e1})+' ('+pc(t1.sh*100)+') ו'+stL({nm:t2.nm,ed:strEd(ed,t2.s)})+' ('+pc(t2.sh*100)+').',v:V_.bars(rows),src:'front',m});
+      else if(t1.sh>=0.36&&t1.v>=5)add({k:'shops',s:0,w:0.75+(t1.sh-0.36),t:t1.nm+': רחוב אחד מחזיק את השכונה',p:'**'+pc(t1.sh*100)+' מהעסקים הפתוחים** נמצאים ב'+stL({nm:t1.nm,ed:e1})+', '+Math.round(t1.v)+' בכל 100 מ׳. '+(SH_.l[1]?'השני אחריו, '+stL({nm:SH_.l[1].nm,ed:strEd(ed,SH_.l[1].s)})+', מחזיק '+pc(SH_.l[1].sh*100)+'.':'')+(SH_.l.slice(1).every(o=>o.v<6)?' **בלעדיו כמעט לא נשאר רחוב מסחרי**.':''),v:V_.bars(rows),src:'front',m});
+      else if(ap>=0.7&&c.s[1]>=0.3)/* many shops, and on the streets: a mall alone does not make a lively neighbourhood */add({k:'shops',s:1,w:0.5+x2(ap)*0.7,t:pick(sd+1,[t1.v>=8?'כל כמה צעדים יש סיבה לעצור':'החיים כאן מתחילים '+inSt(t1.nm),'החיים כאן בקומת הקרקע',t1.v>=12?t1.nm+': עסק כל '+Math.round(100/t1.v)+' מטרים':'החיים כאן מתחילים '+inSt(t1.nm)]),p:'**'+Math.round(s.act)+' עסקים פתוחים בכל ק״מ רחוב**, מול '+Math.round(med('act'))+' בשכונה הטיפוסית. הרצף הצפוף ביותר הוא ב'+stL({nm:t1.nm,ed:e1})+': '+Math.round(t1.v)+' בכל 100 מ׳.',v:V_.bars(rows),src:'front',m});
       const mainC=SH_.l.filter(o=>o.v>=7&&o.len>=250)[0];if(mainC){const ec=strEd(ed,mainC.s),sh=meanE(ec,e=>SH[e]);if(sh<=26&&s.shade-sh>=9)add({k:'sun',s:-1,w:0.7+(s.shade-sh)/50,t:'הרחוב החי הוא גם החשוף לשמש',p:'ב'+stL({nm:mainC.nm,ed:ec})+' יש '+Math.round(mainC.v)+' עסקים בכל 100 מ׳, ורק **'+pc(sh)+' מהמדרכה בצל**. בכלל השכונה: '+pc(s.shade)+'. מי שבאים לקנות הולכים בשמש.',v:V_.trees(sh,s.shade,'בכלל השכונה'),src:'shade',
         m:()=>({layers:[{ed:ed.filter(e=>SH[e]>=50),col:colRG(0.92),w:.65},{ed:ec,by:e=>colRG(Math.min(1,SH[e]/60)),w:1.7,delay:350}],flow:[{ed:ec,kind:'walk',gap:18,v:24}],labels:[topSt(ec,mainC)],bb:HOODS[h].bb})});}}
     if(res&&ap<=0.3){const dp=pct('dens',s.dens);const act6=ed.filter(e=>LACT[e]>=30);
@@ -4445,8 +4468,11 @@ const ARG=(()=>{
       else if(F.shade<=26)add({k:'shade',s:-1,w:0.6+(26-F.shade)/50,t:F.shade<3?'אין צל. בכלל':'הרחוב הזה שייך לשמש',p:(F.shade<1?'**אין עץ אחד שמצל על המדרכה**':'רק **'+pc(F.shade)+' מהמדרכות בצל עצים**')+'. בכל העיר: '+pc(meanE(CITY.all,e=>SH[e]))+'.',v:V_.treeline(r),src:'shade',m});}
     /* life on the ground floor */
     {const best=NARR.run(r,b=>b&&b[3]>=6),dead=NARR.run(r,b=>b&&b[3]===0),avg=meanE(CITY.all,e=>LACT[e]/10),m=()=>({layers:[{ed,by:e=>LACT[e]>=60?'#121212':LACT[e]>=20?'#77746c':'#c9c4b8',w:1.3}],flow:F.act>=6?[{ed:ed.filter(e=>LACT[e]>=60),kind:'walk',gap:14,v:25,min:60}]:[],bb:bbR});
-      if(F.act>=8)add({k:'life',s:1,w:0.6+Math.min(0.5,F.act/40),t:F.act>=16?'חנות אחרי חנות אחרי חנות':'רחוב שיש בו למה לעצור',p:'**'+Math.round(F.act)+' עסקים פתוחים לרחוב בכל 100 מ׳**. ממוצע העיר: '+Math.max(1,Math.round(avg))+'.'+(best&&best[1]-best[0]>=150&&best[1]-best[0]<r.len*0.85?' הרצף הצפוף ביותר: '+NARR.where(r,best[0],best[1])+'.':''),v:V_.front(F.act,avg,'ממוצע העיר'),src:'front',m});
-      else if((F.main>0.5||F.veh>=8000)&&F.act<2.5&&dead&&dead[1]-dead[0]>=150)add({k:'life',s:-1,w:0.65+Math.min(0.35,(dead[1]-dead[0])/2500),t:m_(dead[1]-dead[0])+' בלי דלת אחת שנפתחת לרחוב',p:cap0(NARR.where(r,dead[0],dead[1]))+' **אין עסק אחד** שפתוח לרחוב. הולכים כאן רק כדי לעבור.',v:V_.front(F.act,avg,'ממוצע העיר'),src:'front',m});
+      const one=F.one;
+      const noDoor=(F.main>0.5||F.veh>=8000)&&F.act<2.5&&dead&&dead[1]-dead[0]>=150;
+      if(one&&F.act>=2&&!noDoor)add({k:'life',s:0,w:0.6+Math.min(0.35,one.n/200),t:one.n+' עסקים בכתובת אחת',p:(one.n===one.all?'**כל '+one.n+' העסקים של הרחוב**':'**'+one.n+' מתוך '+one.all+' העסקים של הרחוב**')+' רשומים ב'+ML('כתובת אחת',{pts:[[one.x,one.y,18]]})+ONENM(one)+'. '+ONETXT(one),v:V_.oneAddr(one.n,one.all),src:'front',m:()=>({...m(),flow:[],labels:[{x:one.x,y:one.y,t:one.n+' עסקים'}]})});
+      else if(F.act>=8)add({k:'life',s:1,w:0.6+Math.min(0.5,F.act/40),t:F.act>=16?'חנות אחרי חנות אחרי חנות':'רחוב שיש בו למה לעצור',p:'**'+Math.round(F.act)+' עסקים פתוחים לרחוב בכל 100 מ׳**. ממוצע העיר: '+Math.max(1,Math.round(avg))+'.'+(best&&best[1]-best[0]>=150&&best[1]-best[0]<r.len*0.85?' הרצף הצפוף ביותר: '+NARR.where(r,best[0],best[1])+'.':''),v:V_.front(F.act,avg,'ממוצע העיר'),src:'front',m});
+      else if(noDoor)add({k:'life',s:-1,w:0.65+Math.min(0.35,(dead[1]-dead[0])/2500),t:m_(dead[1]-dead[0])+' בלי דלת אחת שנפתחת לרחוב',p:cap0(NARR.where(r,dead[0],dead[1]))+' **אין עסק אחד** שפתוח לרחוב. הולכים כאן רק כדי לעבור.',v:V_.front(F.act,avg,'ממוצע העיר'),src:'front',m});
       else if(F.veh<3000&&F.act<2)add({k:'life',s:0,w:0.32,t:'רחוב של בתים, לא של חנויות',p:'כמעט אין כאן עסקים, וברחוב מגורים זה בסדר: **בעדשת ההליכה עסקים ברחוב מקומי רק מוסיפים נקודות**.',v:V_.front(F.act,avg,'ממוצע העיר'),src:null,m});}
     if(!isP&&F.corr>=45)add({k:'wide',s:-1,w:0.6+Math.min(0.3,(F.corr-45)/60),t:'רחב מכדי לזהות מי עומד ממול',p:'**'+F.corr+' מ׳ מחזית לחזית**. עד 25 מ׳ עוד אפשר לזהות פנים בצד השני, לפי האדריכל יאן גל.',v:V_.face(F.corr),src:null,m:()=>({layers:[{ed,col:'#121212',w:1.8}],bb:bbR})});
     else if(!isP&&F.corr&&F.corr<=20&&F.veh<8000)add({k:'wide',s:1,w:0.42,t:'צר, בגודל של אנשים',p:'**'+F.corr+' מ׳ מחזית לחזית**: מזהים פנים מצד לצד. רוב הרחובות האהובים בישראל צרים מ-20 מ׳.',v:V_.face(F.corr),src:'blocks',m:()=>({layers:[{ed,col:'#121212',w:1.2}],flow:[{ed,kind:'walk',gap:30,v:24}],bb:bbR})});

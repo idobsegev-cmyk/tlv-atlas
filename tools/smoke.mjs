@@ -234,6 +234,14 @@ async function run(width) {
     }
     if (n < 40) throw new Error('only ' + n + ' deltas read'); if (T.S.lens) T.setLens(T.S.lens); T.selectHood(-1); T.setFuture(0);
   });
+  await step('businesses: counted on the street of their address, and one address is never called a shopping street', async () => {
+    const st = nm => { const i = T.SNAMES.indexOf(nm); if (i < 0) throw new Error('no street ' + nm); const r = T.streetProfile(i); return { act: T.NARR.of(r).act, t: T.ARG.streetClaims(r).map(c => c.t + ' ' + c.p).join(' | ') }; };
+    const etzel = st('אצ״ל'), ks = st('יורם קניוק'), lev = st('לוינסקי'), ein = st('איינשטיין');
+    if (!(etzel.act > 18 && etzel.act < 23)) throw new Error('Etzel: ' + etzel.act); if (!/חנות אחרי חנות/.test(etzel.t)) throw new Error('Etzel: ' + etzel.t.slice(0, 200));
+    if (!/74 עסקים בכתובת אחת/.test(ks.t) || /למה לעצור|חנות אחרי חנות|רחוב בלי רכב/.test(ks.t)) throw new Error('Kaniuk: ' + ks.t.slice(0, 300));
+    if (!/למה לעצור/.test(lev.t)) throw new Error('Levinsky: ' + lev.t.slice(0, 200)); if (!/93 .*בכתובת אחת/.test(ein.t)) throw new Error('Einstein: ' + ein.t.slice(0, 200));
+    const h = T.HOODS.findIndex(q => q.name === 'אזור תעסוקה – צומת חולון'), q = T.ARG.hoodClaims(h).map(c => c.t).join(' | '); if (!/בכתובת אחת/.test(q)) throw new Error('hood: ' + q);
+  });
   await step('hand-written place texts: every name exists, every link opens, no figures', async () => {
     const names = new Set(T.HOODS.map(h => h.name));
     for (const [k, q] of T.PLACE_H) if (!names.has(k)) throw new Error('no neighbourhood ' + k);
