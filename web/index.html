@@ -861,6 +861,24 @@ html.ms-mst .ms-foot{background:none;padding-bottom:calc(env(safe-area-inset-bot
 .mill-go{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px;border:0;border-radius:23px;background:var(--ink);color:#fff;font:600 15px/1 var(--sans)}
 html.mill-on,html.mill-on body{overflow:hidden}
 }
+
+/* section 41: ideas. The street and the corner from above, what moves in them, and where the idea was tried */
+.ttop .tw,.tplan .tw{animation:tw var(--t) linear var(--d) infinite}.ttop .tw.r{animation-name:twr}@keyframes tw{from{transform:translateX(var(--a))}to{transform:translateX(var(--b))}}@keyframes twr{from{transform:translateX(var(--b)) scaleX(-1)}to{transform:translateX(var(--a)) scaleX(-1)}}
+.tx{animation:tx 6s ease-in-out var(--d) infinite alternate}@keyframes tx{0%,14%{transform:translate(var(--x0),var(--y0))}86%,100%{transform:translate(var(--x1),var(--y1))}}
+.tsail{transform-box:fill-box;transform-origin:50% 50%;animation:tsail 5s ease-in-out var(--d) infinite alternate}@keyframes tsail{from{transform:skewX(-1.6deg)}to{transform:skewX(1.6deg)}}
+.tsh{transform-box:fill-box;transform-origin:50% 50%;animation:tsh 4s ease-in-out var(--d) infinite alternate}@keyframes tsh{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+.tj{animation:tj .9s ease-in-out var(--d) infinite alternate}@keyframes tj{from{transform:translateY(0)}to{transform:translateY(-4px)}}.tball{animation:tj .5s ease-in-out infinite alternate}
+.tway{animation:tway 4.4s linear var(--d) infinite}@keyframes tway{from{offset-distance:0%}to{offset-distance:100%}}
+.ax-c:not(.lv) :is(.tw,.tx,.tsail,.tsh,.tj,.tball,.tway){animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.tw,.tx,.tsail,.tsh,.tj,.tball,.tway{animation-play-state:paused!important}}
+.pf-w{margin:14px 0 0;padding:12px 14px;border:1px solid var(--ink);background:#fff}.pf-at{display:block;font:600 12px/1.3 var(--sans);color:var(--ink-3)}.pf-w p{margin:4px 0 0;font:400 16px/1.5 var(--serif);color:var(--ink)}.pf-w p b{font-weight:700}.pf-w .note{font:400 12px/1.5 var(--sans);color:var(--ink-2);margin-top:8px}.pf-w a{white-space:nowrap}
+.ax-c.fxv{padding:0;margin:0;background:none;border:0}.fxv .v-n{margin-bottom:4px}
+.tflex .seg2{margin-bottom:8px}.tflex .seg2 button{flex:1;padding:0 6px}
+.cnb-l{position:relative;height:36px;margin:0 8px 10px}.cnb-l::before{content:'';position:absolute;left:0;right:0;top:17px;border-top:2px solid var(--ink)}
+.cnb-l button{position:absolute;top:0;width:28px;height:36px;margin:0 0 0 -14px;padding:0;border:0;background:none;cursor:pointer}.cnb-l button::after{content:'';position:absolute;left:8px;top:12px;width:12px;height:12px;box-sizing:border-box;border-radius:50%;background:#fff;border:2px solid var(--ink)}
+.cnb-l button.hurt::after{background:var(--accent)}.cnb-l button:hover::after{transform:scale(1.25)}.cnb-l button.on::after{left:4px;top:8px;width:20px;height:20px;border-width:5px}
+.cnb-t{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:12px 0 4px}.cnb-t b{font:700 20px/1.2 var(--serif)}.cnb-t span{font:400 14px/1.3 var(--sans);color:var(--ink-3)}
+.cnb-n{display:flex;align-items:center;gap:12px;margin-top:12px}.cnb-n button{min-height:44px;padding:0 16px;border:1px solid var(--ink);background:var(--ink);color:#fff;font:600 14px/1 var(--sans);cursor:pointer}.cnb-n button.pl{background:none;border:0;border-bottom:1px solid var(--ink);color:var(--ink);padding:0;min-height:32px;margin-inline-start:auto}.cnb-n span{font-size:14px;color:var(--ink-2)}
 </style>
 </head>
 <body>
@@ -919,7 +937,7 @@ html.mill-on,html.mill-on body{overflow:hidden}
 <script type="application/json" id="d-int"></script>
 <script type="application/json" id="d-ctx"></script>
 <script type="application/json" id="d-fut"></script>
-<script type="application/json" id="d-net"></script><script type="application/json" id="d-conn"></script><script type="application/json" id="d-gate"></script>
-<script>(async()=>{const el=document.querySelector('#loading div:last-child');const ks=['core', 'base', 'shade', 'extra', 'more', 'v3', 'routes', 'obus', 'lbl', 'lens', 'int', 'ctx', 'fut', 'net', 'conn', 'gate'];let bytes=0;try{const txt=await Promise.all(ks.map(k=>fetch(k+'.json').then(r=>r.text()).then(x=>{bytes+=x.length;el.textContent='טוען נתונים עירוניים… '+(bytes/1048576).toFixed(1)+' MB';return x;})));ks.forEach((k,i)=>{document.getElementById('d-'+k).textContent=txt[i];});const s=document.createElement('script');s.src='app.js';document.body.appendChild(s);}catch(e){el.textContent='טעינת הנתונים נכשלה. רעננו את הדף.';}})();</script>
+<script type="application/json" id="d-net"></script><script type="application/json" id="d-conn"></script><script type="application/json" id="d-gate"></script><script type="application/json" id="d-ideas"></script>
+<script>(async()=>{const el=document.querySelector('#loading div:last-child');const ks=['core', 'base', 'shade', 'extra', 'more', 'v3', 'routes', 'obus', 'lbl', 'lens', 'int', 'ctx', 'fut', 'net', 'conn', 'gate', 'ideas'];let bytes=0;try{const txt=await Promise.all(ks.map(k=>fetch(k+'.json').then(r=>r.text()).then(x=>{bytes+=x.length;el.textContent='טוען נתונים עירוניים… '+(bytes/1048576).toFixed(1)+' MB';return x;})));ks.forEach((k,i)=>{document.getElementById('d-'+k).textContent=txt[i];});const s=document.createElement('script');s.src='app.js';document.body.appendChild(s);}catch(e){el.textContent='טעינת הנתונים נכשלה. רעננו את הדף.';}})();</script>
 </body>
 </html>

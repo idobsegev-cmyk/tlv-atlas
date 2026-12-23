@@ -10,7 +10,7 @@ function fixAdd(recs){const d=s=>!s?new Int32Array(0):typeof s==='string'?dec(s,
   for(const o of recs||[]){if(!o||!o.id||FIXID.has(o.id))continue;const f={...o,ed:o.ed||d(o.edges),lt:o.lt||d(o.lights)};delete f.edges;delete f.lights;
     if(f.x==null&&f.ed.length){const m=f.ed[f.ed.length>>1];f.x=EMX[m];f.y=EMY[m];}f.title=tidyT(f.title);f.i=FIXES.length;FIXES.push(f);FIXID.set(f.id,f.i);}}
 let FIX_READY=false;
-function fixesFor(set){if(!FIX_READY){FIX_READY=true;FIX.fromLists();}const out=[];for(const f of FIXES){for(const e of f.ed)if(set.has(e)){out.push(f);break;}}return out.sort((a,b)=>(b.rank||0)-(a.rank||0));}
+function fixesFor(set){if(!FIX_READY){FIX_READY=true;FIX.fromLists();IDEA.add();}const out=[];for(const f of FIXES){for(const e of f.ed)if(set.has(e)){out.push(f);break;}}return out.sort((a,b)=>(b.rank||0)-(a.rank||0));}
 const FIX=(()=>{
   /* the catalogue: label, size of the job (1 small: paint, signs, a stop, a fence; 2 medium: re-marking, a signal, a path; 3 large: a lane
      less, a street closed to cars), lenses, the trigger in words for the methods page, and what data is missing where there is none */
@@ -165,7 +165,7 @@ const FIX=(()=>{
   function blockOf(f){if(f.blk&&f.r)return[f.r,f.blk];const m=f.ed[f.ed.length>>1];const sid=ES[m];const r=EROAD[m]>=0?ROADS[EROAD[m]]:goodName(SNAMES[sid])?streetProfile(sid,m):null;if(!r)return[null,null];const B=SEC.blocks(r);const b=B.find(q=>q.ed.includes(m))||B[0];return[r,b];}
   /* one drawing with a line to drag across it: today on its right, the street after the fix on its left */
   const beforeAfter=(a,b)=>'<div class="ba"><div class="ba-a">'+a+'</div><div class="ba-b">'+b+'</div><i class="ba-l" aria-hidden="true"></i><span class="ba-t">היום</span><span class="ba-t to">אחרי</span><input type="range" min="0" max="100" value="50" dir="ltr" aria-label="הזזה בין היום לבין אחרי התיקון" oninput="this.parentNode.classList.add(\'held\');this.parentNode.style.setProperty(\'--x\',this.value+\'%\')"></div>';
-  function visual(f){if(FIX_VIS[f.visual])return '<div class="fx-vis" data-vis="'+f.visual+'"></div>';
+  function visual(f){if(f.proof)return IDEA.vis(f);if(FIX_VIS[f.visual])return '<div class="fx-vis" data-vis="'+f.visual+'"></div>';
     if(f.visual==='xsec'){const[r,b]=blockOf(f);if(!r||!b)return '';const M0=SEC.model(r,b),M1=SEC.apply(M0,f.ops);const w=isMobile()?360:330;
       return beforeAfter(SEC.draw(M0,{w,h:200,label:'החתך היום',compact:true}),SEC.draw(M1,{w,h:200,label:'החתך אחרי',compact:true}))+'<p class="note" data-tip="'+esc(SEC.tip(M0))+'">'+esc(b.where)+'. חתך סכמטי בקנה מידה: הרוחב בין החזיתות, הבניינים, העצים והשביל נמדדו; מספר הנתיבים משוער. מה שמשתנה מסומן במסגרת.</p>';}
     if(f.visual==='plan')return planStop(f);
@@ -182,9 +182,10 @@ const FIX=(()=>{
   function card(i){const f=FIXES[i];if(!f)return;S.ent={t:'fix',i};bump();const T=FIX_TYPES[f.type]||{label:'הצעה'};
     const eff=f.effect&&f.effect.length?'<table class="fx-eff"><thead><tr><th></th><th>היום</th><th>אחרי</th></tr></thead><tbody>'+f.effect.map(([l,a,b])=>'<tr><th>'+esc(l)+'</th><td>'+esc(a)+'</td><td><b>'+esc(b)+'</b></td></tr>').join('')+'</tbody></table>':'';
     const legacy=f.legacy?'<button type="button" class="backnw" id="fx-more">הנתונים המלאים של ההצעה ←</button>':'';
-    showCard(head(titleOf(f),(streetOf(f)?esc(streetOf(f))+' · ':'')+SCALE[f.scale||2]+' · '+(CONF[f.conf]||'הערכה'))+'<section><p class="verdict">'+mlHTML(f.story||'')+'</p>'+visual(f)+eff+legacy+'</section>'+
+    showCard(head(titleOf(f),(streetOf(f)?esc(streetOf(f))+' · ':'')+SCALE[f.scale||2]+' · '+(CONF[f.conf]||'הערכה'))+'<section><p class="verdict">'+(f.proof?ARG.rich(f.story||''):mlHTML(f.story||''))+'</p>'+(f.proof?'<div class="ax-c in lv fxv">'+visual(f)+'</div>':visual(f))+eff+legacy+'</section>'+(f.proof?'<section>'+IDEA.proofHTML(f.proof)+'</section>':'')+
       '<section class="foot">'+(f.basis?'<p class="note">'+esc(noSec(f.basis))+'</p>':'')+src('מקור: '+esc(noSec(f.src)||'האטלס'))+'</section>',p=>{const b=p.querySelector('#fx-more');if(b)b.onclick=()=>{const[t,j]=f.legacy;openEntity({t,i:j});};
         const v=p.querySelector('.fx-vis');if(v&&FIX_VIS[f.visual])FIX_VIS[f.visual](f,v);});
+    if(f.proof){ARG.show(IDEA.scene(f));return;}
     let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const e of f.ed){x0=Math.min(x0,EMX[e]);x1=Math.max(x1,EMX[e]);y0=Math.min(y0,EMY[e]);y1=Math.max(y1,EMY[e]);}if(f.lt&&f.lt.length<4000)for(const e of f.lt){x0=Math.min(x0,EMX[e]);x1=Math.max(x1,EMX[e]);y0=Math.min(y0,EMY[e]);y1=Math.max(y1,EMY[e]);}
     if(isFinite(x0)){const t=fitBB([x0-150,y0-150,x1+150,y1+150],30);flyTo(t.cx,t.cy,Math.min(t.s,2.2));}dirty=true;}
   /* the street card's list: each fix as its place, a sentence and its size, opening the fix card */
@@ -196,10 +197,18 @@ const FIX=(()=>{
       road_diet:road+'<path d="M0 12H34" stroke="#fff" stroke-dasharray="4 3"/><rect class="fslim" y="5" width="34" height="7" fill="#e3d8c2"/>',sidewalk:road+'<rect class="fslim" y="5" width="34" height="7" fill="#e3d8c2"/>',pedestrian:'<rect y="5" width="34" height="14" fill="#e3d8c2"/><g class="fwalk"><circle cx="9" cy="12" r="3.4" fill="#121212"/><circle cx="20" cy="9.5" r="3.4" fill="#c8452f"/><circle cx="27" cy="15" r="3.4" fill="#33689c"/></g>',
       trees:tree,stop_move:'<g class="fslide"><path d="M17 22V3" stroke="#121212" stroke-width="2.2"/><rect x="11" y="2" width="12" height="10" rx="2" fill="#2f7d5b"/><path d="M14 5h6v3h-6z" fill="#fff"/></g>',reroute:'<g class="fslide">'+busS+'</g>',
       slow30:'<g class="fbeat"><circle cx="17" cy="12" r="10" fill="#fff" stroke="#c8452f" stroke-width="3"/><text x="17" y="16" text-anchor="middle" font-size="10.5" font-weight="800" fill="#121212">30</text></g>',speed_cam:'<path d="M17 22V12" stroke="#77746c" stroke-width="3"/><rect x="8" y="3" width="18" height="10" rx="2" fill="#44423d"/><circle class="zb" cx="14" cy="8" r="2.8" fill="#f0c75e"/>',
-      lot_front:'<g class="fgrow"><rect x="5" y="5" width="24" height="17" fill="#fffaf0" stroke="#7a6248"/><path d="M3 9l3-6h22l3 6z" fill="#c8452f"/><rect x="9" y="12" width="9" height="6" fill="#bcd9e2"/><rect x="21" y="12" width="5" height="10" fill="#7a6248"/></g>',noise_src:[6,12,18,24].map((x,i)=>'<rect class="zn" style="--d:-'+i*.4+'s" x="'+x+'" y="'+[9,4,7,11][i]+'" width="4" height="'+[13,18,15,11][i]+'" fill="#d9705c"/>').join('')};return t=>w(I[t]||tree);})();
-  const row=(f,nm)=>'<button type="button" class="pf-it fx-it" data-fix="'+f.i+'" data-tip="'+esc(mlText((f.story||'').split('. ')[0])+'.')+'">'+FXI(f.type)+'<b>'+esc(nm(f))+'</b><span class="szk" data-tip="'+esc(SCALE[f.scale||2])+'" role="img" aria-label="'+esc(SCALE[f.scale||2])+'">'+[1,2,3].map(k=>'<i'+(k<=(f.scale||2)?' class="on"':'')+'></i>').join('')+'</span></button>';
+      lot_front:'<g class="fgrow"><rect x="5" y="5" width="24" height="17" fill="#fffaf0" stroke="#7a6248"/><path d="M3 9l3-6h22l3 6z" fill="#c8452f"/><rect x="9" y="12" width="9" height="6" fill="#bcd9e2"/><rect x="21" y="12" width="5" height="10" fill="#7a6248"/></g>',noise_src:[6,12,18,24].map((x,i)=>'<rect class="zn" style="--d:-'+i*.4+'s" x="'+x+'" y="'+[9,4,7,11][i]+'" width="4" height="'+[13,18,15,11][i]+'" fill="#d9705c"/>').join('')};const P=(x,y,c)=>'<circle cx="'+x+'" cy="'+y+'" r="3.2" fill="'+c+'"/>',pave='<rect y="5" width="34" height="14" fill="#e3d8c2"/>',gate='<path d="M4 4v16M30 4v16" stroke="#d4220f" stroke-width="2.6"/>',cross='<path d="M12 0h10v24H12zM0 7h34v10H0z" fill="#b8b3a9"/>',pots='<g class="fgrow"><rect x="14" y="4" width="6" height="5" fill="#7a6248"/><rect x="14" y="15" width="6" height="5" fill="#7a6248"/><circle cx="17" cy="5" r="3.6" fill="#6fa563"/><circle cx="17" cy="16" r="3.6" fill="#5f9657"/></g>';
+    I.calm30=I.slow30;Object.assign(I,{cell:road+pots,school:road+gate+'<g class="fwalk">'+P(12,12,'#c8452f')+P(18,9,'#f0c75e')+P(23,15,'#33689c')+'</g>',busgate:road+'<g class="fslide">'+busS+'</g>',flex:road+'<rect class="fpop" style="--i:0" x="2" y="6" width="9" height="5" fill="#e7a93f"/><rect class="fpop" style="--i:2" x="13" y="6" width="9" height="5" fill="#fffaf0"/><rect class="fpop" style="--i:4" x="24" y="6" width="8" height="5" fill="#77746c"/>',
+      weekend:pave+'<circle cx="11" cy="12" r="4" fill="#fffaf0" stroke="#121212"/><circle cx="24" cy="12" r="4" fill="#fffaf0" stroke="#121212"/><g class="fwalk">'+P(17.5,8,'#c8452f')+P(17.5,16,'#33689c')+'</g>',canopy:'<rect y="14" width="34" height="8" fill="#e3d8c2"/><path class="fdrop" d="M2 5q7 7 14 0q7 7 16 0v4q-9 6-16 0q-7 6-14 0z" fill="#e9c9a0" stroke="#a87b46"/>',bikestreet:road+'<use class="fpaint" href="#bk" x="6" y="5" width="22" height="14"/>',
+      quiet:road+[6,12,18,24].map((x,i)=>'<rect class="zn" style="--d:-'+i*.4+'s" x="'+x+'" y="'+(10-i%2)+'" width="3" height="'+(5+i%2*2)+'" fill="#fff"/>').join(''),play:pave+'<g class="fbeat"><circle cx="17" cy="12" r="5" fill="#fff" stroke="#121212"/><path d="M14 9l6 6M20 9l-6 6" stroke="#121212"/></g>'+P(6,9,'#c8452f')+P(28,15,'#33689c'),shadeway:'<path d="M2 19h30" stroke="#121212" stroke-dasharray="3 3" stroke-width="2"/>'+tree,
+      square:'<rect x="5" y="3" width="24" height="18" fill="#cfe3c3"/>'+tree,greenman:zeb+'<circle class="zb" cx="29" cy="5" r="3" fill="#2e8b57"/>',scramble:cross+'<g class="fbeat"><path d="M10 5l14 14M24 5L10 19" stroke="#fff" stroke-width="2.6" stroke-dasharray="2.6 2"/></g>',shadewait:cross+'<g class="fdrop"><circle cx="7" cy="4" r="4" fill="#e9c9a0" stroke="#a87b46"/><circle cx="27" cy="20" r="4" fill="#e9c9a0" stroke="#a87b46"/></g>',
+      bulb:cross+'<g class="fgrow"><path d="M12 0v7H5q7 0 7-7M22 24v-7h7q-7 0-7 7" fill="#f0c98f"/></g>',contwalk:cross+'<rect class="fpaint" y="17" width="34" height="5" fill="#f0dcb4"/>',raised:cross+'<rect class="fbeat" x="11" y="6" width="12" height="12" fill="#d9a98c"/>',openc:cross+'<g class="fgrow"><rect x="24" y="2" width="8" height="4" fill="#7a6248"/><circle cx="28" cy="3" r="3" fill="#6fa563"/></g>'});
+    return t=>w(I[t]||tree);})();
+  const row=(f,nm)=>'<button type="button" class="pf-it fx-it" data-fix="'+f.i+'" data-tip="'+esc(mlText((f.story||'').split('. ')[0]).replace(/\*\*/g,'')+'.')+'">'+FXI(f.type)+'<b>'+esc(nm(f))+'</b><span class="szk" data-tip="'+esc(SCALE[f.scale||2])+'" role="img" aria-label="'+esc(SCALE[f.scale||2])+'">'+[1,2,3].map(k=>'<i'+(k<=(f.scale||2)?' class="on"':'')+'></i>').join('')+'</span></button>';
   function list(fx,max){fx=fx.filter(f=>f.type!=='trees').concat(fx.filter(f=>f.type==='trees').slice(0,1));if(S.lens){const a=fx.filter(f=>((FIX_TYPES[f.type]||{}).lens||[]).includes(S.lens));if(a.length)fx=a;}const c={},K=fx.filter(f=>(c[f.type]=(c[f.type]||0)+1)<=2).slice(0,max||8),n=5;
-    return K.slice(0,n).map(f=>row(f,titleOf)).join('')+(K.length>n?fold('עוד הצעות ברחוב',K.slice(n).map(f=>row(f,titleOf)).join(''),K.length-n):'');}
+    /* on its own street an idea needs only its kind: the street's name is already the title of the card */
+    const nm=f=>f.proof&&!['shadeway','cell','square'].includes(f.type)?FIX_TYPES[f.type].label:titleOf(f);
+    return K.slice(0,n).map(f=>row(f,nm)).join('')+(K.length>n?fold('עוד הצעות ברחוב',K.slice(n).map(f=>row(f,nm)).join(''),K.length-n):'');}
   /* the neighbourhood's own ranked list: every named street that runs through it, run through onStreet in small slices
      so the panel never freezes, cached per neighbourhood and year */
   const HC={};
@@ -208,7 +217,8 @@ const FIX=(()=>{
     const inHood=f=>{let n=0;for(const e of f.ed)if(EHOOD[e]===h)n++;return n*2>=f.ed.length;};
     const step=()=>{const t=performance.now();while(q.length&&performance.now()-t<30){const sid=q.pop();let r=null;try{r=streetProfile(sid);}catch(e){r=null;}if(!r)continue;
         let fx=[];try{fx=onStreet(r);}catch(e){fx=[];}for(const f of fx)if(f&&/^cat-/.test(f.id)&&inHood(f))got.set(f.id,f);}
-      if(q.length){setTimeout(step,0);return;}const L=f=>{let s=0;for(const e of f.ed)s+=EW[e];return s;},K=f=>(f.rank||0)+Math.min(20,L(f)/50);const fx=[...got.values()].filter(f=>f.type==='stop_move'||L(f)>=80).sort((a,b)=>K(b)-K(a));HC[key].fx=fx;const cb=HC[key].cb;if(cb)cb(fx);};
+      if(q.length){setTimeout(step,0);return;}
+      IDEA.ready();for(const f of FIXES)if(f.proof&&f.type!=='cell'&&inHood(f))got.set(f.id,f);const L=f=>{let s=0;for(const e of f.ed)s+=EW[e];return s;},K=f=>(f.rank||0)+Math.min(20,L(f)/50);const fx=[...got.values()].filter(f=>f.type==='stop_move'||f.proof||L(f)>=80).sort((a,b)=>K(b)-K(a));HC[key].fx=fx;const cb=HC[key].cb;if(cb)cb(fx);};
     setTimeout(step,0);return null;}
   function hoodHTML(fx){if(!fx)return '<p class="pf-none">בודק את הרחובות של השכונה…</p>';if(!fx.length)return '<p class="pf-none">אין ברחובות השכונה הצעה שהנתונים מצביעים עליה.</p>';
     fx=fx.filter(f=>f.type!=='trees').concat(fx.filter(f=>f.type==='trees').slice(0,1));if(S.lens)fx=fx.filter(f=>((FIX_TYPES[f.type]||{}).lens||[]).includes(S.lens));if(!fx.length)return '<p class="pf-none">אין בשכונה הצעה לעדשה הזו שהנתונים מצביעים עליה.</p>';const c={},K=fx.filter(f=>(c[f.type]=(c[f.type]||0)+1)<=(f.type==='trees'?1:2)).slice(0,6);
@@ -216,10 +226,10 @@ const FIX=(()=>{
   function hoodSection(mb){const el=mb.querySelector('#hfix');if(!el)return;const h=S.selHood,bind=()=>el.querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>card(+b.dataset.fix));
     const fx=hoodFixes(h,f=>{const x=document.querySelector('#hfix');if(x&&S.selHood===h){x.querySelector('.srank').innerHTML=hoodHTML(f);x.querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>card(+b.dataset.fix));}});
     el.querySelector('.srank').innerHTML=hoodHTML(fx);bind();}
-  return {fromLists,onStreet,card,list,titleOf,nameOf,hoodSection};})();
+  return {fromLists,onStreet,card,list,titleOf,nameOf,hoodSection,beforeAfter};})();
 function fixCard(i){FIX.card(i);}
 /* the map: the open fix bold, and what it connects lit in the strong end of the scale */
-function fixOverlay(c){if(!(S.ent&&S.ent.t==='fix')||S.story)return;const f=FIXES[S.ent.i];if(!f)return;const lw=Math.max(5,V.s*12);
+function fixOverlay(c){if(!(S.ent&&S.ent.t==='fix')||S.story)return;const f=FIXES[S.ent.i];if(!f||f.proof)return;const lw=Math.max(5,V.s*12);
   const path=(ed)=>{c.beginPath();for(const e of ed){const a=E[2*e],b=E[2*e+1];c.moveTo(sx(NXY[2*a]),sy(NXY[2*a+1]));c.lineTo(sx(NXY[2*b]),sy(NXY[2*b+1]));}};
   if(f.lt&&f.lt.length){path(f.lt);c.strokeStyle='#fff';c.lineWidth=lw*0.7+3;c.stroke();c.strokeStyle=colRG(0.95);c.lineWidth=lw*0.7;c.stroke();}
   path(f.ed);c.strokeStyle='#fff';c.lineWidth=lw+5;c.stroke();c.strokeStyle='#121212';c.lineWidth=lw;c.stroke();

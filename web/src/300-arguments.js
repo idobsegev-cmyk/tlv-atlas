@@ -13,6 +13,8 @@ const RSC={
   glass:['מ-588 קטעי רחוב שנספרו בניו יורק עלה שהקשר לכמות ההולכים חזק במיוחד בחזיתות: **חלונות, חנויות, רצף של בניינים**.','יואינג ואחרים, TRB','https://trid.trb.org/view/1241107'],
   traffic:['בבריסטול, מי שגרים ברחוב עם 21,000 כלי רכב ביום הכירו בממוצע **חבר אחד** ברחוב. ברחוב עם 140 כלי רכב: חמישה.','הארט ופארקהרסט, 2011','https://uwe-repository.worktribe.com/preview/968900/WTPP_Hart_ParkhurstJan2011prepub.pdf'],
   blocks:['ברחובות האהובים שנותחו בישראל יש צומת **כל 90 מ׳**, ורובם צרים מ-20 מ׳.','מינהל התכנון, "הרחובות הטובים", 2026','https://www.ice.co.il/research/news/article/1129358']};
+/* the headline of an idea, when it opens a chapter of a street */
+const IDEA_HEAD={school:'חצי שעה בבוקר בלי מכוניות',busgate:'כאן האוטובוס צריך לעבור ראשון',flex:'פס אחד, שלושה תפקידים ביום',weekend:'בשבת הרחוב הזה יכול להיות כיכר',canopy:'אם אין מקום לעצים, תולים צל',bikestreet:'רחוב אופניים, בלי לסלול שביל',quiet:'בפעם הבאה שסוללים: אספלט שבולע רעש',play:'שעתיים בשבוע, מגרש משחקים',shadeway:'הדרך לתחנה צריכה צל',square:'האי הזה יכול להיות כיכר'};
 const ARG=(()=>{
   /* the tree, bus and bicycle symbols of the street illustration, for drawings outside it */
   document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true">'+ILL_DEFS+'</svg>');
@@ -71,7 +73,7 @@ const ARG=(()=>{
     for(const l of A.Q){const p=ease(cap((T-l.delay)/l.ms,0,1));if(p<1)more=true;if(p<=0)continue;const to=l.len*p,lw=base*l.w;for(const pass of[0,1]){c.beginPath();c.moveTo(sx(l.xy[0]),sy(l.xy[1]));for(let i=1;i<l.cum.length;i++){if(l.cum[i]<=to)c.lineTo(sx(l.xy[2*i]),sy(l.xy[2*i+1]));else{const u=(to-l.cum[i-1])/((l.cum[i]-l.cum[i-1])||1);c.lineTo(sx(l.xy[2*i-2]+(l.xy[2*i]-l.xy[2*i-2])*u),sy(l.xy[2*i-1]+(l.xy[2*i+1]-l.xy[2*i-1])*u));break;}}if(l.dash)c.setLineDash([lw*1.6,lw*1.8]);c.strokeStyle=pass?l.col:'#fff';c.lineWidth=pass?lw:lw+3;c.stroke();c.setLineDash([]);}}
     };
     if(A.over){linesOn();streets();}else{streets();linesOn();}
-    A.rings.forEach((r,i)=>{const t=cap((T-(r.delay||250)-i*45)/420,0,1);if(t<1)more=true;if(t<=0)return;const x=sx(r.x),y=sy(r.y),R=Math.max(5,(r.r||12)*V.s)*Math.max(0,back(t));c.beginPath();c.arc(x,y,R,0,7);c.fillStyle=r.fill||'rgba(18,18,18,.12)';c.fill();c.lineWidth=2;c.strokeStyle=r.col||'#121212';c.stroke();});
+    const rg=Math.min(45,1300/(A.rings.length||1));A.rings.forEach((r,i)=>{const t=cap((T-(r.delay||250)-i*rg)/420,0,1);if(t<1)more=true;if(t<=0)return;const x=sx(r.x),y=sy(r.y),R=Math.max(5,(r.r||12)*V.s)*Math.max(0,back(t));c.beginPath();c.arc(x,y,R,0,7);c.fillStyle=r.fill||'rgba(18,18,18,.12)';c.fill();c.lineWidth=2;c.strokeStyle=r.col||'#121212';c.stroke();});
     if(A.F.length&&!calmUI()){more=true;for(const f of A.F){const v=(f.v||46)/V.s,gap=(f.gap||60)/V.s,al=cap((T-450)/400,0,1);if(!al)continue;c.globalAlpha=al;
       f.ln.forEach((L,li)=>{const n=Math.max(1,Math.min(26,Math.floor(L.len/gap)));for(let i=0;i<n;i++){const dir=(i+li)%2&&f.two!==false?-1:1;let s=((i+0.37*li)/n*L.len+T/1000*v*(0.85+0.3*((i*7)%5)/5))%L.len;if(dir<0)s=L.len-s;let a=0,b=L.cum.length-1;while(b-a>1){const m=(a+b)>>1;if(L.cum[m]<=s)a=m;else b=m;}
         const u=(s-L.cum[a])/((L.cum[b]-L.cum[a])||1),x0=L.xy[2*a],y0=L.xy[2*a+1],x1=L.xy[2*b],y1=L.xy[2*b+1],px=sx(x0+(x1-x0)*u),py=sy(y0+(y1-y0)*u);if(px<-20||py<-20||px>W+20||py>H+20)continue;const an=Math.atan2(-(y1-y0)*dir,(x1-x0)*dir),o=f.kind==='walk'?0:base*0.24;glyph(c,f.kind||'car',px-Math.sin(an)*o,py+Math.cos(an)*o,an,i,T);}});c.globalAlpha=1;}}
@@ -240,10 +242,10 @@ const ARG=(()=>{
     if(!g&&!(w0&&w0.s>0)){const q=rest.find(o=>o.s>0&&!take.includes(o));if(q){if(take.length>=5)take.pop();take.push(q);}}
     take.sort((a,b)=>b.w-a.w);
     const list=(w0?[w0]:[]).concat(take);
-    const fx=hoodFix(h,list);if(fx)list.push(fx);return list;}
+    const cl=S.lens==='transit'?null:IDEA.hoodClaim(h);if(cl)list.push(cl);const fx=hoodFix(h,list);if(fx)list.push(fx);return list;}
   /* the one fix that would help the neighbourhood most, by the catalogue's own rank; a row of trees never leads */
   const FOR={wall:['crossing','stop_move'],cars:['crossing','road_diet'],noise:['road_diet','slow30','noise_src','bus_lane'],lots:['lot_front'],shops:['lot_front','pedestrian'],bike:['bike_link','road_diet','contraflow','path_upgrade'],bus:['bus_lane','bus_paint'],lane:['bus_lane','bus_paint'],speed:['bus_lane','bus_paint'],mix:['road_diet','bike_link','contraflow','path_upgrade'],cross:['crossing','stop_move'],life:['lot_front','pedestrian'],wide:['road_diet','sidewalk']};
-  function hoodFix(h,list){let L=[];try{L=fixesFor(new Set(K.ED[h]));}catch(e){}L=L.filter(o=>o.type!=='trees'&&K.inH(o.x,o.y)===h&&(!S.lens||((FIX_TYPES[o.type]||{}).lens||[]).includes(S.lens)));let f=null;for(const c of list){if(c.s>0||!FOR[c.k])continue;f=L.find(o=>FOR[c.k].includes(o.type));if(f)break;}f=f||L[0];return f?fixClaim(f):null;}
+  function hoodFix(h,list){let L=[];try{L=fixesFor(new Set(K.ED[h]));}catch(e){}L=L.filter(o=>o.type!=='trees'&&o.type!=='cell'&&K.inH(o.x,o.y)===h&&(!S.lens||((FIX_TYPES[o.type]||{}).lens||[]).includes(S.lens)));let f=null;for(const c of list){if(c.s>0||!FOR[c.k])continue;f=L.find(o=>FOR[c.k].includes(o.type));if(f)break;}f=f||L[0];return f?fixClaim(f):null;}
   function fixClaim(f,own){const t=mlText(own?FIX.titleOf(f):FIX.nameOf(f)),ed=Array.from(f.ed),eff=(f.effect||[])[0],lt=Array.from(f.lt||[]);const pt=String(f.story).split('. '),st=((mlText(pt[0]).length<70&&pt[1]?pt[0]+'. '+pt[1]:pt[0])).replace(/\.$/,'')+'.';
     return{k:'fix',s:1,w:0,t:'אם עושים כאן דבר אחד: '+t,p:st+(f.gain&&f.gain.v>=20&&f.gain.unit==='תושבים'&&!/תושבים/.test(st)?' **'+nice(f.gain.v)+' תושבים** '+f.gain.label+'.':''),v:eff?'<div class="v-ba"><div><small>היום</small><b>'+esc(eff[1]==='—'?'0':eff[1])+'</b></div><i aria-hidden="true"></i><div class="to"><small>אחרי</small><b>'+esc(eff[2])+'</b></div><p class="v-n">'+esc(eff[0])+'</p></div>':'',src:null,fix:()=>({title:'לכרטיס ההצעה: לפני ואחרי',go:()=>fixCard(f.i)}),
       m:()=>({layers:[{ed:lt,col:'#77746c',w:.7},{ed,col:colRG(0.95),w:1.6,delay:lt.length?300:0}],rings:[{x:f.x,y:f.y,r:20,fill:'rgba(255,255,255,.6)'}],fitEd:ed})};}
@@ -313,12 +315,19 @@ const ARG=(()=>{
     for(const o of rest){if(take.length>=(r.len<350?3:5))break;if(o.k==='cross'&&take.some(q=>q.k==='wall')&&o.w<1)continue;if(o.k==='wide'&&take.some(q=>q.k==='wall'))continue;take.push(o);if(o.s>0)g++;}
     if(!g&&!(w0&&w0.s>0)){const q=rest.find(o=>o.s>0&&!take.includes(o));if(q){if(take.length>=5)take.pop();take.push(q);}}
     const list=(w0?[w0]:[]).concat(take);
-    try{FIX.onStreet(r);const L=fixesFor(new Set(r.edges)).filter(f=>f.type!=='trees'&&(!S.lens||((FIX_TYPES[f.type]||{}).lens||[]).includes(S.lens))),own=L.find(f=>/^cat-/.test(f.id)||mlText(FIX.titleOf(f)).includes(nm))||null,cw=F.act<3?L.find(f=>f.type==='coast_walk'):null;let f=cw;if(!f)for(const c of list){if(c.s>0||!FOR[c.k])continue;f=L.find(o=>FOR[c.k].includes(o.type)&&(/^cat-/.test(o.id)||mlText(FIX.titleOf(o)).includes(nm)||o.ed.some(e=>ES[e]===r.sid)));if(f)break;}f=f||own;if(f)list.push(fixClaim(f,true));}catch(e){console.error(e);}
+    try{FIX.onStreet(r);const set=new Set(r.edges),mine=f=>{let n=0,k=0;for(const e of f.ed){n+=EW[e];if(set.has(e))k+=EW[e];}return k/n;},L=fixesFor(set).filter(f=>f.type!=='trees'&&(!S.lens||((FIX_TYPES[f.type]||{}).lens||[]).includes(S.lens))),own=L.find(f=>/^cat-/.test(f.id)||mlText(FIX.titleOf(f)).includes(nm))||null;
+      /* an idea that is about this street comes first; then the fix that answers the weak claims; then the street's part in a quiet cell */
+      const id=L.filter(f=>f.proof&&f.type!=='cell'&&(mine(f)>=.6||(f.type==='shadeway'&&f.street===nm)||f.type==='square')).sort((a,b)=>(b.rank||0)-(a.rank||0))[0];let f=null;
+      if(!id){f=F.act<3?L.find(f=>f.type==='coast_walk'):null;if(!f)for(const c of list){if(c.s>0||!FOR[c.k])continue;f=L.find(o=>!o.proof&&FOR[c.k].includes(o.type)&&(/^cat-/.test(o.id)||mlText(FIX.titleOf(o)).includes(nm)||o.ed.some(e=>ES[e]===r.sid)));if(f)break;}f=f||(own&&!own.proof?own:null);}
+      const cell=L.find(f=>f.type==='cell'&&IDEA.CELLS[f.cell].f.length),onWay=cell&&IDEA.CELLS[cell.cell].way&&Array.from(IDEA.CELLS[cell.cell].way.ed).some(e=>set.has(e));
+      if(id)list.push(IDEA.claimOf(id,IDEA_HEAD[id.type]||FIX.titleOf(id),id.story));else if(f)list.push(fixClaim(f,true));
+      if(cell&&(onWay||(!id&&!f)))list.push(IDEA.claimOf(cell,onWay?'לא להיות קיצור דרך':'שכונה בלי קיצורי דרך',cell.story));
+      const cn=S.lens==='bike'||S.lens==='transit'?null:IDEA.streetClaim(r);if(cn)list.push(cn);}catch(e){console.error(e);}
     return list;}
 
   /* ---------- claims of the whole city ---------- */
   /* the whole list is built once a year view; a lens keeps its own part of it */
-  const CLENS={'':['whole','bus','rail','net','sun','dens','gap'],walk:['whole','sun','lots','dens','gap'],bike:['net','links','shadeb'],transit:['bus','speed','rail']};
+  const CLENS={'':['whole','bus','rail','net','sun','dens','gap','idea'],walk:['whole','sun','lots','dens','gap','idea'],bike:['net','links','shadeb'],transit:['bus','speed','rail']};
   function cityClaims(){const k=CLENS[S.lens||'']||CLENS[''];return k.map(q=>cityAll().find(o=>o.k===q)).filter(Boolean);}
   let CC=null,CCF=-1;
   function cityAll(){if(CC&&CCF===S.future)return CC;CCF=S.future;const all=CITY.all,out=[],R=c3city(),bb=FIT;const add=o=>out.push(o);const big=(set,n)=>streetRank(set,()=>1,300).sort((a,b)=>b.len-a.len).slice(0,n).map(o=>{const e=Array.from(set).filter(q=>ES[q]===o.s);const p=e[e.length>>1];return{x:EMX[p],y:EMY[p],t:protoDisp(o.s)};});
@@ -338,6 +347,7 @@ const ARG=(()=>{
       const L=BCAND.slice(0,10),ln=L.reduce((a,k)=>a+k.len,0),gn=L.reduce((a,k)=>a+k.gain,0),best=BCAND.map((k,i)=>({k,i})).filter(o=>goodName(o.k.n))[0];if(L.length>=5)add({k:'links',s:1,t:fmtM(ln)+' של שביל שווים '+Math.round(gn/1000)+' ק״מ',p:'**עשר השלמות קצרות**, '+fmtM(ln)+' יחד, יחברו לרשת עוד '+(gn/1000).toFixed(1)+' ק״מ של שבילים שכבר קיימים. '+(q=>q?(q>=8?'כמעט כולן':q+' מהן')+' חציות צומת של עד 30 מ׳, וייתכן שחלק כבר מסומנות בשטח וחסרות בשכבה העירונית.':'')(L.filter(k=>k.len<=30).length),v:V_.bars([{l:'סוללים',v:ln,c:colRG(0.05)},{l:'מתחבר',v:gn,c:colRG(0.95)}],null,fmtM),src:null,fix:best?()=>({title:'ההשלמה הראשונה עם שם: '+best.k.n,go:()=>bikeCandCard(best.i)}):null,m:()=>({layers:[{ed:bk,col:'#a8a49a',w:.7}].concat(L.map((k,i)=>({ed:Array.from(k.ed),col:colRG(0.95),w:2,delay:400+i*120}))),rings:L.map((k,i)=>({x:k.x,y:k.y,r:120,fill:'rgba(255,255,255,.75)',delay:400+i*120})),bb})});
       const sb=meanE(bk,e=>SH[e]),ca=meanE(all,e=>SH[e]);add({k:'shadeb',s:sb>=ca?1:-1,t:sb>=ca?'השבילים מוצלים יותר מהעיר':'רוכבים יותר בשמש מאשר בצל',p:'**'+pc(sb)+' מהמדרכות** ברחובות שיש בהם שביל בצל עצים. בכל העיר: '+pc(ca)+'.',v:V_.trees(sb,ca,'בכל העיר'),src:'shade',m:()=>({leg:[['ramp',['0% צל','60%+']]],layers:[{ed:bk,by:e=>colRG(Math.min(1,SH[e]/60)),w:1.1,ms:1500}],bb})});}
     {const ok=Array.from(all).filter(e=>OB&&obOK(e)&&EBUSP[e]>=120);let d=0,t=0;for(const e of ok){d+=EW[e];t+=EW[e]/OBV[e];}const v=t?d/t:0;if(v>0)add({k:'speed',s:-1,t:v<15?'על אופניים מגיעים לפני האוטובוס':'האוטובוס נוסע ב-'+Math.round(v)+' קמ״ש',p:'ברחובות עם 60 אוטובוסים ומעלה בשעת שיא המהירות הממוצעת בבוקר היא **'+Math.round(v)+' קמ״ש**, כולל עצירות. רכיבה רגועה: 15 קמ״ש, בלי לספור רמזורים.',v:V_.bars([{l:'אוטובוס',v,c:colSpeed(v)},{l:'אופניים',v:15,c:'#77746c'},{l:'הליכה',v:4.8,c:'#a8a49a'}],null,x=>(x<10?x.toFixed(1):Math.round(x))+' קמ״ש'),src:null,m:()=>({leg:[['ramp',['5 קמ״ש','25']]],layers:[{ed:ok,by:e=>colSpeed(OBV[e]),w:1.1,ms:1500}],flow:[{ed:ok,kind:'bus',gap:120,v:44,max:16}],bb})});}
+    add(IDEA.cityClaim());
     return CC=out;}
 
   /* ---------- the list, the chapters, and what holds them together ---------- */
@@ -389,7 +399,9 @@ const ARG=(()=>{
       freq:()=>['#e9e2ee','#cfc7b6',rails()+run(6,2,tram())],
       size:()=>['#dff0e4',G,rep(30,120,(x,i)=>tree(x,i,.8+i%3*.14)+at(x+52,'<path d="M-12 -7H12M-12 -13H12M-9 -7V0M9 -7V0" stroke="#7a6248" stroke-width="2.6"/>'))],
       short:()=>['#e6f2cf',G,'<rect y="45" width="1000" height="4" fill="#efe3c4"/>'+rep(26,86,(x,i)=>tree(x,i,.78+i%2*.2))+run(15,6,man('#c8452f'))],
-      fix:()=>['#f8e8d0',W,rep(120,240,x=>crane(x)+tree(x-70,1,.8))+run(20,8,man('#d08a2c'))]};
+      fix:()=>['#f8e8d0',W,rep(120,240,x=>crane(x)+tree(x-70,1,.8))+run(20,8,man('#d08a2c'))],
+      idea:()=>['#e3f0dc',W,rep(20,120,(x,i)=>at(x,'<rect x="-13" y="-9" width="26" height="9" rx="2" fill="#7a6248"/><g class="zs" style="'+dl(i)+'"><circle cx="-6" cy="-12" r="6" fill="#7fb572"/><circle cx="6" cy="-13" r="7" fill="#5f9657"/></g>'))+run(16,5,man('#c8452f'))+run(10,3,bike('#33689c'))+run(20,14,man('#d08a2c'))],
+      corners:()=>['#e9e4ef',R,rep(60,180,x=>[0,1,2,3,4].map(k=>'<rect x="'+(x+k*11)+'" y="43" width="6" height="9" fill="#fff"/>').join('')+at(x-20,'<path d="M0 0V-30" stroke="#121212" stroke-width="2"/><rect x="-17" y="-38" width="34" height="10" rx="2" fill="#33689c"/>'))+run(13,6,man('#c8452f'))+run(17,2,man('#2f7d5b'))]};
     const KW=[[/רמזור|חצי(?:יה|ית|ה)|צומת|cross/,'cross'],[/עצים|לצל|צל |מוצל|בצל|shade|tree/,'shade'],[/אופנ|רוכב|שביל|bike/,'net'],[/רכבת|רק״ל|rail/,'rail'],[/אוטובוס|נת״צ/,'bus'],[/רעש|רועש|שקט|noise/,'noise'],[/חני/,'lots'],[/גינ|גן |פארק|ירוק|park/,'size'],[/עסקים|חנו|מסחר|דלת/,'life'],[/מכוני|כלי רכב/,'wall']];
     const ALIAS={green:'size',cars:'wall',grid:'gap',next:'open',peer:'gap',lost:'bus',cost:'lots'},SPARE=['reach','calm','needs','open','dens','links','life','wide'],has=k=>Object.prototype.hasOwnProperty.call(SC,k);
     const kindOf=a=>{let k=a.k==='shops'?(a.s<0?'reach':'life'):ALIAS[a.k]||a.k;if(k==='fix'||!has(k)){const q=KW.find(o=>o[0].test(a.k+' '+a.t));k=q?q[1]:k==='fix'?'fix':'reach';}return k;};
@@ -401,7 +413,7 @@ const ARG=(()=>{
       '<div class="ax-cs"><nav class="ax-nav" aria-label="מעבר בין הפרקים">'+list.map((a,i)=>'<button type="button" class="'+(i===on?'on':'')+'" data-i="'+i+'" style="--g:'+a._tint+'" aria-label="'+esc(a.t)+'" data-tip="'+esc(a.t)+'"></button>').join('')+'</nav>'+
       list.map((a,i)=>{const R_=a.src&&RSC[a.src]&&list.findIndex(b=>b.src===a.src)===i?RSC[a.src]:null,f=a.fix&&(a._f=a.fix());return '<article class="ax-c'+(i===on?' on':'')+' s'+(a.s>0?'g':a.s<0?'b':'n')+' k-'+a.k+' '+GROUND.cls(gs[i])+'" data-i="'+i+'" style="--g:'+a._tint+';--pt:'+GROUND.pad(gs[i])+'px">'+GROUND.html(gs[i])+'<h4 class="ax-h" tabindex="-1">'+esc(a.t)+'</h4>'+(a.v?'<figure class="ax-v">'+a.v+'</figure>':'')+'<p class="ax-p">'+rich(a.p)+'</p>'+
         (f?'<button type="button" class="ax-f'+(f.plain?' plain':'')+'" data-f="'+i+'"'+(f.ck?' data-ck="'+f.ck+'"':'')+'>'+esc(f.title)+'</button>':'')+
-        (R_?'<p class="ax-r">'+rich(R_[0])+' <a href="'+R_[2]+'" target="_blank" rel="noopener">'+esc(R_[1])+'</a></p>':'')+'</article>';}).join('')+'</div></section>';}
+        (a.proof?IDEA.proofHTML(a.proof):'')+(R_?'<p class="ax-r">'+rich(R_[0])+' <a href="'+R_[2]+'" target="_blank" rel="noopener">'+esc(R_[1])+'</a></p>':'')+'</article>';}).join('')+'</div></section>';}
   /* numbers that count up when their drawing comes into view */
   function count(el){if(el._cn)return;el._cn=1;if(calmUI())return;const t=el.firstChild;if(!t||t.nodeType!==3)return;const m=/^([^\d-]*)(\d[\d,.]*)(.*)$/.exec(t.nodeValue);if(!m)return;const v=parseFloat(m[2].replace(/,/g,''));if(!(v>=3))return;const dec=(m[2].split('.')[1]||'').length,t0=performance.now();const st=n=>{const u=Math.min(1,(n-t0)/750),x=v*ease(u);t.nodeValue=u<1?m[1]+(dec?x.toFixed(dec):nice(x))+m[3]:m[0];if(u<1)requestAnimationFrame(st);};requestAnimationFrame(st);}
   /* the scroll listeners and the observers of a card go when the next card comes: each one keeps its whole card in memory */

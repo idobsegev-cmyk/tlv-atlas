@@ -20,8 +20,8 @@ import numpy as np
 from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import breadth_first_order, dijkstra, maximum_flow
 from scipy.spatial import cKDTree
-from shapely.geometry import LineString
-from shapely.ops import unary_union
+from shapely.geometry import LineString, Point
+from shapely.ops import polygonize, unary_union
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 R = os.path.join(HERE, '..', 'data') + os.sep
@@ -410,6 +410,15 @@ SQUARES = [
     dict(n='האי של גולדברג', at='בין יהודה הלוי, מזא״ה וגולדברג', x=-290, y=-2147, a=650, now='עצים', near='', plan='')]
 
 
+def islands():
+    """the ground between the streets of each island: the face of the street network around its point"""
+    faces = list(polygonize([LineString([XY[a], XY[b]]) for a, b in E[CAR]]))
+    for q in SQUARES:
+        f = min((f for f in faces if f.buffer(4).contains(Point(q['x'], q['y'])) and f.area > 200), key=lambda f: f.area)
+        q['poly'] = [int(round(v)) for p in list(f.simplify(.8).exterior.coords)[:-1] for v in p]
+    return SQUARES
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--out', default=R + 'ideas.json'); a = ap.parse_args(); r0 = lambda v: int(round(float(v)))
     CL = sorted(cells(), key=lambda c: -c['pop']); CO = corners(); ST, front = street_lists(); SS = station_shade()
@@ -420,8 +429,9 @@ def main():
                      legs=enc([c[5] for c in CO], 'u1'), act=enc([min(255, c[6] * 5) for c in CO], 'u1'), sh=enc([c[7] for c in CO], 'u1'), school=enc([c[8] for c in CO], 'u1')),
         lists={k: [dict(sid=r['sid'], ed=enc(r['ed'], '<i4'), L=r0(r['L']), veh=r0(r['veh'] / 100) * 100, act=round(r['act'], 1), sh=r0(r['sh']), db=r0(r['db']), bus=r0(r['bus']),
                         **({'res': r0(r['res'])} if 'res' in r else {}), **({'gar': r0(r['gar'])} if 'gar' in r else {}), **({'names': r['names'], 'big': r['big'] and [r['big'][0], r0(r['big'][1])]} if 'names' in r else {})) for r in v] for k, v in ST.items()},
+        near=round(float(CRP[cKDTree(np.array([c[0] for c in CO])).query(MID)[0] <= 30].sum() / CRP.sum()), 3),   # of all crashes that hurt people on foot, how many lie up to 30 m from a corner
         front=[dict(n=f['n'], x=r0(f['x']), y=r0(f['y']), big=f['big'] and [f['big'][0], r0(f['big'][1])]) for f in front],
-        shade=[dict(k=s['k'], i=s['i'], n=s['n'], x=r0(s['x']), y=r0(s['y']), pop=r0(s['pop']), sun=round(s['sun'], 3), st=s['st'], ed=enc(s['ed'], '<i4')) for s in SS], squares=SQUARES)
+        shade=[dict(k=s['k'], i=s['i'], n=s['n'], x=r0(s['x']), y=r0(s['y']), pop=r0(s['pop']), sun=round(s['sun'], 3), st=s['st'], ed=enc(s['ed'], '<i4')) for s in SS], squares=islands())
     json.dump(out, open(a.out, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
     print('cells', len(CL), 'km %.0f' % sum(c['km'] for c in CL), 'residents %.0f' % sum(c['pop'] for c in CL), 'filters', sum(len(c['cut']) for c in CL), 'already closed', sum(1 for c in CL if not c['cut']), 'with a short cut', sum(1 for c in CL if c['way']))
     print('corners', len(CO), np.bincount([c[1] for c in CO]).tolist(), 'pedestrians hurt at', sum(1 for c in CO if c[2] > 0))
