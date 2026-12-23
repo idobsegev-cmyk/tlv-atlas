@@ -662,7 +662,34 @@ html.ms-on .panel{visibility:hidden}html.ms-on #cbar{display:none!important}
 .ms-s.on{visibility:visible;transition:transform .34s cubic-bezier(.2,.8,.2,1),visibility 0s 0s}
 .ms-s.next{transform:translateX(-100%)}
 .ms-s.past{transform:translateX(100%)}
-.ms.drag .ms-s.on{transition:none}
+.ms.drag .ms-s{transition:none!important}
+.ms-s.peer{visibility:visible;transition:none}
+.ms{transition:transform .28s cubic-bezier(.2,.8,.2,1),border-radius .28s;transform-origin:50% 100%}
+.ms.drag{transition:none}
+.ms.enter{animation:msin .34s cubic-bezier(.2,.8,.2,1)}
+@keyframes msin{from{transform:translateY(48px);opacity:0}to{transform:none;opacity:1}}
+.ms.out{transform:translateY(100%)!important;transition:transform .24s cubic-bezier(.4,0,1,1)}
+.ms-hero>.ms-photo{position:absolute;inset:0;margin:0}
+.ms-hero>.ms-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.ms-hero>.ms-photo figcaption{position:absolute;left:8px;bottom:6px;font:400 10px/1.2 var(--sans);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.ms-hero:has(.ms-photo){min-height:calc(env(safe-area-inset-top) + 260px)}
+/* the home's tabs as the app's bar: a mark above each word; the chosen card is the story, so its tab leaves */
+html.mh #ptabs{display:flex;border-bottom:0}
+html.mh #ptabs button[data-tab="sel"]{display:none}
+html.mh #ptabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px 8px;font:600 12px/1 var(--sans);border:0;background:none;color:var(--ink-3)}
+html.mh #ptabs button::before{content:'';width:22px;height:22px;background:currentColor;-webkit-mask:var(--ic) center/22px no-repeat;mask:var(--ic) center/22px no-repeat}
+html.mh #ptabs button[aria-selected="true"]{color:var(--ink)}
+html.mh #ptabs button[data-tab="area"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z'/%3E%3Ccircle cx='12' cy='9.5' r='2.5'/%3E%3C/svg%3E")}
+html.mh #ptabs button[data-tab="lists"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6h11M9 12h11M9 18h11'/%3E%3Ccircle cx='4.5' cy='6' r='1'/%3E%3Ccircle cx='4.5' cy='12' r='1'/%3E%3Ccircle cx='4.5' cy='18' r='1'/%3E%3C/svg%3E")}
+html.mh #ptabs button[data-tab="story"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='6' y='3' width='12' height='18' rx='2'/%3E%3Cpath d='M9 3v-0M10 10l4 2-4 2z'/%3E%3C/svg%3E")}
+html.mh #ptabs button[data-tab="layers"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 2 8l10 5 10-5z'/%3E%3Cpath d='m2 13 10 5 10-5'/%3E%3C/svg%3E")}
+html.mh .panel section.srch{padding:4px 12px 10px}
+html.mh #q{border-radius:22px}html.mh #ptabs button{border-bottom:0!important}
+html.mh .panel{border-radius:16px 16px 0 0;border-top:0!important;box-shadow:0 -6px 24px rgba(0,0,0,.12)}
+html.mh .grip{margin-top:7px}
+html.mh .ctrl .zoom,html.mh .ctrl .tbtn{border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+html.mh .legend{border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.1)}
+html.mh .mast .lensbar,html.mh .mast .yr{box-shadow:0 1px 0 rgba(0,0,0,.02)}
 /* the opening */
 .ms-cover{display:flex;flex-direction:column;background:#fbfaf7}
 .ms-hero{position:relative;flex:none;min-height:calc(env(safe-area-inset-top) + 200px);padding-top:calc(env(safe-area-inset-top) + 70px);box-sizing:border-box;overflow:hidden;background:var(--paper-2,#f2efe8);display:flex;align-items:flex-end;justify-content:center}

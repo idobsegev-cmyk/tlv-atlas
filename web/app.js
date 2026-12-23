@@ -6121,12 +6121,15 @@ const MOB=(()=>{
   /* a copy of a part of the card; every control in the copy knows its original, which a press on the copy presses */
   const ACT='button,[role=button]:not(a.ml),a[href],input,select';
   function take(n){if(!n)return null;const c=n.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(x=>{x.dataset.mid=x.id;x.removeAttribute('id');});
-    const A=[n,...n.querySelectorAll('*')],B=[c,...c.querySelectorAll('*')];if(A.length===B.length)for(let k=0;k<A.length;k++){if(B[k].matches&&B[k].matches(ACT))B[k]._o=A[k];}return c;}
+    const A=[n,...n.querySelectorAll('*')],B=[c,...c.querySelectorAll('*')];if(A.length===B.length)for(let k=0;k<A.length;k++){if(B[k].matches&&B[k].matches(ACT))B[k]._o=A[k];else if(B[k].matches&&B[k].matches('svg.strip'))B[k]._os=A[k];}return c;}
   function giveBack(){}
   const words=el=>((el&&el.textContent)||'').trim().split(/\s+/).filter(Boolean).length;
   const dur=el=>Math.max(6000,Math.min(18000,3500+words(el)*300));
   /* a picture for the opening: a known place's drawing, the neighbourhood's skyline, or the street drawn from above */
-  function hero(R){const art=R.querySelector(':scope>.ch.gl-art>.cg');if(art)return grd(art);
+  function hero(R){
+    /* a photograph of the place, where the card has one (head, or a figure of its own), goes first and fills the picture */
+    const ph=R.querySelector(':scope>.ch img,:scope>.ctx img,:scope>figure.photo img,:scope>section>figure.photo img');if(ph){const w=document.createElement('figure');w.className='ms-photo';const im=ph.cloneNode(true);im.removeAttribute('width');im.removeAttribute('height');w.appendChild(im);const fc=ph.closest('figure')&&ph.closest('figure').querySelector('figcaption');if(fc){const c=document.createElement('figcaption');c.textContent=fc.textContent;w.appendChild(c);}const fg=ph.closest('figure.photo');if(fg)st.plan=fg.closest('section')||fg;return w;}
+    const art=R.querySelector(':scope>.ch.gl-art>.cg');if(art)return grd(art);
     /* a place's own plan, north up */
     const pl=[...R.children].find(n=>n.tagName==='SECTION'&&!n.classList.contains('ax')&&n.querySelector(':scope>svg,:scope>div>svg')&&!n.querySelector('svg.strip,.stp')&&!n.classList.contains('st-main')&&(n.textContent||'').trim().length<60);if(pl){const w=document.createElement('div');w.className='ms-plan ms-site';w.appendChild(take(pl));st.plan=pl;return w;}
     const sky=R.querySelector('.gsky');if(sky){const k=sky.cloneNode(true);k.classList.add('lv');k.removeAttribute('data-tip');k.onclick=()=>GROUND.rush(k,1300);return k;}
@@ -6206,13 +6209,14 @@ const MOB=(()=>{
   function mount(b,keepI){const tr=box.querySelector('.ms-track');tr.replaceChildren(...st.slides.map(x=>x.el));box.dataset.src=st.from;box.classList.toggle('ms-onmap',st.from==='story');document.documentElement.classList.toggle('ms-mst',st.from==='story');if(st.from==='story')requestAnimationFrame(()=>{if(st&&st.from==='story')occ(box.offsetHeight);});box.setAttribute('aria-label',st.title);
     box.querySelector('.ms-ti b').textContent=st.title;const bk=box.querySelector('.ms-bk');bk.replaceChildren();if(b&&b.back){b.back.classList.add('ms-back');bk.appendChild(b.back);}
     box.querySelector('.ms-bars').innerHTML=st.slides.map(()=>'<i><b></b></i>').join('');
-    st.i=Math.min(keepI||0,st.slides.length-1);box.hidden=false;document.documentElement.classList.add('ms-on');go(st.i,true);loop();}
+    st.i=Math.min(keepI||0,st.slides.length-1);const was=!box.hidden;box.hidden=false;box.style.transform='';box.style.borderRadius='';box.classList.remove('out');if(!was&&!calmUI()){box.classList.remove('enter');void box.offsetWidth;box.classList.add('enter');}
+    document.documentElement.classList.add('ms-on');strips(tr);go(st.i,true);loop();}
   function go(i,now){if(!st)return;i=Math.max(0,Math.min(st.slides.length-1,i));const prev=st.i;st.i=i;st.el=0;st.t0=performance.now();
     st.slides.forEach((x,k)=>{x.el.classList.toggle('on',k===i);x.el.classList.toggle('past',k<i);x.el.classList.toggle('next',k>i);x.el.setAttribute('aria-hidden',String(k!==i));
       const a=x.el.querySelector('.ax-c');if(a){a.classList.toggle('lv',k===i);if(k===i){a.classList.add('in');if(!now&&prev!==i)GROUND.rush(a,1100);}}
       const sk=x.el.querySelector('.gsky');if(sk)sk.classList.toggle('lv',k===i);const sc=x.el.querySelector('.ms-scene');if(sc)sc.classList.toggle('lv',k===i);});
     const s=st.slides[i];if(st.from==='story'&&s.k==='step'&&STORY.act!==s.sk)STORY.step(s.sk);
-    box.querySelector('.ms-map').hidden=s.k==='more'||st.from==='story';box.querySelector('.ms-ti .num').textContent=(i+1)+' / '+st.slides.length;
+    box.querySelector('.ms-map').hidden=s.k==='more'||st.from==='story';box.querySelector('.ms-ti .num').textContent=(i+1)+' מתוך '+st.slides.length;
     const sc=s.el.querySelector('.ms-scroll,.ms-body');if(sc)sc.scrollTop=0;
     if(st.pk)showOnMap();paint();}
   function paint(){if(!st||!box)return;const B=box.querySelectorAll('.ms-bars i b'),s=st.slides[st.i],run=auto&&s.d>0&&!st.paused;
@@ -6222,27 +6226,49 @@ const MOB=(()=>{
       if(auto&&s.d>0&&!st.paused&&!st.holds.size&&!st.pk&&!document.hidden&&!document.querySelector('.fb-wrap:not([hidden])')){st.el=performance.now()-st.t0;if(st.el>=s.d){if(st.i<st.slides.length-1)go(st.i+1);else{st.el=s.d;st.paused=true;}}paint();}else st.t0=performance.now()-st.el;
       raf=requestAnimationFrame(f);};raf=requestAnimationFrame(f);}
   /* a finger on the story: tap a side, hold, swipe */
+  /* a finger on the story. Sideways the slide follows the finger and the next one comes in beside it; down the whole story follows it and
+     lets go past a third of the way or on a flick; a tap on a side moves on or back; holding stops the clock */
   function gestures(el){let p=null;const quiet=t=>t.closest('a,button,input,select,label,summary,details,[role=button],svg.strip,.v3,.fb-lk,.ms-scroll .srank,.ms-scroll .dests,.ms-fold.open');
-    const start=(x,y,t,id)=>{if(!st)return;const tq=t.closest('.ms-s [data-tip]');p={x,y,t:performance.now(),q:!!quiet(t),tip:tq&&!tq.matches('.ms-s,p,section,article,.ax-cs,.ms-body')&&(tq.textContent||'').length<60?tq.dataset.tip:'',id,sc:t.closest('.ms-scroll,.ms-body,.ax-cs'),lx:x,ly:y};
+    const W_=()=>el.clientWidth||innerWidth,H_=()=>box.clientHeight||innerHeight;
+    const nb=dx=>{if(!st)return null;const k=st.i+(dx>0?1:-1);return st.slides[k]?st.slides[k].el:null;};
+    const start=(x,y,t,id)=>{if(!st)return;const tq=t.closest('.ms-s [data-tip]');p={x,y,t:performance.now(),q:!!quiet(t),nos:!!t.closest('svg.strip,input[type=range],.ba,.ms-scroll .srank'),tip:tq&&!tq.matches('.ms-s,p,section,article,.ax-cs,.ms-body')&&(tq.textContent||'').length<60?tq.dataset.tip:'',id,sc:t.closest('.ms-scroll,.ms-body,.ax-cs'),lx:x,ly:y,lt:performance.now(),vx:0,vy:0,ax:null};
       p.tm=setTimeout(()=>{if(p&&!p.mv){p.held=true;hold(true,'finger');box.classList.add('held');}},260);};
-    const move=(x,y)=>{if(!p)return;p.lx=x;p.ly=y;const dx=x-p.x,dy=y-p.y;if(Math.abs(dx)>10||Math.abs(dy)>10){p.mv=true;clearTimeout(p.tm);}
-      if(!p.q&&Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)&&!calmUI()){box.classList.add('drag');st.slides[st.i].el.style.transform='translateX('+dx*.35+'px)';}};
-    const end=(x,y,cancel)=>{if(!p)return;clearTimeout(p.tm);const dx=x-p.x,dy=y-p.y,dt=performance.now()-p.t,q=p;p=null;if(q.held){hold(false,'finger');box.classList.remove('held');}
-      el.querySelectorAll('.ms-s').forEach(s=>s.style.transform='');box.classList.remove('drag');if(!st)return;
-      const ax=Math.abs(dx),ay=Math.abs(dy),top=!q.sc||q.sc.scrollTop<=1,bot=!q.sc||q.sc.scrollHeight-q.sc.clientHeight-q.sc.scrollTop<4;
-      if(ay>90&&ay>ax*1.3&&dy>0&&top&&dt<900){close(true);return;}
+    const move=(x,y)=>{if(!p||!st)return;const now=performance.now(),d=Math.max(1,now-p.lt);p.vx=.8*(x-p.lx)/d+.2*p.vx;p.vy=.8*(y-p.ly)/d+.2*p.vy;p.lx=x;p.ly=y;p.lt=now;const dx=x-p.x,dy=y-p.y;
+      if(Math.abs(dx)>10||Math.abs(dy)>10){p.mv=true;clearTimeout(p.tm);if(p.held){p.held=false;hold(false,'finger');box.classList.remove('held');}}
+      if(!p.ax&&(Math.abs(dx)>12||Math.abs(dy)>12)){const top=!p.sc||p.sc.scrollTop<=1;p.ax=Math.abs(dx)>Math.abs(dy)*1.1?(p.nos?'none':'x'):(dy>0&&top&&st.from!=='story'?'y':'none');if(p.ax!=='none'){box.classList.add('drag');hold(true,'drag');}}
+      if(calmUI())return;
+      if(p.ax==='x'){const cur=st.slides[st.i].el,n=nb(dx),w=W_();let t=dx;if(!n)t=dx*.3;cur.style.transform='translateX('+t+'px)';
+        if(n){if(p.peer&&p.peer!==n){p.peer.classList.remove('peer');p.peer.style.transform='';}p.peer=n;n.classList.add('peer');n.style.transform='translateX('+(t+(dx>0?-w:w))+'px)';}}
+      else if(p.ax==='y'){const k=Math.max(0,dy);box.style.transform='translateY('+k+'px) scale('+(1-Math.min(.08,k/H_()*.2)).toFixed(4)+')';box.style.borderRadius=Math.min(18,k/6)+'px';}};
+    const settle=()=>{el.querySelectorAll('.ms-s').forEach(s=>{s.style.transform='';s.classList.remove('peer');});box.classList.remove('drag');};
+    const end=(x,y,cancel)=>{if(!p)return;clearTimeout(p.tm);const dx=x-p.x,dy=y-p.y,dt=performance.now()-p.t,q=p;p=null;if(q.held){hold(false,'finger');box.classList.remove('held');}if(q.ax&&q.ax!=='none')hold(false,'drag');if(!st){settle();return;}
+      const ax=Math.abs(dx),ay=Math.abs(dy),bot=!q.sc||q.sc.scrollHeight-q.sc.clientHeight-q.sc.scrollTop<4;
+      if(q.ax==='y'){box.classList.remove('drag');if(!cancel&&(dy>H_()*.3||q.vy>.6&&dy>40)){close(true,true);return;}box.style.transform='';box.style.borderRadius='';return;}
+      if(q.ax==='x'){const w=W_(),n=nb(dx),ok=!cancel&&n&&(ax>w*.28||Math.abs(q.vx)>.45&&ax>24);
+        /* the slides go on from where the finger left them: the classes move them and the inline position is dropped in the same frame */
+        box.classList.remove('drag');if(ok){const to=st.i+(dx>0?1:-1);go(to);requestAnimationFrame(()=>{el.querySelectorAll('.ms-s').forEach(s=>{s.style.transform='';s.classList.remove('peer');});});}
+        else{const cur=st.slides[st.i].el;cur.style.transform='';if(q.peer){q.peer.style.transform='';const pe=q.peer;setTimeout(()=>pe.classList.remove('peer'),360);}}return;}
+      settle();if(cancel)return;
       if(ay>70&&ay>ax*1.3&&dy<0&&bot&&dt<900&&st.slides[st.i].k!=='more'&&st.from!=='story'){peek(true);return;}
-      if(ax>48&&ax>ay*1.2){go(st.i+(dx>0?1:-1));return;}
-      if(!cancel&&!q.q&&!q.held&&ax<10&&ay<10&&dt<400){const tp=q.tip;if(tp){toast(tp);return;}const w=el.clientWidth;go(st.i+(x<w*.6?1:-1));}};
+      if(!q.q&&!q.held&&ax<10&&ay<10&&dt<400){const tp=q.tip;if(tp){toast(tp);return;}const w=W_();go(st.i+(x<w*.6?1:-1));}};
     /* fingers by touch events, which still end after the page scrolled a little; a mouse by pointer events */
     el.addEventListener('touchstart',e=>{if(e.touches.length!==1){p=null;return;}const t=e.touches[0];start(t.clientX,t.clientY,e.target,'t');},{passive:true});
-    el.addEventListener('touchmove',e=>{const t=e.touches[0];if(t)move(t.clientX,t.clientY);},{passive:true});
-    el.addEventListener('touchend',e=>{const t=e.changedTouches[0];if(t&&p&&p.id==='t'){end(t.clientX,t.clientY,false);if(!quiet(e.target)&&e.cancelable)e.preventDefault();}});
+    el.addEventListener('touchmove',e=>{const t=e.touches[0];if(!t)return;move(t.clientX,t.clientY);if(p&&(p.ax==='x'||p.ax==='y')&&e.cancelable)e.preventDefault();},{passive:false});
+    el.addEventListener('touchend',e=>{const t=e.changedTouches[0];if(t&&p&&p.id==='t'){const tg=e.target;end(t.clientX,t.clientY,false);if(!quiet(tg)&&e.cancelable)e.preventDefault();}});
     el.addEventListener('touchcancel',()=>{if(p&&p.id==='t')end(p.lx,p.ly,true);});
     el.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button>0)return;start(e.clientX,e.clientY,e.target,'m');});
     el.addEventListener('pointermove',e=>{if(p&&p.id==='m')move(e.clientX,e.clientY);});
     el.addEventListener('pointerup',e=>{if(p&&p.id==='m')end(e.clientX,e.clientY,false);});
     el.addEventListener('contextmenu',e=>e.preventDefault());}
+  /* a strip along the street, in a copy: the finger's place is passed to the card's own strip, which marks the map and names the place,
+     and the copy shows what the card's strip says */
+  function strips(root){root.querySelectorAll('svg.strip').forEach(c=>{const o=c._os;if(!o||c._sb)return;c._sb=1;const cb=c.closest('.stp'),ob=o.closest('.stp');
+    const mir=()=>{if(!cb||!ob)return;const oa=ob.querySelector('.at'),ca=cb.querySelector('.at'),od=ob.querySelector('.dist-t'),cd=cb.querySelector('.dist-t'),om=ob.querySelector('.mk'),cm=cb.querySelector('.mk'),ow=ob.querySelector('.stw'),cw=cb.querySelector('.stw');
+      if(oa&&ca){ca.innerHTML=oa.innerHTML;ca.hidden=oa.hidden;}if(od&&cd)cd.hidden=od.hidden;if(om&&cm){cm.setAttribute('x',om.getAttribute('x'));cm.setAttribute('visibility',om.getAttribute('visibility'));}if(ow&&cw){cw.className=ow.className;cw.style.right=ow.style.right;}};
+    const fw=(type,ev)=>{const b=c.getBoundingClientRect(),ob_=o.getBoundingClientRect();if(!b.width||!ob_.width)return;const x=ob_.left+(ev.clientX-b.left)/b.width*ob_.width,y=ob_.top+ob_.height/2;
+      o.dispatchEvent(new (type==='click'?MouseEvent:PointerEvent)(type,{clientX:x,clientY:y,bubbles:true,pointerType:'touch'}));mir();};
+    let sx0=0;c.addEventListener('pointerdown',e=>{sx0=e.clientX;fw('pointermove',e);});c.addEventListener('pointermove',e=>fw('pointermove',e));
+    c.addEventListener('click',e=>{e.stopPropagation();fw('click',e);if(st&&!st.pk)setTimeout(()=>{if(st&&!st.pk)peek(true);},250);});});}
   /* what a number means, on a press: a phone has no hover */
   let tt=0;function toast(t){let e=box.querySelector('.ms-toast');if(!e){e=document.createElement('div');e.className='ms-toast';e.setAttribute('role','status');box.appendChild(e);e.onclick=ev=>{ev.stopPropagation();e.hidden=true;hold(false,'tip');};}
     e.textContent=t;e.hidden=false;hold(true,'tip');clearTimeout(tt);tt=setTimeout(()=>{e.hidden=true;hold(false,'tip');},Math.min(9000,2500+t.length*45));}
@@ -6252,16 +6278,19 @@ const MOB=(()=>{
     const cl=st.slides.filter(x=>x.k!=='more');box.querySelector('.ms-pv').disabled=st.i<=0;box.querySelector('.ms-nx').disabled=st.i>=cl.length-1;}
   /* the map frames what it shows above whatever covers its foot: the panel's height is what it reads, so the hidden panel takes the height of the story's bar */
   function occ(px){const P=$('#panel');if(!P)return;if(px==null){if(typeof setSheet==='function')setSheet(SHEET);}else P.style.height=Math.round(px)+'px';}
-  function peek(v){if(!st)return;if(v){box.querySelector('.ms-peek').hidden=false;occ(box.querySelector('.ms-peek').offsetHeight+16);}else occ(null);st.pk=v;box.classList.toggle('pk',v);box.querySelector('.ms-peek').hidden=!v;document.documentElement.classList.toggle('ms-pk',v);if(v){showOnMap();detail();}else{undetail();hold(false,'peek');}
+  /* the phone's back button leaves the map and returns to the story, and only then closes the card */
+  let pkH=false,swallow=false;
+  function peek(v,fromBack){if(!st)return;if(v&&!st.pk&&!pkH){try{history.pushState({mobPk:1},'',location.href);pkH=true;}catch(e){}}
+    if(!v&&pkH&&!fromBack){pkH=false;swallow=true;try{history.back();}catch(e){swallow=false;}}if(!v&&fromBack)pkH=false;if(v){box.querySelector('.ms-peek').hidden=false;occ(box.querySelector('.ms-peek').offsetHeight+16);}else occ(null);st.pk=v;box.classList.toggle('pk',v);box.querySelector('.ms-peek').hidden=!v;document.documentElement.classList.toggle('ms-pk',v);if(v){showOnMap();detail();}else{undetail();hold(false,'peek');}
     if(v)hold(true,'peek');dirty=true;}
   function peekStep(d){const n=st.i+d;if(n<0||n>=st.slides.length||st.slides[n].k==='more')return;undetail();go(n,true);}
   /* a criterion opened from the story (the noise along the street, a lens) reads in the bar on the map */
-  function detail(){const d=$('#cdet'),h=box.querySelector('.ms-det');h.replaceChildren();if(!d||d.hidden||!d.innerHTML.trim()||!st.root.contains(d)){h.hidden=true;return;}h.hidden=false;h.appendChild(take(d));}
+  function detail(){const d=$('#cdet'),h=box.querySelector('.ms-det');h.replaceChildren();if(!d||d.hidden||!d.innerHTML.trim()||!st.root.contains(d)){h.hidden=true;return;}h.hidden=false;h.appendChild(take(d));strips(h);}
   function undetail(){if(!box)return;const h=box.querySelector('.ms-det');h.replaceChildren();h.hidden=true;}
   /* the old card, scrolled in the panel */
   function full(){if(!st)return;dismissed=st.key;hide();if(typeof setSheet==='function')setSheet(2);}
-  function hide(){if(!st)return;if(st.pk){st.pk=false;box.classList.remove('pk');box.querySelector('.ms-peek').hidden=true;document.documentElement.classList.remove('ms-pk');}undetail();giveBack();box.hidden=true;box.querySelector('.ms-track').replaceChildren();const wasMap=box.classList.contains('ms-onmap')||document.documentElement.classList.contains('ms-pk');document.documentElement.classList.remove('ms-on','ms-mst');box.classList.remove('ms-onmap');if(wasMap)occ(null);cancelAnimationFrame(raf);raf=0;st=null;}
-  function close(all){const s=st;hide();if(!s)return;dismissed=null;if(s.from==='city'){city=false;if(typeof setSheet==='function')setSheet(0);return;}if(!all)return;if(s.from==='story'){STORY.list();if(typeof setSheet==='function')setSheet(1);return;}if(s.from==='card')closeCard();else{const x=$('#hood-x');if(x)x.click();else selectHood(-1);}if(typeof setSheet==='function')setTimeout(()=>{if(!st&&on())setSheet(0);},60);}
+  function hide(){pkH=false;if(!st)return;if(st.pk){st.pk=false;box.classList.remove('pk');box.querySelector('.ms-peek').hidden=true;document.documentElement.classList.remove('ms-pk');}undetail();giveBack();box.hidden=true;box.querySelector('.ms-track').replaceChildren();const wasMap=box.classList.contains('ms-onmap')||document.documentElement.classList.contains('ms-pk');document.documentElement.classList.remove('ms-on','ms-mst');box.classList.remove('ms-onmap');if(wasMap)occ(null);cancelAnimationFrame(raf);raf=0;st=null;}
+  function close(all,anim){if(anim&&box&&!calmUI()&&st){box.classList.add('out');box.style.transform='';box.style.borderRadius='';setTimeout(()=>{box.classList.remove('out');close(all);},240);return;}const s=st;hide();if(!s)return;dismissed=null;if(s.from==='city'){city=false;if(typeof setSheet==='function')setSheet(0);return;}if(!all)return;if(s.from==='story'){STORY.list();if(typeof setSheet==='function')setSheet(1);return;}if(s.from==='card')closeCard();else{const x=$('#hood-x');if(x)x.click();else selectHood(-1);}if(typeof setSheet==='function')setTimeout(()=>{if(!st&&on())setSheet(0);},60);}
   /* follow the card: a new one opens a story, a card drawn again (a lens, the year) keeps the slide, none closes it */
   function sync(){deb=0;if(busy)return;if(!on()){if(st)hide();dismissed=null;return;}const s=src();
     if(!s){if(st)hide();dismissed=null;cityBtn();return;}if(s.key===dismissed)return;dismissed=null;
@@ -6274,6 +6303,7 @@ const MOB=(()=>{
     /* a link in the story's text that lights a place leaves the story on the map; one that opens another card opens its story */
     window.addEventListener('click',e=>{if(!st||!e.target.closest)return;const t=e.target.closest('.ms a.ml');if(!t)return;const k=st.key;setTimeout(()=>{if(st&&st.key===k&&!st.pk)peek(true);else if(st&&st.pk){undetail();detail();}},140);},true);
     new MutationObserver(street).observe(mapEl,{attributes:true,attributeFilter:['class']});
+    addEventListener('popstate',e=>{if(swallow){swallow=false;e.stopImmediatePropagation();return;}if(st&&st.pk&&pkH){e.stopImmediatePropagation();peek(false,true);}},true);
     document.addEventListener('keydown',e=>{if(!st||box.hidden)return;if(e.key==='ArrowLeft'){go(st.i+1);e.preventDefault();}else if(e.key==='ArrowRight'){go(st.i-1);e.preventDefault();}},true);
     queue();}
   /* the home screen on a phone: the map takes the screen; the panel waits low, with its tabs and the search */
