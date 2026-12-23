@@ -1209,7 +1209,7 @@ function hitLabel(h){const{t,i}=h;const st=P.rail_future;{const r=labelIntervent
    came from: a line at its top, Esc and the browser's back button return one step, to the same scroll and map view. A pick on the map, in
    the area panel or in the search starts afresh. × closes the card and goes back to the area. */
 const NAV={stack:[],cur:null,src:'map',quiet:false,m0:null,m1:null};
-{const from=ev=>{const t=ev.target;NAV.src=t&&t.closest&&t.closest('#card')?'card':'map';};
+{const from=ev=>{const t=ev.target;NAV.src=t&&t.closest&&(t.closest('#card')||t.closest('.ms[data-src="card"]'))?'card':'map';};
   document.addEventListener('pointerdown',from,true);document.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' ')from(ev);},true);
   document.addEventListener('click',()=>{clearTimeout(uitT);uit.style.display='none';},true);}
 function navKey(){const e=S.ent;return !e?'?':e.t==='road'?'road:'+(S.prof?S.prof.i+'/'+S.prof.sid+'/'+S.prof.edges[0]:''):e.t==='seg'?'seg:'+e.e:e.t==='point'?'point':e.t+':'+e.i;}
@@ -5784,6 +5784,189 @@ const RANKS=(()=>{
   LISTTAB=tab;new MutationObserver(()=>put()).observe($('#card'),{childList:true});
   return{open,index,get,T,streets,hoods,routes,biz,get st(){return st;},get rows(){return rows;}};})();
 /* ranks: end */
-window.__T={openProfile,ART,PLACES,placeCard,STROLL,WAYS,RIDE:{rideOut,rideWay,streetEdges,E},RANKS,GROUND,setTab,ARG,PCL,NARR,SEC,COMP,EBK,EW,binVals,focusComp,CAND,PLACE_H,PLACE_S,placeTxt,HOODS,nwList,netList,XCAND,BCAND,nwCard,netCard,crossCard,bikeCandCard,EYE,WALK,WSTREET,WSTAGE,HP,GATES,GCH,gateCard,chainCard,flyTo,gardenCard,GARDENS,nbrCard,get NBCAND(){return NBCAND;},get NWCAND(){return NWCAND;},PROTO_ROUTE,SNAMES,LS,setLens,binAgg,EPED,setFuture,futBikeCard,FST,clearOrigin,openStreet,streetProfile,get PROF(){return S.prof;},candCard,EROAD,ES,get PLACED(){return PLACED;},get dbg(){return {stopsWithin,dijkstra,BUSSTOPS,snapXY,NSTOP,stopRoutes};},S,V,setMode,selectHood,openRoad,setOrigin,flyTo,HOODS,ROADS,stationCard,destCard,segmentCard,stopCard,lotCard,bump,fitBB,FIT,get AREA(){return AREA;},SCORE,CF,DEST,P,M,EMX,EMY,EBUSP,nearestEdgeAt,hoverAt,clickAt,routesAtEdge,closeCard,get OB(){return OB;}};
+/* mobile: begin */
+/* section 38: the phone (up to 760 px wide). A card is told as a story: one screen at a time, full bleed, with the card's own grounds
+   and drawings. The story is built from the card the site already rendered, so it says exactly what the card says. Nothing here runs on a wider screen.
+   The parts are copied, not moved: the card stays as it was, and a press on a copy presses the same button in the card.
+   Slides: the opening (picture, name, the opening paragraph, the three scores), one slide per claim, then what is left of the card.
+   A press on the left goes on and on the right goes back (the bars fill right to left, as the text reads); holding stops the clock;
+   a swipe down closes, a swipe up or "על המפה" shows the claim on the map and leaves the story as a bar at the foot of the screen.
+   ?classic in the address keeps the old phone layout. */
+const MOB=(()=>{
+  const mq=window.matchMedia?matchMedia('(max-width:760px)'):null;
+  const on=()=>!!(mq&&mq.matches)&&!/[?&]classic\b/.test(location.search);
+  const AUTO_K='atlas.mob.auto';let auto=(()=>{try{return localStorage.getItem(AUTO_K)!=='0';}catch(e){return true;}})();
+  let box=null,st=null,busy=0,dismissed=null,obs=null,raf=0,deb=0;
+  const IC={x:'<path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',more:'<circle cx="3.5" cy="8" r="1.5" fill="currentColor"/><circle cx="8" cy="8" r="1.5" fill="currentColor"/><circle cx="12.5" cy="8" r="1.5" fill="currentColor"/>',
+    map:'<g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M1.8 3.6 6 2l4 1.6L14.2 2v10.4L10 14l-4-1.6L1.8 14zM6 2v10.4M10 3.6V14"/></g>',
+    up:'<path d="M8 13V3.5M4 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+    nx:'<path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+    pv:'<path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+    play:'<path d="M5 3v10l8-5z" fill="currentColor"/>',pause:'<path d="M4.5 3h2.6v10H4.5zM8.9 3h2.6v10H8.9z" fill="currentColor"/>'};
+  const ic=(k,s)=>'<svg width="'+(s||16)+'" height="'+(s||16)+'" viewBox="0 0 16 16" aria-hidden="true">'+IC[k]+'</svg>';
+  const flush=()=>{if(obs)obs.takeRecords();};
+  /* what the story is told from: the open card, or the chosen neighbourhood in the area panel */
+  function src(){const c=$('#card');if(c&&c.innerHTML.trim())return{root:c,from:'card',key:'c:'+navKey()};
+    const m=$('#mbody');if(m&&S.selHood>=0&&m.querySelector('.ctx'))return{root:m,from:'hood',key:'h:'+S.selHood};return null;}
+  /* a copy of a part of the card; every control in the copy knows its original, which a press on the copy presses */
+  const ACT='button,[role=button]:not(a.ml),a[href],input,select';
+  function take(n){if(!n)return null;const c=n.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(x=>{x.dataset.mid=x.id;x.removeAttribute('id');});
+    const A=[n,...n.querySelectorAll('*')],B=[c,...c.querySelectorAll('*')];if(A.length===B.length)for(let k=0;k<A.length;k++){if(B[k].matches&&B[k].matches(ACT))B[k]._o=A[k];}return c;}
+  function giveBack(){}
+  const words=el=>((el&&el.textContent)||'').trim().split(/\s+/).filter(Boolean).length;
+  const dur=el=>Math.max(6000,Math.min(18000,3500+words(el)*300));
+  /* a picture for the opening: a known place's drawing, the neighbourhood's skyline, or the street drawn from above */
+  function hero(R){const art=R.querySelector(':scope>.ch.gl-art>.cg');if(art)return grd(art);
+    /* a place's own plan, north up */
+    const pl=[...R.children].find(n=>n.tagName==='SECTION'&&!n.classList.contains('ax')&&n.querySelector(':scope>svg,:scope>div>svg')&&(n.textContent||'').trim().length<60);if(pl){const w=document.createElement('div');w.className='ms-plan ms-site';w.appendChild(take(pl));st.plan=pl;return w;}
+    const sky=R.querySelector('.gsky');if(sky){const k=sky.cloneNode(true);k.classList.add('lv');k.removeAttribute('data-tip');k.onclick=()=>GROUND.rush(k,1300);return k;}
+    const il=R.querySelector('.illthumb svg');if(il){const w=document.createElement('div');w.className='ms-plan';w.appendChild(il.cloneNode(true));return w;}
+    const g=R.querySelector(':scope>.ch>.cg');return g?grd(g):null;}
+  function grd(cg){const w=document.createElement('div');w.className='ms-art';const h=cg.closest('.ch');w.style.setProperty('--g',(h&&h.style.getPropertyValue('--g'))||'#f4e9dc');w.appendChild(cg.cloneNode(true));return w;}
+  function build(s){const R=s.root,head=R.querySelector(':scope>.ch,:scope>.ctx');if(!head)return null;
+    const title=(head.querySelector('h3')||{}).textContent||'',kick=(head.querySelector('.k')||{}).textContent||'',sub=(head.querySelector('.sub,small')||{}).textContent||'';
+    const slides=[];
+    /* the opening */
+    const cov=document.createElement('section');cov.className='ms-s ms-cover';const hv=hero(R);
+    cov.innerHTML='<div class="ms-hero"></div><div class="ms-body"><span class="ms-k"></span><h2></h2><p class="ms-sub"></p></div>';
+    if(hv)cov.querySelector('.ms-hero').appendChild(hv);else cov.querySelector('.ms-hero').remove();
+    cov.querySelector('.ms-k').textContent=kick;cov.querySelector('h2').textContent=title;cov.querySelector('.ms-sub').textContent=sub;if(!kick)cov.querySelector('.ms-k').remove();
+    const body=cov.querySelector('.ms-body'),lead=R.querySelector('p.verdict,.hp-lead,p.pl-lead');if(lead)body.appendChild(take(lead));
+    const hs=R.querySelector('.hp-src');if(hs&&lead&&hs.closest('section')===lead.closest('section'))body.appendChild(take(hs));
+    const sx=R.querySelector('.sx');if(sx)body.appendChild(take(sx));
+    /* the rest of the opening's own section: a before/after drawing goes to the top, anything else stays under the scores */
+    const ls=lead&&lead.closest('section');if(ls&&ls.parentNode===R)[...ls.children].forEach(n=>{if(n===lead||n===hs||n===sx||(lead&&n.contains(lead))||n.classList.contains('crs')||!(n.textContent||'').trim()&&!n.querySelector('svg,input'))return;
+      if(n.classList.contains('ba')&&cov.querySelector('.ms-hero')){const h=cov.querySelector('.ms-hero');h.replaceChildren(take(n));h.classList.add('ms-ba');return;}
+      if(n.classList.contains('ba')){const h=document.createElement('div');h.className='ms-hero ms-ba';h.appendChild(take(n));cov.prepend(h);return;}body.appendChild(take(n));});
+    const wk=R.querySelector('.wk-open');if(wk){const a=document.createElement('div');a.className='ms-act';a.appendChild(take(wk));body.appendChild(a);}
+    /* no opening paragraph: the claims themselves, as the opening's contents */
+    const sec0=R.querySelector('section.ax[data-ax]');if((!lead||words(lead)<30)&&sec0){const ol=document.createElement('ol');ol.className='ms-idx';[...sec0.querySelectorAll('.ax-b .axb-t')].forEach((t,k)=>{const li=document.createElement('li');const b=document.createElement('button');b.type='button';b.textContent=t.textContent;b.onclick=e=>{e.stopPropagation();go(k+1);};li.appendChild(b);ol.appendChild(li);});if(ol.children.length)body.insertBefore(ol,sx?body.querySelector('.sx'):null);}
+    slides.push({el:cov,k:'cover',t:title,d:dur(lead||sec0)});
+    /* one slide per claim, in the card's own ground and drawing */
+    const sec=R.querySelector('section.ax[data-ax]'),bs=sec?[...sec.querySelectorAll('.ax-b')]:[];
+    if(sec)[...sec.querySelectorAll('.ax-c')].forEach((a,i)=>{const sl=document.createElement('section');sl.className='ms-s ms-c';sl.style.setProperty('--g',a.style.getPropertyValue('--g')||'#fff');
+      const sc=bs[i]&&bs[i].querySelector('.axb-s');const cs=document.createElement('div');cs.className='ax-cs';
+      if(sc){const w=document.createElement('div');w.className='ms-scene';w.setAttribute('aria-hidden','true');w.appendChild(sc.cloneNode(true));sl.appendChild(w);}
+      cs.appendChild(take(a));sl.appendChild(cs);const r_=a.querySelector('.ax-r');if(r_)fold(r_);
+      slides.push({el:sl,k:'claim',i,t:(a.querySelector('.ax-h')||{}).textContent||'',d:dur(a.querySelector('.ax-p')),b:bs[i]});});
+    /* what is left of the card: fixes, lists, destinations, the strip along the street, sources */
+    const used=new Set([head,lead&&lead.closest('section'),sec,R.querySelector('#cdet'),st.plan]);const rest=[...R.children].filter(n=>n.nodeType===1&&!used.has(n)&&!n.classList.contains('navb')&&!n.classList.contains('illthumb')&&!n.classList.contains('gsky')&&!n.classList.contains('crs')&&!n.classList.contains('wk-open')&&n.id!=='cdet'&&(n.textContent||'').trim());
+    if(rest.length){const m=document.createElement('section');m.className='ms-s ms-more';m.innerHTML='<div class="ms-scroll"><h3></h3></div>';m.querySelector('h3').textContent='עוד על '+title;const sc=m.querySelector('.ms-scroll');rest.forEach(n=>{const c=take(n);c.querySelectorAll('.sx').forEach(x=>{if(sx)x.remove();});if((c.textContent||'').trim())sc.appendChild(c);});slides.push({el:m,k:'more',t:'עוד על '+title,d:0});}
+    const back=R.querySelector(':scope>.navb');return{title,slides,back:back?take(back):null};}
+  /* the research note under a claim: one line that opens */
+  function fold(p){if(p.dataset.mf)return;p.dataset.mf='1';const b=document.createElement('button');b.type='button';b.className='ms-src';b.textContent='מה המחקר אומר';b.onclick=e=>{e.stopPropagation();p.classList.toggle('open');b.hidden=true;hold(true,'src');};p.classList.add('ms-fold');p.before(b);}
+  function shell(){box=document.createElement('div');box.className='ms';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.hidden=true;
+    box.innerHTML='<div class="ms-top"><div class="ms-bars"></div><div class="ms-row"><div class="ms-ti"><b></b><span class="num"></span></div><span class="ms-bk"></span><button type="button" class="ms-i ms-m" aria-label="עוד אפשרויות">'+ic('more')+'</button><button type="button" class="ms-i ms-x" aria-label="סגירה">'+ic('x')+'</button></div></div>'+
+      '<div class="ms-track"></div>'+
+      '<div class="ms-foot"><button type="button" class="ms-map">'+ic('up')+'<span>על המפה</span></button><button type="button" class="ms-i ms-p" aria-label="עצירה"></button></div>'+
+      '<div class="ms-peek" hidden><div class="ms-pk"><button type="button" class="ms-i ms-pv" aria-label="הקודם">'+ic('pv')+'</button><button type="button" class="ms-pb"><b></b><small>נגיעה חוזרת לסיפור</small></button><button type="button" class="ms-i ms-nx" aria-label="הבא">'+ic('nx')+'</button></div><div class="ms-det"></div></div>'+
+      '<div class="ms-menu" hidden><button type="button" data-a="full">הכרטיס המלא, בגלילה</button><button type="button" data-a="fb">משוב על הכרטיס</button><button type="button" data-a="auto"></button><button type="button" data-a="close">סגירה</button></div>';
+    document.body.appendChild(box);
+    box.querySelector('.ms-x').onclick=()=>close(true);box.querySelector('.ms-m').onclick=e=>{e.stopPropagation();menu();};
+    box.querySelector('.ms-map').onclick=e=>{e.stopPropagation();peek(true);};box.querySelector('.ms-p').onclick=e=>{e.stopPropagation();st.paused=!st.paused;st.t0=performance.now()-st.el;paint();};
+    box.querySelector('.ms-pb').onclick=()=>peek(false);box.querySelector('.ms-pv').onclick=()=>peekStep(-1);box.querySelector('.ms-nx').onclick=()=>peekStep(1);
+    box.querySelector('.ms-menu').onclick=e=>{const a=e.target.closest('[data-a]');if(!a)return;e.stopPropagation();const k=a.dataset.a;box.querySelector('.ms-menu').hidden=true;hold(false,'menu');
+      if(k==='full')full();else if(k==='close')close(true);else if(k==='auto'){auto=!auto;try{localStorage.setItem(AUTO_K,auto?'1':'0');}catch(_){}st.t0=performance.now();paint();}
+      else if(k==='fb'){const b=st&&st.root.querySelector('.fb-hb');if(b)b.click();}};
+    /* a press on a copy presses the original; a like keeps the mark it got in the card */
+    box.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest(ACT);if(!t||!t._o)return;e.preventDefault();e.stopPropagation();const o=t._o;if(!o.isConnected)return;
+      if(o.matches('details>summary')){return;}o.click();
+      setTimeout(()=>{if(t.isConnected&&o.isConnected){t.className=o.className;if(o.getAttribute('aria-pressed')!=null)t.setAttribute('aria-pressed',o.getAttribute('aria-pressed'));}},60);
+      if(t.closest('.sx-l,.ax-f.plain,.v3,.pf-chip'))setTimeout(()=>{if(st&&!st.pk)peek(true);else if(st&&st.pk)detail();},160);});
+    gestures(box.querySelector('.ms-track'));}
+  function menu(){const m=box.querySelector('.ms-menu');m.hidden=!m.hidden;m.querySelector('[data-a="auto"]').textContent=auto?'לעבור לבד: פועל':'לעבור לבד: כבוי';m.querySelector('[data-a="fb"]').hidden=!(st&&st.root.querySelector('.fb-hb'));hold(!m.hidden,'menu');}
+  /* reasons to stop the clock: a finger held down, the menu, the map, an open note */
+  function hold(v,why){if(!st)return;if(v)st.holds.add(why);else st.holds.delete(why);if(!v&&!st.holds.size)st.t0=performance.now()-st.el;}
+  function open(s){if(!box)shell();st={key:s.key,root:s.root,from:s.from,slides:[],title:'',i:0,bor:[],holds:new Set(),paused:false,el:0,t0:performance.now(),pk:false};const b=build(s);if(!b||!b.slides.length){giveBack();st=null;return;}
+    st.slides=b.slides;st.title=b.title;st.b=b;}
+  function mount(b,keepI){const tr=box.querySelector('.ms-track');tr.replaceChildren(...st.slides.map(x=>x.el));box.dataset.src=st.from;box.setAttribute('aria-label',st.title);
+    box.querySelector('.ms-ti b').textContent=st.title;const bk=box.querySelector('.ms-bk');bk.replaceChildren();if(b&&b.back){b.back.classList.add('ms-back');bk.appendChild(b.back);}
+    box.querySelector('.ms-bars').innerHTML=st.slides.map(()=>'<i><b></b></i>').join('');
+    st.i=Math.min(keepI||0,st.slides.length-1);box.hidden=false;document.documentElement.classList.add('ms-on');go(st.i,true);loop();}
+  function go(i,now){if(!st)return;i=Math.max(0,Math.min(st.slides.length-1,i));const prev=st.i;st.i=i;st.el=0;st.t0=performance.now();
+    st.slides.forEach((x,k)=>{x.el.classList.toggle('on',k===i);x.el.classList.toggle('past',k<i);x.el.classList.toggle('next',k>i);x.el.setAttribute('aria-hidden',String(k!==i));
+      const a=x.el.querySelector('.ax-c');if(a){a.classList.toggle('lv',k===i);if(k===i){a.classList.add('in');if(!now&&prev!==i)GROUND.rush(a,1100);}}
+      const sk=x.el.querySelector('.gsky');if(sk)sk.classList.toggle('lv',k===i);const sc=x.el.querySelector('.ms-scene');if(sc)sc.classList.toggle('lv',k===i);});
+    const s=st.slides[i];box.querySelector('.ms-map').hidden=s.k==='more';box.querySelector('.ms-ti .num').textContent=(i+1)+' / '+st.slides.length;
+    const sc=s.el.querySelector('.ms-scroll,.ms-body');if(sc)sc.scrollTop=0;
+    if(st.pk)showOnMap();paint();}
+  function paint(){if(!st||!box)return;const B=box.querySelectorAll('.ms-bars i b'),s=st.slides[st.i],run=auto&&s.d>0&&!st.paused;
+    B.forEach((b,k)=>{b.style.transform='scaleX('+(k<st.i?1:k>st.i?0:run||st.el?Math.min(1,st.el/(s.d||1)):0)+')';});
+    const p=box.querySelector('.ms-p');p.hidden=!(auto&&s.d>0);p.innerHTML=ic(st.paused?'play':'pause');p.setAttribute('aria-label',st.paused?'המשך':'עצירה');}
+  function loop(){cancelAnimationFrame(raf);const f=()=>{if(!st||box.hidden){raf=0;return;}const s=st.slides[st.i];
+      if(auto&&s.d>0&&!st.paused&&!st.holds.size&&!st.pk&&!document.hidden){st.el=performance.now()-st.t0;if(st.el>=s.d){if(st.i<st.slides.length-1)go(st.i+1);else{st.el=s.d;st.paused=true;}}paint();}else st.t0=performance.now()-st.el;
+      raf=requestAnimationFrame(f);};raf=requestAnimationFrame(f);}
+  /* a finger on the story: tap a side, hold, swipe */
+  function gestures(el){let p=null;const quiet=t=>t.closest('a,button,input,select,label,summary,details,[role=button],.sx,svg.strip,.v3,.fb-lk,.ms-scroll .srank,.ms-scroll .dests,.ms-fold.open');
+    const start=(x,y,t,id)=>{if(!st)return;p={x,y,t:performance.now(),q:!!quiet(t),id,sc:t.closest('.ms-scroll,.ms-body,.ax-cs'),lx:x,ly:y};
+      p.tm=setTimeout(()=>{if(p&&!p.mv){p.held=true;hold(true,'finger');box.classList.add('held');}},260);};
+    const move=(x,y)=>{if(!p)return;p.lx=x;p.ly=y;const dx=x-p.x,dy=y-p.y;if(Math.abs(dx)>10||Math.abs(dy)>10){p.mv=true;clearTimeout(p.tm);}
+      if(!p.q&&Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)&&!calmUI()){box.classList.add('drag');st.slides[st.i].el.style.transform='translateX('+dx*.35+'px)';}};
+    const end=(x,y,cancel)=>{if(!p)return;clearTimeout(p.tm);const dx=x-p.x,dy=y-p.y,dt=performance.now()-p.t,q=p;p=null;if(q.held){hold(false,'finger');box.classList.remove('held');}
+      el.querySelectorAll('.ms-s').forEach(s=>s.style.transform='');box.classList.remove('drag');if(!st)return;
+      const ax=Math.abs(dx),ay=Math.abs(dy),top=!q.sc||q.sc.scrollTop<=1,bot=!q.sc||q.sc.scrollHeight-q.sc.clientHeight-q.sc.scrollTop<4;
+      if(ay>90&&ay>ax*1.3&&dy>0&&top&&dt<900){close(true);return;}
+      if(ay>70&&ay>ax*1.3&&dy<0&&bot&&dt<900&&st.slides[st.i].k!=='more'){peek(true);return;}
+      if(ax>48&&ax>ay*1.2){go(st.i+(dx>0?1:-1));return;}
+      if(!cancel&&!q.q&&!q.held&&ax<10&&ay<10&&dt<400){const w=el.clientWidth;go(st.i+(x<w*.6?1:-1));}};
+    /* fingers by touch events, which still end after the page scrolled a little; a mouse by pointer events */
+    el.addEventListener('touchstart',e=>{if(e.touches.length!==1){p=null;return;}const t=e.touches[0];start(t.clientX,t.clientY,e.target,'t');},{passive:true});
+    el.addEventListener('touchmove',e=>{const t=e.touches[0];if(t)move(t.clientX,t.clientY);},{passive:true});
+    el.addEventListener('touchend',e=>{const t=e.changedTouches[0];if(t&&p&&p.id==='t'){end(t.clientX,t.clientY,false);if(!quiet(e.target)&&e.cancelable)e.preventDefault();}});
+    el.addEventListener('touchcancel',()=>{if(p&&p.id==='t')end(p.lx,p.ly,true);});
+    el.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button>0)return;start(e.clientX,e.clientY,e.target,'m');});
+    el.addEventListener('pointermove',e=>{if(p&&p.id==='m')move(e.clientX,e.clientY);});
+    el.addEventListener('pointerup',e=>{if(p&&p.id==='m')end(e.clientX,e.clientY,false);});
+    el.addEventListener('contextmenu',e=>e.preventDefault());}
+  /* the claim on the map: the story shrinks to a bar and the map shows what the slide says */
+  function showOnMap(){const s=st.slides[st.i];if(s.k==='claim'&&s.b){busy++;s.b.click();flush();busy--;}else if(typeof ARG!=='undefined')ARG.drop();
+    box.querySelector('.ms-pb b').textContent=s.k==='cover'?st.title:s.t;
+    const cl=st.slides.filter(x=>x.k!=='more');box.querySelector('.ms-pv').disabled=st.i<=0;box.querySelector('.ms-nx').disabled=st.i>=cl.length-1;}
+  function peek(v){if(!st)return;st.pk=v;box.classList.toggle('pk',v);box.querySelector('.ms-peek').hidden=!v;document.documentElement.classList.toggle('ms-pk',v);if(v){showOnMap();detail();}else{undetail();hold(false,'peek');}
+    if(v)hold(true,'peek');dirty=true;}
+  function peekStep(d){const n=st.i+d;if(n<0||n>=st.slides.length||st.slides[n].k==='more')return;undetail();go(n,true);}
+  /* a criterion opened from the story (the noise along the street, a lens) reads in the bar on the map */
+  function detail(){const d=$('#cdet'),h=box.querySelector('.ms-det');h.replaceChildren();if(!d||d.hidden||!d.innerHTML.trim()||!st.root.contains(d)){h.hidden=true;return;}h.hidden=false;h.appendChild(take(d));}
+  function undetail(){if(!box)return;const h=box.querySelector('.ms-det');h.replaceChildren();h.hidden=true;}
+  /* the old card, scrolled in the panel */
+  function full(){if(!st)return;dismissed=st.key;hide();if(typeof setSheet==='function')setSheet(2);}
+  function hide(){if(!st)return;if(st.pk){st.pk=false;box.classList.remove('pk');box.querySelector('.ms-peek').hidden=true;document.documentElement.classList.remove('ms-pk');}undetail();giveBack();box.hidden=true;box.querySelector('.ms-track').replaceChildren();document.documentElement.classList.remove('ms-on');cancelAnimationFrame(raf);raf=0;st=null;}
+  function close(all){const s=st;hide();if(!s)return;dismissed=null;if(!all)return;if(s.from==='card')closeCard();else{const x=$('#hood-x');if(x)x.click();else selectHood(-1);}}
+  /* follow the card: a new one opens a story, a card drawn again (a lens, the year) keeps the slide, none closes it */
+  function sync(){deb=0;if(busy)return;if(!on()){if(st)hide();dismissed=null;return;}const s=src();
+    if(!s){if(st)hide();dismissed=null;return;}if(s.key===dismissed)return;dismissed=null;
+    if(WSTAGE.on){if(st)hide();return;}
+    const keep=st&&st.key===s.key?st.i:0,wasPk=st&&st.key===s.key&&st.pk;if(st){undetail();giveBack();}busy++;open(s);flush();busy--;if(!st)return;mount(st.b,keep);if(wasPk)peek(true);}
+  function queue(){if(busy)return;if(!deb)deb=setTimeout(sync,90);}
+  function init(){if(!mq)return;obs=new MutationObserver(queue);['#card','#mbody'].forEach(q=>{const n=$(q);if(n)obs.observe(n,{childList:true});});
+    mq.addEventListener?mq.addEventListener('change',()=>{queue();street();}):mq.addListener(()=>{queue();street();});
+    /* a link in the story's text that lights a place leaves the story on the map; one that opens another card opens its story */
+    window.addEventListener('click',e=>{if(!st||!e.target.closest)return;const t=e.target.closest('.ms a.ml');if(!t)return;const k=st.key;setTimeout(()=>{if(st&&st.key===k&&!st.pk)peek(true);else if(st&&st.pk){undetail();detail();}},140);},true);
+    new MutationObserver(street).observe(mapEl,{attributes:true,attributeFilter:['class']});
+    document.addEventListener('keydown',e=>{if(!st||box.hidden)return;if(e.key==='ArrowLeft'){go(st.i+1);e.preventDefault();}else if(e.key==='ArrowRight'){go(st.i-1);e.preventDefault();}},true);
+    queue();}
+  /* the street at eye level on a phone: one screen */
+  let wraf=0;function street(){const w=on()&&mapEl.classList.contains('street');document.documentElement.classList.toggle('mw3',w);
+    if(w){if(st)hide();window.scrollTo(0,0);W3.fit();if(!wraf)wraf=requestAnimationFrame(W3.tick);}else{W3.out();if(wraf){cancelAnimationFrame(wraf);wraf=0;}queue();}}
+  const W3={fit(){const b=$('#w3');if(!b||b.querySelector('.m3-top'))return;
+      b.insertAdjacentHTML('beforeend','<div class="m3-top"><b class="m3-n"></b><span class="m3-s num"></span><i class="m3-pr"><b></b></i></div><button type="button" class="m3-more" aria-label="עוד אפשרויות">'+ic('more',18)+'</button><div class="m3-sheet" hidden><div class="m3-g"></div></div>');
+      const sh=b.querySelector('.m3-sheet'),g=sh.querySelector('.m3-g');
+      /* the controls that are not needed at every step go to one sheet: the time of day, turning around, the other sidewalk, the pace, what is real here */
+      const mk=(t,f)=>{const x=document.createElement('button');x.type='button';x.className='m3-b';x.textContent=t;x.onclick=e=>{e.stopPropagation();f();};g.appendChild(x);};
+      const tm=b.querySelector('.w3-time');if(tm){g.appendChild(tm);}
+      mk('להסתובב',()=>{b.querySelector('#w3-turn').click();sh.hidden=true;});mk('לצד השני של הרחוב',()=>{b.querySelector('#w3-side').click();sh.hidden=true;});mk('קצב',()=>{b.querySelector('#w3-rate').click();W3.tick(true);});
+      mk('מה אמיתי כאן',()=>{const q=b.querySelector('.w3-q');let p=g.querySelector('.m3-tip');if(!p){p=document.createElement('p');p.className='m3-tip';p.textContent=q?q.dataset.tip:'';g.appendChild(p);}else p.remove();});
+      mk('איור הרחוב והגרפים',()=>{sh.hidden=true;document.documentElement.classList.toggle('mw3-dr');});
+      b.querySelector('.m3-more').onclick=e=>{e.stopPropagation();sh.hidden=!sh.hidden;};sh.onclick=e=>{if(e.target===sh)sh.hidden=true;};},
+    out(){document.documentElement.classList.remove('mw3-dr');const b=$('#w3');if(b){const sh=b.querySelector('.m3-sheet');if(sh)sh.hidden=true;}},
+    tick(force){wraf=0;if(!document.documentElement.classList.contains('mw3'))return;const b=$('#w3');if(b&&WSTAGE.r){const r=WSTAGE.r,v=WSTAGE.view,s=v&&v.state?v.state().s:0,n=b.querySelector('.m3-n');
+        if(n&&n.textContent!==r.name)n.textContent=r.name;const sp=b.querySelector('.m3-s'),t=nice(Math.round(s/10)*10)+' מ׳ מתוך '+nice(Math.round(r.len/10)*10)+(WSTAGE.mode==='ride'?' · רכיבה':' · הליכה');if(sp&&sp.textContent!==t)sp.textContent=t;
+        const pr=b.querySelector('.m3-pr b');if(pr)pr.style.transform='scaleX('+clamp(r.len?s/r.len:0,0,1).toFixed(3)+')';
+        const rt=b.querySelector('.m3-b:nth-of-type(3)');const rr=b.querySelector('#w3-rate');if(rt&&rr)rt.textContent='קצב: '+rr.textContent;}
+      if(force!==true)wraf=requestAnimationFrame(()=>setTimeout(W3.tick,240));}};
+  return{init,sync,on,get st(){return st;},go:i=>go(i),peek,close,full};})();
+/* mobile: end */
+MOB.init();
+window.__T={MOB,openProfile,ART,PLACES,placeCard,STROLL,WAYS,RIDE:{rideOut,rideWay,streetEdges,E},RANKS,GROUND,setTab,ARG,PCL,NARR,SEC,COMP,EBK,EW,binVals,focusComp,CAND,PLACE_H,PLACE_S,placeTxt,HOODS,nwList,netList,XCAND,BCAND,nwCard,netCard,crossCard,bikeCandCard,EYE,WALK,WSTREET,WSTAGE,HP,GATES,GCH,gateCard,chainCard,flyTo,gardenCard,GARDENS,nbrCard,get NBCAND(){return NBCAND;},get NWCAND(){return NWCAND;},PROTO_ROUTE,SNAMES,LS,setLens,binAgg,EPED,setFuture,futBikeCard,FST,clearOrigin,openStreet,streetProfile,get PROF(){return S.prof;},candCard,EROAD,ES,get PLACED(){return PLACED;},get dbg(){return {stopsWithin,dijkstra,BUSSTOPS,snapXY,NSTOP,stopRoutes};},S,V,setMode,selectHood,openRoad,setOrigin,flyTo,HOODS,ROADS,stationCard,destCard,segmentCard,stopCard,lotCard,bump,fitBB,FIT,get AREA(){return AREA;},SCORE,CF,DEST,P,M,EMX,EMY,EBUSP,nearestEdgeAt,hoverAt,clickAt,routesAtEdge,closeCard,get OB(){return OB;}};
 
 })();
