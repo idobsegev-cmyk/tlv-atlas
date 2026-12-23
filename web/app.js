@@ -119,6 +119,8 @@ const RED_ROUTES=RT.routes.map((r,i)=>r.t===0&&r.pk>0?i:-1).filter(i=>i>=0);
 const ACC=V3.acc,LOTS=V3.lots,SIG=dec(V3.signals,Int16Array);
 const STANCH={sid:dec(LB.st_anchor.sid,Uint16Array),xy:dec(LB.st_anchor.xy,Int16Array),ang:dec(LB.st_anchor.ang,Int8Array),slen:dec(LB.st_anchor.slen,Uint16Array)};STANCH.n=STANCH.sid.length;
 const GARDENS=LB.gardens,PLACES=LB.places.filter(o=>hoodAt(o.x,o.y));
+/* works of art in public space: the city's sculptures layer (name, artist, year, technique, where, the city's page) */
+const ARTW=((LB.art||{}).list||[]).filter(o=>hoodAt(o.x,o.y));
 /* posted speed (research thread, 23.12.2026): the city's GIS layer 387, loaded 6.12.2026, via tools/gis/merge_speed.py. Metres posted
    50/60/70/80 km/h per street id; a street that is not listed is posted 30. of(sid): top speed, share of the street at 50+, a label */
 /* right of way (research thread, 23.12.2026): width of the road parcel, property line to property line (city GIS layer 514, tools/gis/merge_row.py), metres per edge, 255 = none; ROWP 1 = from a proposed road parcel */
@@ -342,6 +344,7 @@ const DICON={
  hospital:{l:'בית חולים',d:'M4.5 4.5h15v15h-15zM12 8v8M8 12h8'},
  gov:{l:'מוסד ציבורי',d:'M6 21V3.5M6 4h11l-2.2 3.5L17 11H6'},
  relig:{l:'מבנה דת',d:'M12 2.5v4M10 4.5h4M6 21v-9l6-4.5 6 4.5v9zM10 21v-4.5h4V21'},
+ art:{l:'פסל או אנדרטה',d:'M7 21h10M9 21v-3h6v3M12 18v-4M8.5 9.5a3.5 3.5 0 0 1 7 0a3.5 3.5 0 0 1-7 0M12 6v-2'},
  train:{l:'רכבת ישראל',d:'M7.5 3h9a2.5 2.5 0 0 1 2.5 2.5V14a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V5.5A2.5 2.5 0 0 1 7.5 3zM5 10h14M8.5 13.6h.01M15.5 13.6h.01M8.5 17l-2 4M15.5 17l2 4'},
  tram:{l:'רכבת קלה',d:'M8 6.5h8a3 3 0 0 1 3 3V15a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V9.5a3 3 0 0 1 3-3zM5 12h14M9 3h6M12 3v3.5M8.5 17l-2 4M15.5 17l2 4'},
  stadium:{l:'אצטדיון והיכל ספורט',d:'M3 12c0-3.3 4-6 9-6s9 2.7 9 6-4 6-9 6-9-2.7-9-6zM7.5 12c0-1.6 2-2.8 4.5-2.8s4.5 1.2 4.5 2.8-2 2.8-4.5 2.8-4.5-1.2-4.5-2.8z'}};
@@ -507,7 +510,7 @@ const destOn=()=>!S.origin&&(S.mode==='score'||(S.mode==='walk'&&!S.access)||S.m
 const ZB=()=>V.s<0.11?0:V.s<0.25?1:V.s<0.6?2:3;           // 0 city · 1 district · 2 neighbourhood · 3 street
 const DEST_TIER1=['כיכר רבין','כיכר דיזנגוף','שוק הכרמל','נמל תל אביב','יפו העתיקה','מרכז עזריאלי','פארק הירקון','שרונה','אצטדיון בלומפילד','אוניברסיטת תל אביב'];
 const isTier1=n=>DEST_TIER1.some(t=>n.startsWith(t));
-let PLACED={dest:new Set(),st:new Set(),place:new Set(),garden:new Map(),street:new Map(),hood:new Map()};
+let PLACED={dest:new Set(),st:new Set(),place:new Set(),art:new Set(),garden:new Map(),street:new Map(),hood:new Map()};
 function destBadge(c,x,y,k,sel,r){r=r||(sel?12:10);c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=sel?'#121212':'#fff';c.fill();c.lineWidth=r<9?1.2:1.4;c.strokeStyle='#121212';c.stroke();
   c.save();const sc=(r*1.25)/24;c.translate(x-12*sc,y-12*sc);c.scale(sc,sc);c.lineWidth=r<9?2.2:1.9;c.lineCap='round';c.lineJoin='round';c.strokeStyle=sel?'#fff':'#121212';c.stroke(DPATH[k]);c.restore();}
 function iconBadge(c,x,y,k,r,ring,hollow){c.beginPath();c.arc(x,y,r,0,7);c.fillStyle='#fff';c.fill();c.lineWidth=ring&&ring!=='#57534e'?2.2:1.3;c.strokeStyle=ring||'#121212';if(hollow)c.setLineDash([2.5,2]);c.stroke();c.setLineDash([]);
@@ -543,6 +546,10 @@ function drawLabels(c,t3){const z=ZB(),C=[],rl=S.mode==='rail';const font12=w=>w
   if(destOn()&&z>=3)PLACES.forEach((o,i)=>{const x=sx(o.x),y=sy(o.y);if(!on(x,y,14))return;const R=8.5;
     C.push({p:28,layer:2,r:[x-R-2,y-R-2,x+R+2,y+R+2],id:['place',i],draw:()=>iconBadge(c,x,y,o.c,R,'#57534e')});
     if(V.s>=1.0){const f=font12('600'),w=tw(o.n,f);C.push({p:36,layer:4,r:[x-w/2-3,y+R+3,x+w/2+3,y+R+18],draw:()=>{c.font=f;c.textAlign='center';c.textBaseline='top';c.lineWidth=3.4;c.strokeStyle='rgba(255,255,255,.95)';c.strokeText(o.n,x,y+R+3);c.fillStyle='#44403c';c.fillText(o.n,x,y+R+3);}});}});
+  // works of art in public space: street view only, small, names when close
+  if(destOn()&&z>=3)ARTW.forEach((o,i)=>{const x=sx(o.x),y=sy(o.y);if(!on(x,y,12))return;const R=6.5;
+    C.push({p:32,layer:2,r:[x-R-2,y-R-2,x+R+2,y+R+2],id:['art',i],draw:()=>iconBadge(c,x,y,'art',R,'#57534e')});
+    if(V.s>=1.6){const f='italic 500 11px '+SANS(),w=tw(o.n,f);C.push({p:40,layer:4,r:[x-w/2-3,y+R+3,x+w/2+3,y+R+17],draw:()=>{c.font=f;c.textAlign='center';c.textBaseline='top';c.lineWidth=3.2;c.strokeStyle='rgba(255,255,255,.95)';c.strokeText(o.n,x,y+R+3);c.fillStyle='#57534e';c.fillText(o.n,x,y+R+3);}});}});
   // named gardens: big ones from the neighbourhood view, small ones only close up
   if(!t3&&z>=2&&(destOn()||S.mode==='shade'||S.mode==='walk')){const minA=z===2?20000:V.s<1.2?3000:0;
     const seenG=new Set();GORD.forEach(i=>{const g=GARDENS[i];if(g.a<minA||seenG.has(g.n))return;const x=sx(g.x),y=sy(g.y);if(!on(x,y,0))return;seenG.add(g.n);const f='italic 500 12px '+SANS(),w=tw(g.n,f);
@@ -559,7 +566,7 @@ function drawLabels(c,t3){const z=ZB(),C=[],rl=S.mode==='rail';const font12=w=>w
   if(z<=2){const x=sx(-3600),y=sy(500),f='italic 500 14px '+getComputedStyle(document.body).getPropertyValue('--serif'),w=tw('הים התיכון',f);if(on(x,y,-40))C.push({p:90,layer:0,r:[x-w/2,y-10,x+w/2,y+10],draw:()=>{c.font=f;c.fillStyle='#6f8796';c.textAlign='center';c.textBaseline='middle';c.fillText('הים התיכון',x,y);}});
     const fn='italic 500 13px '+getComputedStyle(document.body).getPropertyValue('--serif');for(const o of CTX.labels){const x=sx(o.x),y=sy(o.y),w=tw(o.n,fn);if(on(x,y,-20))C.push({p:95,layer:0,r:[x-w/2,y-9,x+w/2,y+9],draw:()=>{c.font=fn;c.fillStyle='#a39d90';c.textAlign='center';c.textBaseline='middle';c.fillText(o.n,x,y);}});}}
   // greedy placement by priority
-  C.sort((a,b)=>a.p-b.p);const taken=[],out=[];PLACED={dest:new Set(),st:new Set(),place:new Set(),garden:new Map(),street:new Map(),hood:new Map()};
+  C.sort((a,b)=>a.p-b.p);const taken=[],out=[];PLACED={dest:new Set(),st:new Set(),place:new Set(),art:new Set(),garden:new Map(),street:new Map(),hood:new Map()};
   const free=r=>{for(const q of taken)if(!(r[2]<q[0]||r[0]>q[2]||r[3]<q[1]||r[1]>q[3]))return false;return true;};
   // points already drawn on the map (clusters) also block labels
   for(const cl of CLUSTERS){const X=sx(cl.x),Y=sy(cl.y);taken.push([X-cl.r,Y-cl.r,X+cl.r,Y+cl.r]);}
@@ -1167,6 +1174,7 @@ function hitTest(px,py){const x=wx(px),y=wy(py),R=11;let best=null,bd=R;const m=
   if(best)return best;
   if(destOn())DEST.forEach((o,i)=>{if(PLACED.dest.has(i))test('dest',i,o.x,o.y);});if(best)return best;
   PLACES.forEach((o,i)=>{if(PLACED.place.has(i))test('place',i,o.x,o.y);});if(best)return best;
+  ARTW.forEach((o,i)=>{if(PLACED.art.has(i))test('art',i,o.x,o.y);});if(best)return best;
   for(const[i,r] of PLACED.garden){if(px>=r[0]&&px<=r[2]&&py>=r[1]&&py<=r[3])return{t:'garden',i};}
   for(const[i,r] of PLACED.hood){if(px>=r[0]-2&&px<=r[2]+2&&py>=r[1]-2&&py<=r[3]+2)return{t:'hood',i};}
   if(m==='bus'&&V.s>=0.42)for(let i=0;i<NSTOP;i++)test('stop',i,BUSSTOPS.xy[2*i],BUSSTOPS.xy[2*i+1]);
@@ -1199,6 +1207,7 @@ function hitLabel(h){const{t,i}=h;const st=P.rail_future;{const r=labelIntervent
   if(t==='constr')return['אתר בנייה פעיל',CONSTR[i].use||''];if(t==='permits'){const r=PERM.rows[i];return[PERM.stages[r[2]],(r[3]?r[3]+' יח״ד · ':'')+'לחצו לפרטים'];}if(t==='taba')return[TABA[i].n||'תכנית','בהליך תכנון'];if(t==='afford')return[AFF[i].n,'דיור בהישג יד'];
   if(t==='cand'){const k=CAND[i];return['הצעה לנת״צ: '+k.n,k.bph+' אוטובוסים לשעה · עד '+fmtSec(k.dps)+' לכל אוטובוס · לחצו לפרטים'];}
   if(t==='place')return[PLACES[i].n,DICON[PLACES[i].c].l+' · לחצו לטווח ההליכה'];
+  if(t==='art'){const o=ARTW[i];return[o.n,[o.a,o.yr].filter(Boolean).join(', ')+' · לחצו לפרטים'];}
   if(t==='way')return WAYS.label(i);
   if(t==='garden'){const g=GARDENS[i],cn=connOn()&&connText(i);return[g.n,g.t+' · '+nice(g.a)+' מ״ר'+(g.hrs?' · '+g.hrs:'')+(cn?' · מקצרת הליכה ב-'+nice(cn.save)+' מ׳':'')+' · לחצו לפרטים'];}
   if(t==='dest')return[DEST[i].n,DICON[DCAT[i]].l+' · לחצו לנגישות ברגל, באופניים, בתחבורה ציבורית וברכב'];
@@ -1359,6 +1368,17 @@ function lotCard(i){const o=LOTS[i];S.ent={t:'lot',i};bump();const open=o.k===0;
 function ahzCard(i){const o=AHZ[i];S.ent={t:'ahz',i};bump();showCard(head('חניון '+o.n,esc(o.a))+'<section>'+tiles([[o.v?nice(o.v):'—','מקומות חניה']])+'<p class="note">'+esc(o.t||'')+'</p></section><section class="foot">'+svLink(o.x,o.y)+src('מקור: שכבת חניוני הלילה לתושבים, עיריית תל אביב-יפו.')+'</section>');}
 /* ---------- accessibility cards ---------- */
 function toiletCard(i){const o=ACC.toilets[i];showCard(head('שירותים ציבוריים',esc(o.m||''))+'<section>'+tiles([[o.d,'תאי נכים'],[o.t?esc(o.t):'—','נגישות לפי השכבה']])+(o.h?kv([['שעות פתיחה',esc(o.h)]]):'')+'</section><section class="foot">'+svLink(o.x,o.y)+src('מקור: שכבת מתקני השירותים הציבוריים, עיריית תל אביב-יפו.')+'</section>');}
+/* a work of art: what the city's layer says about it, and the works around it */
+function artCard(i){const o=ARTW[i];if(!o)return;S.ent={t:'art',i};bump();const hd=hoodAt(o.x,o.y);
+  const near=artNear(o.x,o.y,250,i);
+  showCard(head(o.n,'פסל או אנדרטה'+(hd?' · '+esc(hd.name):''))+'<section>'+kv([o.a&&['אמן/ית',esc(o.a)],o.yr&&['שנה',esc(o.yr)],o.tk&&['חומרים',esc(o.tk)],o.m&&['מקום',esc(o.m)]])+
+    (o.u?'<p class="src"><a href="'+esc(o.u)+'" target="_blank" rel="noopener">הדף של הפסל באתר העירייה</a></p>':'')+'</section>'+
+    (near?'<section><h4>עוד יצירות בסביבה</h4><p>'+near+'</p></section>':'')+
+    '<section class="foot">'+svLink(o.x,o.y)+src(esc(LB.art.src)+'. הסמל במפה כללי ולא מתאר את היצירה.')+'</section>');
+  flyTo(o.x,o.y,Math.max(V.s,1.4));}
+/* the works within r metres of a point, as links that show each one on the map */
+function artNear(x,y,r,skip){const L=ARTW.map((o,i)=>[Math.hypot(o.x-x,o.y-y),o,i]).filter(q=>q[0]<=r&&q[2]!==skip).sort((a,b)=>a[0]-b[0]).slice(0,6);
+  return L.map(([,o])=>mlHTML(ML(o.n,{x:o.x,y:o.y}))+(o.a||o.yr?' ('+esc([o.a,o.yr].filter(Boolean).join(', '))+')':'')).join(' · ');}
 function simpleCard(t,sub,col,x,y,source){showCard(head(t,sub)+'<section class="foot">'+svLink(x,y)+src(source)+'</section>');}
 /* ---------- project cards ---------- */
 function constrCard(i){const o=CONSTR[i];S.ent={t:'constr',i};bump();
@@ -1379,7 +1399,7 @@ function destCard(i){const o=DEST[i];S.dest=i;S.ent={t:'dest',i};bump();const nn
   for(const q of AHZ){if(Math.hypot(q.x-o.x,q.y-o.y)<=400){ah+=q.v||0;ahN++;}}
   const hd=hoodAt(o.x,o.y);
   const openL=LOTS.filter(q=>q.k===0&&Math.hypot(q.x-o.x,q.y-o.y)<=400);
-  showCard(head(o.n,DICON[DCAT[i]].l+(hd?' · '+esc(hd.name):''))+placeLead({kind:'place',lbl:DICON[DCAT[i]].l,a:0,n:o.n},o.x,o.y,cat,rail)+'<section>'+sitePlan(o.x,o.y,o.n,'#57534e')+'</section>'+
+  showCard(head(o.n,DICON[DCAT[i]].l+(hd?' · '+esc(hd.name):''))+placeLead({kind:'place',lbl:DICON[DCAT[i]].l,a:0,n:o.n},o.x,o.y,cat,rail)+(()=>{const a=artNear(o.x,o.y,180);return a?'<section class="artn"><h4>פסלים ואנדרטאות במקום</h4><p>'+a+'</p></section>':'';})()+'<section>'+sitePlan(o.x,o.y,o.n,'#57534e')+'</section>'+
     PCL.html('dst'+i+':'+S.future,PCL.dest(o,{dist,cat,b15:Math.round(b15/1000)*1000,bus,rail,openA,openL,spaces:ah+sp}))+
     '<section class="foot">'+svLink(o.x,o.y)+src('מקורות: שמות מקומות וחניונים: GIS עיריית תל אביב-יפו; תחבורה: GTFS משרד התחבורה; תושבים: אומדן לפי אזורים סטטיסטיים 2022.')+'</section>',
     p=>PCL.bind(p));
@@ -1429,7 +1449,7 @@ function openEntity(hit){const{t,i}=hit;hideTip();
   if(t==='fbike')return futBikeCard(i,false);
   if(t==='pbike')return futBikeCard(i,true);
   if(t==='xcand')return crossCard(i);
-  if(t==='garden')return gardenCard(i);if(t==='way')return WAYS.card(i);if(t==='place')return placeCard(i);
+  if(t==='garden')return gardenCard(i);if(t==='way')return WAYS.card(i);if(t==='place')return placeCard(i);if(t==='art')return artCard(i);
   if(t==='station')return stationCard(i);if(t==='stop')return stopCard(i);if(t==='lot')return lotCard(i);if(t==='ahz')return ahzCard(i);if(t==='dest')return destCard(i);
   if(t==='constr')return constrCard(i);if(t==='permits')return permitCard(i);if(t==='taba')return tabaCard(i);if(t==='afford')return affCard(i);if(t==='toilet')return toiletCard(i);
   if(t==='play'){const o=ACC.play[i];return simpleCard(o.n||'גן משחקים','גן משחקים המסומן כנגיש','#f59e0b',o.x,o.y,'מקור: שכבת גני המשחקים, עיריית תל אביב-יפו (שדה נגישות).');}
@@ -6280,6 +6300,6 @@ const MOB=(()=>{
   return{init,sync,on,get st(){return st;},go:i=>go(i),peek,close,full};})();
 /* mobile: end */
 MOB.init();
-window.__T={LINE,access:WAYTO.access,WAYTO,LINES,PASS,MOB,openProfile,ART,PLACES,placeCard,STROLL,WAYS,RIDE:{rideOut,rideWay,streetEdges,E},RANKS,GROUND,setTab,ARG,PCL,NARR,SEC,COMP,EBK,EW,binVals,focusComp,CAND,PLACE_H,PLACE_S,placeTxt,HOODS,nwList,netList,XCAND,BCAND,nwCard,netCard,crossCard,bikeCandCard,EYE,WALK,WSTREET,WSTAGE,HP,GATES,GCH,gateCard,chainCard,flyTo,gardenCard,GARDENS,nbrCard,get NBCAND(){return NBCAND;},get NWCAND(){return NWCAND;},PROTO_ROUTE,SNAMES,LS,setLens,binAgg,EPED,setFuture,futBikeCard,FST,clearOrigin,openStreet,streetProfile,get PROF(){return S.prof;},candCard,EROAD,ES,get PLACED(){return PLACED;},get dbg(){return {stopsWithin,dijkstra,BUSSTOPS,snapXY,NSTOP,stopRoutes};},S,V,setMode,selectHood,openRoad,setOrigin,flyTo,HOODS,ROADS,stationCard,destCard,segmentCard,stopCard,lotCard,bump,fitBB,FIT,get AREA(){return AREA;},SCORE,CF,DEST,P,M,EMX,EMY,EBUSP,nearestEdgeAt,hoverAt,clickAt,routesAtEdge,closeCard,get OB(){return OB;}};
+window.__T={ARTW,artCard,LINE,access:WAYTO.access,WAYTO,LINES,PASS,MOB,openProfile,ART,PLACES,placeCard,STROLL,WAYS,RIDE:{rideOut,rideWay,streetEdges,E},RANKS,GROUND,setTab,ARG,PCL,NARR,SEC,COMP,EBK,EW,binVals,focusComp,CAND,PLACE_H,PLACE_S,placeTxt,HOODS,nwList,netList,XCAND,BCAND,nwCard,netCard,crossCard,bikeCandCard,EYE,WALK,WSTREET,WSTAGE,HP,GATES,GCH,gateCard,chainCard,flyTo,gardenCard,GARDENS,nbrCard,get NBCAND(){return NBCAND;},get NWCAND(){return NWCAND;},PROTO_ROUTE,SNAMES,LS,setLens,binAgg,EPED,setFuture,futBikeCard,FST,clearOrigin,openStreet,streetProfile,get PROF(){return S.prof;},candCard,EROAD,ES,get PLACED(){return PLACED;},get dbg(){return {stopsWithin,dijkstra,BUSSTOPS,snapXY,NSTOP,stopRoutes};},S,V,setMode,selectHood,openRoad,setOrigin,flyTo,HOODS,ROADS,stationCard,destCard,segmentCard,stopCard,lotCard,bump,fitBB,FIT,get AREA(){return AREA;},SCORE,CF,DEST,P,M,EMX,EMY,EBUSP,nearestEdgeAt,hoverAt,clickAt,routesAtEdge,closeCard,get OB(){return OB;}};
 
 })();
