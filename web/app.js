@@ -123,6 +123,8 @@ const GARDENS=LB.gardens,PLACES=LB.places.filter(o=>hoodAt(o.x,o.y));
 const ARTW=((LB.art||{}).list||[]).filter(o=>hoodAt(o.x,o.y));
 /* photos of known places and works, picked by hand on Wikimedia Commons (free licences), each with its credit */
 const PH=LB.photos||{};
+/* the small round mark beside a card's title when it scrolls: the same photo, closed in on its subject (fx, fy, z: focus and zoom) */
+const phMark=q=>'<span class="phm" role="img" aria-label="צילום" style="background-image:url('+esc(q.f)+');background-position:'+(q.fx??50)+'% '+(q.fy??50)+'%;background-size:'+(q.z??150)+'% auto"></span>';
 const phCredit=q=>q?'<p class="phc">צילום: '+esc(q.by||'לא ידוע')+' · '+esc(q.lic)+' · <a href="'+esc(q.page)+'" target="_blank" rel="noopener">ויקישיתוף</a></p>':'';
 /* posted speed (research thread, 23.12.2026): the city's GIS layer 387, loaded 6.12.2026, via tools/gis/merge_speed.py. Metres posted
    50/60/70/80 km/h per street id; a street that is not listed is posted 30. of(sid): top speed, share of the street at 50+, a label */
@@ -1375,10 +1377,11 @@ function toiletCard(i){const o=ACC.toilets[i];showCard(head('שירותים צי
 function artCard(i){const o=ARTW[i];if(!o)return;S.ent={t:'art',i};bump();const hd=hoodAt(o.x,o.y);
   const near=artNear(o.x,o.y,250,i);
   const q=PH['art-'+o.n];
-  showCard(head(o.n,'פסל או אנדרטה'+(hd?' · '+esc(hd.name):''))+(q?'<figure class="phf"><img src="'+esc(q.f)+'" alt="'+esc(o.n)+'" decoding="async">'+phCredit(q)+'</figure>':'')+'<section>'+kv([o.a&&['אמן/ית',esc(o.a)],o.yr&&['שנה',esc(o.yr)],o.tk&&['חומרים',esc(o.tk)],o.m&&['מקום',esc(o.m)]])+
+  showCard(head(o.n,'פסל או אנדרטה'+(hd?' · '+esc(hd.name):''))+(q?'<figure class="phf"><img src="'+esc(q.f)+'" alt="'+esc(o.n)+'" decoding="async" style="object-position:'+(q.fx??50)+'% '+(q.fy??50)+'%">'+phCredit(q)+'</figure>':'')+'<section>'+kv([o.a&&['אמן/ית',esc(o.a)],o.yr&&['שנה',esc(o.yr)],o.tk&&['חומרים',esc(o.tk)],o.m&&['מקום',esc(o.m)]])+
     (o.u?'<p class="src"><a href="'+esc(o.u)+'" target="_blank" rel="noopener">הדף של הפסל באתר העירייה</a></p>':'')+'</section>'+
     (near?'<section><h4>עוד יצירות בסביבה</h4><p>'+near+'</p></section>':'')+
     '<section class="foot">'+svLink(o.x,o.y)+src(esc(LB.art.src)+'. הסמל במפה כללי ולא מתאר את היצירה.')+'</section>');
+  if(q){const ch=$('#card .ch');if(ch)ch.dataset.art='art-'+o.n;}
   flyTo(o.x,o.y,Math.max(V.s,1.4));}
 /* the works within r metres of a point, as links that show each one on the map */
 function artNear(x,y,r,skip){const L=ARTW.map((o,i)=>[Math.hypot(o.x-x,o.y-y),o,i]).filter(q=>q[0]<=r&&q[2]!==skip).sort((a,b)=>a[0]-b[0]).slice(0,6);
@@ -2026,7 +2029,7 @@ function pinTop(){const s=$('.srch');const c=s&&getComputedStyle(s);return(c&&c.
   const plain=el=>{if(!el)return '';const c=el.cloneNode(true);c.querySelectorAll('.fb-lk,.dl,button').forEach(n=>n.remove());return c.textContent.replace(/\s+/g,' ').trim();};
   const line=r=>{const t=plain(r.querySelector('.hp-lead .k1,.verdict,.pl-lead')),m=/^[\s\S]*?[.!?](?=\s|$)/.exec(t),s=m?m[0]:t;return s&&!/\?$/.test(s)?s:plain(r.querySelector('.axb-t'))||plain(hd.querySelector('.sub,small.num'));};
   const place=()=>{q=0;let on=false;if(hd&&hd.isConnected&&box.scrollTop>0)on=hd.getBoundingClientRect().bottom<=box.getBoundingClientRect().top+pinTop();bar.classList.toggle('on',on);};
-  const fill=()=>{const r=root();box.style.setProperty('--pin',pinTop()+'px');hd=r?r.querySelector('.ch,.ctx'):null;if(hd){cl=hd.querySelector('.x')||r.querySelector('#rk-back');bar.querySelector('b').textContent=plain(hd.querySelector('h3'));bar.querySelector('p').textContent=line(r);const ak=hd.dataset.art||'',am=bar.querySelector('.cb-m');if(am.dataset.k!==ak){am.dataset.k=ak;am.hidden=!ak;am.innerHTML=ak?ART.mark(ak):'';}bx.hidden=!cl;const g=hd.style.getPropertyValue('--g');if(g)bar.style.setProperty('--g',g);else bar.style.removeProperty('--g');}place();};
+  const fill=()=>{const r=root();box.style.setProperty('--pin',pinTop()+'px');hd=r?r.querySelector('.ch,.ctx'):null;if(hd){cl=hd.querySelector('.x')||r.querySelector('#rk-back');bar.querySelector('b').textContent=plain(hd.querySelector('h3'));bar.querySelector('p').textContent=line(r);const ak=hd.dataset.art||'',am=bar.querySelector('.cb-m');if(am.dataset.k!==ak){am.dataset.k=ak;am.hidden=!ak;am.innerHTML=ak?(PH[ak]?phMark(PH[ak]):ART.mark(ak)):'';am.classList.toggle('isph',!!(ak&&PH[ak]));}bx.hidden=!cl;const g=hd.style.getPropertyValue('--g');if(g)bar.style.setProperty('--g',g);else bar.style.removeProperty('--g');}place();};
   bx.onclick=()=>{if(cl)cl.click();};
   box.addEventListener('scroll',()=>{if(!q)q=requestAnimationFrame(place);},{passive:true});addEventListener('resize',fill);
   const mo=new MutationObserver(fill);for(const el of [$('#mbody'),$('#card'),$('#rkbody')])if(el)mo.observe(el,{childList:true});mo.observe(pan,{attributes:true,attributeFilter:['data-tab']});fill();}}
@@ -4992,7 +4995,7 @@ const GROUND=(()=>{
   /* the head of a card arrives in a rush and settles */
   function head(card){const ch=card.querySelector('.ch'),t=S.ent&&S.ent.t;if(!ch||!t||ch.querySelector('.cg'))return;
     /* a known place has a picture of its own, and its mark goes with the title */
-    const A=ART.of(S.ent);if(A){ch.classList.add('gh','lv','gl-top','gl-art');ch.dataset.art=A;ch.style.setProperty('--g',ART.tint(A));ch.insertAdjacentHTML('afterbegin',ART.html(A));{const q=PH[A],g=ch.querySelector('.cg.pa');if(q&&g){g.classList.add('hasph');g.insertAdjacentHTML('beforeend','<img class="ph" src="'+esc(q.f)+'" alt="" decoding="async">');ch.insertAdjacentHTML('afterend',phCredit(q));}}if(NAV.gk!==navKey()){NAV.gk=navKey();rush(ch);}ch.addEventListener('click',e=>{if(!e.target.closest('button,a'))rush(ch);});return;}
+    const A=ART.of(S.ent);if(A){ch.classList.add('gh','lv','gl-top','gl-art');ch.dataset.art=A;ch.style.setProperty('--g',ART.tint(A));ch.insertAdjacentHTML('afterbegin',ART.html(A));{const q=PH[A],g=ch.querySelector('.cg.pa');if(q&&g){g.classList.add('hasph');g.insertAdjacentHTML('beforeend','<img class="ph" src="'+esc(q.f)+'" alt="" decoding="async" style="object-position:'+(q.fx??50)+'% '+(q.fy??50)+'%">');ch.insertAdjacentHTML('afterend',phCredit(q));}}if(NAV.gk!==navKey()){NAV.gk=navKey();rush(ch);}ch.addEventListener('click',e=>{if(!e.target.closest('button,a'))rush(ch);});return;}
     let q=HEAD[t];if(t==='dest'){const c=String(DCAT[S.ent.i]||''),o=DHEAD.find(d=>d[0].test(c));q=o?[o[1],o[2]]:['steps','#f4e9dc'];}if(!q)return;
     ch.classList.add('gh','lv',cls(q[0]));ch.style.setProperty('--pt',pad(q[0])+'px');ch.style.setProperty('--g',q[1]);ch.insertAdjacentHTML('afterbegin',html(q[0],q[1]));lay(ch.firstElementChild);if(NAV.gk!==navKey()){NAV.gk=navKey();rush(ch);}ch.addEventListener('click',e=>{if(!e.target.closest('button,a'))rush(ch);});}
   /* the detail of one criterion */

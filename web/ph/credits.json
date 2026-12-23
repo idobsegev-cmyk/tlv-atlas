@@ -3,66 +3,99 @@
   "f": "ph/habima.jpg",
   "by": "ברוך ניב",
   "lic": "CC BY 2.5",
-  "page": "https://commons.wikimedia.org/wiki/File:113728_beit_habima_tel_aviv-yafo_PikiWiki_Israel.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:113728_beit_habima_tel_aviv-yafo_PikiWiki_Israel.jpg",
+  "fx": 62,
+  "fy": 45,
+  "z": 170
  },
  "rabin": {
   "f": "ph/rabin.jpg",
   "by": "ישראל פרקר",
   "lic": "CC BY 2.5",
-  "page": "https://commons.wikimedia.org/wiki/File:99593_tel_aviv_-_city_hall_PikiWiki_Israel.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:99593_tel_aviv_-_city_hall_PikiWiki_Israel.jpg",
+  "fx": 48,
+  "fy": 47,
+  "z": 330
  },
  "dizengoff": {
   "f": "ph/dizengoff.jpg",
   "by": "Zeitfixierer",
   "lic": "CC BY-SA 2.0",
-  "page": "https://commons.wikimedia.org/wiki/File:140130-150340_Tel_Aviv_Yafo.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:140130-150340_Tel_Aviv_Yafo.jpg",
+  "fx": 48,
+  "fy": 52,
+  "z": 260
  },
  "azrieli": {
   "f": "ph/azrieli.jpg",
   "by": "Ori~",
   "lic": "Attribution",
-  "page": "https://commons.wikimedia.org/wiki/File:Azrieli_001.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Azrieli_001.jpg",
+  "fx": 50,
+  "fy": 45,
+  "z": 150
  },
  "clock": {
   "f": "ph/clock.jpg",
   "by": "Efraim yosef",
   "lic": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:2_%D7%A9%D7%91%D7%AA_%D7%98%D7%99%D7%95%D7%9C_%D7%91%D7%99%D7%A4%D7%95_%D7%95%D7%91%D7%98%D7%99%D7%99%D7%9C%D7%AA_-_%D7%9E%D7%92%D7%93%D7%9C_%D7%94%D7%A9%D7%A2%D7%95%D7%9F.JPG"
+  "page": "https://commons.wikimedia.org/wiki/File:2_%D7%A9%D7%91%D7%AA_%D7%98%D7%99%D7%95%D7%9C_%D7%91%D7%99%D7%A4%D7%95_%D7%95%D7%91%D7%98%D7%99%D7%99%D7%9C%D7%AA_-_%D7%9E%D7%92%D7%93%D7%9C_%D7%94%D7%A9%D7%A2%D7%95%D7%9F.JPG",
+  "fx": 50,
+  "fy": 40,
+  "z": 180
  },
  "namal": {
   "f": "ph/namal.jpg",
   "by": "ליזי שאנן",
   "lic": "CC BY 2.5",
-  "page": "https://commons.wikimedia.org/wiki/File:133933_tel_aviv_port_pier_PikiWiki_Israel.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:133933_tel_aviv_port_pier_PikiWiki_Israel.jpg",
+  "fx": 50,
+  "fy": 50,
+  "z": 150
  },
  "carmel": {
   "f": "ph/carmel.jpg",
   "by": "Rakoon",
   "lic": "CC0",
-  "page": "https://commons.wikimedia.org/wiki/File:0027-2_2015_in_Tel_Aviv-Yafo.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:0027-2_2015_in_Tel_Aviv-Yafo.jpg",
+  "fx": 50,
+  "fy": 50,
+  "z": 150
  },
  "bialik": {
   "f": "ph/bialik.jpg",
   "by": "TijsB from Den Haag (The Hague), The Netherlands",
   "lic": "CC BY-SA 2.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Bialik_-_Tel_Aviv_(3)_(5362177952).jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Bialik_-_Tel_Aviv_(3)_(5362177952).jpg",
+  "fx": 45,
+  "fy": 45,
+  "z": 160
  },
  "port": {
   "f": "ph/port.jpg",
   "by": "שלמה רודד",
   "lic": "CC BY 2.5",
-  "page": "https://commons.wikimedia.org/wiki/File:109682_jaffa_sea_and_jaffa_PikiWiki_Israel.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:109682_jaffa_sea_and_jaffa_PikiWiki_Israel.jpg",
+  "fx": 50,
+  "fy": 50,
+  "z": 150
  },
  "muza": {
   "f": "ph/muza.jpg",
   "by": "TijsB from Den Haag (The Hague), The Netherlands",
   "lic": "CC BY-SA 2.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Eretz_Israel_Museum_-_Tel_Aviv_(10)_(5364723257).jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Eretz_Israel_Museum_-_Tel_Aviv_(10)_(5364723257).jpg",
+  "fx": 50,
+  "fy": 50,
+  "z": 150
  },
  "art-התרוממות": {
   "f": "ph/art-uprise.jpg",
   "by": "ד\"ר אבישי טייכר",
   "lic": "CC BY 2.5",
-  "page": "https://commons.wikimedia.org/wiki/File:PikiWiki_Israel_12591_uplifting_sculpture_in_tel_aviv.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:PikiWiki_Israel_12591_uplifting_sculpture_in_tel_aviv.jpg",
+  "fx": 50,
+  "fy": 50,
+  "z": 140
  }
 }
