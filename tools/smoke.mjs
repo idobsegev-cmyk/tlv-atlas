@@ -190,12 +190,14 @@ async function run(width) {
     T.setFuture(false);
     if (n < 300) throw new Error('only ' + n + ' claims'); console.log('    claims of places read:', n);
   });
-  await step('a bike path is written and drawn only where the city has one', async () => {
+  await step('street texts: a line for every lens, and a bike path written and drawn only where the city has one', async () => {
     let n = 0, drawn = 0;
     for (let i = 0; i < T.SNAMES.length; i += 3) {
       const r = T.streetProfile(i); if (!r || r.len < 150) continue; n++;
       const L = r.edges.reduce((s, e) => s + T.EW[e], 0), b = r.edges.reduce((s, e) => s + (T.EBK[e] ? T.EW[e] : 0), 0) / L;
-      const F = T.NARR.of(r); if (Math.abs(F.bpath - b) > 0.01) throw new Error(r.name + ': path share ' + F.bpath + ' for ' + b);
+      const F = T.NARR.of(r);
+      for (const k of ['walk', 'bike', 'transit']) { const t = T.NARR.lensLine(F, k); if (!t || /65,0|NaN|undefined| \*|-\*|ו\d{3,} חוצ/.test(t)) throw new Error(r.name + ' ' + k + ': ' + (t || 'empty line')); }
+      if (Math.abs(F.bpath - b) > 0.01) throw new Error(r.name + ': path share ' + F.bpath + ' for ' + b);
       if (b < 0.01) {
         const t = T.NARR.bikeBit(F).t; if (/^שביל|השביל/.test(t)) throw new Error(r.name + ' has no path: ' + t);
         if (n % 9 === 0) for (const q of T.SEC.blocks(r)) { drawn++; const m = T.SEC.model(r, q); if (m.bike || m.st.some(x => x.k === 'bike' || x.bike)) throw new Error(r.name + ': a path drawn where there is none'); }
