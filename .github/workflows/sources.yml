@@ -1,0 +1,33 @@
+# Research thread (23.12.2026, Ido's choice): fetch open layers that the build containers cannot reach (municipal GIS,
+# Wikimedia Commons) and commit them to this branch under tools/sources/raw/. Runs only on research-data. No secrets.
+name: sources
+
+on:
+  push:
+    branches: [research-data]
+    paths: ['tools/sources/fetch.py', 'tools/sources/run.txt']
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Can the runner reach the sources?
+        run: |
+          curl -s -m 25 -o /dev/null -w 'gisn %{http_code} %{time_total}s\n' 'https://gisn.tel-aviv.gov.il/arcgis/rest/services?f=json' || echo 'gisn unreachable'
+          curl -s -m 25 -o /dev/null -w 'commons %{http_code} %{time_total}s\n' 'https://commons.wikimedia.org/w/api.php?action=query&meta=siteinfo&format=json' || echo 'commons unreachable'
+      - name: Fetch
+        timeout-minutes: 45
+        run: python3 -u tools/sources/fetch.py $(cat tools/sources/run.txt)
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name 'sources-bot'
+          git config user.email 'actions@users.noreply.github.com'
+          git add tools/sources/raw
+          git commit -m "sources: fetched layers ($(date -u +'%F %H:%M') UTC)" || echo nothing to commit
+          git push
