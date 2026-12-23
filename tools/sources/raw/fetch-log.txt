@@ -1,0 +1,682 @@
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0200%7C34.8066&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0200%7C34.8066&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0200,34.8066 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0200%7C34.8066&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0200%7C34.8140&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0200%7C34.8140&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0200,34.8140 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0200%7C34.8140&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0200%7C34.8214&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0200%7C34.8214&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0200,34.8214 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0200%7C34.8214&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0200%7C34.8288&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0200%7C34.8288&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0200,34.8288 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0200%7C34.8288&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0200%7C34.8362&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0200%7C34.8362&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0200,34.8362 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0200%7C34.8362&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0200%7C34.8436&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0200%7C34.8436&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0200,34.8436 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0200%7C34.8436&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0263%7C34.7400&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0263%7C34.7400&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0263,34.7400 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0263%7C34.7400&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0263%7C34.8214&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0263%7C34.8214&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0263,34.8214 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0263%7C34.8214&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0263%7C34.8288&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0263%7C34.8288&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0263,34.8288 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0263%7C34.8288&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0263%7C34.8362&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0263%7C34.8362&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0263,34.8362 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0263%7C34.8362&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0263%7C34.8436&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0263%7C34.8436&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0263,34.8436 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0263%7C34.8436&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0326%7C34.7400&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0326%7C34.7400&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0326,34.7400 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0326%7C34.7400&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0326%7C34.7474&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0326%7C34.7474&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0326,34.7474 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0326%7C34.7474&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0326%7C34.7548&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0326%7C34.7548&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0326,34.7548 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0326%7C34.7548&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0326%7C34.7622&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0326%7C34.7622&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0326,34.7622 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0326%7C34.7622&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0326%7C34.8436&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0326%7C34.8436&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0326,34.8436 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0326%7C34.8436&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0389%7C34.7400&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0389%7C34.7400&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0389,34.7400 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0389%7C34.7400&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0389%7C34.7474&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0389%7C34.7474&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0389,34.7474 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0389%7C34.7474&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0389%7C34.7548&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0389%7C34.7548&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0389,34.7548 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0389%7C34.7548&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0389%7C34.7622&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0389%7C34.7622&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0389,34.7622 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0389%7C34.7622&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0389%7C34.7696&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0389%7C34.7696&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0389,34.7696 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0389%7C34.7696&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0389%7C34.7770&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0389%7C34.7770&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0389,34.7770 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0389%7C34.7770&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0452%7C34.7474&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0452%7C34.7474&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0452,34.7474 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0452%7C34.7474&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0452%7C34.7548&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0452%7C34.7548&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0452,34.7548 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0452%7C34.7548&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0452%7C34.7622&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0452%7C34.7622&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0452,34.7622 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0452%7C34.7622&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0452%7C34.7696&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0452%7C34.7696&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0452,34.7696 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0452%7C34.7696&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0452%7C34.7770&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0452%7C34.7770&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0452,34.7770 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0452%7C34.7770&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0452%7C34.7844&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0452%7C34.7844&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0452,34.7844 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0452%7C34.7844&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0452%7C34.7918&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0452%7C34.7918&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0452,34.7918 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0452%7C34.7918&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0452%7C34.7992&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0452%7C34.7992&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0452,34.7992 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0452%7C34.7992&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0515%7C34.7696&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0515%7C34.7696&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0515,34.7696 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0515%7C34.7696&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0515%7C34.7770&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0515%7C34.7770&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0515,34.7770 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0515%7C34.7770&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0515%7C34.7844&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0515%7C34.7844&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0515,34.7844 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0515%7C34.7844&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0515%7C34.7918&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0515%7C34.7918&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0515,34.7918 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0515%7C34.7918&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0515%7C34.7992&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0515%7C34.7992&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0515,34.7992 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0515%7C34.7992&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0515%7C34.8066&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0515%7C34.8066&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0515,34.8066 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0515%7C34.8066&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0515%7C34.8140&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0515%7C34.8140&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0515,34.8140 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0515%7C34.8140&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0578%7C34.7844&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0578%7C34.7844&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0578,34.7844 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0578%7C34.7844&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0578%7C34.7918&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0578%7C34.7918&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0578,34.7918 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0578%7C34.7918&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0578%7C34.7992&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0578%7C34.7992&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0578,34.7992 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0578%7C34.7992&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0578%7C34.8066&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0578%7C34.8066&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0578,34.8066 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0578%7C34.8066&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0578%7C34.8140&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0578%7C34.8140&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0578,34.8140 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0578%7C34.8140&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0578%7C34.8214&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0578%7C34.8214&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0578,34.8214 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0578%7C34.8214&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0578%7C34.8288&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0578%7C34.8288&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0578,34.8288 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0578%7C34.8288&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0578%7C34.8362&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0641%7C34.7992&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0641%7C34.7992&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0641,34.7992 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0641%7C34.7992&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0641%7C34.8066&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0641%7C34.8066&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0641,34.8066 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0641%7C34.8066&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0641%7C34.8140&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0641%7C34.8140&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0641,34.8140 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0641%7C34.8140&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0641%7C34.8214&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0641%7C34.8214&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0641,34.8214 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0641%7C34.8214&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0641%7C34.8288&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0641%7C34.8288&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0641,34.8288 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0641%7C34.8288&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0641%7C34.8362&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0641%7C34.8362&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0641,34.8362 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0641%7C34.8362&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0641%7C34.8436&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0641%7C34.8436&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0641,34.8436 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0641%7C34.8436&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0704%7C34.8140&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0704%7C34.8140&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0704,34.8140 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0704%7C34.8140&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0704%7C34.8214&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0704%7C34.8214&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0704,34.8214 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0704%7C34.8214&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0704%7C34.8288&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0704%7C34.8288&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0704,34.8288 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0704%7C34.8288&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0704%7C34.8362&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0704%7C34.8362&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0704,34.8362 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0704%7C34.8362&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0704%7C34.8436&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0704%7C34.8436&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0704,34.8436 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0704%7C34.8436&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0767%7C34.7400&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0767%7C34.7400&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0767,34.7400 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0767%7C34.7400&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0767%7C34.7474&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0767%7C34.7474&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0767,34.7474 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0767%7C34.7474&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0767%7C34.7548&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0767%7C34.8288&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0767%7C34.8288&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0767,34.8288 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0767%7C34.8288&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0767%7C34.8362&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0767%7C34.8362&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0767,34.8362 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0767%7C34.8362&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0767%7C34.8436&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0767%7C34.8436&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0767,34.8436 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0767%7C34.8436&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0830%7C34.7400&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0830%7C34.7400&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0830,34.7400 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0830%7C34.7400&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0830%7C34.7474&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0830%7C34.7474&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0830,34.7474 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0830%7C34.7474&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0830%7C34.7548&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0830%7C34.7548&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0830,34.7548 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0830%7C34.7548&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0830%7C34.7622&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0830%7C34.7622&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0830,34.7622 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0830%7C34.7622&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0830%7C34.7696&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0830%7C34.7696&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0830,34.7696 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0830%7C34.7696&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0893%7C34.7400&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0893%7C34.7400&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0893,34.7400 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0893%7C34.7400&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0893%7C34.7474&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0893%7C34.7474&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0893,34.7474 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0893%7C34.7474&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0893%7C34.7548&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0893%7C34.7548&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0893,34.7548 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0893%7C34.7548&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0893%7C34.7622&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0893%7C34.7622&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0893,34.7622 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0893%7C34.7622&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0893%7C34.7696&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0893%7C34.7696&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0893,34.7696 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0893%7C34.7696&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0893%7C34.7770&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0893%7C34.7770&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0893,34.7770 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0893%7C34.7770&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0893%7C34.7844&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0956%7C34.7474&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0956%7C34.7474&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0956,34.7474 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0956%7C34.7474&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0956%7C34.7548&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0956%7C34.7548&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0956,34.7548 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0956%7C34.7548&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0956%7C34.7622&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0956%7C34.7622&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0956,34.7622 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0956%7C34.7622&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0956%7C34.7696&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0956%7C34.7696&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0956,34.7696 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0956%7C34.7696&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0956%7C34.7770&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0956%7C34.7770&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0956,34.7770 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0956%7C34.7770&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0956%7C34.7844&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0956%7C34.7844&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0956,34.7844 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0956%7C34.7844&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0956%7C34.7918&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0956%7C34.7918&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.0956,34.7918 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0956%7C34.7918&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.0956%7C34.7992&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1019%7C34.7622&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1019%7C34.7622&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1019,34.7622 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1019%7C34.7622&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1019%7C34.7696&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1019%7C34.7696&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1019,34.7696 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1019%7C34.7696&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1019%7C34.7770&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1019%7C34.7770&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1019,34.7770 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1019%7C34.7770&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1019%7C34.7844&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1019%7C34.7844&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1019,34.7844 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1019%7C34.7844&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1019%7C34.7918&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1019%7C34.7918&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1019,34.7918 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1019%7C34.7918&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1019%7C34.7992&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1019%7C34.7992&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1019,34.7992 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1019%7C34.7992&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1019%7C34.8066&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1082%7C34.7696&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1082%7C34.7696&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1082,34.7696 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1082%7C34.7696&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1082%7C34.7770&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1082%7C34.7770&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1082,34.7770 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1082%7C34.7770&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1082%7C34.7844&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1082%7C34.7844&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1082,34.7844 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1082%7C34.7844&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1082%7C34.7918&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1082%7C34.7918&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1082,34.7918 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1082%7C34.7918&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1082%7C34.7992&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1082%7C34.7992&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1082,34.7992 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1082%7C34.7992&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1082%7C34.8066&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1082%7C34.8066&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1082,34.8066 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1082%7C34.8066&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1082%7C34.8140&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1082%7C34.8140&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1082,34.8140 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1082%7C34.8140&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1082%7C34.8214&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1082%7C34.8214&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1082,34.8214 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1082%7C34.8214&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1082%7C34.8288&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1145%7C34.7918&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1145%7C34.7918&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1145,34.7918 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1145%7C34.7918&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1145%7C34.7992&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1145%7C34.7992&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1145,34.7992 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1145%7C34.7992&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1145%7C34.8066&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1145%7C34.8066&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1145,34.8066 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1145%7C34.8066&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1145%7C34.8140&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1145%7C34.8140&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1145,34.8140 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1145%7C34.8140&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1145%7C34.8214&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1145%7C34.8214&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1145,34.8214 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1145%7C34.8214&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1145%7C34.8288&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1145%7C34.8288&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1145,34.8288 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1145%7C34.8288&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1145%7C34.8362&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1145%7C34.8362&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1145,34.8362 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1145%7C34.8362&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1208%7C34.8066&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1208%7C34.8066&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1208,34.8066 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1208%7C34.8066&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1208%7C34.8140&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1208%7C34.8140&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1208,34.8140 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1208%7C34.8140&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1208%7C34.8214&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1208%7C34.8214&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1208,34.8214 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1208%7C34.8214&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1208%7C34.8288&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1208%7C34.8288&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1208,34.8288 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1208%7C34.8288&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1208%7C34.8362&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1208%7C34.8362&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1208,34.8362 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1208%7C34.8362&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1208%7C34.8436&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1208%7C34.8436&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1208,34.8436 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1208%7C34.8436&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1271%7C34.7400&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1271%7C34.7400&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1271,34.7400 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1271%7C34.7400&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1271%7C34.7474&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1271%7C34.7474&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1271,34.7474 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1271%7C34.7474&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1271%7C34.8288&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1271%7C34.8288&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1271,34.8288 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1271%7C34.8288&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1271%7C34.8362&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1271%7C34.8362&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1271,34.8362 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1271%7C34.8362&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1271%7C34.8436&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1271%7C34.8436&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1271,34.8436 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1271%7C34.8436&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1334%7C34.7400&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1334%7C34.7400&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1334,34.7400 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1334%7C34.7400&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1334%7C34.7474&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1334%7C34.7474&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1334,34.7474 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1334%7C34.7474&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1334%7C34.7548&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1334%7C34.7548&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1334,34.7548 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1334%7C34.7548&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1334%7C34.7622&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1334%7C34.7622&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1334,34.7622 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1334%7C34.7622&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1334%7C34.7696&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1334%7C34.7696&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1334,34.7696 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1334%7C34.7696&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1334%7C34.7770&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1397%7C34.7400&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1397%7C34.7400&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1397,34.7400 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1397%7C34.7400&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1397%7C34.7474&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1397%7C34.7474&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1397,34.7474 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1397%7C34.7474&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1397%7C34.7548&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1397%7C34.7548&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1397,34.7548 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1397%7C34.7548&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1397%7C34.7622&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1397%7C34.7622&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1397,34.7622 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1397%7C34.7622&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1397%7C34.7696&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1397%7C34.7696&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1397,34.7696 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1397%7C34.7696&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1397%7C34.7770&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1397%7C34.7770&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1397,34.7770 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1397%7C34.7770&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1397%7C34.7844&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1397%7C34.7844&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1397,34.7844 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1397%7C34.7844&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1460%7C34.7548&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1460%7C34.7548&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1460,34.7548 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1460%7C34.7548&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1460%7C34.7622&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1460%7C34.7622&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1460,34.7622 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1460%7C34.7622&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1460%7C34.7696&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1460%7C34.7696&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1460,34.7696 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1460%7C34.7696&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1460%7C34.7770&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1460%7C34.7770&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1460,34.7770 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1460%7C34.7770&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1460%7C34.7844&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1460%7C34.7844&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1460,34.7844 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1460%7C34.7844&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1460%7C34.7918&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1460%7C34.7918&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1460,34.7918 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1460%7C34.7918&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1460%7C34.7992&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1460%7C34.7992&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+commons grid 32.1460,34.7992 failed https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1460%7C34.7992&gsradius=500&gsnamespace=6&gslimit=500&format=json
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=32.1460%7C34.8066&gsradius=500&gsnamespace=6&gslimit=500&format=json HTTP Error 429: Too Many Requests
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=124761825%7C124761779%7C124805781%7C124805789%7C124805784%7C124805749%7C124805745%7C124805751%7C124 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=124761825%7C124761779%7C124805781%7C124805789%7C124805784%7C124805749%7C124805745%7C124805751%7C124 HTTP Error 429: Too Many Requests
+commons info 200 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=124761825%7C124761779%7C124805781%7C124805789%7C124805784%7C124805749%7C124805745%7C124805751%7C124
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=124805847%7C124805736%7C124805776%7C124805738%7C124805835%7C124761792%7C124805829%7C124761878%7C124 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=124805847%7C124805736%7C124805776%7C124805738%7C124805835%7C124761792%7C124805829%7C124761878%7C124 HTTP Error 429: Too Many Requests
+commons info 250 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=124805847%7C124805736%7C124805776%7C124805738%7C124805835%7C124761792%7C124805829%7C124761878%7C124
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=28974194%7C40811668%7C86478202%7C75687381%7C116489515%7C127241203%7C127241191%7C143714042%7C1437140 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=28974194%7C40811668%7C86478202%7C75687381%7C116489515%7C127241203%7C127241191%7C143714042%7C1437140 HTTP Error 429: Too Many Requests
+commons info 300 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=28974194%7C40811668%7C86478202%7C75687381%7C116489515%7C127241203%7C127241191%7C143714042%7C1437140
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=127241208%7C116514145%7C63498751%7C116514140%7C116514148%7C116514143%7C62652728%7C116514147%7C14621 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=127241208%7C116514145%7C63498751%7C116514140%7C116514148%7C116514143%7C62652728%7C116514147%7C14621 HTTP Error 429: Too Many Requests
+commons info 350 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=127241208%7C116514145%7C63498751%7C116514140%7C116514148%7C116514143%7C62652728%7C116514147%7C14621
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=28982141%7C28982159%7C91359080%7C52227041%7C52227040%7C36367322%7C52227042%7C52496670%7C36368381%7C HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=28982141%7C28982159%7C91359080%7C52227041%7C52227040%7C36367322%7C52227042%7C52496670%7C36368381%7C HTTP Error 429: Too Many Requests
+commons info 400 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=28982141%7C28982159%7C91359080%7C52227041%7C52227040%7C36367322%7C52227042%7C52496670%7C36368381%7C
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=110612394%7C174822132%7C164419849%7C174827450%7C174827441%7C174822124%7C174822142%7C174827458%7C174 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=110612394%7C174822132%7C164419849%7C174827450%7C174827441%7C174822124%7C174822142%7C174827458%7C174 HTTP Error 429: Too Many Requests
+commons info 450 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=110612394%7C174822132%7C164419849%7C174827450%7C174827441%7C174822124%7C174822142%7C174827458%7C174
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=89353185%7C89353168%7C89353161%7C89353157%7C89353164%7C164361946%7C164363988%7C89353204%7C89353227% HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=89353185%7C89353168%7C89353161%7C89353157%7C89353164%7C164361946%7C164363988%7C89353204%7C89353227% HTTP Error 429: Too Many Requests
+commons info 500 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=89353185%7C89353168%7C89353161%7C89353157%7C89353164%7C164361946%7C164363988%7C89353204%7C89353227%
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=110612371%7C110612373%7C110612359%7C89395737%7C131279653%7C131279658%7C131492203%7C164417783%7C1106 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=110612371%7C110612373%7C110612359%7C89395737%7C131279653%7C131279658%7C131492203%7C164417783%7C1106 HTTP Error 429: Too Many Requests
+commons info 550 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=110612371%7C110612373%7C110612359%7C89395737%7C131279653%7C131279658%7C131492203%7C164417783%7C1106
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=64886014%7C64886023%7C64886016%7C52226386%7C28944079%7C29007566%7C28944081%7C52226382%7C28944077%7C HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=64886014%7C64886023%7C64886016%7C52226386%7C28944079%7C29007566%7C28944081%7C52226382%7C28944077%7C HTTP Error 429: Too Many Requests
+commons info 600 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=64886014%7C64886023%7C64886016%7C52226386%7C28944079%7C29007566%7C28944081%7C52226382%7C28944077%7C
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=144377873%7C144377883%7C144377890%7C145252090%7C54397400%7C145252089%7C145913997%7C152855715%7C1528 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=144377873%7C144377883%7C144377890%7C145252090%7C54397400%7C145252089%7C145913997%7C152855715%7C1528 HTTP Error 429: Too Many Requests
+commons info 1150 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=144377873%7C144377883%7C144377890%7C145252090%7C54397400%7C145252089%7C145913997%7C152855715%7C1528
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=80481172%7C83447622%7C49768563%7C106624541%7C80481442%7C83448168%7C80481446%7C80481436%7C80481090%7 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=80481172%7C83447622%7C49768563%7C106624541%7C80481442%7C83448168%7C80481446%7C80481436%7C80481090%7 HTTP Error 429: Too Many Requests
+commons info 1200 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=80481172%7C83447622%7C49768563%7C106624541%7C80481442%7C83448168%7C80481446%7C80481436%7C80481090%7
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=21968784%7C29025280%7C28591553%7C22003557%7C28887370%7C28826353%7C28805650%7C21963157%7C22029334%7C HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=21968784%7C29025280%7C28591553%7C22003557%7C28887370%7C28826353%7C28805650%7C21963157%7C22029334%7C HTTP Error 429: Too Many Requests
+commons info 1250 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=21968784%7C29025280%7C28591553%7C22003557%7C28887370%7C28826353%7C28805650%7C21963157%7C22029334%7C
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=21402357%7C22083492%7C22065530%7C21968791%7C21981022%7C22085982%7C28646270%7C28749160%7C29018602%7C HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=21402357%7C22083492%7C22065530%7C21968791%7C21981022%7C22085982%7C28646270%7C28749160%7C29018602%7C HTTP Error 429: Too Many Requests
+commons info 1300 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=21402357%7C22083492%7C22065530%7C21968791%7C21981022%7C22085982%7C28646270%7C28749160%7C29018602%7C
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=21888475%7C21901736%7C28746231%7C22003246%7C21963709%7C29024896%7C21891283%7C28334167%7C28986880%7C HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=21888475%7C21901736%7C28746231%7C22003246%7C21963709%7C29024896%7C21891283%7C28334167%7C28986880%7C HTTP Error 429: Too Many Requests
+commons info 1350 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=21888475%7C21901736%7C28746231%7C22003246%7C21963709%7C29024896%7C21891283%7C28334167%7C28986880%7C
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=28592723%7C22065643%7C21891285%7C21954655%7C29024648%7C21426233%7C21621982%7C22013309%7C28457590%7C HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=28592723%7C22065643%7C21891285%7C21954655%7C29024648%7C21426233%7C21621982%7C22013309%7C28457590%7C HTTP Error 429: Too Many Requests
+commons info 1400 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=28592723%7C22065643%7C21891285%7C21954655%7C29024648%7C21426233%7C21621982%7C22013309%7C28457590%7C
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=146492565%7C53268574%7C83368069%7C93181480%7C153635881%7C83368061%7C53268104%7C53268118%7C53268089% HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=146492565%7C53268574%7C83368069%7C93181480%7C153635881%7C83368061%7C53268104%7C53268118%7C53268089% HTTP Error 429: Too Many Requests
+commons info 1950 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=146492565%7C53268574%7C83368069%7C93181480%7C153635881%7C83368061%7C53268104%7C53268118%7C53268089%
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=10395999%7C183593027%7C183593028%7C160576157%7C132309034%7C92377470%7C132288122%7C132288120%7C16057 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=10395999%7C183593027%7C183593028%7C160576157%7C132309034%7C92377470%7C132288122%7C132288120%7C16057 HTTP Error 429: Too Many Requests
+commons info 2000 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=10395999%7C183593027%7C183593028%7C160576157%7C132309034%7C92377470%7C132288122%7C132288120%7C16057
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=126637374%7C126637382%7C126637375%7C161379858%7C126637384%7C126637390%7C159569275%7C126637381%7C159 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=126637374%7C126637382%7C126637375%7C161379858%7C126637384%7C126637390%7C159569275%7C126637381%7C159 HTTP Error 429: Too Many Requests
+commons info 2050 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=126637374%7C126637382%7C126637375%7C161379858%7C126637384%7C126637390%7C159569275%7C126637381%7C159
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=21937747%7C22071082%7C151355978%7C153314028%7C153314033%7C150610730%7C145307985%7C53443168%7C145306 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=21937747%7C22071082%7C151355978%7C153314028%7C153314033%7C150610730%7C145307985%7C53443168%7C145306 HTTP Error 429: Too Many Requests
+commons info 2100 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=21937747%7C22071082%7C151355978%7C153314028%7C153314033%7C150610730%7C145307985%7C53443168%7C145306
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=95205303%7C123135924%7C123135925%7C16107072%7C23654681%7C23654683%7C32617074%7C75619556%7C75646029% HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=95205303%7C123135924%7C123135925%7C16107072%7C23654681%7C23654683%7C32617074%7C75619556%7C75646029% HTTP Error 429: Too Many Requests
+commons info 2150 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=95205303%7C123135924%7C123135925%7C16107072%7C23654681%7C23654683%7C32617074%7C75619556%7C75646029%
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=94823094%7C75646025%7C109430268%7C109430235%7C109430295%7C109430292%7C94414515%7C80772425%7C8009756 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=94823094%7C75646025%7C109430268%7C109430235%7C109430295%7C109430292%7C94414515%7C80772425%7C8009756 HTTP Error 429: Too Many Requests
+commons info 2200 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=94823094%7C75646025%7C109430268%7C109430235%7C109430295%7C109430292%7C94414515%7C80772425%7C8009756
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=59653192%7C139117993%7C83649573%7C16106901%7C42947132%7C139966624%7C16106932%7C53442695%7C123135947 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=59653192%7C139117993%7C83649573%7C16106901%7C42947132%7C139966624%7C16106932%7C53442695%7C123135947 HTTP Error 429: Too Many Requests
+commons info 2250 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=59653192%7C139117993%7C83649573%7C16106901%7C42947132%7C139966624%7C16106932%7C53442695%7C123135947
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=63467012%7C53267319%7C153338174%7C153338170%7C63411969%7C63411971%7C153396659%7C153980339%7C1539802 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=63467012%7C53267319%7C153338174%7C153338170%7C63411969%7C63411971%7C153396659%7C153980339%7C1539802 HTTP Error 429: Too Many Requests
+commons info 2800 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=63467012%7C53267319%7C153338174%7C153338170%7C63411969%7C63411971%7C153396659%7C153980339%7C1539802
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=151584900%7C49791916%7C65162219%7C65162200%7C65162204%7C65162211%7C65162208%7C153980263%7C48474292% HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=151584900%7C49791916%7C65162219%7C65162200%7C65162204%7C65162211%7C65162208%7C153980263%7C48474292% HTTP Error 429: Too Many Requests
+commons info 2850 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=151584900%7C49791916%7C65162219%7C65162200%7C65162204%7C65162211%7C65162208%7C153980263%7C48474292%
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=52639063%7C63315441%7C73352383%7C52673504%7C52639049%7C63315442%7C52639071%7C52639079%7C52673459%7C HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=52639063%7C63315441%7C73352383%7C52673504%7C52639049%7C63315442%7C52639071%7C52639079%7C52673459%7C HTTP Error 429: Too Many Requests
+commons info 2900 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=52639063%7C63315441%7C73352383%7C52673504%7C52639049%7C63315442%7C52639071%7C52639079%7C52673459%7C
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=154023755%7C151477151%7C153683655%7C151477152%7C146220434%7C52624829%7C145763281%7C145763284%7C1536 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=154023755%7C151477151%7C153683655%7C151477152%7C146220434%7C52624829%7C145763281%7C145763284%7C1536 HTTP Error 429: Too Many Requests
+commons info 2950 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=154023755%7C151477151%7C153683655%7C151477152%7C146220434%7C52624829%7C145763281%7C145763284%7C1536
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=151559932%7C92253766%7C155177261%7C151584727%7C149604683%7C153340171%7C63412010%7C151559931%7C19299 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=151559932%7C92253766%7C155177261%7C151584727%7C149604683%7C153340171%7C63412010%7C151559931%7C19299 HTTP Error 429: Too Many Requests
+commons info 3000 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=151559932%7C92253766%7C155177261%7C151584727%7C149604683%7C153340171%7C63412010%7C151559931%7C19299
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=53201363%7C192995645%7C66508135%7C92103670%7C143962816%7C145143729%7C92254006%7C145763273%7C1496149 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=53201363%7C192995645%7C66508135%7C92103670%7C143962816%7C145143729%7C92254006%7C145763273%7C1496149 HTTP Error 429: Too Many Requests
+commons info 3050 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=53201363%7C192995645%7C66508135%7C92103670%7C143962816%7C145143729%7C92254006%7C145763273%7C1496149
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=134681894%7C194152580%7C52579775%7C194152033%7C52579535%7C129797026%7C129797025%7C30626560%7C596451 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=134681894%7C194152580%7C52579775%7C194152033%7C52579535%7C129797026%7C129797025%7C30626560%7C596451 HTTP Error 429: Too Many Requests
+commons info 3100 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=134681894%7C194152580%7C52579775%7C194152033%7C52579535%7C129797026%7C129797025%7C30626560%7C596451
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=111886555%7C111886491%7C144251117%7C29102458%7C53249165%7C146774327%7C69080724%7C151715863%7C172447 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=111886555%7C111886491%7C144251117%7C29102458%7C53249165%7C146774327%7C69080724%7C151715863%7C172447 HTTP Error 429: Too Many Requests
+commons info 3150 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=111886555%7C111886491%7C144251117%7C29102458%7C53249165%7C146774327%7C69080724%7C151715863%7C172447
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=172437233%7C172440320%7C172440332%7C172440338%7C172450672%7C141452184%7C141566871%7C151718935%7C111 HTTP Error 429: Too Many Requests
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=65011240%7C65011239%7C65011238%7C65011231%7C71435225%7C53293771%7C149147735%7C149147728%7C29143103% HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=65011240%7C65011239%7C65011238%7C65011231%7C71435225%7C53293771%7C149147735%7C149147728%7C29143103% HTTP Error 429: Too Many Requests
+commons info 3700 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=65011240%7C65011239%7C65011238%7C65011231%7C71435225%7C53293771%7C149147735%7C149147728%7C29143103%
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=80456894%7C149028896%7C71434902%7C65040986%7C52851271%7C38473330%7C52521159%7C57360623%7C163495322% HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=80456894%7C149028896%7C71434902%7C65040986%7C52851271%7C38473330%7C52521159%7C57360623%7C163495322% HTTP Error 429: Too Many Requests
+commons info 3750 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=80456894%7C149028896%7C71434902%7C65040986%7C52851271%7C38473330%7C52521159%7C57360623%7C163495322%
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=34830087%7C34830070%7C50333460%7C79659636%7C98478093%7C54396965%7C21871754%7C21871756%7C21537094%7C HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=34830087%7C34830070%7C50333460%7C79659636%7C98478093%7C54396965%7C21871754%7C21871756%7C21537094%7C HTTP Error 429: Too Many Requests
+commons info 3800 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=34830087%7C34830070%7C50333460%7C79659636%7C98478093%7C54396965%7C21871754%7C21871756%7C21537094%7C
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=38473332%7C158458201%7C159242737%7C38473336%7C143963016%7C125028408%7C30150948%7C158457529%7C158448 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=38473332%7C158458201%7C159242737%7C38473336%7C143963016%7C125028408%7C30150948%7C158457529%7C158448 HTTP Error 429: Too Many Requests
+commons info 3850 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=38473332%7C158458201%7C159242737%7C38473336%7C143963016%7C125028408%7C30150948%7C158457529%7C158448
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=62890521%7C62812866%7C63415471%7C63161523%7C62890527%7C28938534%7C63161534%7C63161544%7C62812855%7C HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=62890521%7C62812866%7C63415471%7C63161523%7C62890527%7C28938534%7C63161534%7C63161544%7C62812855%7C HTTP Error 429: Too Many Requests
+commons info 3900 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=62890521%7C62812866%7C63415471%7C63161523%7C62890527%7C28938534%7C63161534%7C63161544%7C62812855%7C
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=146628854%7C118135026%7C60368439%7C60368461%7C60368460%7C60368459%7C203205961%7C203205927%7C2032059 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=146628854%7C118135026%7C60368439%7C60368461%7C60368460%7C60368459%7C203205961%7C203205927%7C2032059 HTTP Error 429: Too Many Requests
+commons info 3950 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=146628854%7C118135026%7C60368439%7C60368461%7C60368460%7C60368459%7C203205961%7C203205927%7C2032059
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=83617506%7C52711424%7C52711416%7C111029233%7C124406638%7C52711409%7C163302203%7C29525653%7C38473462 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=83617506%7C52711424%7C52711416%7C111029233%7C124406638%7C52711409%7C163302203%7C29525653%7C38473462 HTTP Error 429: Too Many Requests
+commons info 4000 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=83617506%7C52711424%7C52711416%7C111029233%7C124406638%7C52711409%7C163302203%7C29525653%7C38473462
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=147520318%7C147520317%7C38473470%7C132307635%7C147784761%7C49768557%7C147785448%7C145362396%7C14748 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=147520318%7C147520317%7C38473470%7C132307635%7C147784761%7C49768557%7C147785448%7C145362396%7C14748 HTTP Error 429: Too Many Requests
+commons info 4050 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=147520318%7C147520317%7C38473470%7C132307635%7C147784761%7C49768557%7C147785448%7C145362396%7C14748
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=22004616%7C28651389%7C28651390%7C185836217%7C142850635%7C77900365%7C142850643%7C142843753%7C1425686 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=22004616%7C28651389%7C28651390%7C185836217%7C142850635%7C77900365%7C142850643%7C142843753%7C1425686 HTTP Error 429: Too Many Requests
+commons info 4600 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=22004616%7C28651389%7C28651390%7C185836217%7C142850635%7C77900365%7C142850643%7C142843753%7C1425686
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=143914273%7C142899361%7C52789011%7C151149652%7C146478811%7C148525204%7C42723600%7C42544311%7C425444 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=143914273%7C142899361%7C52789011%7C151149652%7C146478811%7C148525204%7C42723600%7C42544311%7C425444 HTTP Error 429: Too Many Requests
+commons info 4650 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=143914273%7C142899361%7C52789011%7C151149652%7C146478811%7C148525204%7C42723600%7C42544311%7C425444
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=39582055%7C39407805%7C39582079%7C39407782%7C39407886%7C39582082%7C39582153%7C39582145%7C39582050%7C HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=39582055%7C39407805%7C39582079%7C39407782%7C39407886%7C39582082%7C39582153%7C39582145%7C39582050%7C HTTP Error 429: Too Many Requests
+commons info 4700 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=39582055%7C39407805%7C39582079%7C39407782%7C39407886%7C39582082%7C39582153%7C39582145%7C39582050%7C
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=42545060%7C42544974%7C42544782%7C42545342%7C42544828%7C42544957%7C42544474%7C42545015%7C42544545%7C HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=42545060%7C42544974%7C42544782%7C42545342%7C42544828%7C42544957%7C42544474%7C42545015%7C42544545%7C HTTP Error 429: Too Many Requests
+commons info 4750 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=42545060%7C42544974%7C42544782%7C42545342%7C42544828%7C42544957%7C42544474%7C42545015%7C42544545%7C
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=42720802%7C42720720%7C42720744%7C42721628%7C42721094%7C42721534%7C42721353%7C42721654%7C42721192%7C HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=42720802%7C42720720%7C42720744%7C42721628%7C42721094%7C42721534%7C42721353%7C42721654%7C42721192%7C HTTP Error 429: Too Many Requests
+commons info 4800 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=42720802%7C42720720%7C42720744%7C42721628%7C42721094%7C42721534%7C42721353%7C42721654%7C42721192%7C
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=42562405%7C43169134%7C42712722%7C42562540%7C42562495%7C43169132%7C43169133%7C42566344%7C42562677%7C HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=42562405%7C43169134%7C42712722%7C42562540%7C42562495%7C43169132%7C43169133%7C42566344%7C42562677%7C HTTP Error 429: Too Many Requests
+commons info 4850 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=42562405%7C43169134%7C42712722%7C42562540%7C42562495%7C43169132%7C43169133%7C42566344%7C42562677%7C
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=42723511%7C42723532%7C42723447%7C42722552%7C42723489%7C42722496%7C70085955%7C143900252%7C142850438% HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=42723511%7C42723532%7C42723447%7C42722552%7C42723489%7C42722496%7C70085955%7C143900252%7C142850438% HTTP Error 429: Too Many Requests
+commons info 4900 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=42723511%7C42723532%7C42723447%7C42722552%7C42723489%7C42722496%7C70085955%7C143900252%7C142850438%
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=42542422%7C42546273%7C42541815%7C42546210%7C42545751%7C42546175%7C42545790%7C42541654%7C42546421%7C HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=42542422%7C42546273%7C42541815%7C42546210%7C42545751%7C42546175%7C42545790%7C42541654%7C42546421%7C HTTP Error 429: Too Many Requests
+commons info 4950 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=42542422%7C42546273%7C42541815%7C42546210%7C42545751%7C42546175%7C42545790%7C42541654%7C42546421%7C
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=36281323%7C36281397%7C36281549%7C36281359%7C36281539%7C36281388%7C36281561%7C36281381%7C36281458%7C HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=36281323%7C36281397%7C36281549%7C36281359%7C36281539%7C36281388%7C36281561%7C36281381%7C36281458%7C HTTP Error 429: Too Many Requests
+commons info 5500 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=36281323%7C36281397%7C36281549%7C36281359%7C36281539%7C36281388%7C36281561%7C36281381%7C36281458%7C
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=36281378%7C36281466%7C36281562%7C36281338%7C36281573%7C36281559%7C36281502%7C36281508%7C36281491%7C HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=36281378%7C36281466%7C36281562%7C36281338%7C36281573%7C36281559%7C36281502%7C36281508%7C36281491%7C HTTP Error 429: Too Many Requests
+commons info 5550 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=36281378%7C36281466%7C36281562%7C36281338%7C36281573%7C36281559%7C36281502%7C36281508%7C36281491%7C
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=36281324%7C36281460%7C36281499%7C36281455%7C36281551%7C36281543%7C36281606%7C36281329%7C36281598%7C HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=36281324%7C36281460%7C36281499%7C36281455%7C36281551%7C36281543%7C36281606%7C36281329%7C36281598%7C HTTP Error 429: Too Many Requests
+commons info 5600 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=36281324%7C36281460%7C36281499%7C36281455%7C36281551%7C36281543%7C36281606%7C36281329%7C36281598%7C
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=79906688%7C79906664%7C79906658%7C79906680%7C79906684%7C79906675%7C79906683%7C79906690%7C79906652%7C HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=79906688%7C79906664%7C79906658%7C79906680%7C79906684%7C79906675%7C79906683%7C79906690%7C79906652%7C HTTP Error 429: Too Many Requests
+commons info 5650 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=79906688%7C79906664%7C79906658%7C79906680%7C79906684%7C79906675%7C79906683%7C79906690%7C79906652%7C
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=195100157%7C87851282%7C153714166%7C57404696%7C59282024%7C59282025%7C83616657%7C153714057%7C14684577 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=195100157%7C87851282%7C153714166%7C57404696%7C59282024%7C59282025%7C83616657%7C153714057%7C14684577 HTTP Error 429: Too Many Requests
+commons info 5700 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=195100157%7C87851282%7C153714166%7C57404696%7C59282024%7C59282025%7C83616657%7C153714057%7C14684577
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=89833338%7C118135059%7C118135052%7C38473488%7C158695887%7C26039320%7C83619815%7C89833332%7C14668533 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=89833338%7C118135059%7C118135052%7C38473488%7C158695887%7C26039320%7C83619815%7C89833332%7C14668533 HTTP Error 429: Too Many Requests
+commons info 5750 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=89833338%7C118135059%7C118135052%7C38473488%7C158695887%7C26039320%7C83619815%7C89833332%7C14668533
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=176459383%7C38473398%7C77761828%7C176459398%7C83788273%7C83788274%7C94444678%7C53385066%7C118135047 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=176459383%7C38473398%7C77761828%7C176459398%7C83788273%7C83788274%7C94444678%7C53385066%7C118135047 HTTP Error 429: Too Many Requests
+commons info 5800 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=176459383%7C38473398%7C77761828%7C176459398%7C83788273%7C83788274%7C94444678%7C53385066%7C118135047
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=38473394%7C53887985%7C53887971%7C53887976%7C53887965%7C53887962%7C53887993%7C53888005%7C53887949%7C HTTP Error 429: Too Many Requests
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=53440798%7C157063427%7C76804289%7C76804285%7C76804283%7C76804284%7C76804288%7C144448072%7C65669014% HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=53440798%7C157063427%7C76804289%7C76804285%7C76804283%7C76804284%7C76804288%7C144448072%7C65669014% HTTP Error 429: Too Many Requests
+commons info 6350 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=53440798%7C157063427%7C76804289%7C76804285%7C76804283%7C76804284%7C76804288%7C144448072%7C65669014%
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=43179505%7C43179508%7C43210357%7C43179507%7C43179506%7C43210536%7C43179500%7C43210351%7C43210355%7C HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=43179505%7C43179508%7C43210357%7C43179507%7C43179506%7C43210536%7C43179500%7C43210351%7C43210355%7C HTTP Error 429: Too Many Requests
+commons info 6400 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=43179505%7C43179508%7C43210357%7C43179507%7C43179506%7C43210536%7C43179500%7C43210351%7C43210355%7C
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=80478630%7C139507487%7C144448068%7C47959473%7C153083108%7C80478628%7C53750389%7C80478625%7C80478629 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=80478630%7C139507487%7C144448068%7C47959473%7C153083108%7C80478628%7C53750389%7C80478625%7C80478629 HTTP Error 429: Too Many Requests
+commons info 6450 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=80478630%7C139507487%7C144448068%7C47959473%7C153083108%7C80478628%7C53750389%7C80478625%7C80478629
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=182879510%7C6827493%7C199196982%7C144448070%7C182879495%7C182879499%7C140780858%7C116242845%7C15401 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=182879510%7C6827493%7C199196982%7C144448070%7C182879495%7C182879499%7C140780858%7C116242845%7C15401 HTTP Error 429: Too Many Requests
+commons info 6500 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=182879510%7C6827493%7C199196982%7C144448070%7C182879495%7C182879499%7C140780858%7C116242845%7C15401
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=21495962%7C21978083%7C21966445%7C21992966%7C21973768%7C21966446%7C94444308%7C28963073%7C36305024%7C HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=21495962%7C21978083%7C21966445%7C21992966%7C21973768%7C21966446%7C94444308%7C28963073%7C36305024%7C HTTP Error 429: Too Many Requests
+commons info 6550 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=21495962%7C21978083%7C21966445%7C21992966%7C21973768%7C21966446%7C94444308%7C28963073%7C36305024%7C
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=155126848%7C156092736%7C140942904%7C53508150%7C182879508%7C136915582%7C156092741%7C151626392%7C1551 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=155126848%7C156092736%7C140942904%7C53508150%7C182879508%7C136915582%7C156092741%7C151626392%7C1551 HTTP Error 429: Too Many Requests
+commons info 6600 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=155126848%7C156092736%7C140942904%7C53508150%7C182879508%7C136915582%7C156092741%7C151626392%7C1551
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=28648826%7C28647293%7C28938684%7C28916029%7C28938685%7C28647292%7C29007126%7C29007127%7C28950133%7C HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=28648826%7C28647293%7C28938684%7C28916029%7C28938685%7C28647292%7C29007126%7C29007127%7C28950133%7C HTTP Error 429: Too Many Requests
+commons info 6650 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=28648826%7C28647293%7C28938684%7C28916029%7C28938685%7C28647292%7C29007126%7C29007127%7C28950133%7C
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=155126879%7C155126882%7C155126883%7C188427454%7C138440766%7C151767034%7C94893921%7C21973844%7C21856 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=155126879%7C155126882%7C155126883%7C188427454%7C138440766%7C151767034%7C94893921%7C21973844%7C21856 HTTP Error 429: Too Many Requests
+commons info 6700 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=155126879%7C155126882%7C155126883%7C188427454%7C138440766%7C151767034%7C94893921%7C21973844%7C21856
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=129256961%7C129256957%7C129256953%7C129256955%7C129256960%7C129256966%7C129256954%7C129256959%7C129 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=129256961%7C129256957%7C129256953%7C129256955%7C129256960%7C129256966%7C129256954%7C129256959%7C129 HTTP Error 429: Too Many Requests
+commons info 6750 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=129256961%7C129256957%7C129256953%7C129256955%7C129256960%7C129256966%7C129256954%7C129256959%7C129
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=35928387%7C35928388%7C165710051%7C165710068%7C117447185%7C154018437%7C53352248%7C38473428%7C3592835 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=35928387%7C35928388%7C165710051%7C165710068%7C117447185%7C154018437%7C53352248%7C38473428%7C3592835 HTTP Error 429: Too Many Requests
+commons info 7300 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=35928387%7C35928388%7C165710051%7C165710068%7C117447185%7C154018437%7C53352248%7C38473428%7C3592835
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=43178846%7C43178843%7C43178847%7C43178849%7C43178837%7C43178840%7C42575217%7C42712133%7C169792378%7 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=43178846%7C43178843%7C43178847%7C43178849%7C43178837%7C43178840%7C42575217%7C42712133%7C169792378%7 HTTP Error 429: Too Many Requests
+commons info 7350 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=43178846%7C43178843%7C43178847%7C43178849%7C43178837%7C43178840%7C42575217%7C42712133%7C169792378%7
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=129444021%7C28452339%7C28667698%7C28667699%7C28667700%7C28452416%7C132544486%7C132544489%7C36011589 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=129444021%7C28452339%7C28667698%7C28667699%7C28667700%7C28452416%7C132544486%7C132544489%7C36011589 HTTP Error 429: Too Many Requests
+commons info 7400 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=129444021%7C28452339%7C28667698%7C28667699%7C28667700%7C28452416%7C132544486%7C132544489%7C36011589
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=46537789%7C79865236%7C188708511%7C28452351%7C117037417%7C157901233%7C68864714%7C78868977%7C18519538 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=46537789%7C79865236%7C188708511%7C28452351%7C117037417%7C157901233%7C68864714%7C78868977%7C18519538 HTTP Error 429: Too Many Requests
+commons info 7450 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=46537789%7C79865236%7C188708511%7C28452351%7C117037417%7C157901233%7C68864714%7C78868977%7C18519538
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=182468799%7C44434178%7C44434179%7C116747099%7C60700525%7C53354636%7C54195036%7C195100152%7C38473406 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=182468799%7C44434178%7C44434179%7C116747099%7C60700525%7C53354636%7C54195036%7C195100152%7C38473406 HTTP Error 429: Too Many Requests
+commons info 7500 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=182468799%7C44434178%7C44434179%7C116747099%7C60700525%7C53354636%7C54195036%7C195100152%7C38473406
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=185196226%7C149221112%7C185196225%7C95253652%7C141180601%7C151129017%7C44434270%7C44434180%7C130815 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=185196226%7C149221112%7C185196225%7C95253652%7C141180601%7C151129017%7C44434270%7C44434180%7C130815 HTTP Error 429: Too Many Requests
+commons info 7550 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=185196226%7C149221112%7C185196225%7C95253652%7C141180601%7C151129017%7C44434270%7C44434180%7C130815
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=26568475%7C26568508%7C26568517%7C26568518%7C26568482%7C26568516%7C26568464%7C26568484%7C26568477%7C HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=26568475%7C26568508%7C26568517%7C26568518%7C26568482%7C26568516%7C26568464%7C26568484%7C26568477%7C HTTP Error 429: Too Many Requests
+commons info 7600 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=26568475%7C26568508%7C26568517%7C26568518%7C26568482%7C26568516%7C26568464%7C26568484%7C26568477%7C
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=6403144%7C153696075%7C111126950%7C136056040%7C111126953%7C14978970%7C62660363%7C163082804%7C9102137 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=6403144%7C153696075%7C111126950%7C136056040%7C111126953%7C14978970%7C62660363%7C163082804%7C9102137 HTTP Error 429: Too Many Requests
+commons info 7650 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=6403144%7C153696075%7C111126950%7C136056040%7C111126953%7C14978970%7C62660363%7C163082804%7C9102137
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=185195462%7C163082763%7C15476359%7C141180596%7C182469723%7C104165357%7C104165342%7C34830685%7C14922 HTTP Error 429: Too Many Requests
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=132270999%7C132275107%7C21904754%7C21904755%7C21904753%7C21904751%7C21904750%7C21904756%7C28436949% HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=132270999%7C132275107%7C21904754%7C21904755%7C21904753%7C21904751%7C21904750%7C21904756%7C28436949% HTTP Error 429: Too Many Requests
+commons info 8200 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=132270999%7C132275107%7C21904754%7C21904755%7C21904753%7C21904751%7C21904750%7C21904756%7C28436949%
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=38512920%7C38512921%7C65452646%7C132275120%7C79866066%7C146295528%7C73242642%7C36015271%7C36015272% HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=38512920%7C38512921%7C65452646%7C132275120%7C79866066%7C146295528%7C73242642%7C36015271%7C36015272% HTTP Error 429: Too Many Requests
+commons info 8250 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=38512920%7C38512921%7C65452646%7C132275120%7C79866066%7C146295528%7C73242642%7C36015271%7C36015272%
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=185837634%7C53356028%7C73416787%7C185973067%7C73416961%7C64981403%7C153785081%7C128625540%7C1537850 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=185837634%7C53356028%7C73416787%7C185973067%7C73416961%7C64981403%7C153785081%7C128625540%7C1537850 HTTP Error 429: Too Many Requests
+commons info 8300 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=185837634%7C53356028%7C73416787%7C185973067%7C73416961%7C64981403%7C153785081%7C128625540%7C1537850
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=55094465%7C132275147%7C151580349%7C187741564%7C153677525%7C161053787%7C151580350%7C132275158%7C5509 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=55094465%7C132275147%7C151580349%7C187741564%7C153677525%7C161053787%7C151580350%7C132275158%7C5509 HTTP Error 429: Too Many Requests
+commons info 8350 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=55094465%7C132275147%7C151580349%7C187741564%7C153677525%7C161053787%7C151580350%7C132275158%7C5509
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=153696100%7C132275142%7C153717110%7C178440997%7C43306136%7C141083373%7C52499662%7C129615618%7C17845 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=153696100%7C132275142%7C153717110%7C178440997%7C43306136%7C141083373%7C52499662%7C129615618%7C17845 HTTP Error 429: Too Many Requests
+commons info 8400 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=153696100%7C132275142%7C153717110%7C178440997%7C43306136%7C141083373%7C52499662%7C129615618%7C17845
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=55093893%7C132307597%7C153677528%7C182590143%7C182467670%7C195105175%7C55094768%7C185837623%7C43683 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=55093893%7C132307597%7C153677528%7C182590143%7C182467670%7C195105175%7C55094768%7C185837623%7C43683 HTTP Error 429: Too Many Requests
+commons info 8450 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=55093893%7C132307597%7C153677528%7C182590143%7C182467670%7C195105175%7C55094768%7C185837623%7C43683
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=181060307%7C132307603%7C132307602%7C153696107%7C44909117%7C185836220%7C153696109%7C55095876%7C55094 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=181060307%7C132307603%7C132307602%7C153696107%7C44909117%7C185836220%7C153696109%7C55095876%7C55094 HTTP Error 429: Too Many Requests
+commons info 8500 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=181060307%7C132307603%7C132307602%7C153696107%7C44909117%7C185836220%7C153696109%7C55095876%7C55094
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=153732957%7C153680176%7C129615593%7C55094163%7C55093886%7C132279305%7C153760000%7C171554194%7C55093 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=153732957%7C153680176%7C129615593%7C55094163%7C55093886%7C132279305%7C153760000%7C171554194%7C55093 HTTP Error 429: Too Many Requests
+commons info 8550 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=153732957%7C153680176%7C129615593%7C55094163%7C55093886%7C132279305%7C153760000%7C171554194%7C55093
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=185973075%7C132310181%7C192982603%7C129615609%7C153696098%7C185973078%7C185973083%7C151098640%7C151 HTTP Error 429: Too Many Requests
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=69739664%7C30066941%7C80998422%7C81001082%7C75526212%7C9389272%7C182469730%7C95611562%7C79266953%7C HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=69739664%7C30066941%7C80998422%7C81001082%7C75526212%7C9389272%7C182469730%7C95611562%7C79266953%7C HTTP Error 429: Too Many Requests
+commons info 9100 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=69739664%7C30066941%7C80998422%7C81001082%7C75526212%7C9389272%7C182469730%7C95611562%7C79266953%7C
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=153717112%7C136294707%7C153717089%7C129615597%7C155049239%7C151206154%7C36268804%7C36231904%7C36014 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=153717112%7C136294707%7C153717089%7C129615597%7C155049239%7C151206154%7C36268804%7C36231904%7C36014 HTTP Error 429: Too Many Requests
+commons info 9150 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=153717112%7C136294707%7C153717089%7C129615597%7C155049239%7C151206154%7C36268804%7C36231904%7C36014
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=144030302%7C144030295%7C144030294%7C144030289%7C144030265%7C144030300%7C143954614%7C143954631%7C143 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=144030302%7C144030295%7C144030294%7C144030289%7C144030265%7C144030300%7C143954614%7C143954631%7C143 HTTP Error 429: Too Many Requests
+commons info 9200 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=144030302%7C144030295%7C144030294%7C144030289%7C144030265%7C144030300%7C143954614%7C143954631%7C143
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=93654169%7C53272615%7C182465999%7C67015758%7C93654166%7C93654171%7C53272706%7C129984733%7C129984734 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=93654169%7C53272615%7C182465999%7C67015758%7C93654166%7C93654171%7C53272706%7C129984733%7C129984734 HTTP Error 429: Too Many Requests
+commons info 9250 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=93654169%7C53272615%7C182465999%7C67015758%7C93654166%7C93654171%7C53272706%7C129984733%7C129984734
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=117245383%7C161118743%7C53272572%7C119184680%7C149435204%7C119184683%7C194606003%7C180071424%7C5326 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=117245383%7C161118743%7C53272572%7C119184680%7C149435204%7C119184683%7C194606003%7C180071424%7C5326 HTTP Error 429: Too Many Requests
+commons info 9300 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=117245383%7C161118743%7C53272572%7C119184680%7C149435204%7C119184683%7C194606003%7C180071424%7C5326
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=129985797%7C148643998%7C148644003%7C148643820%7C149520397%7C52676614%7C52676837%7C52676881%7C526733 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=129985797%7C148643998%7C148644003%7C148643820%7C149520397%7C52676614%7C52676837%7C52676881%7C526733 HTTP Error 429: Too Many Requests
+commons info 9350 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=129985797%7C148643998%7C148644003%7C148643820%7C149520397%7C52676614%7C52676837%7C52676881%7C526733
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=43660436%7C43680691%7C44138120%7C44138117%7C43955199%7C44108145%7C44108226%7C44108182%7C44108310%7C HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=43660436%7C43680691%7C44138120%7C44138117%7C43955199%7C44108145%7C44108226%7C44108182%7C44108310%7C HTTP Error 429: Too Many Requests
+commons info 9400 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=43660436%7C43680691%7C44138120%7C44138117%7C43955199%7C44108145%7C44108226%7C44108182%7C44108310%7C
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=44136494%7C44136500%7C44136492%7C44136496%7C44136498%7C44136490%7C44136493%7C44136501%7C44136505%7C HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=44136494%7C44136500%7C44136492%7C44136496%7C44136498%7C44136490%7C44136493%7C44136501%7C44136505%7C HTTP Error 429: Too Many Requests
+commons info 9450 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=44136494%7C44136500%7C44136492%7C44136496%7C44136498%7C44136490%7C44136493%7C44136501%7C44136505%7C
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=106931678%7C106931695%7C106931745%7C106931683%7C106931715%7C106931661%7C106931716%7C106931710%7C112 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=106931678%7C106931695%7C106931745%7C106931683%7C106931715%7C106931661%7C106931716%7C106931710%7C112 HTTP Error 429: Too Many Requests
+commons info 10000 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=106931678%7C106931695%7C106931745%7C106931683%7C106931715%7C106931661%7C106931716%7C106931710%7C112
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=178448230%7C7259591%7C30407237%7C153785077%7C192994388%7C100169642%7C192927218%7C100169638%7C673383 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=178448230%7C7259591%7C30407237%7C153785077%7C192994388%7C100169642%7C192927218%7C100169638%7C673383 HTTP Error 429: Too Many Requests
+commons info 10050 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=178448230%7C7259591%7C30407237%7C153785077%7C192994388%7C100169642%7C192927218%7C100169638%7C673383
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=47182266%7C47182251%7C47182248%7C47182250%7C153785073%7C100171516%7C100199641%7C99604737%7C15378507 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=47182266%7C47182251%7C47182248%7C47182250%7C153785073%7C100171516%7C100199641%7C99604737%7C15378507 HTTP Error 429: Too Many Requests
+commons info 10100 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=47182266%7C47182251%7C47182248%7C47182250%7C153785073%7C100171516%7C100199641%7C99604737%7C15378507
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=123013152%7C123013173%7C123013151%7C123013178%7C123013169%7C123013142%7C123013170%7C123013165%7C123 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=123013152%7C123013173%7C123013151%7C123013178%7C123013169%7C123013142%7C123013170%7C123013165%7C123 HTTP Error 429: Too Many Requests
+commons info 10150 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=123013152%7C123013173%7C123013151%7C123013178%7C123013169%7C123013142%7C123013170%7C123013165%7C123
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=163588543%7C83323014%7C83323013%7C112934433%7C144484460%7C35916581%7C89443272%7C89443273%7C39988233 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=163588543%7C83323014%7C83323013%7C112934433%7C144484460%7C35916581%7C89443272%7C89443273%7C39988233 HTTP Error 429: Too Many Requests
+commons info 10200 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=163588543%7C83323014%7C83323013%7C112934433%7C144484460%7C35916581%7C89443272%7C89443273%7C39988233
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=53403830%7C53403846%7C183473552%7C183473563%7C183473556%7C89081142%7C143622384%7C61468908%7C8224674 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=53403830%7C53403846%7C183473552%7C183473563%7C183473556%7C89081142%7C143622384%7C61468908%7C8224674 HTTP Error 429: Too Many Requests
+commons info 10250 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=53403830%7C53403846%7C183473552%7C183473563%7C183473556%7C89081142%7C143622384%7C61468908%7C8224674
+retry 0 https://commons.wikimedia.org/w/api.php?action=query&pageids=87302329%7C86159804%7C189975083%7C189975114%7C189975141%7C189975090%7C189975106%7C189975126%7C53059 HTTP Error 429: Too Many Requests
+retry 1 https://commons.wikimedia.org/w/api.php?action=query&pageids=87302329%7C86159804%7C189975083%7C189975114%7C189975141%7C189975090%7C189975106%7C189975126%7C53059 HTTP Error 429: Too Many Requests
+commons info 10300 failed https://commons.wikimedia.org/w/api.php?action=query&pageids=87302329%7C86159804%7C189975083%7C189975114%7C189975141%7C189975090%7C189975106%7C189975126%7C53059
+commons: 10309 geotagged files, 5693 free-licensed
