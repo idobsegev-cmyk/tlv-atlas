@@ -3431,7 +3431,7 @@ const EYE=(()=>{
     const j=best.j,o=armsOf(j);return{j,rel:best.rel,...o,end:dw>0?j.c>r.len-20:j.c<20};}
   /* a junction's named arms, as the walker sees them: to the right, to the left, straight ahead (behind ones are dropped) */
   function armsOf(j){const L=centre(r),P=at(L,j.c),hx_=P.dx*dw,hy_=P.dy*dw,R=[],Lf=[],A=[];const seen=new Set();
-    for(const a of j.arms){if(!armOk(a.e))continue;const nm=armName(a.e),dot=a.ux*hx_+a.uy*hy_,cr=a.ux*hy_-a.uy*hx_;const k=dot>0.75?'A':dot<-0.75?'B':cr>0?'R':'L';if(k==='B')continue;
+    for(const a of j.arms){if(!armOk(a.e)||(r.i>=0&&EROAD[a.e]===r.i))continue;const nm=armName(a.e);if(nm===r.name)continue;const dot=a.ux*hx_+a.uy*hy_,cr=a.ux*hy_-a.uy*hx_;const k=dot>0.75?'A':dot<-0.75?'B':cr>0?'R':'L';if(k==='B')continue;
       if(seen.has(k+nm))continue;seen.add(k+nm);(k==='R'?R:k==='L'?Lf:A).push({...a,name:nm});}
     return{R,L:Lf,A};}
   /* street-name plates at the near corner of each junction ahead, on the side the street leaves to */
@@ -3443,6 +3443,9 @@ const EYE=(()=>{
         cx.font='700 '+fs.toFixed(1)+'px '+fontF();const mt=cx.measureText?cx.measureText(nm):null,tw=((mt&&mt.width)||nm.length*fs*0.55)+fs*0.9;
         cx.fillStyle='rgba(255,255,255,'+(1-fogK(d)).toFixed(2)+')';cx.fillRect(X-tw/2,Y(3.15),tw,Y(2.75)-Y(3.15));cx.strokeStyle=mix([40,40,40],d);cx.lineWidth=Math.max(0.6,0.012*sc);cx.strokeRect(X-tw/2,Y(3.15),tw,Y(2.75)-Y(3.15));
         cx.fillStyle=mix([20,20,20],d);cx.textAlign='center';cx.textBaseline='middle';cx.fillText(nm,X,(Y(3.15)+Y(2.75))/2);}});}}}
+  /* the compass way a direction points (map y is north): the way a turn leads, and the way you are going */
+  const WAYS=['מזרחה','צפון-מזרחה','צפונה','צפון-מערבה','מערבה','דרום-מערבה','דרומה','דרום-מזרחה'];
+  const way=(dx,dy)=>WAYS[((Math.round(Math.atan2(dy,dx)/(Math.PI/4))%8)+8)%8];
   const ARW={R:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 20V12a3 3 0 0 1 3-3h8M14 5l4 4-4 4"/></svg>',L:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 20V12a3 3 0 0 0-3-3H6M10 5 6 9l4 4"/></svg>',A:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M7 10l5-5 5 5"/></svg>'};
   function jTick(){if(!jel)return;const J=on?nextJ():null;const key=J?J.j.c+'|'+dw+'|'+mode+'|'+(J.rel>J.j.hw+2?Math.round(J.rel/5):'in')+'|'+Hc:'none|'+Hc;if(key===jKey)return;jKey=key;
     if(!J||(!J.R.length&&!J.L.length&&!J.A.length&&!J.end)){jel.innerHTML='';jArms=[];return;}
@@ -3455,7 +3458,7 @@ const EYE=(()=>{
     else{if(rN.length&&lN.length)parts.push(and(rN)+' יוצא ימינה, '+and(lN)+' שמאלה');else if(rN.length)parts.push(and(rN)+' יוצא ימינה');else if(lN.length)parts.push(and(lN)+' יוצא שמאלה');}
     if(J.end)parts.push(J.A.length?nm+' ממשיך ישר בשם '+J.A[0].name:'כאן '+nm+' מסתיים');else if(cross.length)parts.push(nm+' ממשיך ישר');
     const title=cross.length?cross.slice(0,2).join(' · '):J.A.length?J.A[0].name:'סוף '+nm,dist=J.rel>J.j.hw+2?'בעוד '+nice(Math.max(5,Math.round(J.rel/5)*5))+' מ׳':'בצומת';
-    jArms=[];const btn=(a,k)=>{jArms.push(a);return '<button type="button" class="ej-t ej-'+k+'" data-arm="'+(jArms.length-1)+'" aria-label="'+esc((k==='R'?'לפנות ימינה ל':k==='L'?'לפנות שמאלה ל':'להמשיך ישר ל')+a.name)+'">'+ARW[k]+'<span><small>'+(k==='R'?'ימינה':k==='L'?'שמאלה':'ישר')+'</small><b>'+esc(a.name)+'</b></span></button>';};
+    jArms=[];const btn=(a,k)=>{jArms.push(a);return '<button type="button" class="ej-t ej-'+k+'" data-arm="'+(jArms.length-1)+'" aria-label="'+esc((k==='R'?'לפנות ימינה ל':k==='L'?'לפנות שמאלה ל':'להמשיך ישר ל')+a.name+', '+way(a.ux,a.uy))+'">'+ARW[k]+'<span><small>'+(k==='R'?'ימינה':k==='L'?'שמאלה':'ישר')+', '+way(a.ux,a.uy)+'</small><b>'+esc(a.name)+'</b></span></button>';};
     jel.innerHTML='<div class="ej-top"><div class="ej-b"><b>'+esc(title)+'</b><small>'+esc(dist+(J.j.sig?' · רמזור':'')+' · '+parts.join(' · '))+'</small></div>'+(J.A.length?'<div class="ej-a">'+J.A.slice(0,1).map(a=>btn(a,'A')).join('')+'</div>':'')+'</div>'+
       (J.R.length?'<div class="ej-side ej-sr">'+J.R.slice(0,3).map(a=>btn(a,'R')).join('')+'</div>':'')+(J.L.length?'<div class="ej-side ej-sl">'+J.L.slice(0,3).map(a=>btn(a,'L')).join('')+'</div>':'');}
   /* turn: open the cross street's own walk where the arm leaves this street, heading away from the junction */
@@ -3514,8 +3517,9 @@ const EYE=(()=>{
     if(dw<0||!WALK.cur||WALK.cur.r!==r)return '';let s='';try{s=mlText(WALK.story(r,nx)||'');}catch(e){s='';}const f=s.split('. ')[0];if(!f||/דומה|בלי שינוי|באותו אופי/.test(f))return '';return 'בבלוק הבא: '+f.replace(/\.$/,'');}
   let stKey='';
   function hudTick(bi){jTick();const el=hud&&hud.querySelector('.eh-st');if(!el)return;const p=passing(),done=dw>0?c:r.len-c;
-    const txt=(p.crossed?'חציתם את '+p.crossed+(p.bits.length?' · ':''):'')+p.bits.join(' · '),fe=feel(bi),nx=ahead(bi);const k=r.name+'|'+txt+'|'+fe+'|'+nx+'|'+Math.round(done/25);if(k===stKey)return;stKey=k;
-    el.innerHTML='<b>'+esc(r.name)+'</b> <span>'+nice(Math.round(done/5)*5)+' מ׳ מתוך '+nice(Math.round(r.len/10)*10)+'</span><em>'+esc(fe)+'</em>'+(txt?'<i>'+esc(txt)+'</i>':'')+(nx?'<i class="eh-nx">'+esc(nx)+'</i>':'');}
+    const txt=(p.crossed?'חציתם את '+p.crossed+(p.bits.length?' · ':''):'')+p.bits.join(' · '),fe=feel(bi),nx=ahead(bi);const k=r.name+'|'+txt+'|'+fe+'|'+nx+'|'+Math.round(done/25)+'|'+dw+'|'+Math.round(c/20);if(k===stKey)return;stKey=k;
+    const Ph=at(centre(r),c),wy=way(Ph.dx*dw,Ph.dy*dw);
+    el.innerHTML='<b>'+esc(r.name)+' '+wy+'</b> <span>'+nice(Math.round(done/5)*5)+' מ׳ מתוך '+nice(Math.round(r.len/10)*10)+'</span><em>'+esc(fe)+'</em>'+(txt?'<i>'+esc(txt)+'</i>':'')+(nx?'<i class="eh-nx">'+esc(nx)+'</i>':'');}
   /* ---------- the drawer: the same block from above, the area around it, and what would improve it ---------- */
   let PT=null;
   function planSVG(r_,blk,o){const L=centre(r_),Wp=o.w,Hp=o.h,pad=12;const a=blk.a,b=Math.max(blk.a+20,blk.b),P0=at(L,a),P1=at(L,b);let dx=P1.x-P0.x,dy=P1.y-P0.y;const dl=Math.hypot(dx,dy);
