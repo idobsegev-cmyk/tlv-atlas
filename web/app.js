@@ -6128,7 +6128,9 @@ const MOB=(()=>{
   /* a picture for the opening: a known place's drawing, the neighbourhood's skyline, or the street drawn from above */
   function hero(R){
     /* a photograph of the place, where the card has one (head, or a figure of its own), goes first and fills the picture */
-    const ph=R.querySelector(':scope>.ch img,:scope>.ctx img,:scope>figure.photo img,:scope>section>figure.photo img');if(ph){const w=document.createElement('figure');w.className='ms-photo';const im=ph.cloneNode(true);im.removeAttribute('width');im.removeAttribute('height');w.appendChild(im);const fc=ph.closest('figure')&&ph.closest('figure').querySelector('figcaption');if(fc){const c=document.createElement('figcaption');c.textContent=fc.textContent;w.appendChild(c);}const fg=ph.closest('figure.photo');if(fg)st.plan=fg.closest('section')||fg;return w;}
+    const ph=R.querySelector(':scope>.ch img.ph,:scope>.ch img,:scope>.ctx img,:scope>figure.phf img,:scope>figure.photo img,:scope>section>figure.photo img');if(ph){const w=document.createElement('figure');w.className='ms-photo';const im=ph.cloneNode(true);im.removeAttribute('width');im.removeAttribute('height');w.appendChild(im);
+      /* the photograph's credit stays with it, link and licence included */
+      const fg=ph.closest('figure'),cr=(fg&&fg.querySelector('.phc,figcaption'))||R.querySelector(':scope>p.phc');if(cr){const c=document.createElement('figcaption');c.appendChild(take(cr));w.appendChild(c);st.cred=cr;}if(fg&&fg.parentNode===R)st.plan=fg;return w;}
     const art=R.querySelector(':scope>.ch.gl-art>.cg');if(art)return grd(art);
     /* a place's own plan, north up */
     const pl=[...R.children].find(n=>n.tagName==='SECTION'&&!n.classList.contains('ax')&&n.querySelector(':scope>svg,:scope>div>svg')&&!n.querySelector('svg.strip,.stp')&&!n.classList.contains('st-main')&&(n.textContent||'').trim().length<60);if(pl){const w=document.createElement('div');w.className='ms-plan ms-site';w.appendChild(take(pl));st.plan=pl;return w;}
@@ -6171,7 +6173,7 @@ const MOB=(()=>{
       const ca=take(a);cs.appendChild(ca);sl.appendChild(cs);const r_=ca.querySelector('.ax-r');if(r_)fold(r_);
       slides.push({el:sl,k:'claim',i,t:(a.querySelector('.ax-h')||{}).textContent||'',d:dur(a.querySelector('.ax-p')),b:bs[i]});});
     /* what is left of the card: fixes, lists, destinations, the strip along the street, sources */
-    const used=new Set([head,lead&&lead.closest('section'),sec,R.querySelector('#cdet'),st.plan]);const rest=[...R.children].filter(n=>n.nodeType===1&&!used.has(n)&&!n.classList.contains('navb')&&!n.classList.contains('illthumb')&&!n.classList.contains('gsky')&&!n.classList.contains('crs')&&!n.classList.contains('wk-open')&&n.id!=='cdet'&&(n.textContent||'').trim());
+    const used=new Set([head,lead&&lead.closest('section'),sec,R.querySelector('#cdet'),st.plan,st.cred]);const rest=[...R.children].filter(n=>n.nodeType===1&&!used.has(n)&&!n.classList.contains('navb')&&!n.classList.contains('illthumb')&&!n.classList.contains('gsky')&&!n.classList.contains('crs')&&!n.classList.contains('wk-open')&&n.id!=='cdet'&&(n.textContent||'').trim());
     if(rest.length){const m=document.createElement('section');m.className='ms-s ms-more';m.innerHTML='<div class="ms-scroll"><h3></h3></div>';m.querySelector('h3').textContent='עוד על '+title;const sc=m.querySelector('.ms-scroll');rest.forEach(n=>{const c=take(n);c.querySelectorAll('.sx').forEach(x=>{if(sx)x.remove();});if((c.textContent||'').trim())sc.appendChild(c);});slides.push({el:m,k:'more',t:'עוד על '+title,d:0});}
     const back=R.querySelector(':scope>.navb');return{title,slides,back:back?take(back):null};}
   /* the research note under a claim: one line that opens */
