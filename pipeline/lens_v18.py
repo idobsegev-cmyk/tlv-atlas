@@ -35,9 +35,12 @@ LRT_STOP_REACH = 100.0       # m: half the 200 m spacing standard for a main roa
 PED_FLOOR = 0.80             # car-free street keeps its floor of 80 in the walking lens
 
 
-def load(name):
+def load(name, now=False):
+    """a file of data/. Every step before section 44 gets edge_ped as it was before it (now=True: as it is), so the chain can be run again"""
     with open(os.path.join(ROOT, 'data', name + '.json'), encoding='utf-8') as f:
-        return json.load(f)
+        d = json.load(f)
+    if name == 'v3' and not now and 'v43_edge_ped' in d: d['edge_ped'] = d['v43_edge_ped']
+    return d
 
 def dec(s, dt):
     return np.frombuffer(base64.b64decode(s), dt)

@@ -175,6 +175,7 @@ const NARR=(()=>{
     else if(r&&!ped&&busy&&F.c_xing<0.45&&(()=>{const[L0,R0]=sides(r).n;F._thru=[...L0.keys()].filter(k=>Math.min(L0.get(k),R0.get(k)||0)>=3).sort((a,b)=>Math.min(R0.get(b),L0.get(b))-Math.min(R0.get(a),L0.get(a))).slice(0,2);return F._thru.length;})()){
       const wk=Array.from(r.edges).filter(e=>CF.xing[e]<0.3&&EPED[e]!==1);F._used.add('barrier');
       s1=word+' '+pick(sd,['שעובר באמצע ','שחוצה את '])+and2(F._thru.map(hoodLink))+' ו'+ML(F._thru.length>1?'מפריד בין חלקיהן':'מפריד בין שני חלקיה',{ed:wk});}
+    else if(r&&LINEP.has(r.name))s1='פארק צר וארוך, בלי מכוניות'+(shareE(r.edges,e=>EBK[e])>=90?', עם שביל אופניים לכל אורכו. באים לכאן גם לטייל ולשבת, ולא רק לעבור':'');/* section 44 */
     else if(ped)s1=F.row>=8?'רחוב בלי מכוניות, מלא עסקים פתוחים לרחוב':'רחוב בלי מכוניות';
     else if(blvd)s1=(central?'אחת השדרות המרכזיות בעיר, ':'שדרה ')+'עם שביל הליכה באמצע'+(F.row>=6?' וחנויות לאורכה':'');
     else if(F.row>=10)s1=central?pick(sd,['אחד הרחובות המסחריים המרכזיים בעיר, מלא חנויות ובתי קפה','רחוב מסחר מרכזי של העיר, עם חנויות ובתי קפה לאורכו']):pick(sd,['רחוב מסחרי חי','רחוב של חנויות ובתי קפה']);

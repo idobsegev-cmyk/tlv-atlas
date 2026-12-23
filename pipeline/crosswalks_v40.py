@@ -69,7 +69,7 @@ def main():
     still = np.abs(np.nan_to_num(wc1) - np.nan_to_num(wc0)) < 0.005
     for k, v in out.items(): out[k] = np.where(still, u8(base[k]), v)
     Z.update({k: enc_u8(v) for k, v in out.items()})
-    Z['block_m'] = base64.b64encode(np.where(still, blk0, blk1).astype(np.uint16).tobytes()).decode('ascii')
+    Z['block_m'] = base64.b64encode(blk1.astype(np.uint16).tobytes()).decode('ascii')   # the length itself is always the new one: the texts quote it
     Z['x_osmx'] = X['n']
     Z['v40'] = {'src': X['src'], 'reach_m': 12, 'end_m': 25}
     with open(a.out, 'w', encoding='utf-8') as f: json.dump(Z, f, ensure_ascii=False, separators=(',', ':'))

@@ -43,6 +43,7 @@ const COMP=[
  {k:'pri',lens:'transit',w:12,label:'נת״צ',tip:'ברחוב עם 6+ אוטובוסים בשעת שיא: יש נת״צ = 100, אין = 0. ברחוב שקט יותר הרכיב לא נבדק.'},
  {k:'rapid',lens:'transit',w:17,label:'תחבורה מהירה',tip:'הליכה ברשת הרחובות לתחנת רכבת או רק״ל, לפי לוח הזמנים הרשמי (תקן ה-TOD של ITDP). עד 500 מ׳ = 100, 1,000 מ׳ ומעלה = 0. ב-2031 נכנסים גם הקו הסגול והירוק.'}];
 const lensComps=k=>COMP.filter(c=>c.lens===k);
+const LINEP=new Set((LZ.v44||{}).line||[]);/* parks drawn as a street: scored on walking and cycling alone (section 44) */
 const u8f=s=>{const a=dec(s,Uint8Array),o=new Float32Array(a.length);for(let i=0;i<a.length;i++)o[i]=a[i]===255?NaN:a[i]/100;return o;};
 const CF={},LS={};
 {const CK={sw:'w_sw',wid:'w_wid',dest:'w_dest',cross:'w_cross',front:'w_front',shade:'w_shade',noise:'w_noise',path:'b_path',street:'b_street',net:'b_net',comf:'b_comf',freq:'t_freq',acc:'t_acc',speed:'t_speed',pri:'t_pri',xing:'w_xing',lot:'w_lot',rapid:'t_rapid'};
