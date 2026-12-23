@@ -3669,8 +3669,11 @@ const EYE=(()=>{
     const j=best.j,o=armsOf(j);return{j,rel:best.rel,...o,end:dw>0?j.c>r.len-20:j.c<20};}
   /* a junction's named arms, as the walker sees them: to the right, to the left, straight ahead (behind ones are dropped) */
   function armsOf(j){const L=centre(r),P=at(L,j.c),hx_=P.dx*dw,hy_=P.dy*dw,R=[],Lf=[],A=[];const seen=new Set();
-    for(const a of j.arms){if(!armOk(a.e)||(r.i>=0&&EROAD[a.e]===r.i))continue;const nm=armName(a.e);if(nm===r.name)continue;const dot=a.ux*hx_+a.uy*hy_,cr=a.ux*hy_-a.uy*hx_;const k=dot>0.75?'A':dot<-0.75?'B':cr>0?'R':'L';if(k==='B')continue;
-      if(seen.has(k+nm))continue;seen.add(k+nm);(k==='R'?R:k==='L'?Lf:A).push({...a,name:nm});}
+    /* straight on is one arm only: of those within about 40 degrees, the most aligned, a main street first when two are nearly even.
+       The others there are slight turns to their side. ow: a one-way street (the data has no direction for it) */
+    const cand=[];for(const a of j.arms){if(!armOk(a.e)||(r.i>=0&&EROAD[a.e]===r.i))continue;const nm=armName(a.e);if(nm===r.name)continue;const dot=a.ux*hx_+a.uy*hy_,cr=a.ux*hy_-a.uy*hx_;if(dot<-0.75)continue;cand.push({...a,name:nm,dot,cr,ow:!!(ETYPE[a.e]&8)});}
+    let best=null;for(const a of cand)if(a.dot>0.75&&(!best||a.dot+(EROAD[a.e]>=0?0.12:0)>best.dot+(EROAD[best.e]>=0?0.12:0)))best=a;
+    for(const a of cand){const k=a===best?'A':a.cr>0?'R':'L';if(seen.has(k+a.name))continue;seen.add(k+a.name);a.soft=k!=='A'&&a.dot>0.5;(k==='R'?R:k==='L'?Lf:A).push(a);}
     return{R,L:Lf,A};}
   /* street-name plates at the near corner of each junction ahead, on the side the street leaves to */
   function signs(items){const L=centre(r);for(const j of L.JX){const rel=(j.c-c)*dw;if(rel<0||rel>75)continue;const o=armsOf(j);
@@ -3696,7 +3699,7 @@ const EYE=(()=>{
     else{if(rN.length&&lN.length)parts.push(and(rN)+' יוצא ימינה, '+and(lN)+' שמאלה');else if(rN.length)parts.push(and(rN)+' יוצא ימינה');else if(lN.length)parts.push(and(lN)+' יוצא שמאלה');}
     if(J.end)parts.push(J.A.length?nm+' ממשיך ישר בשם '+J.A[0].name:'כאן '+nm+' מסתיים');else if(cross.length)parts.push(nm+' ממשיך ישר');
     const title=cross.length?cross.slice(0,2).join(' · '):J.A.length?J.A[0].name:'סוף '+nm,dist=J.rel>J.j.hw+2?'בעוד '+nice(Math.max(5,Math.round(J.rel/5)*5))+' מ׳':'בצומת';
-    jArms=[];const btn=(a,k)=>{jArms.push(a);return '<button type="button" class="ej-t ej-'+k+'" data-arm="'+(jArms.length-1)+'" aria-label="'+esc((k==='R'?'לפנות ימינה ל':k==='L'?'לפנות שמאלה ל':'להמשיך ישר ל')+a.name+', '+way(a.ux,a.uy))+'">'+ARW[k]+'<span><small>'+(k==='R'?'ימינה':k==='L'?'שמאלה':'ישר')+', '+way(a.ux,a.uy)+'</small><b>'+esc(a.name)+'</b></span></button>';};
+    jArms=[];const btn=(a,k)=>{jArms.push(a);return '<button type="button" class="ej-t ej-'+k+'" data-arm="'+(jArms.length-1)+'" aria-label="'+esc((k==='R'?'לפנות ימינה ל':k==='L'?'לפנות שמאלה ל':'להמשיך ישר ל')+a.name+', '+way(a.ux,a.uy))+'">'+ARW[k]+'<span><small>'+(k==='R'?(a.soft?'קצת ימינה':'ימינה'):k==='L'?(a.soft?'קצת שמאלה':'שמאלה'):'ישר')+', '+way(a.ux,a.uy)+(mode==='bike'&&a.ow?' · חד-סטרי':'')+'</small><b>'+esc(a.name)+'</b></span></button>';};
     jel.innerHTML='<div class="ej-top"><div class="ej-b"><b>'+esc(title)+'</b><small>'+esc(dist+(J.j.sig?' · רמזור':'')+(J.end?' · '+parts[parts.length-1]:''))+'</small></div>'+(J.A.length?'<div class="ej-a">'+J.A.slice(0,1).map(a=>btn(a,'A')).join('')+'</div>':'')+'</div>'+
       (J.R.length?'<div class="ej-side ej-sr">'+J.R.slice(0,3).map(a=>btn(a,'R')).join('')+'</div>':'')+(J.L.length?'<div class="ej-side ej-sl">'+J.L.slice(0,3).map(a=>btn(a,'L')).join('')+'</div>':'');}
   /* turn: open the cross street's own walk where the arm leaves this street, heading away from the junction */
