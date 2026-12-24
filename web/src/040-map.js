@@ -319,7 +319,7 @@ function candSection(){if(!CAND.length)return '';let list=candInArea(),scope='ב
   return '<section>'+lbl('איפה נת״צ ישלים הכי הרבה','נת״צ רציף אחרי ההשלמה')+'<div class="srank">'+list.slice(0,5).map(o=>'<button data-cand="'+o.i+'" data-tip="'+esc(o.k.bph+' אוטובוסים לשעה. בשיא '+o.k.vp+' קמ״ש, מוקדם בבוקר '+o.k.v0+' קמ״ש. עד '+fmtSec(o.k.dps)+' לכל אוטובוס')+'"><i style="background:#121212"></i><span>'+esc(o.k.n)+' <small class="num">'+(o.k.len/1000).toFixed(1)+' ק״מ · '+nice(o.k.bmh)+' דק׳ אבודות בכל שעה</small></span><b class="num">'+((o.k.run||o.k.len)/1000).toFixed(1)+' ק״מ</b></button>').join('')+'</div>'+
     how(scope+': מקטעים עם 60 אוטובוסים ומעלה בשעת שיא, בלי נת״צ, שבהם הפקק מעכב אוטובוסים. הדירוג: אורך הנת״צ הרציף שייווצר, כלומר המקטע עצמו ועוד נת״צים קיימים שממשיכים אותו באותו כיוון. נת״צ רציף חוסך יותר מאיים קצרים.')+'</section>';}
 function candCard(i){const k=CAND[i];S.ent={t:'cand',i};bump();
-  showCard(head('נת״צ ב'+k.n,'הצעה · '+(k.len/1000).toFixed(1)+' ק״מ')+FIX.lead('b-'+i)+PCL.html('cand'+i,PCL.lane(k))+
+  showCard(head('נת״צ ב'+k.n,'הצעה · '+fmtM(k.len))+FIX.lead('b-'+i)+PCL.html('cand'+i,PCL.lane(k))+
     '<section class="foot">'+src('מקורות: מיקומי אוטובוסים בפועל ממאגר Open Bus של הסדנא לידע ציבורי, 14–17.12.2026 (7:00–9:00 ו-5:00–6:30); תדירות: GTFS משרד התחבורה; נת״צים: GIS עיריית תל אביב-יפו. אין נתון פתוח על מספר הנוסעים, ולכן אי אפשר לתרגם את ההפסד לשעות נוסע.')+'</section>',p=>PCL.bind(p));
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const e of k.ed){x0=Math.min(x0,EMX[e]);x1=Math.max(x1,EMX[e]);y0=Math.min(y0,EMY[e]);y1=Math.max(y1,EMY[e]);}const t=fitBB([x0-200,y0-200,x1+200,y1+200],40);flyTo(t.cx,t.cy,Math.min(t.s,1.2));}
 
