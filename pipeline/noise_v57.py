@@ -1,13 +1,14 @@
-"""Section 55 (24.12.2026, Ido): less noise on streets of one lane, above all where the speed limit is 30.
+"""Section 57 (24.12.2026, Ido): less noise on streets of one lane, above all where the speed limit is 30.
 
-The levels come from pipeline/data/noise55.json (pipeline/noise_model/noise_lanes55.py says what was put right and why): on streets of one lane a
-direction the model used 28 km/h everywhere, articulated trucks, walls without gaps, and no row of parked cars between the wheels and the pavement.
+The levels come from pipeline/data/noise57.json (pipeline/noise_model/noise_lanes57.py says what was put right and why): on streets of one lane a
+direction the model used 28 km/h everywhere, articulated trucks, walls without gaps, and no row of parked cars between the wheels and the pavement;
+on main streets where the sign says 30 it used 40.
 Traffic volumes are not touched, so crossing and the busy/quiet class of cycling stay as they were. What moves is the noise points alone:
   walking   + the difference in points (section 27: 50 dB and below +10, 55 to 60 dB 0, 75 dB -30)
   cycling   + 0.75 of it, under the same ceilings for a street without a path (65, or 80 when it is calm)
   combined  the mean of the three lenses, with the weak-link rule
-and the neighbourhood averages. No street gets louder by this step. Runs last. Keeps what it replaced under v55, so it can be run again on its own output:
-  python3 pipeline/noise_v55.py [--lens A --out B]        --undo puts back what it replaced (before any earlier step is run again)
+and the neighbourhood averages. No street gets louder by this step. Runs last, after links_v55. Keeps what it replaced under v57, so it can be run again on its own output:
+  python3 pipeline/noise_v57.py [--lens A --out B]        --undo puts back what it replaced (before any earlier step is run again)
 """
 import argparse, base64, json, os, sys
 import numpy as np
@@ -24,13 +25,13 @@ KEYS = ['walk', 'bike', 'f_bike', 'score', 'f_score', 'w_noise', 'noise_db', 'ho
 def main():
     f = os.path.join(ROOT, 'data', 'lens.json'); ap = argparse.ArgumentParser(); ap.add_argument('--lens', default=f); ap.add_argument('--out', default=f); ap.add_argument('--undo', action='store_true'); a = ap.parse_args()
     with open(a.lens, encoding='utf-8') as q: Z = json.load(q)
-    if 'v55' not in Z: Z['v55'] = {k: Z[k] for k in KEYS}
-    for k in KEYS: Z[k] = json.loads(json.dumps(Z['v55'][k]))
+    if 'v57' not in Z: Z['v57'] = {k: Z[k] for k in KEYS}
+    for k in KEYS: Z[k] = json.loads(json.dumps(Z['v57'][k]))
 
     def write():
         with open(a.out, 'w', encoding='utf-8') as q: json.dump(Z, q, ensure_ascii=False, separators=(',', ':'))
-    if a.undo: Z.pop('v55'); write(); print('undone'); return
-    with open(os.path.join(ROOT, 'pipeline', 'data', 'noise55.json'), encoding='utf-8') as q: NZ = json.load(q)
+    if a.undo: Z.pop('v57'); write(); print('undone'); return
+    with open(os.path.join(ROOT, 'pipeline', 'data', 'noise57.json'), encoding='utf-8') as q: NZ = json.load(q)
     C, X = load('core'), load('extra'); ew = dec(C['ew'], np.float32).astype(float); ES = dec(C['e_street'], np.uint16); m = len(ew)
     E = dec(C['edges'], np.int32).reshape(-1, 2); N = dec(C['nodes'], np.float32).reshape(-1, 2); mid = (N[E[:, 0]] + N[E[:, 1]]) / 2
     db0 = dec(Z['noise_db'], np.uint8); one = (dec(NZ['one'], np.uint8) > 0) & (dec(Z['veh_src'], np.uint8) != 3)

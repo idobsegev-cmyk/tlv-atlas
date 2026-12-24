@@ -72,7 +72,7 @@ jobs:
         run: python -m pip install -r requirements.txt
 
       - name: Pipeline reproduces data/lens.json
-        # The chain is lens_v18 -> bike_v19 -> streets_v20 -> width_v22 -> stale_v23 -> noise_v24 -> noise_v27 -> frontage_v30 -> sidewalk_v31 -> crossing_v39 -> crosswalks_v40 -> parkline_v44 -> noise_v55
+        # The chain is lens_v18 -> bike_v19 -> streets_v20 -> width_v22 -> stale_v23 -> noise_v24 -> noise_v27 -> frontage_v30 -> sidewalk_v31 -> crossing_v39 -> crosswalks_v40 -> parkline_v44 -> links_v55 -> noise_v57
         # (section 38). The OSM-lanes step of 23.12.2026 is not in the repo: check_lens.py allows only the keys it writes to differ
         # (and the values sections 38 and 39 kept under v30_* and v38_*, which carry it). Section 39 starts from its v38_* values, so it is
         # also rerun on the stored file, which must give the same bytes.
@@ -83,12 +83,15 @@ jobs:
           python pipeline/crossing_v39.py --lens "$RUNNER_TEMP/v31.json" --out "$RUNNER_TEMP/v39.json" > /dev/null
           python pipeline/crosswalks_v40.py --lens "$RUNNER_TEMP/v39.json" --out "$RUNNER_TEMP/v40.json" > /dev/null
           python pipeline/parkline_v44.py --lens "$RUNNER_TEMP/v40.json" --out "$RUNNER_TEMP/v44.json" > /dev/null
-          python pipeline/noise_v55.py --lens "$RUNNER_TEMP/v44.json" --out "$RUNNER_TEMP/lens.json" > /dev/null
+          python pipeline/links_v55.py --lens "$RUNNER_TEMP/v44.json" --out "$RUNNER_TEMP/v55.json" > /dev/null
+          python pipeline/noise_v57.py --lens "$RUNNER_TEMP/v55.json" --out "$RUNNER_TEMP/lens.json" > /dev/null
           python pipeline/check_lens.py data/lens.json "$RUNNER_TEMP/lens.json"
-          python pipeline/noise_v55.py --undo --lens data/lens.json --out "$RUNNER_TEMP/u55.json" > /dev/null
+          python pipeline/noise_v57.py --undo --lens data/lens.json --out "$RUNNER_TEMP/u57.json" > /dev/null
+          python pipeline/links_v55.py --undo --lens "$RUNNER_TEMP/u57.json" --out "$RUNNER_TEMP/u55.json" > /dev/null
           python pipeline/parkline_v44.py --undo --lens "$RUNNER_TEMP/u55.json" --out "$RUNNER_TEMP/u.json" > /dev/null
           python pipeline/crosswalks_v40.py --lens "$RUNNER_TEMP/u.json" --out "$RUNNER_TEMP/u40.json" > /dev/null
-          python pipeline/parkline_v44.py --lens "$RUNNER_TEMP/u40.json" --out "$RUNNER_TEMP/a44.json" > /dev/null
-          python pipeline/noise_v55.py --lens "$RUNNER_TEMP/a44.json" --out "$RUNNER_TEMP/again.json" > /dev/null
+          python pipeline/parkline_v44.py --lens "$RUNNER_TEMP/u40.json" --out "$RUNNER_TEMP/u44.json" > /dev/null
+          python pipeline/links_v55.py --lens "$RUNNER_TEMP/u44.json" --out "$RUNNER_TEMP/a55.json" > /dev/null
+          python pipeline/noise_v57.py --lens "$RUNNER_TEMP/a55.json" --out "$RUNNER_TEMP/again.json" > /dev/null
           cmp data/lens.json "$RUNNER_TEMP/again.json"
-          echo 'sections 40, 44 and 55 reproduce data/lens.json byte for byte'
+          echo 'sections 40, 44, 55 and 57 reproduce data/lens.json byte for byte'

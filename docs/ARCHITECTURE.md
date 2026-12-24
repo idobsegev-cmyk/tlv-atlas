@@ -1,6 +1,6 @@
 # ARCHITECTURE: the Tel Aviv-Yafo urban atlas, "כל רחוב, כל דקה"
 
-State of 24.12.2026. For product decisions the spec Doc comes first, then `CLAUDE.md`. Section numbers (18–56) are the numbers used in commits,
+State of 24.12.2026. For product decisions the spec Doc comes first, then `CLAUDE.md`. Section numbers (18–57) are the numbers used in commits,
 in comments in the code and in the names of the pipeline scripts.
 
 ## 1. Overview
@@ -71,11 +71,12 @@ Walking environments (`net.json`) use the walking score before noise points. `pi
 proposals (`int.json: nwalk`); the cycling ones are kept, because a rerun drops 16 contraflow openings that still need a sign.
 `pipeline/buses_v28.py` (before `noise_v27.py`) moves the bus lines that had been matched to the seafront promenade to Herbert Samuel.
 
-**Streets of one lane (section 55, 24.12.2026).** On streets of one lane a direction the model was too loud, and `noise_model/noise_lanes55.py` puts four things right: the speed is
-the posted limit and not 28 km/h everywhere; no articulated trucks and half the light ones; the walls send noise back only by the share of the front that is really built; and a row of parked
-cars between the wheels and the pavement takes off 2.8 dB (measured: Montes González et al., Environmental Research 2020). Traffic volumes stay as they were. One-way streets at
-30 km/h go from 60.4 to 57.3 dB on average, and the city's own map gives them 57.4. `noise_v55.py` runs last, moves the noise points alone and keeps what it replaced under `v55`
-(`--undo` puts it back before an earlier step is run again). Main streets do not change.
+**Streets of one lane, and of 30 km/h (section 57, 24.12.2026).** On streets of one lane a direction the model was too loud, and `noise_model/noise_lanes57.py` puts four things right: the speed is the
+posted limit and not 28 km/h everywhere; no articulated trucks and half the light ones; the walls send noise back only by the share of the front that is really built; and a row of parked cars between the wheels
+and the pavement takes off 2.8 dB (measured: Montes González et al., Environmental Research 2020). A main street counts as one lane where the sign says 30, where OSM counts one lane or where it is one-way and
+narrow, and there is no bus lane and fewer than 20 buses an hour. On every other main street of 30 only the speed is put right (28 km/h, it was 40). Traffic volumes stay as they were. One-way streets at 30 km/h
+go from 60.4 to 57.2 dB on average, and the city's own map gives them 57.4. `noise_v57.py` runs last, moves the noise points alone and keeps what it replaced under `v57` (`--undo` puts it back before an
+earlier step is run again). Before and after: docs/REVIEW.md.
 
 ### Businesses per street (section 30, live 23.12.2026)
 
@@ -120,6 +121,12 @@ only when both ends meet a street, a way or another run. A run that keeps along 
 rebuild of `conn.json`: `python3 -I pipeline/paths_osm_v43.py`. The score of a park counts them; no other score does, and the ways to stations and places do not walk on
 them, because an end that stops at a fence looks the same as one that meets the street. What the 22 joins and the missing bridges would change in the walking times:
 docs/links-before-after.md.
+
+**Section 55 (24.12.2026, Ido: "להכניס").** The 22 joins and the Yehudit footbridge are now in the score too (the cards already walked over them).
+`pipeline/links_v55.py`, after `parkline_v44` and before `noise_v57`: it adds them to the network of core.json and moves `dest_min`/`w_dest` (by the difference between the two networks,
+since the original daily-needs script is not in the repo; this one reproduces it at r = 0.999) and `rail_m`/`t_rapid` (as lens_v18), then `walk`,
+`transit`, `score` and their 2031 versions by what those add. Park HaMesila keeps section 44. Keeps what it replaced under `v54`; `--undo` puts it back,
+and must run before any earlier step is run again. Before and after per street and neighbourhood: docs/links-score-v55.md.
 
 ### Names
 
@@ -378,9 +385,9 @@ All geometry is in a local projection in metres: `x=(lon-lon0)·kx`, `y=(lat-lat
 | fut.json, shade.json | 2031, and what the city has announced; canopy per edge and neighbourhood |
 | ideas.json | Section 41 |
 
-**Order of the index:** lens_v18 → bike_v19 → streets_v20 → width_v22 → stale_v23 → noise_v24 → noise_v27 → frontage_v30 → sidewalk_v31 → crossing_v39 → crosswalks_v40 → parkline_v44 → noise_v55.
+**Order of the index:** lens_v18 → bike_v19 → streets_v20 → width_v22 → stale_v23 → noise_v24 → noise_v27 → frontage_v30 → sidewalk_v31 → crossing_v39 → crosswalks_v40 → parkline_v44 → links_v55 → noise_v57.
 CI reruns it from noise_v27 on and compares `lens.json` byte for byte. After it: crossings_v43, flows_v29, ideas_v41.
-To rerun the crossing data: `noise_v55.py --undo` → `parkline_v44.py --undo` → `tools/osm/match_crosswalks.py` → `crosswalks_v40.py` → `parkline_v44.py` → `noise_v55.py` → `crossings_v43.py` → `flows_v29.py` → `ideas_v41.py`,
+To rerun the crossing data: `noise_v57.py --undo` → `links_v55.py --undo` → `parkline_v44.py --undo` → `tools/osm/match_crosswalks.py` → `crosswalks_v40.py` → `parkline_v44.py` → `links_v55.py` → `noise_v57.py` → `crossings_v43.py` → `flows_v29.py` → `ideas_v41.py`,
 and before anything ships a before/after table (`compare_lens.py`).
 
 ## 7. Checks before any change
