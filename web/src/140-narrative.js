@@ -4,7 +4,7 @@
 const NARR=(()=>{
   const hash=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h);};
   const pick=(seed,arr)=>arr[seed%arr.length];
-  const le=n=>(/^[א-ת]/.test(n)?'ל':'ל-')+n, me=n=>(/^[א-ת]/.test(n)?'מ':'מ-')+n;
+  const me=n=>(/^[א-ת]/.test(n)?'מ':'מ-')+n;
   const veh=v=>v>=1000?'כ-'+nice(v):'פחות מאלף';
   const m=v=>nice(v)+' מ׳';
   const railM=(ed,A)=>{const ok=ed.filter(e=>A[e]<60000);return ok.length?meanE(ok,e=>A[e]):65000;};
@@ -23,7 +23,7 @@ const NARR=(()=>{
   const ends=r=>r.dir==='ns'?['הדרומי','הצפוני']:['המערבי','המזרחי'];
   /* "between X and Y" for a stretch [a,b] of chainage; a stretch with no named street on one side runs to that end */
   function where(r,a,b){const xs=crossings(r);let p=null,n=null;for(const x of xs){if(x[0]<=a+15)p=x;}for(const x of xs){if(x[0]>=b-15&&(!p||x[1]!==p[1])){n=x;break;}}
-    const E2=ends(r);const L=p&&n?'בין '+p[1]+' '+le(n[1]):p?me(p[1])+' ועד הקצה '+E2[1]:n?'מהקצה '+E2[0]+' ועד '+n[1]:'';return L?ML(L,{ed:mlSpan(r,a,b)}):'';}
+    const E2=ends(r);const L=p&&n?'בין '+p[1]+' '+toSt(n[1]):p?me(p[1])+' ועד הקצה '+E2[1]:n?'מהקצה '+E2[0]+' ועד '+n[1]:'';return L?ML(L,{ed:mlSpan(r,a,b)}):'';}
   function near(r,a){const xs=crossings(r);let b=null,bd=1e9;for(const x of xs){const d=Math.abs(x[0]-a);if(d<bd){bd=d;b=x;}}const L=b&&bd<160?'ליד '+b[1]:a<r.len*0.25?'בקצה '+ends(r)[0]:a>r.len*0.75?'בקצה '+ends(r)[1]:'באמצע הרחוב';return ML(L,{ed:mlSpan(r,a-60,a+60)});}
 
   /* the block is measured from one place to cross to the next, and may go on into the next street ('out'), or be one of several along the

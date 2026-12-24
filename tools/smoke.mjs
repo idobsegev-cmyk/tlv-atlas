@@ -354,6 +354,16 @@ const pr = T.GATES.find(g => g.mode === 'bike' && g.fix.some(id => !/pair/.test(
     const sea = T.BL.sea.xy.subarray(T.BL.sea.st[0], T.BL.sea.st[1]); for (let e = 0; e < T.M; e++) if (T.EMX[e] < 1500 && T.inRing(sea, T.EMX[e], T.EMY[e])) throw new Error('a street in the sea: ' + T.SNAMES[T.ES[e]]);
     console.log('    lanes taken in half of the streets:', k);
   });
+  await step('what is already closed to cars: said on the street, and not proposed again', async () => {
+    if (!T.CLOSED.any) throw new Error('no closures'); const prof = n => T.IDEA.rOf(T.SNAMES.indexOf(n)), txt = c => T.mlText(c.t + ' :: ' + c.p).replace(/[\u2061-\u2069]/g, '');
+    let n = 0; for (let s = 0; s < T.SNAMES.length; s++) { if (!/[א-ת]/.test(T.SNAMES[s] || '')) continue; const r = T.IDEA.rOf(s); if (!r || !r.edges || !r.edges.length) continue; const c = T.CLOSED.of(r); if (!c) continue; n++;
+      const q = T.ARG.streetClaims(r).find(x => x.k === 'closed'); if (!q) throw new Error('nothing said on ' + r.name); const t = txt(q); if (/undefined|NaN|null|,,|, ,|: :|\.\./.test(t)) throw new Error(r.name + ': ' + t);
+      if (/ לה[א-ת]/.test(t.split('הרחוב')[0])) throw new Error('"to" before ה: ' + t);
+      if (T.CLOSED.works(r) && T.FIX.onStreet(r).some(f => f.type === 'pedestrian')) throw new Error('a street closed for works is offered as a street without cars: ' + r.name); }
+    if (n < 40) throw new Error('only ' + n + ' streets');
+    for (const [k, re] of [['נוה שאנן', /סגור לרכב/], ['נחלת בנימין', /9:00/], ['אלנבי', /הקו הסגול/], ['פלורנטין', /מאז 2024/]]) if (!re.test(txt(T.ARG.streetClaims(prof(k)).find(x => x.k === 'closed')))) throw new Error('the wrong rule on ' + k);
+    console.log('    streets with something closed:', n);
+  });
   await step('the table of all streets: a full row for each, and no number out of its range', async () => {
     const R = T.TABLE.rows(), n = T.TABLE.HEAD.length; if (R.length < 1500) throw new Error('only ' + R.length + ' streets');
     for (const r of R) { if (r.length !== n) throw new Error('a short row: ' + r[0]); for (let k = 3; k < 9; k++) if (r[k] !== '' && !(r[k] >= 0 && r[k] <= 100)) throw new Error(r[0] + ', ' + T.TABLE.HEAD[k] + ': ' + r[k]); }

@@ -15,7 +15,7 @@ function streetTip(e){const nm=streetName(e),m=S.mode;let h='<b>'+esc(nm)+'</b>'
   if(m==='bus'){h+='<div class="k"><span>אוטובוסים בשעת שיא</span><span>'+Math.round(EBUSP[e]/2)+'</span><span>נת״צ</span><span>'+(EBL[e]?'יש':'אין')+'</span>'+(obOK(e)?'<span>מהירות בפועל</span><span>'+OBV[e]+' קמ״ש</span><span>מתחת ל-10 קמ״ש</span><span>'+OBC[e]+'% מהזמן</span>':'')+'</div><small>לחצו לראות את הקווים שעוברים כאן</small>';return h;}
   if(m==='walk'&&!S.access){const d=S.svc==='basket'?BASKET:D[S.svc];return h+'<small>'+fmtMin((d[E[2*e]]+d[E[2*e+1]])/160)+' '+(S.svc==='basket'?'עד שכל 7 הצרכים בהישג יד':'ל'+CAT[S.svc].one)+'</small>';}
   if(m==='walk'&&S.wnet){const v=LS.walk[e];return h+'<small>ציון הליכה '+(v===v?Math.round(v*100):'—')+(EN_W[e]>=0?' · בתוך סביבת הליכה':' · מחוץ לסביבות ההליכה')+'</small>';}
-  if(m==='walk')return h+'<small>'+(EPED[e]===1?'רחוב הולכי רגל':EPED[e]===2?'סגירה חלקית לרכב':'אין נתון על רוחב מדרכה, הנמכות או שיפוע')+'</small>';
+  if(m==='walk')return h+'<small>'+(EPED[e]===1?'רחוב הולכי רגל':EPED[e]===2?'סגירה חלקית לרכב'+(CLOSED.row(e)?': '+CLOSED.row(e).w:''):'אין נתון על רוחב מדרכה, הנמכות או שיפוע')+'</small>';
   if(m==='rail'){const d=S.future?D.rail_future:D.rail_now;return h+'<small>'+fmtMin((d[E[2*e]]+d[E[2*e+1]])/160)+' הליכה לתחנה הקרובה</small>';}
   if(m==='bike'&&S.bscore&&!S.bnet){const v=LS.bike[e];return h+'<small>ציון אופניים '+(v===v?Math.round(v*100):'—')+(S.future?dlt(v,LST.bike[e]):'')+' · '+(EBIKE[e]?'יש שביל':'אין שביל'+(CFW&&CFW[e]>0?' · נגד הכיוון: '+['','אפשרי','גבולי','צר מדי','לא נמדד'][CFW[e]]:''))+'</small>';}
   if(m==='bike')return h+'<small>'+(EBIKE[e]?'יש שביל אופניים ברחוב':'אין שביל · הקרוב '+nice((NBIKE[E[2*e]]+NBIKE[E[2*e+1]])/2)+' מ׳')+'</small>';

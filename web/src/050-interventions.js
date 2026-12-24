@@ -405,5 +405,5 @@ function drawWalkHalo(c,lw){if(!connWalk())return;strokeEdges(c,e=>WALKONLY[e]==
 function connLegend(){if(!connOn())return '';
   return '<div class="lg-n" data-tip="'+esc(connTip())+'">'+(connBike()?'ירוק עדין: גינה ששביל אופניים עובר בה ומחבר רחובות':'ירוק עדין: שבילים, רחובות בלי רכב וגינות שמקצרות הליכה')+'</div>';}
 function connTip(){const R=CONN_RULE;return 'גן, גינה או חורשה ציבוריים ('+nice(R.min_area)+' מ״ר ומעלה) שהליכה דרכם בין שני רחובות קצרה לפחות ב-'+R.min_save+' מ׳ מהדרך מסביב ברחובות, ולפחות פי '+R.min_ratio+'. גדרות ושעות פתיחה לא מופיעים בשום שכבה פתוחה, ולכן גינה שננעלת בלילה נספרת.';}
-function connText(i){const g=CONN[GCONN.get(i)];if(!g)return null;const pair=g.s[0]&&g.s[1]&&g.s[0]!==g.s[1]?'בין '+g.s[0]+' ל'+g.s[1]:g.s[0]||g.s[1]?'ליד '+(g.s[0]||g.s[1]):'';
+function connText(i){const g=CONN[GCONN.get(i)];if(!g)return null;const pair=g.s[0]&&g.s[1]&&g.s[0]!==g.s[1]?'בין '+g.s[0]+' '+toSt(g.s[1]):g.s[0]||g.s[1]?'ליד '+(g.s[0]||g.s[1]):'';
   return{save:g.save,line:(pair?pair+': ':'')+nice(g.d)+' מ׳ דרך הגינה, '+(g.net>=2000?'יותר מ-2 ק״מ':nice(g.net)+' מ׳')+' מסביב ברחובות'+(g.bike?'. שביל אופניים עובר בגינה.':'.')};}

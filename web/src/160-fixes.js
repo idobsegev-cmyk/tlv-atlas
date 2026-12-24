@@ -89,11 +89,11 @@ const FIX=(()=>{
       const cnt=new Map();for(const e of r.edges)for(const n of [E[2*e],E[2*e+1]])cnt.set(n,(cnt.get(n)||0)+1);let best=-1,bd=1;
       r.edges.forEach((e,j)=>{for(const n of [E[2*e],E[2*e+1]]){if(cnt.get(n)!==1)continue;const x=NXY[2*n],y=NXY[2*n+1];for(let k=0;k<SEAPTS.length;k+=3){const d=Math.hypot(SEAPTS[k]-x,SEAPTS[k+1]-y)/SEAPTS[k+2];if(d<bd){bd=d;best=r.pos[j]<r.len/2?0:1;}}}});return best;})();
     /* a lane is taken only where OSM counts two of them in each direction, and the street has the room for four */
-    const two_=twoLanes(r);
+    const two_=twoLanes(r),wk=CLOSED.works(r);
     B.forEach((b,bi)=>{const Mo=SEC.model(r,b),F=Mo.F,two=two_&&Math.max(Mo.corr,Mo.rowW)>=18;const isMain=F.main>0.5||F.blvd>0.5;const sw=Mo.st.filter(q=>q.k==='sw'&&!q.flex);const swW=sw.length?Math.min(...sw.map(q=>q.w)):0;
       if(two&&Mo.lpd>=2&&!Mo.ow&&Mo.bus>=30&&!Mo.lane&&!b.ed.some(e=>candE.has(e)))push('bus_paint',bi);
       if(two&&Mo.lpd>=2&&!Mo.ow&&!Mo.rail&&F.veh>0&&F.veh<20000&&!(Mo.bus>=30))push('road_diet',bi);
-      if(F.act>=12&&F.veh<7000&&Mo.bus<6&&!Mo.rail&&!Mo.ped&&!inBuilding(b.ed))push('pedestrian',bi);
+      if(F.act>=12&&F.veh<7000&&Mo.bus<6&&!Mo.rail&&!Mo.ped&&!CLOSED.nearly(b.ed)&&!wk&&!inBuilding(b.ed))push('pedestrian',bi);
       if(Mo.bike&&!Mo.bike.road&&(Mo.park>=1||two&&Mo.lpd>=2)&&!Mo.blvd&&F.veh>0)push('path_upgrade',bi);
       if(F.shade<20&&!Mo.ped&&(Mo.park>=1||swW>=3.5))push('trees',bi);
       if(!isMain&&F.veh>=2500&&F.veh<=10000&&F.db>=63&&F.act<8)push(SPD&&SPD.of(r.sid).share<0.5?'calm30':'slow30',bi);
@@ -117,6 +117,10 @@ const FIX=(()=>{
       story:'כ-'+nice(F.veh)+' כלי רכב ביום, '+(F.veh<15000?'הרבה ':'')+'פחות ממה שנתיב אחד לכל כיוון נושא. '+(toBike?'הנתיב השני בכל כיוון הופך לשביל מוגן, לאורך '+m(len)+', והרחוב מקבל שביל שאין בו היום.':'הנתיב השני בכל כיוון הופך למדרכה רחבה ולשורת עצים, לאורך '+m(len)+'.'),
       effect:toBike?[['נתיבי רכב',String(lanes),String(lanes-2)],['שביל מוגן','אין','בשני הכיוונים']]:[['נתיבי רכב',String(lanes),String(lanes-2)],['רוחב המדרכות יחד','כ-'+Math.round(swNow)+' מ׳','כ-'+Math.round(swNow+2*LANEW)+' מ׳']],
       gain:{v:res,unit:'תושבים',label:'גרים עד 300 מ׳'},basis:'נתיב אחד לכיוון נושא עד כ-20,000 כלי רכב ביום (FHWA, Road Diet Informational Guide, 2014). '+LANESRC,src:'ספירות תנועה, משרד התחבורה; OpenStreetMap: נתיבים'};}
+    else if(type==='pedestrian'&&F.part>.5){const q=CLOSED.rule(ed);o={ops:[{op:'convert',strip:'lane',side:1,to:'paving'}],lbl:'רחוב בלי רכב כל היום',
+      story:'הרחוב כבר סגור לרכב בחלק מהזמן'+(q?': '+q.w:'')+'. פתוחים אליו '+Math.round(F.act)+' עסקים בכל 100 מ׳. אפשר להשאיר אותו סגור כל היום, לאורך '+m(len)+', עם פריקה וטעינה בבוקר.',
+      effect:[['בלי מכוניות','בחלק מהשעות','כל היום']],gain:{v:Math.round(F.act*len/100),unit:'עסקים',label:'לאורך הקטע'},
+      basis:'שעות הסגירה לפי השלטים, מתוך השכבה העירונית של הרחובות מוטי ההליכה (24.12.2026).',src:'GIS עיריית תל אביב-יפו; רישוי עסקים עירוני'};}
     else if(type==='pedestrian')o={ops:[{op:'convert',strip:'lane',side:1,to:'paving'}],
       story:Math.round(F.act)+' עסקים פתוחים לרחוב בכל 100 מ׳, וכ-'+nice(F.veh)+' כלי רכב ביום בלבד. אם סוגרים את '+m(len)+' לרכב פרטי, כל הרוחב, '+Math.round(M0.tot)+' מ׳ מחזית לחזית, עובר להולכי רגל, עם פריקה וטעינה בשעות קבועות.',
       effect:[['מקום להולכי רגל','כ-'+Math.round(swNow)+' מ׳',Math.round(M0.tot)+' מ׳'],['כלי רכב ביום','כ-'+nice(F.veh),'פריקה וחירום בלבד']],gain:{v:Math.round(F.act*len/100),unit:'עסקים',label:'לאורך הקטע'},
@@ -144,10 +148,10 @@ const FIX=(()=>{
     else if(type==='coast_walk'){const two=M0.lpd>=2,inPark=M0.park>=1;o={ops:two?[{op:'remove',strip:'lane',side:-1},{op:'add',strip:'trees'}]:inPark?[{op:'convert',strip:'park',side:1,to:'trees'}]:[{op:'add',strip:'trees'}],
       story:'הרחוב מוביל מהחוף אל העיר, אבל לאורך '+m(len)+' הולכים כאן בשמש ובלי עסקים, ליד כ-'+nice(F.veh)+' כלי רכב ביום. '+(two?'נתיב אחד פחות':inPark?'חניה בצד אחד פחות':'שורת עצים בשולי המדרכה')+' מפנה מקום למדרכה רחבה ומוצלת, וחזית פתוחה בקומת הקרקע של בניינים חדשים הופכת את הקטע לכניסה לחוף ולא רק לדרך אליו.',
       effect:[['צל על המדרכה',Math.round(F.shade)+'%','יותר, תוך כמה שנים'],two?['נתיבי רכב',String(lanes),String(lanes-1)]:inPark?['מקומות חניה','שני צדדים','צד אחד']:['עסקים פתוחים לרחוב',F.act<1?'כמעט אין':'מעט','חזית פתוחה בבנייה חדשה']],gain:{v:res,unit:'תושבים',label:'גרים עד 300 מ׳'},
-      basis:'קו החוף לפי שכבת הים של האתר; הצל לפי סקר החופות 2024; עסקים לפי רישוי עסקים. חזית פתוחה תלויה בתוכנית ובבנייה, ולא רק בעירייה.',src:'סקר חופות העצים העירוני 2024; רישוי עסקים עירוני; ספירות תנועה, משרד התחבורה'};}
+      basis:'הקרבה לים לפי הטיילת והחופים שבשכבות העירוניות; הצל לפי סקר החופות 2024; עסקים לפי רישוי עסקים. חזית פתוחה תלויה בתוכנית ובבנייה, ולא רק בעירייה.',src:'סקר חופות העצים העירוני 2024; רישוי עסקים עירוני; ספירות תנועה, משרד התחבורה'};}
     else if(type==='lot_front')o={ops:[],visual:'path',story:'חניון פתוח לצד '+Math.round(F.lot*100)+'% מהבלוק: קיר של מכוניות במקום חזית. בנייה בחזית החניון, עם עסקים בקומת הקרקע, מחזירה את הרחוב להולכי רגל.',
       effect:[['חזית לצד חניון',Math.round(F.lot*100)+'%','0%']],gain:{v:len,unit:'מ׳',label:'חזית'},basis:'שכבת החניונים העירונית: חניונים מורשים לא מקורים, 500 מ״ר ומעלה.',src:'GIS עיריית תל אביב-יפו: חניונים'};
-    if(!o)return null;const f={...base,...o};{const ph=m(len),k0=f.story?f.story.indexOf(ph):-1;if(k0>=0)f.story=f.story.slice(0,k0)+ML(ph,{ed:base.ed})+f.story.slice(k0+ph.length);}f.title=T.label+' '+where;f.rank=rankOf(f.scale,need(ed,f.lens,res,type),null);return f;}
+    if(!o)return null;const f={...base,...o};{const ph=m(len),k0=f.story?f.story.indexOf(ph):-1;if(k0>=0)f.story=f.story.slice(0,k0)+ML(ph,{ed:base.ed})+f.story.slice(k0+ph.length);}f.title=(o.lbl||T.label)+' '+where;f.rank=rankOf(f.scale,need(ed,f.lens,res,type),null);return f;}
   const LANEW=3.25;let SEAPTS=null;
   const vr=id=>{let h=7;for(const c of String(id))h=(h*31+c.charCodeAt(0))|0;return (h>>>3)%2===0;};
   function stopFix(r,b,s){const n=BUSSTOPS.n[s.i];const res=resNear([s.e],300);return{id:'cat-stop_move-'+s.i,type:'stop_move',scale:1,lens:['transit','walk'],ed:Int32Array.from([s.e]),lt:new Int32Array(0),x:BUSSTOPS.xy[2*s.i],y:BUSSTOPS.xy[2*s.i+1],visual:'plan',stop:s.i,sig:s.sk>=0?[SIG[2*s.sk],SIG[2*s.sk+1]]:null,where:NARR.near(r,(b.a+b.b)/2),

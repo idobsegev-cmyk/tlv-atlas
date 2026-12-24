@@ -27,7 +27,7 @@ const XC=(()=>{const cap=(v,a,b)=>Math.max(a,Math.min(b,v)),m=v=>nice(v)+' מ׳'
     const g=A.filter(q=>q.d<=130&&/garden|school|food/.test(q.k)).sort((a,b)=>a.d-b.d)[0];if(g)return['מול ',g];const c=A.filter(q=>q.d<=110&&q.k==='kinder')[0];return c?['ליד ',c]:null;}
   function between(k){const a=nm(k.ends[0].sid),b=nm(k.ends[1].sid);if(a&&b&&a!==b)return 'בין '+a+' '+toS(b);const q=a?k.ends[0]:b?k.ends[1]:null;return !q?'':q.m<=150?'ליד '+(a||b):FROM[BACK[q.at]]+' '+toS(a||b);}
   /* a name that opens with ה needs the word street before a one-letter preposition */
-  const inS=n=>/^ה/.test(n)?'ברחוב '+n:'ב'+n,toS=n=>/^ה/.test(n)?'לרחוב '+n:(/^[א-ת]/.test(n)?'ל':'ל-')+n;
+  const inS=n=>/^ה/.test(n)?'ברחוב '+n:'ב'+n,toS=toSt;
   const title=k=>'מעבר חצייה '+inS(protoDisp(k.sid)),sub=k=>between(k);
   function story(k){const I=info(k),z=k.sides[I.from],goal=I.T[I.to].filter(q=>!(q.k==='stop'&&I.T[I.from].some(p=>p.k==='stop'))).slice(0,3),b=beside(k);
     const g=(goal.length?goal:I.T[I.to].slice(0,2)).map(q=>'אל '+link(q)+(q.k==='rail_new'?', שתיפתח עד 2031':''));

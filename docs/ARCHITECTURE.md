@@ -12,7 +12,7 @@ city GIS, MOT GTFS, Open Bus, OSM, canopy survey      <- raw/ is not in the repo
    │  pipeline/*.py  (numpy, scipy, shapely)
    ▼
 data/*.json      17 files: base64 typed arrays. The only thing the page reads
-web/src/*.js     46 modules, one scope   ·   web/index.html  the page and all its CSS   ·   web/parts/  drawings set into the page
+web/src/*.js     47 modules, one scope   ·   web/index.html  the page and all its CSS   ·   web/parts/  drawings set into the page
 street3d/src/    the street at eye level (three.js), bundled by `npm run build:3d` into web/street3d.js
    │  tools/build.mjs
    ▼
@@ -34,7 +34,7 @@ number. Add a module with a free number; the build picks it up.
 
 | File | What it holds |
 |---|---|
-| 010-util, 020-data, 025-border, 030-model | DOM helpers and decoding; the data as typed arrays, the text of each file is dropped once parsed; what lies beyond the city line (`BORDER`); the state `S`, `LENSES`, `COMP`, icons |
+| 010-util, 020-data, 025-border, 027-closed, 030-model | DOM helpers and decoding; the data as typed arrays, the text of each file is dropped once parsed; what lies beyond the city line (`BORDER`); what is closed to cars already, and when (`CLOSED`); the state `S`, `LENSES`, `COMP`, icons |
 | 040-map, 050-interventions, 060-ways | The view, the cached scene, labels, 3D tilt; proposals and networks; `WAYS`, the ways that are not streets |
 | 070-cards, 080-drawer, 090-illustration | The card shell `showCard` and every entity card; the drawer under the map; the street from above, the street card |
 | 100-ui, 110-search, 112-start, 120-boot | Tooltips, clicks, legend, area panel, tablet sheet; search and the methods page; what the search offers before a letter (`START`); first render and `PROTO_ROUTE`, the address |
@@ -295,6 +295,12 @@ nowhere), a good street and a weak one drawn by lot (150 m and more, 75 and up o
 
 **52. The table (`TABLE`, 374-table).** All streets as a CSV: name, neighbourhood, length, the scores today and in 2031, shade, noise, vehicles, businesses and buses. At the head of the
 methods page, on a public copy only.
+
+**53. What is already closed to cars, and when (`CLOSED`, 027-closed, night of 23.12.2026).** `EPED` says that a block is closed all day (1) or in part (2). The city's layer 659 (walking
+streets; `tools/gis/walk-streets-2026-12-24.json`) also has the hours on the sign and the year: `pipeline/closures_v53.py` writes each of its 33 rules as one sentence by hand, and stops on a rule it
+does not know, so a new one never reaches the page as the layer words it. Result: `conn.json closed`. A street of which 40 m are closed gets a claim right after its summary, always. A street closed
+for the works of a line (Allenby, Arlozorov) says so, because its score sees a street without cars and not the fences. `FIX` does not propose "רחוב בלי רכב" there or where only residents enter, and
+where a street is closed in part it proposes to keep it closed all day. The index is unchanged.
 
 **51. The edges of what the site knows (night of 23.12.2026).**
 - **The city line (`BORDER`, 025-border).** Streets, shops and clinics end at the border, so a sentence about "the nearest" may be wrong near it. `BORDER.of(edges, walk)` gives the

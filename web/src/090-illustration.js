@@ -222,7 +222,7 @@ function bindStrip(root,r,vals,say){const box=root&&root.querySelector('.stp');i
   svg.addEventListener('pointermove',ev=>show(kOf(ev)));svg.addEventListener('pointerleave',ev=>{if(ev.pointerType==='mouse')off();});svg.addEventListener('blur',off);
   svg.addEventListener('click',ev=>{show(kOf(ev));go();});
   svg.addEventListener('keydown',ev=>{const d={ArrowLeft:1,ArrowRight:-1}[ev.key];if(d){ev.preventDefault();ev.stopPropagation();show(cur<0?0:cur+d);}else if(ev.key==='Enter'){ev.preventDefault();ev.stopPropagation();go();}});}
-const nearXs=(r,p)=>{let a=null,b=null;for(const x of r.xs){if(x[0]<=p)a=x;else if(!b)b=x;}if(a&&b&&a[1]!==b[1])return 'בין '+a[1]+' ל'+(/^[הב]/.test(b[1])?'':'-')+b[1];const c=a||b;return c?'ליד '+c[1]:Math.round(p)+' מ׳ מתחילת הרחוב';};
+const nearXs=(r,p)=>{let a=null,b=null;for(const x of r.xs){if(x[0]<=p)a=x;else if(!b)b=x;}if(a&&b&&a[1]!==b[1])return 'בין '+a[1]+' '+toSt(b[1]);const c=a||b;return c?'ליד '+c[1]:Math.round(p)+' מ׳ מתחילת הרחוב';};
 function bestWorst(r,vals){const w=[];for(let k=0;k<vals.length;k++){const a=vals[k],b=k+1<vals.length?vals[k+1]:NaN;const v=isNaN(a)?b:isNaN(b)?a:(a+b)/2;w.push(v);}let bi=-1,wi=-1;w.forEach((v,k)=>{if(isNaN(v))return;if(bi<0||v>w[bi])bi=k;if(wi<0||v<w[wi])wi=k;});return[bi,wi,w];}
 /* the longest run of bars that pass a test, in metres along the street */
 function longRun(vals,test){let best=null,a=-1;for(let k=0;k<=vals.length;k++){const ok=k<vals.length&&vals[k]===vals[k]&&test(vals[k]);if(ok&&a<0)a=k;if(!ok&&a>=0){if(!best||k-a>best[1]-best[0])best=[a,k];a=-1;}}return best?[best[0]*50,best[1]*50]:null;}
