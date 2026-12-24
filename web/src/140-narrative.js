@@ -26,6 +26,9 @@ const NARR=(()=>{
     const E2=ends(r);const L=p&&n?'בין '+p[1]+' '+le(n[1]):p?me(p[1])+' ועד הקצה '+E2[1]:n?'מהקצה '+E2[0]+' ועד '+n[1]:'';return L?ML(L,{ed:mlSpan(r,a,b)}):'';}
   function near(r,a){const xs=crossings(r);let b=null,bd=1e9;for(const x of xs){const d=Math.abs(x[0]-a);if(d<bd){bd=d;b=x;}}const L=b&&bd<160?'ליד '+b[1]:a<r.len*0.25?'בקצה '+ends(r)[0]:a>r.len*0.75?'בקצה '+ends(r)[1]:'באמצע הרחוב';return ML(L,{ed:mlSpan(r,a-60,a+60)});}
 
+  /* the block is measured from one place to cross to the next, and may go on into the next street ('out'), or be one of several along the
+     part of the street that carries its length ('more'). Said with its place only when the two are the same ('in') */
+  function blockFit(F){if(!F.blockAt||!F.block)return '';const q=(F.blockAt[1]-F.blockAt[0])/F.block;return q<.8?'out':q>1.2?'more':'in';}
   /* the facts of a street (or of one block of it): length-weighted, from the same arrays that draw the map */
   function facts(ed,r){const L=ed.reduce((s,e)=>s+EW[e],0)||1;const car=ed.filter(e=>EPED[e]!==1&&EVSRC[e]<3);
     const F={ed,L,r,seg:!r,
@@ -63,7 +66,7 @@ const NARR=(()=>{
     if(F.ped<0.5&&F.block&&F.c_cross===F.c_cross){const x=F.block;
       const cw=Math.min(3,x/F.std-1);
       if(x>=F.std*1.5){const wh=r&&F.blockAt?where(r,F.blockAt[0],F.blockAt[1]):'';
-        out.push({k:'cross',s:-1,w:cw,t:(wh?wh+' יש ':'יש כאן ')+m(x)+' '+XW(F)+', '+times(x,F.std)+' מהתקן ל'+(F.std===200?'כביש ראשי':'רחוב מקומי')});}
+        const ft=blockFit(F);out.push({k:'cross',s:-1,w:cw,t:(ft==='out'?'הרחוב הוא חלק מרצף של ':(wh?wh+' יש ':'יש כאן ')+(ft==='more'?'קטע של ':''))+m(x)+' '+XW(F)+', '+times(x,F.std)+' מהתקן ל'+(F.std===200?'כביש ראשי':'רחוב מקומי')});}
       else if(F.c_cross>=0.9&&F.c_xing>=0.6)out.push({k:'cross',s:+1,w:0.5,t:'יש צומת לחצות בו כל '+m(Math.max(60,Math.round(x/10)*10))+' לכל היותר'});}
     /* the road between the buildings */
     if(F.ped<0.5&&F.corr&&!said.has('corr')){if(F.corr>=45)out.push({k:'wid',s:-1,w:(1-(F.c_wid||0))*1.1,t:F.corr+' מ׳ מחזית לחזית, '+times(F.corr,GEHL)+' מהמרחק שבו עוד מזהים פנים מצד לצד'});
@@ -261,7 +264,7 @@ const NARR=(()=>{
   
   /* "what would fix it": the place, what is there today, and what changes for whom */
   
-  return {le0,be0,sides,barrier,barriersOf,better,stLink,hoodLink,facts,lead,lensLine,where,near,crossings,bikeBit,run};})();
+  return {blockFit,le0,be0,sides,barrier,barriersOf,better,stLink,hoodLink,facts,lead,lensLine,where,near,crossings,bikeBit,run};})();
 /* the street card and the segment card read the story: the lead replaces the lens-by-lens verdict (kept as its hover), a line under each lens */
 NARR.of=r=>{const k=S.future?'_nf1':'_nf0';return r[k]||(r[k]=NARR.facts(Array.from(r.edges),r));};
 NARR.dress=(card,F)=>{const vp=card.querySelector('p.verdict');if(vp&&!vp.dataset.narr){vp.dataset.tip=vp.textContent;vp.dataset.narr='1';{const q=F.r&&PLACE_S.get(F.r.name);/* a hand-written line that already tells the two ends apart */if(q&&/במערב|במזרח/.test(q[0]))F._noHalf=true;const t=NARR.lead(F),i=t.indexOf('. ');if(q){vp.innerHTML='<b class="k1">'+mlHTML(placeTxt(q[0]))+'</b> '+mlHTML(t);vp.insertAdjacentHTML('afterend',placeSrc(q));}else vp.innerHTML=i>0?'<b class="k1">'+mlHTML(t.slice(0,i+1))+'</b> '+mlHTML(t.slice(i+2)):'<b class="k1">'+mlHTML(t)+'</b>';}}
