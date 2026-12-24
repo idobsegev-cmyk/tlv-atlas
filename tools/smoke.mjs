@@ -313,24 +313,36 @@ const pr = T.GATES.find(g => g.mode === 'bike' && g.fix.some(id => !/pair/.test(
   await step('businesses: counted on the street of their address, and one address is never called a shopping street', async () => {
     const st = nm => { const i = T.SNAMES.indexOf(nm); if (i < 0) throw new Error('no street ' + nm); const r = T.streetProfile(i); return { act: T.NARR.of(r).act, t: T.ARG.streetClaims(r).map(c => c.t + ' ' + c.p).join(' | ') }; };
     const etzel = st('אצ״ל'), ks = st('יורם קניוק'), lev = st('לוינסקי'), ein = st('איינשטיין');
-    if (!(etzel.act > 18 && etzel.act < 23)) throw new Error('Etzel: ' + etzel.act); if (!/חנות אחרי חנות/.test(etzel.t)) throw new Error('Etzel: ' + etzel.t.slice(0, 200));
-    if (!/74 עסקים בכתובת אחת/.test(ks.t) || /למה לעצור|חנות אחרי חנות|רחוב בלי רכב/.test(ks.t)) throw new Error('Kaniuk: ' + ks.t.slice(0, 300));
-    if (!/למה לעצור/.test(lev.t)) throw new Error('Levinsky: ' + lev.t.slice(0, 200)); if (!/93 .*בכתובת אחת/.test(ein.t)) throw new Error('Einstein: ' + ein.t.slice(0, 200));
+    if (!(etzel.act > 18 && etzel.act < 23)) throw new Error('Etzel: ' + etzel.act); if (!/חנות אחרי חנות|עסק כל \d+ מטרים|למה לעצור/.test(etzel.t)) throw new Error('Etzel: ' + etzel.t.slice(0, 200));
+    if (!/74 עסקים בכתובת אחת/.test(ks.t) || /למה לעצור|חנות אחרי חנות|עסק כל \d+ מטרים|רחוב בלי רכב|לסגור את הרחוב לרכב/.test(ks.t)) throw new Error('Kaniuk: ' + ks.t.slice(0, 300));
+    if (!/למה לעצור|חנות אחרי חנות|עסק כל \d+ מטרים/.test(lev.t)) throw new Error('Levinsky: ' + lev.t.slice(0, 200)); if (!/93 .*בכתובת אחת/.test(ein.t)) throw new Error('Einstein: ' + ein.t.slice(0, 200));
     const h = T.HOODS.findIndex(q => q.name === 'אזור תעסוקה – צומת חולון'), q = T.ARG.hoodClaims(h).map(c => c.t).join(' | '); if (!/בכתובת אחת/.test(q)) throw new Error('hood: ' + q);
   });
   const broken = /NaN|undefined|Infinity|null|\[object|\*\*|[\u2063\u2064]/, sound = (what, t) => { const m = broken.exec(t); if (m) throw new Error(what + ': ' + m[0] + ' in ' + t.slice(Math.max(0, m.index - 60), m.index + 40)); };
-  await step('the first visit: seven steps, a choice, and everything back as it was', async () => {
+  await step('the first visit: eight steps, a choice, and everything back as it was', async () => {
     T.closeCard(); T.setLens('walk'); T.GUIDE.start(); if (!w.document.documentElement.classList.contains('tour')) throw new Error('the tour did not open');
     for (let i = 0; i < T.GUIDE.STEPS.length; i++) { T.GUIDE.go(i); const g = q('#guide'); sound('step ' + i, g.textContent); if (T.GUIDE.STEPS[i].k !== 'tools' && g.textContent.trim().length < 60) throw new Error('step ' + i + ' is empty'); if (T.GUIDE.STEPS[i].k === 'choose') { if (!q('#guide .gd-nx').disabled) throw new Error('the choice can be skipped'); T.GUIDE.choose(1); if (q('#guide .gd-nx').disabled) throw new Error('no way on after the choice'); } }
     { T.GUIDE.go(T.GUIDE.STEPS.findIndex(x => x.k === 'city')); const b = [...q('#guide').querySelectorAll('.gd-3 button')], v = b.map(x => parseInt(x.querySelector('strong').textContent)); if (b.length !== 4 || !(v[3] < Math.min(v[0], v[1], v[2])) || v.some(x => !(x > 0 && x < 100))) throw new Error('the city step: ' + v); b[3].click(); if (b[3].getAttribute('aria-pressed') !== 'true') throw new Error('a row does not light'); }
     T.GUIDE.end(); if (/tour/.test(w.document.documentElement.className)) throw new Error('the tour left its mark on the page'); if (T.S.lens !== 'walk') throw new Error('the lens did not come back'); T.setLens('walk');
+  });
+  await step('no subject twice: a street tells each thing once, and a proposal says what changes', async () => {
+    let n = 0, k = 0; for (let s = 3; s < T.SNAMES.length; s += 11) { if (!/[א-ת]/.test(T.SNAMES[s])) continue; let r = null; try { r = T.streetProfile(s); } catch (e) {} if (!r || !(r.len > 120)) continue; const L = T.ARG.streetClaims(r), heads = new Set(), kinds = new Set(); n++;
+      for (const c of L) { const t = T.mlText(c.t); if (heads.has(t)) throw new Error('one headline twice in ' + r.name + ': ' + t); heads.add(t); if (!c.f) continue; k++; if (kinds.has(c.f.type)) throw new Error('one proposal twice in ' + r.name + ': ' + c.f.type); kinds.add(c.f.type); const h = T.FIX.says(c.f).replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, ' '); sound(r.name + ' ' + c.f.type, h); if (h.trim().length < 40) throw new Error('a proposal that says nothing: ' + r.name + ' ' + c.f.type); }
+      if (L.length > 8) throw new Error(L.length + ' slides in ' + r.name); }
+    if (n < 60 || k < 40) throw new Error('only ' + n + ' streets and ' + k + ' proposals'); console.log('    ' + n + ' streets, ' + k + ' proposals');
+  });
+  if (width > 600) await step('nobody walks or rides through anything, and every way ends', async () => {
+    const el = w.document.createElement('script'); el.textContent = readFileSync(join(dist, 'street3d.js'), 'utf8'); w.document.body.appendChild(el); if (!w.STREET3D) throw new Error('street3d.js did not load');
+    for (const nm of ['דרך שלמה', 'המסגר', 'אלנבי', 'הטייסים', 'ז׳בוטינסקי', 'שינקין']) { const r = T.ROADS.find(q => q.name === nm); if (!r) throw new Error('no ' + nm); const W = T.WSTREET.build(r);
+      for (const [mode, dir] of [['walk', 1], ['walk', -1], ['ride', 1], ['ride', -1]]) { if (mode === 'ride' && T.WSTREET.rideAt(W.blockAt(W.len / 2), dir).why === 'against') continue; const q = w.STREET3D.sim(W, T.WSTREET, { mode, side: 1, dir, s: dir > 0 ? 3 : W.len - 3, rate: 1, sec: 2700 }); if (!q.end) throw new Error('stuck in ' + nm + ' ' + mode + dir + ' at ' + q.s1);
+        const bad = q.hits.filter(h => /wall|drive|bus|car|tree|shelter|sig/.test(h[0]) && h[3] < 0.2); if (bad.length) throw new Error('through a ' + bad[0][0] + ' in ' + nm + ' ' + mode + dir + ' at ' + bad[0][1]); await sleep(5); } }
   });
   await step('a street opens with one typical block of it from above', async () => {
     let n = 0; for (const r of T.ROADS) { const p = T.IDEA.portrait(r, { w: 400, hm: 132 }); if (!p) continue; sound(r.name, p.svg); if (p.svg.length < 900) throw new Error('an empty picture: ' + r.name); n++; }
     if (n < T.ROADS.length * .95) throw new Error('only ' + n + ' streets have a picture'); T.openRoad(0); await sleep(60); if (!q('#card .illthumb svg')) throw new Error('the card has no picture');
   });
   await step('crossings: every proposal says where exactly and why there', async () => {
-    const seen = new Set(); T.XCAND.forEach((k, i) => { const t = T.mlText(T.XC.story(k)), b = T.XC.between(k); sound('crossing ' + i, t + b + T.XC.strip(k)); if (!/בדיוק כאן/.test(t)) throw new Error('no place in ' + i); if (!b) throw new Error('no streets around ' + i);
+    const seen = new Set(); T.XCAND.forEach((k, i) => { const s = T.XC.story(k), t = T.mlText(s.what), b = T.XC.between(k); sound('crossing ' + i, t + T.mlText(s.why) + b + T.XC.strip(k)); if (!t.includes(b)) throw new Error('no place in ' + i + ': ' + t); if (!/הולכים קודם/.test(T.mlText(s.why))) throw new Error('no reason in ' + i + ': ' + s.why); if (!b) throw new Error('no streets around ' + i);
       if (Math.min(k.ends[0].m, k.ends[1].m) < 100) throw new Error('a crossing is already near ' + i); const id = k.sid + b; if (seen.has(id)) throw new Error('two proposals with one name: ' + b); seen.add(id); });
     if (seen.size < 20) throw new Error('only ' + seen.size + ' crossings');
   });
