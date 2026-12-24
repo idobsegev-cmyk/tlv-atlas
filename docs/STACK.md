@@ -10,7 +10,7 @@ view (`street3d/`, bundled into `web/street3d.js`). Each entry says what it woul
 |---|---|---|---|
 | geopandas, shapely, pyproj, pyogrio | 1.2.1, 2.2.0, 3.8.0, 0.13.0 | Read the municipal GIS layers, work in Israeli TM Grid (EPSG:2039) instead of the local `kx/ky` projection, spatial joins for frontages and lots | Changing the projection moves every coordinate: a full data change, not a visual one |
 | networkx | 3.7 | Network distances and connectivity checks (walking, cycling networks) | Slow on 44k edges for all-pairs; keep the current Dijkstra for single-source work |
-| osmnx | 2.2.0 | Pull OpenStreetMap tags the city layers lack: `crossing=*`, `lanes`, `maxspeed`, `sidewalk`, `cycleway` (ARCHITECTURE §5 gaps) | OSM is community data, not official. Under spec §10 it can cross-check or flag, Ido approved it as a source on 21.12.2026; every value taken from it is labelled "community" |
+| osmnx | 2.2.0 | Pull OpenStreetMap tags the city layers lack: `crossing=*`, `lanes`, `maxspeed`, `sidewalk`, `cycleway` (ARCHITECTURE §8 gaps) | OSM is community data, not official. Under spec §10 it can cross-check or flag, Ido approved it as a source on 21.12.2026; every value taken from it is labelled "community" |
 | h3 | 4.5.1 | Internal aggregation grid for density and 2031 population growth per area | The spec's units are neighbourhood, axis, station and destination. Hexes are a computing aid, never a map layer |
 | r5py | 1.1.7 | Real public-transport travel times from the MOT GTFS, today and with 2031 lines added to a GTFS copy; feeds the rapid-transit access component | Needs a Java 21 runtime. Heavy: run offline in the pipeline, write results to `data/`, never in the browser |
 | pandas, numpy | 3.1.2, 2.5.5 | Tables and arrays | numpy is already required (`requirements.txt`) |
@@ -31,7 +31,7 @@ python3 -m pip install -r requirements-geo.txt
 | h3-js (only if hexes are ever drawn) | 4.5.0 | Apache-2.0 |
 
 MapLibre GL would draw a vector base map on the GPU and deck.gl would draw the 44k coloured edges
-as a `PathLayer` with per-edge colour from `lens.json`. Today `web/app.js` draws everything on a 2D
+as a `PathLayer` with per-edge colour from `lens.json`. Today `web/src/040-map.js` draws everything on a 2D
 canvas with its own label engine, street illustration and 3D street zoom. Moving is a rewrite of the
 map module and part of ui, not a drop-in: do it only for a concrete need (frame rate on mobile, a
 real base map, smooth zoom), as its own branch, with parity and smoke updated for the new renderer.

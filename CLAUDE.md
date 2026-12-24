@@ -22,8 +22,8 @@ Sections 13, 16 and 18 hold the approved index (thresholds, weights, sources); 6
   click on a row opens that lens in full. One legend, one drawer, a bottom sheet on mobile, number
   tiles with a hover explanation. **Every new screen is built from these parts.** No new card types.
 - Clicking another object swaps the card without closing first. Back / Esc goes up one level and
-  keeps the zoom. State lives in the URL (`#h=<neighbourhood>`, `#s=<street>`, `#s=<street>&p=<m>`);
-  `web/app.js` writes and reads `#s=<street>&e=<edge>` and `#h=<neighbourhood>` (PROTO_ROUTE); `&p=` is not in yet.
+  keeps the zoom. State lives in the URL: every card, lens and the year have an address (`PROTO_ROUTE`,
+  table in `docs/ARCHITECTURE.md`, section 5). A new kind of card needs nothing: `#c=<kind>.<index>` covers it.
 - Opening a lens dims the rest of the map. Hover explains every clickable thing and every number.
   Street-segment data on hover only in "street check" mode.
 - Quiet default: coloured streets, neighbourhood names, blue sea, the Ramat Gan / Givatayim outline.
@@ -58,13 +58,12 @@ Sections 13, 16 and 18 hold the approved index (thresholds, weights, sources); 6
 
 - Data pipeline and UI are separate. `data/*.json` is computed ahead of time; the UI only reads it.
   A visual fix never reruns the pipeline. A weight change is a data change: it happens in `pipeline/`
-  and must be mirrored in `COMP` (weight and tip) in `web/app.js`.
+  and must be mirrored in `COMP` (weight and tip) in `web/src/030-model.js`.
 - New component: compute in Python with a named source → decode in the `data` module → entry in
   `COMP` → detail in `focusComp` → a row on the methods page.
-- `web/app.js` is one bundle; the 15 source modules are not in the repo yet. Each module starts with a
-  `/* util: ... */`-style comment at the top level (util, data, model, map, interventions, cards,
-  drawer, illustration, ui, search, boot). `const` does not hoist: a top-level statement may only use
-  what is defined above it.
+- The app is `web/src/*.js`: 41 modules that share one scope, joined by `tools/build.mjs` in the order of
+  their numbers into `dist/app.js` (table in `docs/ARCHITECTURE.md`). `const` does not hoist: a top-level
+  statement may only use what is defined in a lower number.
 - **Before any change, map what can break** (which modules read the arrays or state you touch) and
   handle it up front. Write complete code: no TODOs, no stubs, nothing left for Ido to finish.
 - After the change: `npm run check` (build + parity + smoke) and
@@ -81,11 +80,11 @@ Sections 13, 16 and 18 hold the approved index (thresholds, weights, sources); 6
 ## Layout
 
 ```
-web/        index.html, app.js (one bundled IIFE), fonts.css, street3d.js (built from street3d/)
-data/       14 precomputed JSON files (base64 typed arrays), the UI's only input
-pipeline/   Python that writes data/ (lens_v18.py, compare_lens.py); needs numpy (requirements.txt)
-tools/      build.mjs, parity.mjs + live-manifest.txt, smoke.mjs (jsdom)
-docs/       ARCHITECTURE.md (modules, data files, checks), STACK.md (planned libraries)
+web/        index.html (the page and its CSS), src/ (the modules), parts/, fonts.css, street3d.js (built from street3d/)
+data/       17 precomputed JSON files (base64 typed arrays), the UI's only input
+pipeline/   Python that writes data/, one script per section; needs numpy, some need scipy and shapely
+tools/      build.mjs, parity.mjs + live-manifest.txt, smoke.mjs (jsdom), ui-tests/ (Chrome), station_walks.py, osm/, gis/
+docs/       ARCHITECTURE.md (modules, data files, checks), RESEARCH.md, REVIEW.md, profile-taste.md, STACK.md
 .claude/    skills vendored from Anthropic's public repos (see .claude/skills/VENDORED.md)
 .github/    CI: build, parity, smoke, pipeline reproducibility
 ```

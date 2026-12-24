@@ -1,65 +1,66 @@
-# ARCHITECTURE: the Tel Aviv-Yafo urban atlas
+# ARCHITECTURE: the Tel Aviv-Yafo urban atlas, "כל רחוב, כל דקה"
 
-Adapted on 20.12.2026 from the ARCHITECTURE.md written in the claude.ai build chat (19.12.2026),
-for this repo. For product decisions, the spec Doc takes precedence.
+State of 24.12.2026. For product decisions the spec Doc comes first, then `CLAUDE.md`. Section numbers (18–47) are the numbers used in commits,
+in comments in the code and in the names of the pipeline scripts.
 
 ## 1. Overview
 
-A single static page with no server and no runtime API calls.
+One static page. No server, and no request to anyone else while it runs: the only outside addresses are links that the reader presses.
 
 ```
-raw/ (municipal GIS, MOT GTFS, Open Bus, canopy survey)      <- not in this repo yet
-   │  scripts/*.py  (numpy, scipy, shapely)                   <- not in this repo yet
+city GIS, MOT GTFS, Open Bus, OSM, canopy survey      <- raw/ is not in the repo (see README)
+   │  pipeline/*.py  (numpy, scipy, shapely)
    ▼
-data/*.json   precomputed data, base64 typed arrays           <- in the repo (from the live page)
-   │  pipeline/lens_v18.py (section 18, post-processing on data/lens.json)
-   ▼
-web/index.html + web/app.js + web/fonts.css                   <- in the repo
-street3d/src/*.js  --npm run build:3d-->  web/street3d.js      <- the street view's 3D engine, loaded on first use
+data/*.json      17 files: base64 typed arrays. The only thing the page reads
+web/src/*.js     41 modules, one scope   ·   web/index.html  the page and all its CSS   ·   web/parts/  drawings set into the page
+street3d/src/    the street at eye level (three.js), bundled by `npm run build:3d` into web/street3d.js
    │  tools/build.mjs
    ▼
-dist/   flat: index.html, app.js, street3d.js, fonts.css, *.json      -> Vercel / Claude artifact
+dist/            flat: index.html, app.js, street3d.js, fonts.css, icon.svg, og.png, *.json     -> the Claude artifact, and Vercel
 ```
 
-`index.html` fetches the 14 JSON files, writes each into a `<script type="application/json" id="d-…">`
-tag, then loads `app.js`. Rule: data is computed in advance and the UI only reads it.
+What the build does besides copying: joins `web/src/*.js` in the order of their numbers; sets `web/parts/x` where the page says `<!--part:x-->`; writes
+the size of every data file into the page (for the real progress bar) and its content mark (a public copy asks for `lens.json?v=<mark>`, so a browser
+may keep a file for good and never mixes two versions); and leaves out of the data the parts that only the pipeline reads (`v17_…` and the like: half of
+`lens.json`). A part that the code names is never left out.
 
-## 2. Front-end (web/app.js)
+Rule: data is computed ahead of time and the page only reads it. A visual fix never reruns the pipeline.
 
-`app.js` is the build output of the 15 modules listed in `web/modules.txt` in the build chat,
-concatenated into one IIFE. Function declarations hoist across the whole file; `const` does not, so a
-top-level statement may only use what is defined above it. Module markers in the file:
+## 2. The modules (web/src)
 
-| Line (live import) | Module | Responsibility |
-|---|---|---|
-| 2 | util | DOM helpers, base64 decoding, formatting, length-weighted means |
-| 43 | data (+ tokens, graph) | Decodes the JSON once into typed arrays; colour ramps; Dijkstra, point-in-ring |
-| 170 | model | State `S`, `LENSES`, `COMP` (components, weights, tips), `CF`/`LS` (component and lens scores per edge), 2031 swap (`setFuture`) |
-| 290 | map (+ bus) | View transform, cached scene, overlays, label engine, 3D, frame loop; Open Bus speeds |
-| 598 | interventions | Missing bike links, bus-lane continuity, mid-block crossings, ranked by network effect |
-| 989 | cards (+ profile, streetcard) | Hit testing, card shell, every entity card, street profile, clickable criteria |
-| 1281 | drawer | The drawer under the map: illustration or charts |
-| 1318 | illustration | The street drawn from above |
-| 1581 | ui | Tooltips, hover and click, modes, legend, area panel, mobile sheet |
-| 1839 | search (+ findings) | Search; findings below the map and the methods note |
-| 1907 | boot | First render once fonts are ready; `window.__T` for testing |
+The files share one scope. Function declarations hoist across all of them, `const` does not: a line that runs at load may only use what stands in a lower
+number. Add a module with a free number; the build picks it up.
+
+| File | What it holds |
+|---|---|
+| 010-util, 020-data, 030-model | DOM helpers and decoding; the data as typed arrays, the text of each file is dropped once parsed; the state `S`, `LENSES`, `COMP`, icons |
+| 040-map, 050-interventions, 060-ways | The view, the cached scene, labels, 3D tilt; proposals and networks; `WAYS`, the ways that are not streets |
+| 070-cards, 080-drawer, 090-illustration | The card shell `showCard` and every entity card; the drawer under the map; the street from above, the street card |
+| 100-ui, 110-search, 120-boot | Tooltips, clicks, legend, area panel, tablet sheet; search and the methods page; first render and `PROTO_ROUTE`, the address |
+| 130-text-links, 140-narrative, 150-section, 160-fixes | Links inside texts (`ML`); a street in words (`NARR`); a block as a model (`SEC`); one format for every proposal (`FIX`) |
+| 170-walk-data, 180-walk-view, 190-walk, 210-eye-level, 220-stroll | The street in metres, its block from above, the drawer's walk, eye level (`EYE`, `WSTAGE`), the story of a walk (`STROLL`) |
+| 200-stories | The guided stories (`STORY`) |
+| 230-way-to | How one gets there (`WAYTO`), who walks to a station |
+| 240-flows, 245-ideas | Walking and cycling chains and the gateways between them; `IDEA`: something to try on every street and corner |
+| 250-top-strip, 260-place-texts, 270-hood-profile, 280-place-art, 290-grounds | The living strip; hand-written openings with a source; a neighbourhood in words; known places, drawn; moving grounds |
+| 300-arguments, 310-place-cards, 315-crossings, 320-line | `ARG`, the claims of every card; claims of stations, gardens, gateways, networks (`PCL`); exact places for a crossing (`XC`); a station's line |
+| 330-feedback, 340-rankings | Feedback on any text (only inside claude.ai, where it can be sent); the lists (`RANKS`) |
+| 350-mobile, 360-guide, 370-share, 375-how | The phone (`MOB`); the first visit (`GUIDE`); the address of a card and the button that passes it on; the methods page from anywhere |
+| 900-end | `window.__T`, what the tests may touch |
 
 ### How the index reaches the screen
 
-`data/lens.json` holds, per street edge (44,142 edges, Uint8 0–100, 255 = not measured):
-the combined `score`, the three lenses `walk` `bike` `transit`, and every component
-(`w_*` walking, `b_*` cycling, `t_*` transit), plus the 2031 versions (`f_*`). `app.js` maps each
-entry of `COMP` to its array through the `CK` table in the model module, and `LSF`/`CFF` swap in the
-2031 arrays. The UI never recomputes a lens: weights in `COMP` are labels for the card and the
-methods note. **A weight change is a data change**: it happens in the pipeline and must be mirrored
-in `COMP` (weight and tip).
+`data/lens.json` holds, per street edge (44,142 edges, 0–100, 255 = not measured): the combined `score`, the three lenses `walk` `bike` `transit`, every
+component (`w_*`, `b_*`, `t_*`) and the 2031 versions (`f_*`). `030-model.js` maps each entry of `COMP` to its array through `CK`; `LSF`/`CFF` swap in 2031.
+The page never recomputes a lens: weights in `COMP` are labels for the card and the methods page. **A weight change is a data change**: it happens in the
+pipeline and is mirrored in `COMP` (weight and tip).
 
 ### Noise and traffic (section 27, live 22.12.2026)
 
 `noise_db` (dB on the sidewalk, 06:00-20:00), `veh` (Uint16, hundreds of vehicles a day, both directions) and
 `veh_src` (2 counted on this stretch, 1 counted on the street, 0 model only, 3 no cars) replace `extra.edge_noise`
 (the city's 2005-07 map), which the UI no longer reads. Noise is not in any weighted mean: `pipeline/noise_v27.py`
-adds points to the walking lens (+10 to -30) and 0.75 of them to cycling, and `noisePts` in `web/app.js` mirrors it.
+adds points to the walking lens (+10 to -30) and 0.75 of them to cycling, and `noisePts` in 030-model mirrors it.
 Crossing and the busy/medium/quiet class of a street read vehicles a day.
 `pipeline/noise_model/` builds `pipeline/data/noise27.json`: counts -> `noise_counts.py`, traffic model ->
 `noise_traffic.py`, emission `noise_phys.py`, propagation `noise_model.py` + `prop.c`, test `noise_test.py`, `export.py`.
@@ -74,8 +75,20 @@ proposals (`int.json: nwalk`); the cycling ones are kept, because a rerun drops 
 `act100` counts a business on the street of its registered address, not on the nearest segment. `pipeline/frontage_v30.py` runs after
 `noise_v27.py` and writes `act100`, `w_front`, `walk`, `b_comf`, `bike`, `score`, their 2031 twins and the neighbourhood averages. The two
 arrays it replaced are kept in `pipeline/data/front30.json`, which `noise_v27.py` reads so that the pair reproduces `lens.json`
-(CI, `pipeline/check_lens.py`; the keys written by the OSM-lanes step of 23.12.2026, whose script is not in the repo, are left out). `v30.one` lists streets where one address holds at least half of the trade (15 or more): `oneAddress`, `F.one` and `F.row` in `web/app.js` keep the texts
+(CI, `pipeline/check_lens.py`; the keys written by the OSM-lanes step of 23.12.2026, whose script is not in the repo, are left out). `v30.one` lists streets where one address holds at least half of the trade (15 or more): `oneAddress`, `F.one` and `F.row` in 140-narrative keep the texts
 from calling them shopping streets; the score does not read it. After it: `proposals_v27.py` and `flows_v29.py` (needs `raw/` and `imagecodecs`).
+
+### What can be crossed, and where (sections 39, 40, 43, 44, 46)
+
+- **40, `crosswalks_v40.py`**: a marked crossing counts as a place to cross. Sources: OSM, and zebras seen one by one in the city's aerial photo of August
+  2022 (`tools/gis/zebra-2022-08.txt`). A crossing counts for a street only if it lies on it: up to 12 m from its line, and not over the mouth of a side street.
+- **43, `crossings_v43.py`** and `XC`: 40 exact places for a new crossing. 133 stretches of 220 m and more without one were looked at in the photo;
+  `crossings_seen.json` keeps the verdict and the reason for every point, also for those that were dropped. The card shows the stretch from above, the walk of today and
+  what stands on each side.
+- **44, `parkline_v44.py`**: Park HaMesila is a park and not a street with cars. The names are in `LINEP`.
+- **46, `flows_v29.py`**: every gateway between two chains is looked up where it really crosses: a signal up to 45 m, a zebra, a bridge, the same side, or nothing
+  (`gates_seen.json`). The site has no data on ramps, stairs and gates, and says nothing about them.
+- **45, `links_v45.py`**: the missing bicycle links were looked at in the same photo; two left the list, and a link that is only a junction asks for a marked crossing.
 
 ### Which way the traffic runs (section 31, live 23.12.2026)
 
@@ -84,7 +97,7 @@ unknown) from the city's streets layer (`k_kivun`), OSM (`lbl.json: osm.owdir`, 
 `.github/workflows/osm-oneway.yml` and matched by `tools/osm/match_oneway.py`) and the bus shapes of the GTFS. City and OSM agree on 203 of the 214 km both know; where they contradict each other, or only the city
 has a direction and buses run against it, the value is 0 and nothing is blocked (12.3 of 242 km). It needs `raw/streets.geojson` and GTFS
 `shapes.txt`, so it does not run from the repo alone. Run it after `stale_v23.py`, which rewrites `edge_type`. The scores do not read it.
-In `web/app.js`: `EDIR`, `rideOut(e,n)` (may a bicycle leave node n along e), `rideWay(edges,x,y,ux,uy)` (at a place, for a heading). Read by the
+In the page: `EDIR`, `rideOut(e,n)` (may a bicycle leave node n along e), `rideWay(edges,x,y,ux,uy)` (at a place, for a heading). Read by the
 junction arms of the street view (`EYE.armsOf`), the riding direction (`WSTAGE.flow`, `WALK.enter`) and the bike ways of the lists (`RANKS`).
 
 ### Ways that are not streets (section 32, live 23.12.2026)
@@ -92,13 +105,12 @@ junction arms of the street view (`EYE.armsOf`), the riding direction (`WSTAGE.f
 `WAYS` (after the CONN block): `draw` under the streets, `labels`, `hit`, `card`, `mark`, `legend`, `onStreets` (white dashes on streets with a path, cycling
 lens close up). Data: `pipeline/paths_v32.py` -> `conn.json: ways`. See docs/ways-v32.md for sources and for the bridges missing from the network.
 
-### Grounds and lists (23.12.2026)
+### Names
 
-`GROUND`: 20 moving pictures behind the chapters, card heads and criteria; `pick` gives each chapter of a card its own, `rush` speeds it on a press.
-`RANKS`: the tab "רשימות". `T` lists the subjects with their ends, filters and method text; `get(id,end,level,scope,n)` returns the rows; `onMap` draws
-them through `ARG.show` with key `list`. Ways between destinations: `ways` (Dijkstra, a street at score 0 weighs 1.5 of one at 100; bikes by
-`rideOut`). `offPaths` is the graph of bicycle paths outside the street network (the promenade, Yarkon park): they have no score, so a way that is
-best made on them for a fifth of its length or more is counted in `routes(k).off` and not ranked.
+`core.snames` holds street names in spoken order (about 750 differ from the municipal register, which writes the surname first);
+`core.snames0` keeps the register's order for the search and for old `#s=` links. ״ and ׳ are used everywhere.
+
+## 3. Cards
 
 ### Cards and navigation (22.12.2026)
 
@@ -112,26 +124,79 @@ One card at a time. `showCard` is the only way to open one; `NAV` (card shell, t
 A street always opens through `openStreetAt(edge)`; `segmentCard` is only for "street check" and for the bus mode, and links to the street.
 Type sizes are 12, 14, 16 and 24, 40; `onCol()` picks dark or light text on a ramp colour; bars and accents that carry no score are grey or ink.
 
-### Names
+### Claims, places and motion (night of 23.12.2026)
 
-`core.snames` holds street names in spoken order (about 750 differ from the municipal register, which writes the surname first);
-`core.snames0` keeps the register's order for the search and for old `#s=` links. ״ and ׳ are used everywhere.
+Every card is told as claims: a short list of headlines drawn as a zebra crossing, and under it one chapter per headline with a
+drawing, a short paragraph and, where there is one, a fix. A press on a headline shows the claim on the map and scrolls to its chapter;
+scrolling to a chapter lights its headline. One component does this for every card, `ARG`; do not add another card layout.
 
+| Part | What it does |
+|---|---|
+| `ARG` | `html(key, claims)`, `bind(root)`, `show(scene)`, `live()`, `clear()`. A claim is `{k, s, w, t, p, v, src, fix, m}`: key, sign (1 good, 0 neutral, -1 bad), weight, headline, paragraph (`**bold**` and `ML` links), drawing, research note (`RSC`), fix, and the map scene as a function. `hoodClaims`, `streetClaims`, `cityClaims` choose the claims of the three levels, and put the open lens first. |
+| scene | `{leg, layers:[{ed, col or by, w, ms, delay, from}], lines:[{xy, …}], flow:[{ed or xy, kind: walk, car, bus, bike, tram, gap, v}], rings, labels, bb}`. Everything else on the map is washed out. A scene belongs to the entity that was open when it was shown; opening another one ends it. |
+| `ARG.V_` | The small drawings. They animate when they scroll into view, and stand still with `prefers-reduced-motion`. |
+| `PCL` | The claims of everything that is not a street or a neighbourhood: station, garden, destination, gateway, network, ride, crossing, link, bus stop (`stop`), address (`point`), bus-lane proposal (`lane`), neighbourhood link (`hoodLink`). |
+| three conditions | `ARG.c3`: shaded (50% of the sidewalk and up), lively (6 open businesses per 100 m and up), quiet (60 dB and down), all on the same stretch. Not part of the index. |
+| `PLACE_H`, `PLACE_S` | Hand-written openings with a source, by the exact neighbourhood name and the street's display name. `{street}` or `{street|text}` becomes a link. No figures in them. The smoke test checks that every name and link exists. |
+| `STORY` | Eight stories. A step has a sentence, a drawing and a scene, so the map moves with the text. |
+| `STRIP_` | The living street under the title: people, bikes, buses and cars on one strip; the open lens is the row that stands out. |
+| street view | `street3d/`: time of day (light, shadows, how many people are out), before / after a fix. |
 
-### Sections 30–32 (branch `story`, 22.12.2026)
+| criterion detail | `focusComp(r,k)`: every criterion gives `val(e)` in its own unit and `col(v)`; the same pair paints the strip and the map. Then one sentence that says where (`NARR.where`), up to three numbers, a list only when the thing has names, and the method folded. |
+| strip | `compStrip` + `bindStrip`: a street as bars of 50 m. Hover, touch or arrow keys name the place and mark it on the map, a press flies there. The same component serves the score strip of the street card. |
 
-One block in `web/app.js` between `/* story-modules: begin */` and `/* story-modules: end */`, just before `window.__T`:
+Words that carry a threshold, and must keep to it: "שקט" is 60 dB or less on half the street (`F.quiet`), as in the three conditions; "תנועה דלילה" is under
+3,000 vehicles a day; a street noisier than its own traffic (under 1,500 a day) says the noise comes from the streets around it.
+`F.bpath` is the share of a street with a bike path; `F.bike` is the cycling score. `inSt` turns "בהירקון" into "ברחוב הירקון" for every street name that opens with ה.
+Proposals on the map fade to a fifth while a card is open, and leave the legend.
+
+Colour: the red-green ramp is the only colour that says good or bad. Bus volumes, bus routes, proposals, parking and building sites are ink and
+grey; a bus lane is the yellow of the line painted on the road; rail lines keep their official colours.
+`LACT` is capped at 50 businesses per 100 m when it is decoded: more than that sits inside a building.
+
+### Proposals and ideas (sections 31, 41)
+
+Every proposal is one record: `{id, type, scale, lens, x, y, ed, title, story, effect, basis, rank, gain}`. Producers: the pipeline's lists, the catalogue by triggers
+(`FIX_TYPES`), and `IDEA`, which reads `data/ideas.json` (`pipeline/ideas_v41.py`): quiet cells with the fewest filters, an idea for each of 3,085 corners in its real
+shape, school streets, bus streets, weekend streets, awnings, lanes that change their job, shade on the way to stations, islands that could be squares. An idea
+says where it was tried, what was measured, and the limit of that measurement (`docs/RESEARCH.md`, "פתרונות"). Before and after are always the street from above
+(`IDEA.top`), never a section. One proposal has one card: `FIX.lead(id)` puts the drawing at its head.
+`tools/station_walks.py` runs the page's own routing and writes who walks to each station (`pipeline/station_walks.json`), which `ideas_v41.py` reads: one count of
+people for the station's card and for the lists.
+
+### Grounds and lists (23.12.2026)
+
+`GROUND`: 20 moving pictures behind the chapters, card heads and criteria; `pick` gives each chapter of a card its own, `rush` speeds it on a press.
+`RANKS`: the tab "רשימות". `T` lists the subjects with their ends, filters and method text; `get(id,end,level,scope,n)` returns the rows; `onMap` draws
+them through `ARG.show` with key `list`. Ways between destinations: `ways` (Dijkstra, a street at score 0 weighs 1.5 of one at 100; bikes by
+`rideOut`). `offPaths` is the graph of bicycle paths outside the street network (the promenade, Yarkon park): they have no score, so a way that is
+best made on them for a fifth of its length or more is counted in `routes(k).off` and not ranked.
+
+**34. The known places, drawn (`ART`, 23 Dec 2026).** Sits before `GROUND`. `D[key]` = `[sky tint, () => svg inside a 400x180 box with the ground at 158,
+[x, y, w, h] of the crop for the small mark]`; the kit above it (`win`, `tree`, `palm`, `man`, `car`, `sea`, `boat`...) keeps all of them in one language.
+`DN`, `PN`, `GN`, `SN`, `WN` tie the layers' own names (destinations, places, gardens, railway stations, bridges) to a key; a name that changes in
+the data loses its picture, and the smoke step "known places have a drawing" says so. `GROUND.head` puts the picture at the head of the card
+(`gl-art`, `data-art`), and the folded head (`#cbar`) shows `ART.mark(key)` beside the title. Each building was drawn after a photograph of it was
+looked at; a place without a clear photograph keeps the ground of its kind, and a bridge without one is drawn by what is under it (`way(i)`:
+water or road). Works of art in the squares are left out on purpose. Motion classes are `pa-*` in `index.html`, all inside the
+reduced-motion query; `pa-m` and `pa-l` (things that cross the picture) are hidden without motion and in the mark, so a picture must read without them.
+
+## 4. Walking the city
+
+### The story modules (sections 30–32)
+
+Files 130–200:
 
 | Module | What it does |
 |---|---|
 | `NARR` | The street and segment cards in words: a lead under the score, one sentence under each lens row, the crossing and noise boxes, located with "בין X ל-Y" from the cross streets. Score arithmetic moves to the hover. |
 | `SEC` | The section at eye level: blocks between named cross streets (≤300 m), a model per block (measured width, storeys, trees and shops by side, bike path and side, bus lane, LRT, parking where derived or measured; lanes by the drawing's rule), `apply(model, ops)` for a fix, and the SVG. |
-| `FIXES`, `FIX_TYPES`, `FIX_VIS`, `fixAdd`, `fixesFor`, `FIX` | One fix format for every producer. The pipeline lists (x-, b-, k-, nb-, nw-) are loaded on first use; `FIX.onStreet(r)` adds the catalogue (cat-) for a street from data triggers. The fix card draws before/after (`visual:"xsec"`), a plan (`"plan"`) or a producer's own drawing (`FIX_VIS[visual]`). Other producers (the gateways, `gw-`) add their block after the end marker and call `fixAdd`. |
+| `FIXES`, `FIX_TYPES`, `fixAdd`, `fixesFor`, `FIX` | One fix format for every producer. The pipeline lists (x-, b-, k-, nb-, nw-) are loaded on first use; `FIX.onStreet(r)` adds the catalogue (cat-) for a street from data triggers. The fix card draws before and after from above (`fromAbove`), a plan (`"plan"`) or the producer's own drawing. Other producers (gateways, ideas) call `fixAdd`. |
 | `WSTREET` | The street in metres, for walking it: one smooth centre line from the street's own edges (detours cut, forks replaced by the longest way through), the strips of `SEC.model` laid along it and narrowed where they would run into a wall, the real distance to the buildings on both sides, curb cuts at side streets, signals, stops, names, trees, and the lines a walker and a rider follow. `u` = metres from the centre line, right of the walking direction positive. `chunk(W,s0,s1)` returns the outlines, side streets, trees and shopfronts of a stretch. |
 | `WPLAN` | One block from above (SVG) from `WSTREET`: start on the right, right-hand side on top, with the mark of where you stand and look. |
 | `WSTAGE` | The eye-level view over the map area: loads `street3d.js` on first use, the controls (go / stop, walk / ride, other side, x3), and the way back. Falls back to the old section drawer when the browser has no WebGL2. |
 | `WALK` | The drawer's third view, "הליכה": the street as a ribbon of blocks, the block from above (`WPLAN`; the section of `SEC` without WebGL) and what changed since the last block. Opening it goes down to the street (`WSTAGE`); moving there moves the mark and the block here. Left / right arrows step a block, up / down move, space stops, Esc closes. `leave()` runs whenever the drawer closes; `aside()` when a link in the text points at the map. |
-| `STORY` | The panel's "סיפורים" tab: four guided stories whose steps set the lens, the year, the framing and the highlighted edges as they scroll into view. |
+| `STORY` | The panel's "סיפורים" tab: guided stories whose steps set the lens, the year, the framing and the highlighted edges as they scroll into view. |
 
 ### Street view (22.12.2026)
 
@@ -153,36 +218,6 @@ is drawn only at a signal. There is no verified shoreline near the promenade, so
 Speed: a slow machine first gets fewer pixels, then shadows refreshed every fourth frame. `python3 tools/ui-tests/street_walk.py dist`
 walks it in a real browser (software WebGL).
 
-### Claims, places and motion (night of 23.12.2026)
-
-Every card is told as claims: a short list of headlines drawn as a zebra crossing, and under it one chapter per headline with a
-drawing, a short paragraph and, where there is one, a fix. A press on a headline shows the claim on the map and scrolls to its chapter;
-scrolling to a chapter lights its headline. One component does this for every card, `ARG`; do not add another card layout.
-
-| Part | What it does |
-|---|---|
-| `ARG` | `html(key, claims)`, `bind(root)`, `show(scene)`, `live()`, `clear()`. A claim is `{k, s, w, t, p, v, src, fix, m}`: key, sign (1 good, 0 neutral, -1 bad), weight, headline, paragraph (`**bold**` and `ML` links), drawing, research note (`RSC`), fix, and the map scene as a function. `hoodClaims`, `streetClaims`, `cityClaims` choose the claims of the three levels, and put the open lens first. |
-| scene | `{leg, layers:[{ed, col or by, w, ms, delay, from}], lines:[{xy, …}], flow:[{ed or xy, kind: walk, car, bus, bike, tram, gap, v}], rings, labels, bb}`. Everything else on the map is washed out. A scene belongs to the entity that was open when it was shown; opening another one ends it. |
-| `ARG.V_` | The small drawings. They animate when they scroll into view, and stand still with `prefers-reduced-motion`. |
-| `PCL` | The claims of everything that is not a street or a neighbourhood: station, garden, destination, gateway, network, ride, crossing, link, bus stop (`stop`), address (`point`), bus-lane proposal (`lane`), neighbourhood link (`hoodLink`). |
-| three conditions | `ARG.c3`: shaded (50% of the sidewalk and up), lively (6 open businesses per 100 m and up), quiet (60 dB and down), all on the same stretch. Not part of the index. |
-| `PLACE_H`, `PLACE_S` | Hand-written openings with a source, by the exact neighbourhood name and the street's display name. `{street}` or `{street|text}` becomes a link. No figures in them. The smoke test checks that every name and link exists. |
-| `STORY` | Seven stories. A step has a sentence, a drawing and a scene, so the map moves with the text. |
-| `STRIP_` | The living street under the title: people, bikes, buses and cars on one strip; the open lens is the row that stands out. |
-| street view | `street3d/`: time of day (light, shadows, how many people are out), before / after a fix. |
-
-| criterion detail | `focusComp(r,k)`: every criterion gives `val(e)` in its own unit and `col(v)`; the same pair paints the strip and the map. Then one sentence that says where (`NARR.where`), up to three numbers, a list only when the thing has names, and the method folded. |
-| strip | `compStrip` + `bindStrip`: a street as bars of 50 m. Hover, touch or arrow keys name the place and mark it on the map, a press flies there. The same component serves the score strip of the street card. |
-
-Words that carry a threshold, and must keep to it: "שקט" is 60 dB or less on half the street (`F.quiet`), as in the three conditions; "תנועה דלילה" is under
-3,000 vehicles a day; a street noisier than its own traffic (under 1,500 a day) says the noise comes from the streets around it.
-`F.bpath` is the share of a street with a bike path; `F.bike` is the cycling score. `inSt` turns "בהירקון" into "ברחוב הירקון" for every street name that opens with ה.
-Proposals on the map fade to a fifth while a card is open, and leave the legend.
-
-Colour: the red-green ramp is the only colour that says good or bad. Bus volumes, bus routes, proposals, parking and building sites are ink and
-grey; a bus lane is the yellow of the line painted on the road; rail lines keep their official colours.
-`LACT` is capped at 50 businesses per 100 m when it is decoded: more than that sits inside a building.
-
 **33. The story of a walk (`STROLL`, 23 Dec 2026).** Sits after `EYE`, drives the narrator over the street view (`.w3-nar`), the noise line,
 the crossing card and trips. `beats(r,dir,mode)` turns a street into sentences by place: every sentence comes from a layer already in the
 atlas (businesses, stations, bus frequency, gardens, landmarks, shade, noise, bicycle paths, cars a day), and nothing is written that has no
@@ -193,15 +228,6 @@ while there is another. `go({ed,from,t,to,mode,back})` walks a whole way: `order
 `end()` moves from one leg to the next. A turn by hand leaves the way and the bar offers to return. Buttons with `data-go` start it (lists, rides).
 `WSTAGE.snap/unsnap` keeps the last picture up while the next street is built.
 Tests: `tools/ui-tests/street_walk.py` (`ONLY=story`), smoke step "whole ways to walk and ride".
-
-**34. The known places, drawn (`ART`, 23 Dec 2026).** Sits before `GROUND`. `D[key]` = `[sky tint, () => svg inside a 400x180 box with the ground at 158,
-[x, y, w, h] of the crop for the small mark]`; the kit above it (`win`, `tree`, `palm`, `man`, `car`, `sea`, `boat`...) keeps all of them in one language.
-`DN`, `PN`, `GN`, `SN`, `WN` tie the layers' own names (destinations, places, gardens, railway stations, bridges) to a key; a name that changes in
-the data loses its picture, and the smoke step "known places have a drawing" says so. `GROUND.head` puts the picture at the head of the card
-(`gl-art`, `data-art`), and the folded head (`#cbar`) shows `ART.mark(key)` beside the title. Each building was drawn after a photograph of it was
-looked at; a place without a clear photograph keeps the ground of its kind, and a bridge without one is drawn by what is under it (`way(i)`:
-water or road). Works of art in the squares are left out on purpose. Motion classes are `pa-*` in `index.html`, all inside the
-reduced-motion query; `pa-m` and `pa-l` (things that cross the picture) are hidden without motion and in the mark, so a picture must read without them.
 
 ### 35. How one gets there, and the line of a station (23.12.2026)
 
@@ -220,50 +246,29 @@ reduced-motion query; `pa-m` and `pa-l` (things that cross the picture) are hidd
   stations where the street layer breaks off and the photo shows one simply walks on, `joins_seen.json`), `lines` (`pipeline/lines_v35.py`).
 - None of this touches the index, `D.*` or the neighbourhood walking times. They still run on the street network without the joins.
 
-## 3. Data files
+## 5. The visit
 
-All geometry is in a local projection in metres: `x=(lon-lon0)·kx`, `y=(lat-lat0)·ky` (`core.proj`).
+**42. The first visit (`GUIDE`).** Whoever comes without a card in the address meets the door (`index.html`, `web/parts/door-*.svg`): two real streets from above and one
+question. The data loads behind it. Then six steps, hand in hand: what the colours say, two streets to choose between, why one works, how the other could change, a street of
+one's own, and what else is here. It can be left at any moment, and the "סיור" button brings it back. `localStorage atlas.door` remembers that it was seen.
 
-| File | Produced by (build chat) | Contents |
-|---|---|---|
-| core.json | process.py | Walking network (nodes, edges, lengths, street ids → `snames`), daily-needs POIs, rail stations now/2031, addresses, neighbourhoods |
-| base.json | basemap.py | Base layers: buildings, green, beach, city boundary, bike paths, roads, light rail |
-| shade.json | shade.py | Canopy share per edge and per neighbourhood (canopy survey 2024) |
-| extra.json | process2.py | Noise class, businesses, trees, intersections, population per address, main roads, business points |
-| more.json | process3.py | Destinations, GTFS summary (departures per edge at peak ×2, bus lanes), parking, bike attributes |
-| v3.json | process4.py + edge_types.py | Pedestrian streets, open parking lots, signals, accessibility, edge type bits |
-| routes.json | gtfs2.py | Route shapes and stops |
-| obus.json | openbus_*.py | Observed peak bus speed per edge, bus-lane candidates |
-| lbl.json | labels_prep.py | Labels, gardens, canopy crowns, places |
-| lens.json | lenses.py | The index (see above) |
-| int.json, net.json | interventions / networks scripts | Proposals ranked by network effect; walking and cycling networks |
-| fut.json | future scripts | 2031: committed bike paths, LRT stations and works, housing units |
-| ctx.json | context script | Sea and neighbouring cities, context labels |
-| gate.json | pipeline/flows_v29.py (in this repo) | Section 29: walking and cycling chains (רצפים), the gateways between them (מעברים) with crossings, climb profile (Copernicus GLO-30, checked against AWS Terrain Tiles), score and story, and their fixes in the shared fix-record format |
+**47. An address for every card.** `PROTO_ROUTE` (120-boot) writes and reads it:
 
-## 4. Checks before any change
+| Address | Opens |
+|---|---|
+| `#s=<street>&e=<edge>` | a street; an edge that no longer belongs to that name is ignored |
+| `#h=<neighbourhood>` | a neighbourhood |
+| `#o=<x>,<y>&n=<name>` | an address (metres from the centre of the projection) |
+| `#st=<story>` | a story |
+| `#c=<kind>.<index>&n=<title>` | any other card; if the lists were rebuilt and the title no longer fits, nothing opens |
+| `&l=walk` `bike` `transit`, `&y=2031` | the lens and the year, on top of any of these |
 
-1. `npm run build && npm run parity`: on `main` this must say byte-identical to the live page.
-   On a branch with an intended change, it lists exactly the files you meant to change.
-2. `npm run smoke`: boots the app in jsdom at 1440 and 390 px and walks default, neighbourhood,
-   three streets, segment, station, destination, all lenses, 2031 on and off, and all map modes.
-   Fails on any runtime error. Drawing is mocked, so it does not catch visual regressions: look at
-   the default view, a neighbourhood, a street, a station, a destination and mobile in a browser.
-   `ONLY='criteria' npm run smoke` runs only the steps whose name matches.
-   The text steps read about 450 streets, every neighbourhood and every place, and fail on a broken number, an empty line, a street without letters,
-   a bike path that is not there, or a 2031 ranking that falls.
-3. Before publishing to the artifact: `list_files` on it and compare the live `app.js` sha256 with
-   `tools/live-manifest.txt`. If they differ, someone edited the page: pull and diff first.
+A new card is a new step back; a change of lens or year only corrects the address, and so does going back. The title of the page follows the card. `SHARE` puts a button in
+the head of every card on a public copy (the phone's share sheet, or the clipboard); inside claude.ai the page's address is not the card's, so there is no button.
+`HOW` opens the methods page from the colour key, from the sources of a card and from a story: any button with `data-how`.
 
-## 5. Known gaps
-
-- The 15 source modules, the pipeline scripts and `raw/` are not in the repo (see README).
-- No open layer for crosswalks, lane counts, carriageway width or speed limits. Width is estimated
-  from building fronts (`corr_m`), crossing from junctions and signals.
-- Building and arcade shade are not measured.
-
-**38. The phone (`MOB`, 23 Dec 2026).** Sits just before `window.__T`; CSS "section 38" at the end of `<style>`. Only at 760 px and narrower
-(`?classic` in the address turns it off); tablets keep the older phone layout of 980 px. Nothing changes on a wider screen.
+**38. The phone (`MOB`, 23 Dec 2026).** CSS "section 38" at the end of `<style>`. Only at 760 px and narrower
+; tablets (up to 980 px) have the panel as a sheet under the map. Nothing changes on a wider screen.
 - A card is told as a story over the whole screen. `src()` picks what to tell: the open card (`#card`, tab "נבחר"), the chosen neighbourhood
   (`#mbody`, tab "באזור"), a guided story (`#stbody`, tab "סיפורים") or, on a press of `.ms-cb`, what is on the screen.
 - The story is built from the card the site already drew, by **copying** it: never move a node out of `#card`, because several observers put
@@ -278,3 +283,41 @@ All geometry is in a local projection in metres: `x=(lon-lon0)·kx`, `y=(lat-lat
 - The street at eye level (`html.mw3`): the masthead, panel and drawer leave; the name, distance and progress at the top, the narrator large at
   the foot, walking and riding beside "עוד" (time of day, turn round, other side, pace, what is real, the drawing).
 - The home (`html.mh`): the strip under the masthead leaves, the map takes the rest of the screen and the panel waits at its lowest level.
+
+## 6. Data files
+
+All geometry is in a local projection in metres: `x=(lon-lon0)·kx`, `y=(lat-lat0)·ky` (`core.proj`).
+
+| File | Contents |
+|---|---|
+| core.json | Walking network (nodes, edges, lengths, street ids → `snames`), daily needs, rail stations now and in 2031, addresses, neighbourhoods |
+| base.json, ctx.json, lbl.json | Buildings, green, beach, boundary; sea and neighbouring cities; labels, gardens, tree crowns, places, OSM matches |
+| lens.json | The index (see above), with what each step of the pipeline replaced, so that a step can be run again |
+| extra.json, more.json, v3.json | Population per address, main roads, businesses; destinations, GTFS per edge, parking, bicycle attributes; pedestrian streets, signals, accessibility, one-way |
+| routes.json, obus.json | Bus routes and stops; measured bus speeds and bus-lane candidates |
+| int.json, net.json, gate.json | Proposals by network effect; walking and cycling networks; chains and gateways |
+| conn.json | Ways that are not streets, short cuts, joins, whole lines of the light rail |
+| fut.json, shade.json | 2031; canopy per edge and neighbourhood |
+| ideas.json | Section 41 |
+
+**Order of the index:** lens_v18 → bike_v19 → streets_v20 → width_v22 → stale_v23 → noise_v24 → noise_v27 → frontage_v30 → sidewalk_v31 → crossing_v39 → crosswalks_v40 → parkline_v44.
+CI reruns it from noise_v27 on and compares `lens.json` byte for byte. After it: crossings_v43, flows_v29, ideas_v41.
+To rerun the crossing data: `parkline_v44.py --undo` → `tools/osm/match_crosswalks.py` → `crosswalks_v40.py` → `parkline_v44.py` → `crossings_v43.py` → `flows_v29.py` → `ideas_v41.py`,
+and before anything ships a before/after table (`compare_lens.py`).
+
+## 7. Checks before any change
+
+1. `npm run build && npm run parity`: on `main` this must say byte-identical to the live page. On a branch it lists exactly the files you meant to change.
+2. `npm run smoke`: boots the page in jsdom at 1440 and 390 px and walks every kind of card, all lenses, 2031, the lists, the stories, the tour. It reads the texts of
+   about 450 streets, every neighbourhood and every place, and fails on a broken number, an empty line, a street without letters, a crossing said to have no light where there
+   is one. Drawing is mocked: it catches crashes and wrong words, not a wrong look. `ONLY='criteria' WIDTH=1440 npm run smoke` runs a part.
+3. `python3 tools/ui-tests/click_paths.py dist` presses its way through the site in Chrome (desktop and tablet); `street_walk.py dist` walks a street at eye level.
+4. Look at it: the default view, a neighbourhood, a street, a station, a destination, at 1440, on a 13.6" laptop and at 390.
+5. Before saving to the artifact: `list_files` on it, and compare with `tools/live-manifest.txt`. If they differ, someone edited the page: bring that in first.
+
+## 8. Known gaps
+
+- `raw/` is not in the repo, so the steps before `noise_v27` and the OSM-lanes step cannot be rerun from it.
+- No open data on: car speeds, the pavement's surface, ramps and stairs, street parking places, signal timing, the entrances of stations. The page says so under "מה לא נכלל".
+- Width is estimated from building fronts (`corr_m`); lanes are known only where OSM has them. Shade of buildings is not measured.
+- The aerial photo is of August 2022: a crossing painted since then, and not yet in OSM, is missing.
