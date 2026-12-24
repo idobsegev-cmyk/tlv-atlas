@@ -4,10 +4,10 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const fmt=new Intl.NumberFormat('he-IL');
 function dec(s,T){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer);}
-/* "in" a street whose name opens with ה reads "ברחוב הירקון", not "בהירקון". Filled once the street names are known; names of hills ("הר ציון") stay */
+/* "in" and "to" a street whose name opens with ה read "ברחוב הירקון" and "לרחוב הירקון", not "בהירקון" and "להירקון". Filled once the street names are known; names of hills ("הר ציון") stay */
 let HE_ST=null;
-function inSt(t){if(!HE_ST||!/ב(\u2063\d+\u2064)?ה/.test(t))return t;
-  return t.replace(/(^|[\s"״(,:>*])ב(\u2063\d+\u2064)?(ה[^\u2063<.,:;()*·]*)/g,(m,a,ml,rest)=>{const w=rest.split(' ');for(let n=Math.min(4,w.length);n>0;n--)if(HE_ST.has(w.slice(0,n).join(' ')))return a+'ברחוב '+(ml||'')+rest;return m;});}
+function inSt(t){if(!HE_ST||!/[בל](\u2063\d+\u2064)?ה/.test(t))return t;
+  return t.replace(/(^|[\s"״(,:>*])(ו?[בל])(\u2063\d+\u2064)?(?=ה)/g,(m,a,p,ml,off,all)=>{const w=/^[^\u2063<.,:;()*·]*/.exec(all.slice(off+m.length))[0].split(' ');for(let n=Math.min(4,w.length);n>0;n--)if(HE_ST.has(w.slice(0,n).join(' ')))return a+p+'רחוב '+(ml||'');return m;});}
 function esc(s){return inSt(String(s)).replace(/\u2063\d+\u2064([^\u2063]*)\u2063/g,'$1').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 

@@ -2,7 +2,8 @@
 
 The stored block length (lens.json block_m) is the distance between crossing points as the atlas estimated them: every junction on
 a local street, only signals and full junctions on a main road or boulevard. A crossing mapped in OSM (highway=crossing node,
-community data, ODbL), or a zebra seen in the city's aerial photo of August 2022, inside such a block, more than 25 m from its ends and within 12 m of the street, is a crossing point too.
+community data, ODbL), or a zebra seen in the city's aerial photo of August 2022, inside such a block, more than 25 m from its ends and within 12 m of the street, is a crossing point too,
+unless it lies on the line of a side street: then it crosses that one, at its mouth.
 The block becomes the longest piece between its ends and those crossings. Crossings are only added: a block never grows.
 A block is the run of edges of one street, joined end to end, that carry the same block_m.
 Writes pipeline/data/cross40.json: blk (uint16 metres, the new block per edge) and n (crossings added per edge's block).
@@ -29,6 +30,8 @@ def main():
     ph = sorted(glob.glob(os.path.join(ROOT, 'tools', 'gis', 'zebra-*.txt')))      # zebra crossings seen in the city's aerial photo (tools/gis/zebra.py)
     xs += [(float(l.split('|')[1]), float(l.split('|')[2])) for l in open(ph[-1], encoding='utf-8') if not l.startswith('#')] if ph else []
     T = STRtree([Point(p) for p in xs])
+    sys.path.insert(0, os.path.join(ROOT, 'pipeline')); from crossings_v43 import across_side_street, edge_gaps
+    on = lambda k, line, sid: line.distance(Point(xs[k])) <= REACH and not across_side_street(Point(xs[k]), sid, line.distance(Point(xs[k])))
     # blocks: union of edges of the same street and the same block_m that share a node
     par = list(range(m))
     def find(a):
@@ -59,14 +62,12 @@ def main():
             cur = E[i][1] if E[i][0] == cur else E[i][0]; pts.append(N[cur])
         line = LineString(pts); L = line.length
         cuts = sorted({round(line.project(Point(xs[k])), 0) for k in T.query(line.buffer(REACH))
-                       if line.distance(Point(xs[k])) <= REACH and END < line.project(Point(xs[k])) < L - END})
+                       if on(k, line, int(ES[g[0]])) and END < line.project(Point(xs[k])) < L - END})
         if not cuts: continue
         q = [0.0] + cuts + [L]; longest = max(b - a for a, b in zip(q, q[1:]))
         nb = int(round(blk[g[0]] * longest / L)) if L > 0 else blk[g[0]]
         for i in g: new[i] = min(new[i], nb); added[i] = min(254, len(cuts))
     # section 43: on a busy street the block is never longer than the distance between the places to cross that exist on it
-    sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
-    from crossings_v43 import edge_gaps
     g = edge_gaps(); known = ~np.isnan(g) & (blk > 0); m43 = known & (np.nan_to_num(g) < new - 5); new[m43] = np.round(g[m43]).astype(int); added[m43] = np.maximum(added[m43], 1)
     # short links of the same street that carried the same block follow the longest piece that is left of it
     left = defaultdict(int)

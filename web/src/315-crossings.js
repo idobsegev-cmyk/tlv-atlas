@@ -103,7 +103,7 @@ const XC=(()=>{const cap=(v,a,b)=>Math.max(a,Math.min(b,v)),m=v=>nice(v)+' מ׳'
   function visual(k){const b=blk(k);if(!b)return '';return '<div class="ax-c in lv fxv">'+FIX.beforeAfter(IDEA.top(b[1],{people:2,cross:0,veh:k.veh,label:'הרחוב מלמעלה, היום: אין איפה לחצות'}),IDEA.top(b[1],{people:2,cross:1,veh:k.veh,label:'הרחוב מלמעלה, אחרי: מעבר חצייה עם רמזור'}))+'</div>';}
   const SRC='רמזורים, רחובות ותחנות: עיריית תל אביב-יפו ומשרד התחבורה. מעברי חצייה: OpenStreetMap ותצלום האוויר העירוני מאוגוסט 2022, שבו נבדקה כל נקודה. תושבים: אומדן עירוני. נפגעים: הלמ״ס. המקום הסופי ייקבע בתכנון מפורט.';
   function card(i){const k=XCAND[i];if(!k)return;S.ent={t:'xcand',i};bump();const w=between(k);
-    showCard(head(title(k),(w?esc(w)+' · ':'')+'הצעה '+(i+1)+' מתוך '+XCAND.length,CAND_COL)+'<section><p class="verdict">'+mlHTML(story(k))+'</p>'+visual(k)+'</section>'+PCL.html('xc'+i,claims(k))+'<section class="foot">'+src(SRC)+'</section>',p=>PCL.bind(p));
+    showCard(head(title(k),(w?esc(w)+' · ':'')+'הצעה '+(i+1)+' מתוך '+XCAND.length,CAND_COL)+'<section><p class="verdict">'+mlHTML(story(k))+'</p>'+visual(k)+lrtNote(k.ed)+'</section>'+PCL.html('xc'+i,claims(k))+'<section class="foot">'+src(SRC)+'</section>',p=>PCL.bind(p));
     ARG.show(scene(k));}
   /* the same proposal as a record of the fix list */
   const fix=(k,i)=>{const I=info(k);return{id:'x-'+i,type:'crossing',scale:2,lens:['walk'],x:k.x,y:k.y,ed:k.ed,lt:new Int32Array(0),visual:'xc',ops:[],conf:'measured',where:between(k),street:protoDisp(k.sid),xc:i,story:story(k),effect:[['כדי להגיע אל המדרכה שממול',m(I.walk)+' הליכה','חוצים במקום']],gain:{v:k.res,unit:'תושבים',label:'גרים עד 250 מ׳ מכאן'},basis:'',src:SRC,legacy:['xcand',i],rk:k.score};};

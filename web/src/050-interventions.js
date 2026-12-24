@@ -86,13 +86,14 @@ function nbrCard(t,i){const bike=t==='nbcand',k=(bike?NBCAND:NWCAND)[i];if(!k)re
   const fix=bike?NB_KIND[k.kind]:NW_FIX[k.fix],hood=HOODS[k.hood]?HOODS[k.hood].name:'';
   const owMap=bike&&/^contraflow/.test(k.kind)&&LB.osm&&LB.osm.owdir&&k.ed.some(e=>/[fb]/.test(LB.osm.owdir[e]||''))?' על המפה, החצים האפורים מראים את כיוון הנסיעה של המכוניות, והחצים בצבע ההצעה מראים את הכיוון שייפתח לאופניים.':'';
   const why=bike?(({contraflow:'הרחוב חד-סטרי ואין בו שביל אופניים. בין המכוניות החונות נשארים בו 3 מ׳ ומעלה, וזה מספיק כדי לפתוח אותו לרכיבה גם נגד כיוון הנסיעה: שלט "למעט אופניים" וסימון בכביש, בלי עבודות (התקן הבלגי, 1998).',contraflow_park:'הרחוב חד-סטרי, וחונים בו משני הצדדים, כך שנשארים פחות מ-2.6 מ׳. כדי לרכוב בו גם נגד כיוון הנסיעה, צריך לבטל חניה בצד אחד.',contraflow_check:'הרחוב חד-סטרי, והרוחב בין המכוניות החונות בו עוד לא נמדד. כשחונים בצד אחד נשארים בדרך כלל 4–5.5 מ׳, וזה מספיק לרכיבה נגד הכיוון. כשחונים משני הצדדים נשארים 2.4–3.5 מ׳, ואז צריך לבדוק בשטח.',contraflow_lane:'הרחוב חד-סטרי ויש בו תנועה רבה, ולכן ההצעה היא נתיב אופניים צבוע נגד כיוון הנסיעה. ברחוב עם אוטובוסים צריך 3.5 מ׳ לנתיב התנועה ועוד 1.75 מ׳ לנתיב האופניים.',contraflow_lane_park:'הרחוב חד-סטרי ועמוס. נתיב אופניים נגד כיוון הנסיעה נכנס רק אם מבטלים חניה בצד אחד.',lane:'רחוב בינוני דו-סטרי: נתיבי אופניים צבועים בשני הכיוונים.',protected:'כביש ראשי דו-סטרי: שביל מוגן לוקח נתיב תנועה או חניה.'})[k.kind]||'')+owMap:'רחוב שקט שצמוד לסביבת הליכה, וציון ההליכה בו '+k.walk+'. אם יתוקן הוא יצטרף לסביבה. הרכיב החלש ביותר שאפשר לתקן ברחוב עצמו: '+fix+'.'+(k.nsrc?' הרעש ברחוב מגיע מ'+esc(k.nsrc)+', ולכן האטה ברחוב עצמו לא תוריד אותו.':'');
-  showCard(head(k.n,(bike?'חיבור שכונה לאופניים':'חיבור שכונה להליכה')+(hood?' · '+esc(hood):''))+PCL.html(t+i,PCL.hoodLink(k,{bike,fix,why,rank:i+1,of:(bike?NBCAND:NWCAND).length}))+
+  showCard(head(k.n,(bike?'חיבור שכונה לאופניים':'חיבור שכונה להליכה')+(hood?' · '+esc(hood):''))+FIX.lead((bike?'nb-':'nw-')+i)+PCL.html(t+i,PCL.hoodLink(k,{bike,fix,why,rank:i+1,of:(bike?NBCAND:NWCAND).length}))+
     '<section class="foot">'+src('השיטה: בעמוד השיטה שמתחת למפה. אוכלוסייה: אומדן עירוני לכל כתובת. רוחב וחניה: תצלום האוויר העירוני 2023, נמדד ידנית. הכול הערכה, לא תכנון מפורט.')+'</section>',p=>PCL.bind(p));
   fitEdges(k.ed,250);}
 
 function fitEdges(ed,pad){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const e of ed){x0=Math.min(x0,EMX[e]);x1=Math.max(x1,EMX[e]);y0=Math.min(y0,EMY[e]);y1=Math.max(y1,EMY[e]);}const t=fitBB([x0-pad,y0-pad,x1+pad,y1+pad],40);flyTo(t.cx,t.cy,Math.min(t.s,1.6));}
 function bikeCandCard(i){const k=BCAND[i];S.ent={t:'bcand',i};bump();
-  showCard(head(k.n==='הולכי רגל'?'השלמת שביל במעבר להולכי רגל':'השלמת השביל ב'+k.n,'חוליה חסרה '+(i+1)+' בדירוג העירוני',CAND_COL)+PCL.html('bc'+i,PCL.link(k))+
+  showCard(head(k.n==='הולכי רגל'?'השלמת שביל במעבר להולכי רגל':'השלמת השביל ב'+k.n,'חוליה חסרה '+(i+1)+' בדירוג העירוני',CAND_COL)+FIX.lead('k-'+i)+PCL.html('bc'+i,PCL.link(k))+
+    
     '<section class="foot">'+src('שכבת שבילי האופניים של עיריית תל אביב-יפו; רשת הרחובות העירונית; אוכלוסייה: אומדן עירוני. אורך ההשלמה: הדרך הקצרה ברשת הרחובות בין שני מקטעי שביל נפרדים. שביל שיתחבר: המקטע הקטן מבין השניים, ועוד ההשלמה עצמה.')+'</section>',p=>PCL.bind(p));
   fitEdges(k.ed,250);}
 function crossCard(i){XC.card(i);}
@@ -369,6 +370,9 @@ function bindGap(p){const t=p.querySelector('#t-nwgap');if(t)t.onchange=()=>{S.n
 // in 2031 the lines run and the street is rebuilt.
 function onWorks(x,y,R){for(const q of FRAIL){if(x<q.bb[0]-R||x>q.bb[2]+R||y<q.bb[1]-R||y>q.bb[3]+R)continue;if(inRing(q.r,x,y))return q;const r=q.r,n=r.length;
   for(let k=0;k<n;k+=2){const j=(k+2)%n;if(segDistW(x,y,r[k],r[k+1],r[j],r[j+1])<=R)return q;}}return null;}
+/* a proposal on a street where a line is being built says so: the street is planned anew anyway, and that is the time to put it in */
+function lrtNote(ed){if(S.future||!ed||!ed.length)return '';const L={};let b=0;for(const e of ed){b+=EW[e];const q=onWorks(EMX[e],EMY[e],6);if(q)L[q.l]=(L[q.l]||0)+EW[e];}const l=Object.keys(L).sort((p,q)=>L[q]-L[p])[0];
+  return l&&L[l]/b>=.4?'<p class="fx-lrt"><b>הקו ה'+esc(l)+' נבנה כאן.</b> הרחוב ממילא מתוכנן מחדש, וזה הזמן להכניס את ההצעה לתוכנית שלו.</p>':'';}
 const BIZ=new Set(['cafe','food','pharmacy']);
 let EGRID=null;
 function edgeGrid(){if(EGRID)return EGRID;const C=40,g=new Map();for(let e=0;e<M;e++){const k=Math.floor(EMX[e]/C)+','+Math.floor(EMY[e]/C);let a=g.get(k);if(!a)g.set(k,a=[]);a.push(e);}return EGRID={C,g};}

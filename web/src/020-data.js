@@ -117,7 +117,7 @@ function protoBusMed(ed){const a=Array.from(ed).filter(e=>EBUSP[e]>0).map(e=>[EB
 
 /* rethink-4: display name of a street id: the main axis name where there is one, else the registry name */
 const PROTO_DISP=new Map(ROADS.map(r=>[SNAMES.indexOf(r.raw),r.name]));const protoDisp=sid=>PROTO_DISP.get(sid)||SNAMES[sid];
-HE_ST=new Set(SNAMES.map((n,i)=>goodName(n)?protoDisp(i):'').filter(n=>/^ה/.test(n)&&!/^הר /.test(n)&&n!=='הרצל'));
+HE_ST=new Set(SNAMES.map((n,i)=>goodName(n)?protoDisp(i):'').filter(n=>/^ה/.test(n)&&!/^הר /.test(n)&&n!=='הרצל'&&n!=='הבימה'));
 /* rethink-proto: 1 = edge on a main axis (drawn wide), 0 = local */
 const PROTO_MAIN=new Uint8Array(M);for(let e=0;e<M;e++)PROTO_MAIN[e]=ROADSID.has(ES[e])?1:0;
 for(const r of ROADS){for(const e of r.edges)EROAD[e]=r.i;for(const e of r.link)if(EROAD[e]<0)EROAD[e]=r.i;}

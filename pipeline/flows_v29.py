@@ -33,6 +33,12 @@ Score 0-100, against fixed thresholds, not relative to the city:
         - detour over 1.5: 10.
 There is no open data on signal timings, stairs or pedestrian crowding on shared paths; those stay out.
 
+Section 46 (24.12.2026): a road is crossed where it can be crossed. Each crossing is looked up on the road itself: the city's signals,
+the crossings of OSM and of the aerial photo, bridges and underpasses (pipeline/crossings_v43.py), and pipeline/gates_seen.json for what
+only the photo shows. A signal within 45 m, or the nearest place to cross within 100 m, tells how; a bridge or an underpass is no crossing
+at all. New crossings are proposed only by section 43, one exact place at a time, and the atlas proposes no ramp and no short cut here:
+it does not know what stairs, ramps and gates exist, so those stay as facts (a climb, a detour) and not as proposals.
+
 Fixes go into the shared fix list (FIXES in web/app.js, one record format with the fix catalogue).
 
 Run:  python3 -I pipeline/flows_v29.py [--out data/gate.json] [--report path]
@@ -41,7 +47,9 @@ Downloads the two elevation models into pipeline/cache/ (gitignored) on the firs
 import argparse, base64, collections, heapq, json, math, os, subprocess, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from shapely.geometry import Point
 from lens_v18 import ROOT, load, dec
+from crossings_v43 import XP, XT, OVER, LS, ES, SIG, across_side_street
 
 CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cache')
 COP_URL = ('https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N32_00_E034_00_DEM/'
@@ -58,7 +66,7 @@ FREE_BIKE_MIN = 1500.0
 REACH = {'walk': 700.0, 'bike': 1000.0}
 APART = 300.0        # m between two gateways of the same pair
 PER_PAIR = 5
-SIG_R = 30.0         # m: a signal this close to a crossing node controls it
+SIG_R = 30.0         # m: a signal this close to a node makes the way prefer to cross there
 BUSY, MEDIUM, QUIET, CARFREE = 2, 1, 0, 3   # lens.json bclass
 
 
@@ -667,6 +675,29 @@ def picked_paths(picked):
 
 
 # ---------------------------------------------------------------- describing a gateway
+SEEN = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gates_seen.json'), encoding='utf-8'))['places']
+NEAR_SIG, NEAR_ANY, NEAR_OVER = 45.0, 100.0, 45.0
+
+
+def how_crossed(g, st, x, y):
+    """How the road `st` is really crossed near a point: ('signal' | 'zebra' | 'over' | 'same' | 'none', metres to it)."""
+    for s in SEEN:
+        if s['st'] == st and math.hypot(s['x'] - x, s['y'] - y) <= 12: return s['k'], 0
+    mid = (g.nxy[g.E[:, 0]] + g.nxy[g.E[:, 1]]) / 2
+    ed = [e for e in np.nonzero(np.hypot(mid[:, 0] - x, mid[:, 1] - y) <= 150)[0] if g.street(e) == st]
+    best = {}; p0 = Point(x, y)
+    for w, k in OVER:
+        if w.distance(p0) <= NEAR_OVER and any(w.distance(LS[e]) < .5 for e in ed): return 'over', round(w.distance(p0))
+    for j in XT.query_ball_point([x, y], NEAR_ANY):
+        p = Point(XP[j][:2]); d = min((LS[e].distance(p) for e in ed), default=99); junction = j >= len(XP) - len(SIG)
+        if d > (30 if junction else 24): continue
+        if not junction and XP[j][3:] != (st,) and across_side_street(p, int(ES[ed[0]]), d): continue
+        best[XP[j][2]] = min(best.get(XP[j][2], 1e9), math.hypot(XP[j][0] - x, XP[j][1] - y))
+    if best.get('signal', 1e9) <= NEAR_SIG: return 'signal', round(best['signal'])
+    if not best: return 'none', 0
+    k = min(best, key=best.get); return k, round(best[k])
+
+
 def crossings(g, gw, mode, ref=None):
     """Busy and medium roads the gateway crosses, at its nodes (ends included)."""
     pe = set(gw['edges']); out = []; seen = set()
@@ -685,9 +716,10 @@ def crossings(g, gw, mode, ref=None):
             if key in seen: continue
             seen.add(key)
             x, y = g.nxy[n]
-            sig = bool(len(g.sig) and np.hypot(g.sig[:, 0] - x, g.sig[:, 1] - y).min() <= SIG_R)
+            how, far = how_crossed(g, st, x, y)
+            if how in ('over', 'same'): continue
             ce = [ee for v, ee in g.adj[n] if ee < g.M and g.street(ee) == st]
-            out.append({'st': st, 'cls': int(cls), 'sig': sig, 'veh': int(max(g.veh[ee] for ee in ce)) * 100,
+            out.append({'st': st, 'cls': int(cls), 'how': how, 'far': far, 'sig': how == 'signal', 'veh': int(max(g.veh[ee] for ee in ce)) * 100,
                         'crped': int(sum(g.crped[ee] for ee in ce)), 'x': float(x), 'y': float(y)})
     # a busy road the route walks along and then leaves: if the route starts on one side of it and ends
     # on the other (the promenade below Herbert Samuel, the city above), it was crossed somewhere on that
@@ -710,17 +742,20 @@ def crossings(g, gw, mode, ref=None):
             if abs(a0) < 1e-6 * max(1.0, np.hypot(*dvec)) ** 2 * 50 and ref is not None: a0 = side(ref)
             if a0 * side(B0) < 0 and not any(c['st'] == st for c in out):
                 ends_ = [nodes[k], nodes[j + 1]]
-                sigs = [bool(len(g.sig) and np.hypot(g.sig[:, 0] - g.nxy[n, 0], g.sig[:, 1] - g.nxy[n, 1]).min() <= SIG_R) for n in ends_]
+                sigs = [how_crossed(g, st, *g.nxy[q])[0] == 'signal' for q in ends_]
                 n = ends_[0] if sigs[0] and not sigs[1] else ends_[1]
                 ce = edges[k:j + 1]
-                out.append({'st': st, 'cls': int(max(g.bclass[ee] for ee in ce)), 'sig': any(sigs),
+                hows = [how_crossed(g, st, *g.nxy[q]) for q in ends_]
+                if any(h in ('over', 'same') for h, _ in hows): k = j + 1; continue
+                how, far = min(hows, key=lambda h: (('signal', 'zebra', 'none').index(h[0]), h[1]))
+                out.append({'st': st, 'cls': int(max(g.bclass[ee] for ee in ce)), 'how': how, 'far': far, 'sig': how == 'signal',
                             'veh': int(max(g.veh[ee] for ee in ce)) * 100, 'crped': int(sum(g.crped[ee] for ee in ce)),
                             'x': float(g.nxy[n, 0]), 'y': float(g.nxy[n, 1])})
             k = j + 1
     # one entry per street
-    by = {}
+    by = {}; worse = ('signal', 'zebra', 'none').index
     for c in out:
-        if c['st'] not in by or (not c['sig'] and by[c['st']]['sig']): by[c['st']] = c
+        if c['st'] not in by or worse(c['how']) > worse(by[c['st']]['how']): by[c['st']] = c
     return list(by.values())
 
 
@@ -860,7 +895,8 @@ def phrases(d, mode):
     for kind, pen, c in sorted(d['why'], key=heavier):
         if pen <= 0: continue
         if kind == 'cross':
-            out.append(f'חוצים את {c["st"]} ' + ('ברמזור' if c['sig'] else 'בלי רמזור')
+            # on a quieter road the lists of crossings are not complete, so nothing is said about how it is crossed
+            out.append(f'חוצים את {c["st"]}' + ({'signal': ' ברמזור', 'zebra': ' במעבר חצייה בלי רמזור', 'none': ' בלי מעבר חצייה קרוב'}[c['how']] if c['cls'] == BUSY or c['sig'] else '')
                        + (f', כ-{c["veh"]:,} כלי רכב ביום' if not c['sig'] and c['veh'] else ''))
         elif kind == 'climb':
             big = max(d['up'], d['dn'])
@@ -898,73 +934,25 @@ def story(g, gw, d, mode, chains):
 
 # ---------------------------------------------------------------- fixes
 def fixes_for(g, gw, d, mode, chains, idx):
-    """Fix records in the shared format (see the spec, section 29). One per obstacle that a fix removes."""
+    """Fix records in the shared format (see the spec, section 29): a bike path where one rides beside heavy traffic, and a way
+    through a stretch that is for walking only. Crossings are proposed by section 43 alone."""
     out = []; A, B = ends(g, gw, chains)
     ca = chains[gw['a']]; cb = chains[gw['b']] if gw['b'] >= 0 else {'ed': [], 'len': 0.0}
     lights = sorted(set(e for e in ca['ed'] + cb['ed'] + gw['edges'] if e < g.M))
     edges = [e for e in gw['edges'] if e < g.M]
     joined = (ca['len'] + cb['len']) / 1000
+    longer = [['רכיבה רצופה', he_m(max(ca['len'], cb['len'])), he_m(ca['len'] + cb['len'])]] if cb['len'] else []
     base = {'lens': [mode], 'lights': b64(lights, np.int32), 'conf': 'estimate',
             'gate': idx}
     def rec(n, **kw):
         r = dict(base); r.update(kw); r['id'] = f'gw-{mode[0]}{idx}-{n}'; out.append(r)
-    after = d['score']
-    for c in d['cross']:
-        if c['cls'] == BUSY and not c['sig']:
-            gain = 35 - (8 if mode == 'walk' else 12)
-            rec(len(out), type='crossing', scale=2, x=c['x'], y=c['y'], edges=b64(edges, np.int32),
-                title=f'מעבר מרומזר על {c["st"]}, {between(A, B)}',
-                story=f'היום חוצים את {c["st"]} כאן בלי רמזור, ' + (f'מול כ-{c["veh"]:,} כלי רכב ביום. ' if c['veh'] else '')
-                      + f'מעבר מרומזר ישיר, על קו ' + ('ההליכה' if mode == 'walk' else 'הרכיבה, עם חצייה לאופניים,')
-                      + f' {between(A, B)}, הופך את שני הצדדים לדרך אחת.',
-                effect=[['ציון המעבר', d['score'], min(100, d['score'] + gain)]],
-                gain={'v': round(joined, 1), 'unit': 'ק״מ', 'label': 'רצף שמתחבר'},
-                basis='חצייה של כביש סואן בלי רמזור על המעבר (שכבת הרמזורים העירונית, ספירות התנועה)',
-                src='רמזורים: עיריית תל אביב-יפו; תנועה: ספירות משרד התחבורה 2015–2026 ומודל (סעיף 27)',
-                visual='path', rank=0)
-            after = min(100, after + gain)
-    big = max(d['up'], d['dn'])
-    steep = (mode == 'bike' and big >= 6) or (mode == 'walk' and d['g60'] > 8.33 and big >= 5)
-    if steep:
-        lim = 5.0 if mode == 'bike' else 8.33
-        need = big / (lim / 100)
-        cpen = [w for w in d['why'] if w[0] == 'climb'][0][1]
-        rec(len(out), type='ramp', scale=2 if need <= 300 else 3,
-            x=float(g.nxy[gw['nodes'][len(gw['nodes']) // 2], 0]), y=float(g.nxy[gw['nodes'][len(gw['nodes']) // 2], 1]),
-            edges=b64(edges, np.int32),
-            title=('רמפה לאופניים' if mode == 'bike' else 'רמפה נגישה') + f' {between(A, B)}',
-            story=(f'{between(A, B)} עולים כ-{int(round(big))} מ׳' + (f' בשיפוע של עד {int(round(d["g60"]))}%' if d['g60'] >= 4 else '')
-                   + f'. רמפה ב-{lim:g}% שמתפתלת במדרון צריכה כ-{he_m(need)} של שביל, '
-                   + ('והיא מאפשרת לרכוב את העלייה בלי לרדת מהאופניים.' if mode == 'bike' else 'והיא פותחת את המעבר לכיסא גלגלים ולעגלות.')
-                   + ' לאטלס אין נתון על מדרגות ורמפות קיימות, אז כדאי לבדוק בשטח מה יש שם היום.'),
-            effect=[['ציון המעבר', d['score'], min(100, d['score'] + int(round(cpen)))],
-                    ['שיפוע מרבי (%)', round(d['g60'], 1), lim]],
-            gain={'v': int(round(need)), 'unit': 'מ׳', 'label': 'רמפה ב-' + f'{lim:g}%'},
-            basis=('עלייה מעל המומלץ לאופניים לאורך כזה (AASHTO 2012, טבלה 5-2)' if mode == 'bike'
-                   else 'שיפוע מעל 1:12, המרבי לרמפה נגישה (ADA 405.2)'),
-            src='גובה: Copernicus GLO-30 (ESA), נבדק מול AWS Terrain Tiles; מדרגות ורמפות קיימות לא ממופות',
-            conf='estimate', visual='profile', rank=0)
-    if d['detour'] > 1.6 and d['straight'] >= 60:
-        save = d['len'] - d['straight']
-        mid = g.nxy[gw['nodes'][0]] * 0.5 + g.nxy[gw['nodes'][-1]] * 0.5
-        rec(len(out), type='passage', scale=1 if d['straight'] <= 120 else 2, x=float(mid[0]), y=float(mid[1]),
-            edges=b64(edges, np.int32),
-            title=f'מעבר ישיר {between(A, B)}',
-            story=f'בקו ישר {he_m(d["straight"])}, אבל הדרך ברשת היא {he_m(d["len"])}. מעבר ישיר '
-                  + ('להולכי רגל' if mode == 'walk' else 'לאופניים')
-                  + ' (פתיחת גדר, שביל בין מגרשים או מעבר חצייה במקום הנכון) חוסך כ-' + he_m(save)
-                  + '. האטלס לא יודע מה חוסם היום את הקו הישר, אז כדאי לבדוק בשטח.',
-            effect=[['אורך המעבר (מ׳)', d['len'], d['straight']]],
-            gain={'v': int(round(save)), 'unit': 'מ׳', 'label': 'קיצור'},
-            basis='עקיפה של פי 1.6 ומעלה מהקו הישר בין שני הרצפים (רשת הרחובות והשבילים)',
-            src='עיריית תל אביב-יפו: רשת הרחובות, שבילי האופניים; גדרות ומעברים פרטיים לא ממופים', visual='path', rank=0)
     if mode == 'bike' and d['dismount'] > 15:
         rec(len(out), type='path_upgrade', scale=1, x=float(g.nxy[gw['nodes'][0], 0]), y=float(g.nxy[gw['nodes'][0], 1]),
             edges=b64([e for e in gw['edges'] if e < g.M and g.walk_only(e)], np.int32),
             title=f'לפתוח לרכיבה את המקטע {between(A, B)}',
             story=f'{he_m(d["dismount"])} בדרך {between(A, B)} הם שביל או רחוב להולכי רגל בלבד, ושם צריך לרדת מהאופניים. '
                   'נתיב רכיבה מסומן ומופרד מההולכים שומר על הרצף.',
-            effect=[['ציון המעבר', d['score'], min(100, d['score'] + 30)]],
+            effect=longer,
             gain={'v': d['dismount'], 'unit': 'מ׳', 'label': 'בלי לרדת מהאופניים'},
             basis='שביל להולכי רגל בלבד או רחוב הולכי רגל על המעבר (שכבות העירייה)',
             src='עיריית תל אביב-יפו: רחובות הולכי רגל, שבילים בגנים, שבילי אופניים', visual='path', rank=0)
@@ -975,7 +963,7 @@ def fixes_for(g, gw, d, mode, chains, idx):
             title=f'שביל מוגן ב{st} {between(A, B)}',
             story=f'{between(A, B)} רוכבים {he_m(d["nopath_busy"])} ב{st} בלי שביל, לצד תנועה כבדה. '
                   f'שביל מוגן במקטע הזה מחבר {joined:.1f} ק״מ של רכיבה רציפה.',
-            effect=[['ציון המעבר', d['score'], min(100, d['score'] + int(round(50 * d['nopath_busy'] / max(d['len'], 1))))]],
+            effect=longer,
             gain={'v': round(joined, 1), 'unit': 'ק״מ', 'label': 'רצף שמתחבר'},
             basis='כביש סואן בלי שביל על המעבר (שכבת השבילים העירונית, ספירות התנועה)',
             src='עיריית תל אביב-יפו; משרד התחבורה', visual='xsec',
@@ -1020,21 +1008,16 @@ def corridor_fix(g, cs, gates, mode):
     nosig = sum(1 for _, gt in both for c in gt['cross'] if c[0] in PAIR and not c[1])
     lights = sorted(set(e for _, gt in both for e in dec(gt['ed'], np.int32).tolist()) | set(e for e in cs[ci]['ed'] if e < g.M))
     xs = [gt['x'] for _, gt in both]; ys = [gt['y'] for _, gt in both]
-    who = 'ההולכים' if mode == 'walk' else 'הרוכבים'
     rec = {
         'id': f'gw-pair-{mode}', 'type': 'crossing', 'scale': 3, 'lens': [mode], 'gate': both[0][0],
         'x': float(np.mean(xs)), 'y': float(np.mean(ys)),
         'edges': b64(edges, np.int32), 'lights': b64(lights, np.int32), 'conf': 'estimate', 'visual': 'path',
         'title': 'לחצות את הרברט סמואל והירקון בבת אחת',
         'story': (f'{len(both)} מתוך {len(ent)} הכניסות מהטיילת לעיר ' + ('ברגל' if mode == 'walk' else 'באופניים')
-                  + f' עוברות בשני כבישים סואנים, אחד מיד אחרי השני: הרברט סמואל (עד כ-{veh[PAIR[0]]:,} כלי רכב ביום)'
-                  + f' והירקון (עד כ-{veh[PAIR[1]]:,}). '
-                  + (f'ב-{nosig} מהחציות האלה אין רמזור. ' if nosig else '')
-                  + f'שני רמזורים נפרדים יכולים לעצור את {who} פעמיים, במרחק של כמה עשרות מטרים זה מזה. '
-                  + 'ההצעה: רמזורים מתואמים בשני הכבישים, כך שמי שקיבל ירוק בהרברט סמואל ממשיך בירוק גם בירקון, '
-                  + 'מעבר מרומזר בכל כניסה שאין בה, ו-30 קמ״ש בשני הכבישים בקטע שמול הטיילת. בלי להוריד נתיב ובלי בנייה.'),
-        'effect': [['ציון ממוצע של הכניסות האלה', round(float(np.mean(bef))), round(float(np.mean(aft)))],
-                   ['חציות בלי רמזור', nosig, 0]],
+                  + ' עוברות בשני כבישים סואנים, אחד מיד אחרי השני, ובכל אחד מהם מחכים לירוק מחדש. '
+                  + 'רמזורים מתואמים יתנו למי שקיבל ירוק בהרברט סמואל להמשיך ישר גם ברחוב הירקון. '
+                  + (f'ב-{nosig} מהחציות צריך להוסיף רמזור. ' if nosig else '') + 'בלי להוריד נתיב ובלי בנייה.'),
+        'effect': [['ציון ממוצע של הכניסות האלה', round(float(np.mean(bef))), round(float(np.mean(aft)))]] + ([['חציות בלי רמזור', nosig, 0]] if nosig else []),
         'gain': {'v': len(both), 'unit': 'כניסות', 'label': 'כניסות מהטיילת שמשתפרות'},
         'basis': 'כניסות מהטיילת שחוצות את שני הכבישים (סעיף 29); הרמזורים העירוניים; ספירות התנועה',
         'src': 'רמזורים: עיריית תל אביב-יפו; תנועה: ספירות משרד התחבורה 2015–2026 ומודל (סעיף 27)',
@@ -1113,7 +1096,7 @@ def main():
                 'pl': enc_polyline(g, [gw['nodes']]) if len(gw['nodes']) > 1 else None,
                 'score': d['score'], 'rank': d['rank'], 'res': d['res'], 'len': d['len'], 'detour': d['detour'],
                 'up': d['up'], 'dn': d['dn'], 'g60': d['g60'], 'confirmed': d['confirmed'],
-                'cross': [[c['st'], int(c['sig']), c['veh'], c['crped'], round(c['x']), round(c['y']), c['cls']] for c in d['cross']],
+                'cross': [[c['st'], int(c['sig']), c['veh'], c['crped'], round(c['x']), round(c['y']), c['cls'], c['how'], c['far']] for c in d['cross']],
                 'weak': d['weak'][:3], 'dismount': d['dismount'], 'nopath': d['nopath_busy'],
                 'lm': landmark(g, gw), 'named': 1 if gw.get('named') else 0, 'prof': d['prof'], 'story': story(g, gw, d, mode, cs), 'fix': [f['id'] for f in fx]})
             report.append(f"{mode} {d['score']:3d} r{d['rank']:5.1f} {A} -> {B} len {d['len']} up {d['up']} dn {d['dn']} g60 {d['g60']} conf {d['confirmed']} cross {[ (c['st'], c['sig']) for c in d['cross']]} | {out['gates'][-1]['story']}")

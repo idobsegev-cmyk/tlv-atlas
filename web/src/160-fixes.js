@@ -3,7 +3,7 @@
    ops,rank,gain}. The chains-and-gateways work adds its gw- records with fixAdd(); this module owns FIXES, FIX_TYPES and the card */
 /* internal references to the spec stay out of the card */
 const noSec=t=>String(t||'').replace(/ ?\(?סעיף (20|27|29)\)?/g,'');
-const FIXES=[],FIX_TYPES={},FIX_VIS={},FIXID=new Map();
+const FIXES=[],FIX_TYPES={},FIXID=new Map();
 /* "a protected lane on X between Y and X" says less than "on X, near Y" */
 const tidyT=t=>{const m=/^(.+? (?:ב|על ))(.+?),? בין (.+) ל(.+)$/.exec(t||'');if(!m||m[3]===m[4])return t;const o=m[3]===m[2]?m[4]:m[4]===m[2]?m[3]:null;return o?m[1]+m[2]+', ליד '+o:t;};
 function fixAdd(recs){const d=s=>!s?new Int32Array(0):typeof s==='string'?dec(s,Int32Array):Int32Array.from(s);
@@ -53,8 +53,8 @@ const FIX=(()=>{
   /* the lists the pipeline already ranked, in the one format */
   function fromLists(){const r=[];
     XCAND.forEach((k,i)=>r.push(XC.fix(k,i)));
-    CAND.forEach((k,i)=>{const tp=k.len/(k.vp/3.6),t0=k.len/(k.v0/3.6);r.push({id:'b-'+i,type:'bus_lane',scale:1,lens:['transit'],x:k.x,y:k.y,ed:k.ed,lt:new Int32Array(0),visual:'xsec',ops:[{op:'convert',strip:'lane',side:-1,to:'bus'}],conf:'measured',
-      story:'בשעת שיא עוברים כאן '+k.bph+' אוטובוסים, וכל אחד מאבד '+fmtSec(Math.max(0,tp-t0))+' לעומת הבוקר המוקדם, כשהכביש ריק: '+nice(k.bmh)+' דקות נסיעה אבודות בכל שעה. נת״צ צבוע יכול להחזיר עד הזמן הזה, בלי עבודות.',
+    CAND.forEach((k,i)=>{r.push({id:'b-'+i,type:'bus_lane',scale:1,lens:['transit'],x:k.x,y:k.y,ed:k.ed,lt:new Int32Array(0),visual:'xsec',ops:[{op:'convert',strip:'lane',side:-1,to:'bus'}],conf:'measured',
+      story:'בשעת שיא עוברים כאן '+k.bph+' אוטובוסים, וכל אחד מאבד '+'עד '+fmtSec(k.dps)+' לעומת הבוקר המוקדם, כשהכביש ריק: '+nice(k.bmh)+' דקות נסיעה אבודות בכל שעה. נת״צ צבוע יכול להחזיר עד הזמן הזה, בלי עבודות.',
       effect:[['מהירות אוטובוס בשיא',Math.round(k.vp)+' קמ״ש','עד '+Math.round(k.v0)+' קמ״ש'],['דקות נסיעה אבודות בשעה',nice(k.bmh),'עד 0']],gain:{v:k.bmh,unit:'דקות',label:'נסיעה בכל שעה'},
       basis:'גבול עליון: המהירות מוקדם בבוקר, כשאין פקק. נת״צ לא מבטל רמזורים ועצירות.',src:'Open Bus, הסדנא לידע ציבורי: מיקומי אוטובוסים 14–17.12.2026',legacy:['cand',i],rk:1e6+k.bmh});});
     BCAND.forEach((k,i)=>{const lt=Int32Array.from(Array.from(joins(k.ed)).filter(e=>Math.hypot(EMX[e]-k.x,EMY[e]-k.y)<=600));r.push({id:'k-'+i,type:'bike_link',scale:1,lens:['bike'],x:k.x,y:k.y,ed:k.ed,lt,visual:'xsec',ops:[{op:'add',strip:'bike',side:1,two:true}],conf:'measured',
@@ -162,10 +162,16 @@ const FIX=(()=>{
   function blockOf(f){if(f.blk&&f.r)return[f.r,f.blk];const m=f.ed[f.ed.length>>1];const sid=ES[m];const r=EROAD[m]>=0?ROADS[EROAD[m]]:goodName(SNAMES[sid])?streetProfile(sid,m):null;if(!r)return[null,null];const B=SEC.blocks(r);const b=B.find(q=>q.ed.includes(m))||B[0];return[r,b];}
   /* one drawing with a line to drag across it: today on its right, the street after the fix on its left */
   const beforeAfter=(a,b)=>'<div class="ba"><div class="ba-a">'+a+'</div><div class="ba-b">'+b+'</div><i class="ba-l" aria-hidden="true"></i><span class="ba-t">היום</span><span class="ba-t to">אחרי</span><input type="range" min="0" max="100" value="50" dir="ltr" aria-label="הזזה בין היום לבין אחרי התיקון" oninput="this.parentNode.classList.add(\'held\');this.parentNode.style.setProperty(\'--x\',this.value+\'%\')"></div>';
-  function visual(f){if(f.proof)return IDEA.vis(f);if(FIX_VIS[f.visual])return '<div class="fx-vis" data-vis="'+f.visual+'"></div>';
-    if(f.visual==='xsec'){const[r,b]=blockOf(f);if(!r||!b)return '';const M0=SEC.model(r,b),M1=SEC.apply(M0,f.ops);const w=isMobile()?360:330;
-      return beforeAfter(SEC.draw(M0,{w,h:200,label:'החתך היום',compact:true}),SEC.draw(M1,{w,h:200,label:'החתך אחרי',compact:true}))+'<p class="note" data-tip="'+esc(SEC.tip(M0))+'">'+esc(b.where)+'. חתך סכמטי בקנה מידה: הרוחב בין החזיתות, הבניינים, העצים והשביל נמדדו; מספר הנתיבים משוער. מה שמשתנה מסומן במסגרת.</p>';}
+  /* the street from above, today and after the change, in the same drawing as everywhere else on the site */
+  function fromAbove(f){const[r,b]=blockOf(f);if(!r||!b)return '';const has=k=>(f.ops||[]).some(o=>o.strip===k||o.to===k),M0=SEC.model(r,b),M1=SEC.apply(M0,f.ops),n=Math.max(2,Math.min(6,Math.round(1+(M0.F.act||0)/4))),cr=has('crossing');
+    if(has('trees'))M1.shade=Math.min(85,Math.max(45,(M0.shade||0)+30));const slim=M=>{const st=M.st.map(q=>q.k==='sw'&&!q.flex&&q.w>7+(q.bike?q.bike.w:0)?{...q,w:7+(q.bike?q.bike.w:0)}:q);return{...M,st,tot:st.reduce((s,q)=>s+q.w,0)};};
+    return '<div class="ax-c in lv fxv">'+beforeAfter(IDEA.top(slim(M0),{people:n,cross:cr?0:null,sun:has('trees')&&(M0.shade||0)<15?1:0,label:'הרחוב מלמעלה, היום'}),IDEA.top(slim(M1),{people:has('paving')?n+3:has('trees')||has('sidewalk')?n+2:n,slow:has('slow')?1:0,slow30:has('slow')?1:0,cross:cr?1:null,label:'הרחוב מלמעלה, אחרי'}))+'<p class="v-n">'+esc(mlText(b.where))+', מלמעלה. הרוחב בין הבניינים, החניה והשביל לפי המדידה; מספר הנתיבים משוער.</p></div>';}
+  /* the head of a card of a proposal that has a card of its own: the sentence, the two pictures, and a line that is being built there */
+  function lead(id){fixesFor(new Set());const f=FIXES[FIXID.get(id)];return f?'<section><p class="verdict">'+mlHTML(f.story||'')+'</p>'+visual(f)+lrtNote(f.ed)+'</section>':'';}
+  function visual(f){if(f.proof)return IDEA.vis(f);
+    if(f.visual==='xsec')return fromAbove(f);
     if(f.visual==='plan')return planStop(f);
+    if(f.type==='path_upgrade'&&f.gate!=null)return '<div class="ax-c in lv fxv">'+beforeAfter(IDEA.trail(0),IDEA.trail(1))+'<p class="v-n">שביל מלמעלה, איור. הרוחב כאן לא נמדד.</p></div>';
     return '<p class="note">על המפה: המקטעים שהתיקון משנה בשחור'+(f.lt&&f.lt.length?', והרשת שהוא מחבר מוארת':'')+'.</p>';}
   /* a bus stop moved to the signal: the street from above, the stop now and after, the signal and the walk between them */
   function planStop(f){const i=f.stop;const x=BUSSTOPS.xy[2*i],y=BUSSTOPS.xy[2*i+1];let sx_=0,sy_=0,bd=1e9;for(let k=0;k<SIG.length/2;k++){const d=Math.hypot(SIG[2*k]-x,SIG[2*k+1]-y);if(d<bd){bd=d;sx_=SIG[2*k];sy_=SIG[2*k+1];}}
@@ -176,12 +182,10 @@ const FIX=(()=>{
       '<use href="#stp" x="'+(xg-22)+'" y="'+(y0-34)+'" width="10" height="8"/><text x="'+(xg-17)+'" y="'+(y0-38)+'" font-size="12" text-anchor="middle" fill="#121212" font-weight="700">אחרי</text>'+
       '<path d="M'+xs+' '+(y0+34)+'H'+xg+'" stroke="#121212" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#fxa)"/><defs><marker id="fxa" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8z" fill="#121212"/></marker></defs>'+
       '<text x="'+((xs+xg)/2)+'" y="'+(y0+50)+'" font-size="12" text-anchor="middle" fill="#121212">'+m(Math.round(bd))+' עד הרמזור</text>'+ILL_DEFS+'</svg>';}
-  function card(i){const f=FIXES[i];if(!f)return;if(f.xc!=null){XC.card(f.xc);return;}S.ent={t:'fix',i};bump();const T=FIX_TYPES[f.type]||{label:'הצעה'};
+  function card(i){const f=FIXES[i];if(!f)return;if(f.xc!=null){XC.card(f.xc);return;}/* a proposal that has a card of its own opens it: one card for one proposal */if(f.legacy){openEntity({t:f.legacy[0],i:f.legacy[1]});return;}S.ent={t:'fix',i};bump();const T=FIX_TYPES[f.type]||{label:'הצעה'};
     const eff=f.effect&&f.effect.length?'<table class="fx-eff"><thead><tr><th></th><th>היום</th><th>אחרי</th></tr></thead><tbody>'+f.effect.map(([l,a,b])=>'<tr><th>'+esc(l)+'</th><td>'+esc(a)+'</td><td><b>'+esc(b)+'</b></td></tr>').join('')+'</tbody></table>':'';
-    const legacy=f.legacy?'<button type="button" class="backnw" id="fx-more">הנתונים המלאים של ההצעה ←</button>':'';
-    showCard(head(titleOf(f),(streetOf(f)&&!mlText(titleOf(f)).includes(streetOf(f))?esc(streetOf(f))+' · ':'')+SCALE[f.scale||2]+' · '+(CONF[f.conf]||'הערכה'))+'<section><p class="verdict">'+(f.proof?ARG.rich(f.story||''):mlHTML(f.story||''))+'</p>'+(f.proof?'<div class="ax-c in lv fxv">'+visual(f)+'</div>':visual(f))+eff+legacy+'</section>'+(f.proof?'<section>'+IDEA.proofHTML(f.proof)+'</section>':'')+
-      '<section class="foot">'+(f.basis?'<p class="note">'+esc(noSec(f.basis))+'</p>':'')+src('מקור: '+esc(noSec(f.src)||'האטלס'))+'</section>',p=>{const b=p.querySelector('#fx-more');if(b)b.onclick=()=>{const[t,j]=f.legacy;openEntity({t,i:j});};
-        const v=p.querySelector('.fx-vis');if(v&&FIX_VIS[f.visual])FIX_VIS[f.visual](f,v);});
+    showCard(head(titleOf(f),(streetOf(f)&&!mlText(titleOf(f)).includes(streetOf(f))?esc(streetOf(f))+' · ':'')+SCALE[f.scale||2]+' · '+(CONF[f.conf]||'הערכה'))+'<section><p class="verdict">'+(f.proof?ARG.rich(f.story||''):mlHTML(f.story||''))+'</p>'+(f.proof?'<div class="ax-c in lv fxv">'+visual(f)+'</div>':visual(f))+eff+(f.type==='shadeway'?'':lrtNote(f.ed))+'</section>'+(f.proof?'<section>'+IDEA.proofHTML(f.proof)+'</section>':'')+
+      '<section class="foot">'+(f.basis?'<p class="note">'+esc(noSec(f.basis))+'</p>':'')+src('מקור: '+esc(noSec(f.src)||'האטלס'))+'</section>');
     if(f.proof){ARG.show(IDEA.scene(f));return;}
     let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const e of f.ed){x0=Math.min(x0,EMX[e]);x1=Math.max(x1,EMX[e]);y0=Math.min(y0,EMY[e]);y1=Math.max(y1,EMY[e]);}if(f.lt&&f.lt.length<4000)for(const e of f.lt){x0=Math.min(x0,EMX[e]);x1=Math.max(x1,EMX[e]);y0=Math.min(y0,EMY[e]);y1=Math.max(y1,EMY[e]);}
     if(isFinite(x0)){const t=fitBB([x0-150,y0-150,x1+150,y1+150],30);flyTo(t.cx,t.cy,Math.min(t.s,2.2));}dirty=true;}
@@ -223,7 +227,7 @@ const FIX=(()=>{
   function hoodSection(mb){const el=mb.querySelector('#hfix');if(!el)return;const h=S.selHood,bind=()=>el.querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>card(+b.dataset.fix));
     const fx=hoodFixes(h,f=>{const x=document.querySelector('#hfix');if(x&&S.selHood===h){x.querySelector('.srank').innerHTML=hoodHTML(f);x.querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>card(+b.dataset.fix));}});
     el.querySelector('.srank').innerHTML=hoodHTML(fx);bind();}
-  return {fromLists,onStreet,card,list,titleOf,nameOf,hoodSection,beforeAfter};})();
+  return {lead,fromLists,onStreet,card,list,titleOf,nameOf,hoodSection,beforeAfter};})();
 function fixCard(i){FIX.card(i);}
 /* the map: the open fix bold, and what it connects lit in the strong end of the scale */
 function fixOverlay(c){if(!(S.ent&&S.ent.t==='fix')||S.story)return;const f=FIXES[S.ent.i];if(!f||f.proof)return;const lw=Math.max(5,V.s*12);

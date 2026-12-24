@@ -55,6 +55,13 @@ const IDEA=(()=>{const Q=J('d-ideas'),I32=s=>dec(s,Int32Array),nm=sid=>goodName(
   const drive=(y,dir,i,n,t,g,W)=>'<g class="tw'+(dir<0?' r':'')+'" style="--a:-30px;--b:'+((W||340)+40)+'px;--t:'+t+'s;--d:-'+(i/n*t).toFixed(1)+'s">'+g+'</g>';
   const busG=y=>'<g transform="translate(-26 '+(y-5.6)+')"><rect width="52" height="11.2" rx="2.4" fill="#1f4fa8"/><rect x="4" y="2.2" width="36" height="6.8" rx="1.4" fill="#3d6fcc"/><rect x="45.5" y="1.2" width="3.4" height="8.8" rx="1" fill="#0c1f44"/></g>';
   const bikeG=(y,i)=>'<g transform="translate(-9 '+(y-4)+') scale(.8)"><path d="M1 5h22" stroke="#121212" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="11" cy="5" rx="3.4" ry="4.6" fill="'+['#c8452f','#33689c','#d08a2c'][i%3]+'"/><circle cx="11.5" cy="5" r="2.2" fill="#3b2a20"/></g>';
+  /* a path in a park or a street for walking only: today the riders get off, after it they have a strip of their own */
+  function trail(on){const W=340,H=138,y0=38,h=62,ys=y0+h-24;let g='<rect width="'+W+'" height="'+H+'" fill="'+TOK.ill.green+'"/><rect y="'+y0+'" width="'+W+'" height="'+h+'" fill="'+TOK.ill.side+'"/>',o='';
+    if(on)g+='<rect y="'+ys+'" width="'+W+'" height="24" fill="'+TOK.ill.bike+'"/><path d="M0 '+ys+'H'+W+'" stroke="#fff" stroke-width="2"/>';
+    for(let i=0;i<4;i++)o+=walker(i%2?W+14:-14,i%2?-14:W+14,y0+9+i*(on?7:13),i,26+i*3);
+    for(let i=0;i<2;i++){const y=on?ys+(i?18:7):y0+(i?50:20);o+=on?drive(y,i?-1:1,i,2,13,bikeG(y,i),W):drive(y,i?-1:1,i,2,30,'<path d="M-9 '+y+'h18" stroke="#121212" stroke-width="1.6" stroke-linecap="round"/><path d="M2 '+(y-3)+'v6" stroke="#77746c" stroke-width="1.2"/>'+man(0,y-7,i+1),W);}
+    for(let i=0;i<5;i++)o+=treeUse(22+i*74,17,15,i)+treeUse(54+i*74,H-15,15,i+2);
+    return '<svg class="ttop" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+(on?'השביל מלמעלה, אחרי: פס לאופניים והולכי רגל לידו':'השביל מלמעלה, היום: הולכי רגל ורוכבים שהולכים ליד האופניים')+'" style="direction:ltr">'+g+o+'</svg>';}
   /* o: how the street is used. cars, bus, people, shops, shade are counts read from the data; use: what the idea does to it */
   function top(M0,o){const W=o.w||340,K=cap((o.hm||172)/Math.max(9,M0.tot),3.2,o.km||6.4),dr=(y,dir,i,n,t,g)=>drive(y,dir,i,n,Math.round(t*W/340),g,W);let y=9,g='',over='';const ST=M0.st,ped=o.closed;
     const H=M0.tot*K+18,road=[],kerb=[1e9,0],zx=W*.27;/* the crossing stands clear of the handle in the middle */g+='<rect width="'+W+'" height="'+H+'" fill="'+TOK.ill.bld+'"/>';
@@ -72,11 +79,12 @@ const IDEA=(()=>{const Q=J('d-ideas'),I32=s=>dec(s,Int32Array),nm=sid=>goodName(
       else if(q.k==='lane'){road.push([y,h,q]);const paint=!o.closed&&(o.busOnly||q.bus);g+='<rect y="'+y+'" width="'+W+'" height="'+(h+.5)+'" fill="'+(o.closed==='weekend'?'#c9c1b0':TOK.ill.road)+'"/>'+(paint?'<rect y="'+(y+1)+'" width="'+W+'" height="'+(h-2)+'" fill="#e7a93f" opacity=".5"/>':'');
         const prev=ST[si-1];if(prev&&prev.k==='lane')g+='<path d="M0 '+y+'H'+W+'" stroke="#fff" stroke-width="1.2" stroke-dasharray="9 8"/>';
         const lanes=ST.filter(z=>z.k==='lane').length;if(!o.closed){/* one file of cars and buses at one speed, evenly spaced, so nothing drives through anything */
-          const wf=W/340,nc=o.busOnly?0:Math.round(cap(Math.round((M0.veh||1500)/lanes/2600),0,6)*wf),own=q.bus||o.busOnly,nb=own?Math.max(1,Math.round(cap((M0.bus||0)/20,1,2)*wf)):lanes<3&&(M0.bus||0)>=8?Math.round(wf):0,nk=Math.round((o.bikes||0)*wf),nv=nc+nb+nk,t=o.slow?17:nk?15:10,at=(n,k)=>Array.from({length:n},(_,i)=>Math.floor((i+.5)*nv/n+k)%nv),bs=new Set(at(nb,si)),cs=nk?new Set(at(nc,si+1)):null;
+          const wf=W/340,nc=o.busOnly||q.bus?0:Math.round(cap(Math.round((M0.veh||1500)/lanes/2600),0,6)*wf),own=q.bus||o.busOnly,nb=own?Math.max(1,Math.round(cap((M0.bus||0)/20,1,2)*wf)):lanes<3&&(M0.bus||0)>=8?Math.round(wf):0,nk=Math.round((o.bikes||0)*wf),nv=nc+nb+nk,t=o.slow?17:nk?15:10,at=(n,k)=>Array.from({length:n},(_,i)=>Math.floor((i+.5)*nv/n+k)%nv),bs=new Set(at(nb,si)),cs=nk?new Set(at(nc,si+1)):null;
           if(o.cross){/* red for the cars: they stand behind the line */
             const d=q.dir||1;let x=zx-d*30;for(let i=0;i<Math.min(6,nv+1);i++){const b=bs.has(i),w=b?60:26;x-=d*(b?17:0);over+='<g transform="translate('+x.toFixed(1)+' 0)'+(d<0?' scale(-1 1)':'')+'">'+(b?busG(mid):car(0,mid,CAR[(i*2+si)%5]))+'</g>';x-=d*(w-(b?17:0));if(x<-40||x>W+40)break;}}
           else for(let i=0;i<nv;i++)over+=dr(mid,q.dir||1,i+(si*.37)%1,nv,t,bs.has(i)?busG(mid):!cs||cs.has(i)?car(0,mid,CAR[(i*2+si)%5]):bikeG(mid+(i%2?2:-2),i+si));}}
-      else if(q.k==='bike'){g+='<rect y="'+y+'" width="'+W+'" height="'+(h+.5)+'" fill="'+TOK.ill.bike+'"/>';for(let i=0;i<2;i++)over+=dr(mid,i?-1:1,i,2,15,bikeG(mid,i+si));}
+      else if(q.k==='bike'){g+='<rect y="'+y+'" width="'+W+'" height="'+(h+.5)+'" fill="'+TOK.ill.bike+'"/>';/* one way against the cars, or both ways */const lane=ST.find(z=>z.k==='lane'),ag=q.contra?-((lane&&lane.dir)||1):0;for(let i=0;i<2;i++)over+=dr(mid,ag||(i?-1:1),i,2,15,bikeG(mid,i+si));}
+      else if(q.k==='treepits'){g+='<rect y="'+y+'" width="'+W+'" height="'+(h+.5)+'" fill="'+TOK.ill.side+'"/>';for(let i=0;i<6;i++)g+='<rect x="'+(18+i*(W-20)/6)+'" y="'+(mid-5)+'" width="16" height="10" rx="2" fill="'+TOK.ill.green+'"/>';over+=trees(mid,6,cap(K*2.6,9,14));}
       else if(q.k==='median'){g+='<rect y="'+y+'" width="'+W+'" height="'+(h+.5)+'" fill="'+TOK.ill.green+'"/><rect y="'+(mid-3)+'" width="'+W+'" height="6" fill="'+TOK.ill.walkway+'"/>';over+=trees(mid-7,6,9)+trees(mid+7,6,9)+walker(-12,W+12,mid,2,26)+walker(W+12,-12,mid,5,30);}
       else if(q.k==='rail'){g+='<rect y="'+y+'" width="'+W+'" height="'+(h+.5)+'" fill="#d8d2c4"/>';for(const d of[.18,.36,.64,.82])g+='<path d="M0 '+(y+h*d)+'H'+W+'" stroke="#77746c" stroke-width="1.2"/>';}
       else if(q.k==='paving')g+='<rect y="'+y+'" width="'+W+'" height="'+(h+.5)+'" fill="#efe6d2"/>';
@@ -96,6 +104,7 @@ const IDEA=(()=>{const Q=J('d-ideas'),I32=s=>dec(s,Int32Array),nm=sid=>goodName(
       if(o.closed==='weekend'){for(let i=0;i<6;i++){const x=40+i*52,yy=i%2?y0+rh*.24:y1-rh*.24;over+='<circle cx="'+x+'" cy="'+yy+'" r="7" fill="#fffaf0" stroke="#121212" stroke-width=".8"/>'+man(x-10,yy,i,.95)+man(x+10,yy,i+2,.95);}
         for(let i=0;i<8;i++)over+=walker(i%2?-12:W+12,i%2?W+12:-12,y0+4+((i*41)%100)/100*(rh-8),i+1,22+(i*5)%12);over+=dr(ym,1,0,1,13,bikeG(ym,0));}}
     if(o.sails){for(let i=0;i<6;i++){const x=8+i*56;over+='<path class="tsail" style="--d:-'+(i*.6)+'s" d="M'+x+' 6Q'+(x+22)+' '+(H*.5)+' '+(x+6)+' '+(H-6)+'L'+(x+48)+' '+(H-6)+'Q'+(x+34)+' '+(H*.5)+' '+(x+46)+' 6z" fill="'+['#f6ead0','#e9c9a0','#f3dcb8'][i%3]+'" opacity=".74" stroke="#c9a878" stroke-width=".8"/>';}}
+    if(o.slow30)for(const x of[W*.27,W*.77])g+='<g transform="translate('+x.toFixed(0)+' '+ym.toFixed(1)+')"><circle r="11" fill="#fff" stroke="#c8452f" stroke-width="3.4"/><text y="4.4" text-anchor="middle" font-size="12" font-weight="800" fill="#121212">30</text></g>';
     if(o.sun)over+='<rect width="'+W+'" height="'+H+'" fill="#ffd76a" opacity=".16"/>';
     if(o.bigBike)for(const x of[70,235])g+='<g transform="translate('+x+' '+(ym-9)+') scale(2)"><use href="#bk" width="16" height="10"/></g>';
     if(o.planters){for(let i=0;i<3;i++){const yy=y0+(i+.5)*rh/3;over+='<rect x="'+(W/2-7)+'" y="'+(yy-rh/6+1.5)+'" width="14" height="'+(rh/3-3)+'" rx="2" fill="#7a6248"/><circle cx="'+(W/2)+'" cy="'+yy+'" r="5.4" fill="#5f9c4f"/>';}over+=dr(ym-3,1,.2,1,14,bikeG(ym-3,1));}
@@ -285,5 +294,5 @@ const IDEA=(()=>{const Q=J('d-ideas'),I32=s=>dec(s,Int32Array),nm=sid=>goodName(
     const k=ev.target.closest&&ev.target.closest('[data-cnc]');if(k){const f=corner(+k.dataset.cnc);if(f)fixCard(f.i);return;}
     const t=ev.target.closest&&ev.target.closest('[data-ft]');if(t){const b=t.closest('.tflex');b.querySelectorAll('[data-ft]').forEach(x=>x.setAttribute('aria-pressed',x===t));b.querySelectorAll('[data-fv]').forEach(x=>x.hidden=x.dataset.fv!==t.dataset.ft);}});
   const RP=new Map();const rOf=sid=>{const p=S.prof;if(p&&p.sid===sid)return p;const R=ROADS.find(q=>q.sid===sid);if(R)return R;if(!RP.has(sid))RP.set(sid,streetProfile(sid));return RP.get(sid);};
-  return{typical,portrait,T,PROOF,CK,CELLS,CELLOF,Q,NC,CXY,CT,CCR,CB,CSC,add,vis,scene,proofHTML,plan,top,name,why,legs,corner,cornersOf,streetClaim,hoodClaim,cityClaim,claimOf,cellSVG,cellStory,cellName,near,rOf,ready,rows,open,LOOK,streetVis,mini};})();
+  return{typical,portrait,T,PROOF,CK,CELLS,CELLOF,Q,NC,CXY,CT,CCR,CB,CSC,add,vis,scene,proofHTML,plan,top,trail,name,why,legs,corner,cornersOf,streetClaim,hoodClaim,cityClaim,claimOf,cellSVG,cellStory,cellName,near,rOf,ready,rows,open,LOOK,streetVis,mini};})();
 /* ideas: end */

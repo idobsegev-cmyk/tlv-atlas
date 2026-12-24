@@ -12,8 +12,6 @@ const GATES=GJ.gates.map((g,i)=>{const o={...g,i,ed:dec(g.ed,Int32Array),pl:g.pl
 const GFIX=(GJ.fixes||[]).map(f=>({...f,ed:dec(f.edges||'',Int32Array),lt:dec(f.lights||'',Int32Array)}));
 const GFIX_BY=new Map(GFIX.map(f=>[f.id,f]));
 if(typeof fixAdd==='function')fixAdd(GJ.fixes||[]);                      // the shared fix list (story modules)
-if(typeof FIX_TYPES!=='undefined')Object.assign(FIX_TYPES,{ramp:{label:'רמפה מתונה',scale:2,lens:['walk','bike'],icon:'M3 19h18M5 19l14-10M15 9h4v4'},passage:{label:'מעבר ישיר',scale:1,lens:['walk','bike'],icon:'M4 12h16M14 6l6 6-6 6M4 6v12'}});
-if(typeof FIX_VIS!=='undefined')FIX_VIS.profile=(fix,el)=>{const g=GATES[fix.gate];if(g)el.innerHTML=gateProfile(g,fix);};
 const GATE_HOW={walk:'ברגל',bike:'באופניים'};
 const gateName=g=>'מ'+g.an+' ל'+g.bn;
 const gateKindOn=()=>netOn();
@@ -47,25 +45,16 @@ function hitGate(x,y){const k=gateKindOn();if(!k)return null;const tol=Math.max(
 function labelGate(t,i){if(t==='gate'){const g=GATES[i];return[gateName(g),'מעבר בין רצפים '+GATE_HOW[g.mode]+' · ציון '+g.score+' · לחצו לפירוט'];}
   if(t==='gchain'){const k=gateKindOn()||'walk',ch=GCH[k][i];if(!ch)return null;return[ch.name.slice(0,2).join(' · '),'רצף בלי מכוניות · '+fmtM(ch.len)+' · לחצו לפירוט'];}return null;}
 
-/* the elevation along the gateway, and for a ramp the way it would climb */
-function gateProfile(g,fix){const P=g.prof;if(!P||P.length<2)return '';const W0=300,H0=104,pad=20;const L=P[P.length-1][0];
-  const lim=fix&&fix.type==='ramp'?(fix.effect.find(r=>/שיפוע/.test(r[0]))||[0,0,5])[2]:null;
-  const big=Math.max(g.up,g.dn),need=lim?big/(lim/100):0,Lx=Math.max(L,need);
-  const zs=P.flatMap(p=>[p[1],p[2]]);const z0=Math.min(...zs),z1=Math.max(...zs,z0+4);
-  const X=d=>pad+(W0-2*pad)*d/Lx,Y=z=>H0-pad-(H0-2*pad)*(z-z0)/(z1-z0);
-  const line=(j,st)=>'<polyline fill="none" '+st+' points="'+P.map(p=>X(p[0]).toFixed(1)+','+Y(p[j]).toFixed(1)).join(' ')+'"/>';
-  let s='<svg class="gprof" viewBox="0 0 '+W0+' '+H0+'" role="img" aria-label="'+esc('גובה לאורך המעבר: '+Math.round(z0)+' עד '+Math.round(z1)+' מ׳ מעל הים, לאורך '+fmtM(L))+'">';
-  s+='<line x1="'+pad+'" x2="'+(W0-pad)+'" y1="'+(H0-pad)+'" y2="'+(H0-pad)+'" stroke="#d6d1c6"/>';
-  if(lim){const up=g.up>=g.dn,zA=up?P[0][1]:P[0][1],zB=up?zA+big:zA-big;s+='<polyline fill="none" stroke="#121212" stroke-width="2" stroke-dasharray="5 4" points="'+X(0)+','+Y(zA).toFixed(1)+' '+X(need).toFixed(1)+','+Y(zB).toFixed(1)+'"/>'+
-    '<text x="'+X(need).toFixed(1)+'" y="'+(Y(zB)-6).toFixed(1)+'" text-anchor="middle" font-size="12" font-weight="700" fill="#121212" style="direction:rtl">רמפה ב-'+lim+'%: '+fmtM(need)+'</text>';}
-  s+=line(2,'stroke="#b9b3a6" stroke-width="1.5"')+line(1,'stroke="'+colRG(g.score/100)+'" stroke-width="3"');
-  s+='<text x="'+(W0-4)+'" y="12" text-anchor="start" font-size="12" fill="#6b6860" style="direction:rtl">'+Math.round(z1)+' מ׳ מעל הים</text><text x="'+(W0-4)+'" y="'+(H0-4)+'" text-anchor="start" font-size="12" fill="#6b6860" style="direction:rtl">'+Math.round(z0)+' מ׳ מעל הים · '+(lim?'הדרך היום: ':'')+fmtM(L)+'</text></svg>';
-  return s;}
+/* the elevation along the gateway, from the two height models */
+function gateProfile(g){const P=g.prof;if(!P||P.length<2)return '';const W0=300,H0=104,pad=20,L=P[P.length-1][0],zs=P.flatMap(p=>[p[1],p[2]]),z0=Math.min(...zs),z1=Math.max(...zs,z0+4);
+  const X=d=>pad+(W0-2*pad)*d/L,Y=z=>H0-pad-(H0-2*pad)*(z-z0)/(z1-z0),line=(j,st)=>'<polyline fill="none" '+st+' points="'+P.map(p=>X(p[0]).toFixed(1)+','+Y(p[j]).toFixed(1)).join(' ')+'"/>',tx=(y,t)=>'<text x="'+(W0-4)+'" y="'+y+'" text-anchor="start" font-size="12" fill="#6b6860" style="direction:rtl">'+t+'</text>';
+  return '<svg class="gprof" viewBox="0 0 '+W0+' '+H0+'" role="img" aria-label="'+esc('גובה לאורך המעבר: '+Math.round(z0)+' עד '+Math.round(z1)+' מ׳ מעל הים, לאורך '+fmtM(L))+'"><line x1="'+pad+'" x2="'+(W0-pad)+'" y1="'+(H0-pad)+'" y2="'+(H0-pad)+'" stroke="#d6d1c6"/>'+
+    line(2,'stroke="#b9b3a6" stroke-width="1.5"')+line(1,'stroke="'+colRG(g.score/100)+'" stroke-width="3"')+tx(12,Math.round(z1)+' מ׳ מעל הים')+tx(H0-4,Math.round(z0)+' מ׳ מעל הים · '+fmtM(L))+'</svg>';}
 
-const GATE_RULE='רצף = רחובות ושבילים שאפשר ללכת או לרכוב בהם ברצף בלי להתחכך בחלקים הפחות טובים של העיר: סביבות ההליכה ורשתות השבילים, ועוד קטעים בלי מכוניות (הטיילת, שבילי פארקים, רחובות הולכי רגל) של 800 מ׳ ומעלה ברגל ו-1.5 ק״מ באופניים. מעבר = הדרך הטובה ביותר מרצף אחד לאחר, עד 700 מ׳ ברגל ו-1 ק״מ באופניים, וגם הכניסות מהטיילת ומהפארקים לרחוב טוב בעיר. הציון יורד על חציית כביש סואן (בלי רמזור יותר מאשר עם), עלייה, ירידה מהאופניים, רכיבה בלי שביל לצד תנועה, מקטע חלש ועקיפה. גובה: Copernicus GLO-30 של סוכנות החלל האירופית, 30 מ׳, ונבדק מול מודל שני (AWS Terrain Tiles); רק עלייה של כמה מטרים לאורך המעבר אמינה ברזולוציה הזו. אין נתון פתוח על זמני רמזורים, מדרגות ועומס הולכי רגל.';
+const GATE_RULE='רצף = רחובות ושבילים שהולכים או רוכבים בהם בלי להיתקל בחלקים הפחות טובים של העיר: סביבות ההליכה, רשתות השבילים, וקטעים בלי מכוניות (הטיילת, שבילי פארקים, רחובות הולכי רגל) של 800 מ׳ ומעלה ברגל ו-1.5 ק״מ באופניים. מעבר = הדרך הטובה ביותר מרצף לרצף, עד 700 מ׳ ברגל ו-1 ק״מ באופניים, וגם הכניסות מהטיילת ומהפארקים אל רחוב טוב בעיר. הציון יורד על חציית כביש סואן (בלי רמזור יותר מאשר עם), עלייה, ירידה מהאופניים, רכיבה בלי שביל לצד תנועה, מקטע חלש ועקיפה. איך חוצים: הרמזור, מעבר החצייה, הגשר או המעבר התחתי הקרובים, עד 100 מ׳, לפי שכבת הרמזורים של העירייה, OpenStreetMap ותצלום האוויר של אוגוסט 2022. גובה: Copernicus GLO-30 של סוכנות החלל האירופית, שנבדק מול מודל שני (AWS Terrain Tiles); רק הפרש של כמה מטרים לאורך המעבר אמין בו. אין נתון פתוח על זמני רמזורים, על מדרגות ורמפות ועל עומס הולכי רגל.';
 function gateCard(i){const g=GATES[i];if(!g)return;S.ent={t:'gate',i};bump();const col=colRG(g.score/100),L=PCL.gate(g);
   showCard(head(gateName(g),'מעבר בין רצפים '+GATE_HOW[g.mode]+(g.lm?' · '+esc(g.lm):''),col)+
-    '<section><p class="verdict"><b class="k1">'+(g.score>=75?'המעבר מחבר בין הרצפים.':g.score>=50?'עוברים, אבל משלמים על זה בדרך.':'כאן הרצף נשבר.')+'</b> '+(g.len?fmtM(g.len)+' '+GATE_HOW[g.mode]+' מ'+esc(g.an)+' ל'+esc(g.bn)+'.':'')+'</p>'+
+    '<section><p class="verdict"><b class="k1">'+(g.score>=75?'המעבר מחבר בין הרצפים.':g.score>=50?'עוברים, אבל משלמים על זה בדרך.':'כאן הרצף נשבר.')+'</b> '+(g.len?fmtM(g.len)+' '+GATE_HOW[g.mode]+' בין הרצפים.':'')+'</p>'+
     '<div class="sx one"><div class="sx-t" style="'+onCol(col)+'" data-tip="0–100 מול ספים קבועים: חצייה, עלייה, ירידה מהאופניים, רכיבה בלי שביל, מקטע חלש, עקיפה"><b class="num">'+g.score+'</b><span>ציון המעבר</span></div></div></section>'+
     PCL.html('gt'+i,L)+
     (L.rest&&L.rest.length?'<section>'+lbl('עוד הצעות כאן')+'<div class="srank">'+L.rest.map(j=>'<button data-fix="'+j+'"><i style="background:#121212"></i><span>'+esc(mlText(FIX.titleOf(FIXES[j])))+'</span></button>').join('')+'</div></section>':'')+

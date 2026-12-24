@@ -17,6 +17,7 @@ from collections import defaultdict
 import numpy as np
 from scipy.spatial import cKDTree
 from shapely.geometry import LineString, Point
+from shapely.strtree import STRtree
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..')
 load = lambda n: json.load(open(os.path.join(ROOT, 'data', n + '.json'), encoding='utf8'))
@@ -33,6 +34,7 @@ P = {k: (dec(v['xy'], '<f4').reshape(-1, 2).astype(float), v['n']) for k, v in C
 ST = RT['stops']; SXY = dec(ST['xy'], '<i2').reshape(-1, 2).astype(float); SDAY = np.array(ST['day'], float)
 GR = [g for g in LB['gardens'] if g['a'] >= 1500]
 STD, REACH_P, STEP, FROM, MIN_WALK = 220.0, 250.0, 10.0, 90.0, 105.0
+REACH = 12.0      # m from the middle of the street: a crossing farther out is over a side street or a slip lane at its mouth
 
 
 def polys(o):
@@ -55,7 +57,7 @@ def osm_points():
 def photo_points():
     """zebra crossings seen in the aerial photo (tools/gis/zebra.py)"""
     f = sorted(glob.glob(os.path.join(ROOT, 'tools', 'gis', 'zebra-*.txt')))
-    return [(float(p[1]), float(p[2]), 'zebra') for p in (l.rstrip('\n').split('|') for l in open(f[-1], encoding='utf8') if not l.startswith('#'))] if f else []
+    return [(float(p[1]), float(p[2]), 'zebra', p[0]) for p in (l.rstrip('\n').split('|') for l in open(f[-1], encoding='utf8') if not l.startswith('#'))] if f else []
 
 
 def crossing_points(): return osm_points() + photo_points() + [(x, y, 'signal') for x, y in SIG]
@@ -98,13 +100,21 @@ def cross_street(x, y, sid):
     return best[1]
 
 
+LS = [LineString(XY[E[e]]) for e in range(M)]; LT = STRtree(LS)
+
+
+def across_side_street(p, sid, d):
+    """a crossing on the line of another street, at its mouth, is a way across that street and not across this one"""
+    return d >= 3 and any(ES[e] != sid and LS[e].distance(p) <= min(4, d - 3) for e in LT.query(p.buffer(4)))
+
+
 def points_on(ln, ch):
     """every place to cross on a stretch of street: (metres along it, what kind)"""
-    w = [CORR[e] for e in ch if 0 < CORR[e] < 255]; reach = max(14, min(24, (np.median(w) if w else 24) / 2 + 4)); near = set(); pos = []
+    near = set(); pos = []
     for i in range(0, int(ln.length) + 1, 15): q = ln.interpolate(i); near.update(XT.query_ball_point([q.x, q.y], 34))
     for j in near:
-        p = Point(XP[j][:2])
-        if ln.distance(p) <= (30 if XP[j][2] == 'signal' and j >= len(XP) - len(SIG) else reach): pos.append((ln.project(p), XP[j][2]))
+        p = Point(XP[j][:2]); d = ln.distance(p); junction = j >= len(XP) - len(SIG)      # the city's layer has one point for a whole junction
+        if d <= (30 if junction else REACH) and (junction or XP[j][3:] == (SN[ES[ch[0]]],) or not across_side_street(p, int(ES[ch[0]]), d)): pos.append((ln.project(p), XP[j][2]))
     for w, k in OVER:
         if w.distance(ln) < .5:
             q = w.intersection(ln); pos += [(ln.project(g.centroid), k) for g in getattr(q, 'geoms', [q]) if not g.is_empty]
