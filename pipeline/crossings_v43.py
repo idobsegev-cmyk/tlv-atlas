@@ -64,9 +64,11 @@ def crossing_points(): return osm_points() + photo_points() + [(x, y, 'signal') 
 
 
 XP = crossing_points(); XT = cKDTree(np.array([p[:2] for p in XP])); OVER = [(LineString(w), 'bridge' if k < 4 else 'under') for w, k in zip(polys(CN['ways']), CN['ways']['k']) if len(w) > 1 and k in (2, 3, 4, 6)]
-PATH = [LineString(w) for w in polys(CN['pass']) + [w for w, k in zip(polys(CN['ways']), CN['ways']['k']) if k in (1, 5)] if len(w) > 1]
+# paths that meet the street: the city's only. A path from OSM (paths_osm_v43.py) this close to a wide street is often its own pavement
+CITY = [(w, k) for w, k, o in zip(polys(CN['ways']), CN['ways']['k'], CN['ways'].get('osm') or [0] * len(CN['ways']['k'])) if not o]
+PATH = [LineString(w) for w in polys(CN['pass']) + [w for w, k in CITY if k in (1, 5)] if len(w) > 1]
 aT, bT, sT = cKDTree(AX), cKDTree(BZ), cKDTree(SXY); PT = {k: cKDTree(v[0]) for k, v in P.items()}
-gT = cKDTree(np.array([[g['x'], g['y']] for g in GR])); nT = cKDTree(XY); WT = cKDTree(np.concatenate([w for w, k in zip(polys(CN['ways']), CN['ways']['k']) if k in (1, 5)])); inc = defaultdict(list)
+gT = cKDTree(np.array([[g['x'], g['y']] for g in GR])); nT = cKDTree(XY); WT = cKDTree(np.concatenate([w for w, k in CITY if k in (1, 5)])); inc = defaultdict(list)
 for e in range(M): inc[int(E[e, 0])].append(e); inc[int(E[e, 1])].append(e)
 
 

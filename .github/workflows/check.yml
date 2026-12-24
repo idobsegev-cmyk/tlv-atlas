@@ -19,7 +19,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -37,6 +37,9 @@ jobs:
         run: node tools/build.mjs
 
       - name: Smoke test (1440 and 390 px)
+        # Two widths of a 1.1 MB bundle over 15 MB of data in jsdom outgrow node's default 2 GB heap (OOM since 23.12 19:01).
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
         run: node tools/smoke.mjs
 
       - name: Parity with the live artifact

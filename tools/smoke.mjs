@@ -68,10 +68,13 @@ async function run(width) {
   for (let i = 0; i < 600 && !w.__T; i++) await new Promise(r => setTimeout(r, 50));
   if (!w.__T) { errors.push(`[${width}] app never booted (__T missing)`); return null; }
   await new Promise(r => setTimeout(r, 200));
-  const T = w.__T, sleep = ms => new Promise(r => setTimeout(r, ms)), only = process.env.ONLY ? new RegExp(process.env.ONLY) : null, step = async (name, fn) => {
+  const T = w.__T, sleep = ms => new Promise(r => setTimeout(r, ms)), until = async (f, ms = 3000) => { for (const end = Date.now() + ms; Date.now() < end;) { if (f()) return true; await sleep(30); } return false; }, only = process.env.ONLY ? new RegExp(process.env.ONLY) : null, step = async (name, fn) => {
     if (only && !only.test(name)) return; /* ONLY='criteria' npm run smoke: one step while working on it */
     const before = errors.length;
-    try { await fn(); await new Promise(r => setTimeout(r, 30)); } catch (e) { errors.push(`[${width}] ${name}: ${e.stack || e}`); }
+    const t0 = Date.now();
+    try { await fn(); await sleep(30); } catch (e) { errors.push(`[${width}] ${name}: ${e.stack || e}`); }
+    /* a long step leaves a queue of timers and animations behind it; the next one starts when the page keeps time again */
+    if (Date.now() - t0 > 4000) for (let ok = 0, end = Date.now() + 15000; ok < 4 && Date.now() < end;) { const t = Date.now(); await sleep(40); ok = Date.now() - t < 80 ? ok + 1 : 0; }
     console.log(`[${width}] ${errors.length > before ? 'FAIL' : 'ok  '} ${name}`);
   };
   const find = name => { const i = T.SNAMES.findIndex(s => s === name); return i >= 0 ? i : T.SNAMES.findIndex(s => s.includes(name)); };
@@ -159,15 +162,15 @@ async function run(width) {
     T.selectHood(-1);
   });
   await step('chains and gateways', async () => {
-    T.closeCard(); for (let k = 0; k < 12; k++) { const g = T.GATES.filter(x => x.mode === 'walk')[k]; Object.assign(T.V, { cx: g.mx, cy: g.my, s: 0.25 }); T.setMode('score'); T.setMode('walk'); if (T.setTab) T.setTab('area'); else q('#ptabs [data-tab="area"]').click(); await new Promise(r => setTimeout(r, 200));
-      const wn = q('#mbody [data-wn="1"]'); if (!wn) throw new Error('no walking-environments button'); wn.click(); await new Promise(r => setTimeout(r, 60)); if (/מעברים בין רצפים/.test(q('#mbody').textContent)) break; }
+    T.closeCard(); for (let k = 0; k < 12; k++) { const g = T.GATES.filter(x => x.mode === 'walk')[k]; Object.assign(T.V, { cx: g.mx, cy: g.my, s: 0.25 }); T.setMode('score'); T.setMode('walk'); if (T.setTab) T.setTab('area'); else q('#ptabs [data-tab="area"]').click(); await sleep(40); await until(() => T.AREA && T.AREA.f(g.mx, g.my)); await sleep(60);
+      const wn = q('#mbody [data-wn="1"]'); if (!wn) throw new Error('no walking-environments button'); wn.click(); if (await until(() => /מעברים בין רצפים/.test(q('#mbody').textContent), 400)) break; }
     has('#mbody', 'מעברים בין רצפים'); has('#legend', 'מעבר בין רצפים');
     const row = q('#mbody [data-gate]'); if (!row) throw new Error('no gateway row'); row.click(); await new Promise(r => setTimeout(r, 40));
     if (T.S.ent.t !== 'gate') throw new Error('opened ' + T.S.ent.t); has('#card', 'ציון המעבר');
 const pr = T.GATES.find(g => g.mode === 'bike' && g.fix.some(id => !/pair/.test(id))); T.gateCard(pr.i); if (!q('#card .ax-f') && !q('#card [data-fix]')) throw new Error('no proposal in the gateway card');
     for (const g of T.GATES) for (const c of g.cross) if (!/^(signal|zebra|none)$/.test(c[7]) || (c[7] === 'signal') !== !!c[1]) throw new Error('how is ' + c[0] + ' crossed at gateway ' + g.i + '?');
     const ch = q('#card [data-gch]'); if (ch) { ch.click(); await new Promise(r => setTimeout(r, 30)); if (T.S.ent.t !== 'gchain') throw new Error('chain card ' + T.S.ent.t); }
-    let b1; for (let k = 0; k < 12; k++) { const g = T.GATES.filter(x => x.mode === 'bike')[k]; Object.assign(T.V, { cx: g.mx, cy: g.my, s: 0.25 }); T.setMode('score'); T.setMode('bike'); await new Promise(r => setTimeout(r, 200)); b1 = q('#mbody [data-bnet="1"]'); if (!b1) throw new Error('no bike network button'); b1.click(); await new Promise(r => setTimeout(r, 60)); if (/מעברים בין רצפים/.test(q('#mbody').textContent)) break; } await new Promise(r => setTimeout(r, 40));
+    let b1; for (let k = 0; k < 12; k++) { const g = T.GATES.filter(x => x.mode === 'bike')[k]; Object.assign(T.V, { cx: g.mx, cy: g.my, s: 0.25 }); T.setMode('score'); T.setMode('bike'); await sleep(40); await until(() => T.AREA && T.AREA.f(g.mx, g.my)); await sleep(60); b1 = q('#mbody [data-bnet="1"]'); if (!b1) throw new Error('no bike network button'); b1.click(); await new Promise(r => setTimeout(r, 60)); if (/מעברים בין רצפים/.test(q('#mbody').textContent)) break; } await new Promise(r => setTimeout(r, 40));
     has('#mbody', 'מעברים בין רצפים'); const bg = T.GATES.find(g => g.mode === 'bike'); T.gateCard(bg.i); has('#card', 'באופניים');
     T.closeCard(); T.setMode('score');
   });

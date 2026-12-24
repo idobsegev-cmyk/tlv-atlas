@@ -72,6 +72,8 @@ const MOB=(()=>{
       const fb=n.classList.contains('fxv')&&n.querySelector(':scope>.ba,:scope>.tflex');if(fb){let h=cov.querySelector('.ms-hero');if(!h){h=document.createElement('div');h.className='ms-hero';cov.prepend(h);}h.replaceChildren(take(fb));h.classList.add('ms-ba');[...n.children].forEach(q=>{if(q!==fb)body.appendChild(take(q));});return;}
       if(n.classList.contains('ba')&&cov.querySelector('.ms-hero')){const h=cov.querySelector('.ms-hero');h.replaceChildren(take(n));h.classList.add('ms-ba');return;}
       if(n.classList.contains('ba')){const h=document.createElement('div');h.className='ms-hero ms-ba';h.appendChild(take(n));cov.prepend(h);return;}body.appendChild(take(n));});
+    /* one source line under the opening, even when the section carries it twice */
+    {const seen=new Set();cov.querySelectorAll('.hp-src').forEach(e=>{const t=e.textContent.trim();if(seen.has(t))e.remove();else seen.add(t);});}
     /* the walk is the foot's own button on every slide of a street */
     /* no opening paragraph: the claims themselves, as the opening's contents */
     const sec0=R.querySelector('section.ax[data-ax]');if((!lead||words(lead)<30)&&sec0){const ol=document.createElement('ol');ol.className='ms-idx';[...sec0.querySelectorAll('.ax-b .axb-t')].forEach((t,k)=>{const li=document.createElement('li');const b=document.createElement('button');b.type='button';b.textContent=t.textContent;b.onclick=e=>{e.stopPropagation();go(k+1);};li.appendChild(b);ol.appendChild(li);});if(ol.children.length)body.insertBefore(ol,sx?body.querySelector('.sx'):null);}
@@ -124,7 +126,9 @@ const MOB=(()=>{
     box.querySelector('.ms-ti b').textContent=st.title;const bk=box.querySelector('.ms-bk');bk.replaceChildren();if(b&&b.back){b.back.classList.add('ms-back');bk.appendChild(b.back);}
     box.querySelector('.ms-bars').innerHTML=st.slides.map(()=>'<i><b></b></i>').join('');
     st.i=Math.min(keepI||0,st.slides.length-1);const was=!box.hidden;box.hidden=false;box.style.transform='';box.style.borderRadius='';box.classList.remove('out');if(!was&&!calmUI()){box.classList.remove('enter');void box.offsetWidth;box.classList.add('enter');}
-    document.documentElement.classList.add('ms-on');strips(tr);go(st.i,true);loop();}
+    if(!was)st.m0=performance.now();document.documentElement.classList.add('ms-on');strips(tr);go(st.i,true);loop();}
+  /* the story hides the whole map: not while it comes in, not while a finger pulls it down, and never the guided story, which leaves the map in view */
+  const covers=()=>!!st&&!box.hidden&&!st.pk&&st.from!=='story'&&!box.style.transform&&performance.now()-(st.m0||0)>450;
   function go(i,now){if(!st)return;i=Math.max(0,Math.min(st.slides.length-1,i));const prev=st.i;st.i=i;st.el=0;st.t0=performance.now();
     st.slides.forEach((x,k)=>{x.el.classList.toggle('on',k===i);x.el.classList.toggle('past',k<i);x.el.classList.toggle('next',k>i);x.el.setAttribute('aria-hidden',String(k!==i));
       const a=x.el.querySelector('.ax-c');if(a){a.classList.toggle('lv',k===i);if(k===i){a.classList.add('in');if(!now&&prev!==i)GROUND.rush(a,1100);}}
@@ -276,5 +280,5 @@ const MOB=(()=>{
         const pr=b.querySelector('.m3-pr b');if(pr)pr.style.transform='scaleX('+clamp(r.len?s/r.len:0,0,1).toFixed(3)+')';
         const rt=b.querySelector('.m3-b:nth-of-type(3)');const rr=b.querySelector('#w3-rate');if(rt&&rr)rt.textContent='קצב: '+rr.textContent;}
       if(force!==true)wraf=requestAnimationFrame(()=>setTimeout(W3.tick,240));}};
-  return{init,sync,on,get st(){return st;},go:i=>go(i),peek,close,full};})();
+  return{covers,init,sync,on,get st(){return st;},go:i=>go(i),peek,close,full};})();
 /* mobile: end */

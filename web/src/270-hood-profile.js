@@ -236,7 +236,7 @@ const HP=(()=>{
   function html(h){return h<0||h>=NH?'':'<section class="hp"><div class="hp-txt">'+text(h)+'</div></section>';}
   /* a park scored as a park (Ido, 23.12): the residential-street score says nothing about a park. Five parts, each 0..1, each with
      the ways, roads or points that make it good or bad, so the panel can light them on the map:
-       paths      how much of the park is within 100 m of a way without cars (the city's bicycle-path and bridge layers, footpaths,
+       paths      how much of the park is within 100 m of a way without cars (the city's bicycle-path and bridge layers, footpaths from OSM,
                   car-free edges): 90% and up = 1
        quiet      traffic noise along those ways, estimated from the nearest roads' measured sidewalk level, 3 dB less for every
                   doubling of distance: 55 dB and under = 1, 70 dB and up = 0
@@ -281,9 +281,9 @@ const HP=(()=>{
   function parkHTML(h){const p=park(h);if(!p)return '';const n=v=>v===v?Math.round(v*100):'—',pc=v=>Math.round(v*100)+'%',km=m=>m>=1000?(m/1000).toFixed(m>=10000?0:1)+' ק״מ':nice(Math.round(m/10)*10)+' מ׳';
     const nm=HOODS[h].name,bar=v=>'<span class="cb"><i style="width:'+(v===v?Math.max(3,v*100):0).toFixed(0)+'%;background:'+(v===v?colRG(v):'#d8d3c8')+'"></i></span>';
     const seg=a=>a.map(q=>[q[3],q[4],q[5],q[6]]);
-    const bike=p.kinds[1]||0,br=(p.kinds[2]||0)+(p.kinds[3]||0),un=(p.kinds[4]||0)+(p.kinds[6]||0);
+    const bike=p.kinds[1]||0,ft=p.kinds[5]||0,br=(p.kinds[2]||0)+(p.kinds[3]||0),un=(p.kinds[4]||0)+(p.kinds[6]||0);
     const T={};
-    T.paths=pc(p.cover)+' מהפארק נמצא עד 100 מ׳ מ'+ML('שביל בלי מכוניות',{lines:p.lines})+'. '+(bike?'יש בו '+km(bike)+' של שבילי אופניים':'אין בו שביל אופניים')+(br?', וגשרים להולכי רגל ':'')+(un?(br?'ומעברים תת-קרקעיים':', ומעברים תת-קרקעיים'):'')+'. שבילים להולכי רגל בלבד חסרים ברובם בשכבות העירוניות, ולכן הכיסוי האמיתי גבוה יותר.';
+    T.paths=pc(p.cover)+' מהפארק נמצא עד 100 מ׳ מ'+ML('שביל בלי מכוניות',{lines:p.lines})+'. '+(bike&&ft?'יש בו '+km(ft)+' של שבילי הליכה ו-'+km(bike)+' של שבילי אופניים':bike?'יש בו '+km(bike)+' של שבילי אופניים':(ft?'יש בו '+km(ft)+' של שבילי הליכה, ו':'')+'אין בו שביל אופניים')+(br&&un?', וגם גשרים להולכי רגל ומעברים תת-קרקעיים':br?', וגם גשרים להולכי רגל':un?', וגם מעברים תת-קרקעיים':'')+'. שבילי ההליכה לפי OpenStreetMap, ושבילי האופניים לפי העירייה.';
     const q0=p.ql?p.qtl/p.ql:0,lb=p.loudBy[0];
     T.quiet=(q0<0.05?'כמעט אף שביל כאן לא שקט (עד 57 dB)':pc(q0)+' מאורך השבילים שקט, עד 57 dB')+(p.nl>=100?', ו-'+ML(km(p.nl)+' מהם רועשים',{lines:seg(p.noisyP)})+(lb?' בגלל '+ML(lb.name,{ed:Array.from(ED[h]).filter(e=>ES[e]===lb.sid)}):''):'')+'. זו הערכה לפי הרעש שנמדד במדרכות של הכבישים הקרובים, פחות 3 dB על כל הכפלה של המרחק.';
     T.shade='לא נמדד. סקר החופות של העירייה מודד רק מדרכות של רחובות, ולא שבילים בפארקים, ולכן החלק הזה לא נכנס לציון.';

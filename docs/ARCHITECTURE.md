@@ -106,6 +106,15 @@ junction arms of the street view (`EYE.armsOf`), the riding direction (`WSTAGE.f
 `WAYS` (after the CONN block): `draw` under the streets, `labels`, `hit`, `card`, `mark`, `legend`, `onStreets` (white dashes on streets with a path, cycling
 lens close up). Data: `pipeline/paths_v32.py` -> `conn.json: ways`. See docs/ways-v32.md for sources and for the bridges missing from the network.
 
+The city has no layer of footpaths in parks and on the shore, so `pipeline/paths_osm_v43.py` adds 1,143 of them (101 km) from OpenStreetMap
+(`tools/osm/paths-<date>.txt`: footway, path, pedestrian, steps, track, without sidewalks and crossings). An OSM way is cut into the runs that lie away from every street
+(11 m, or half its width and 3 m) and from every city way (7 m). In a green area a run is kept from 30 m, or shorter when both ends meet something; elsewhere from 40 m and
+only when both ends meet a street, a way or another run. A run that keeps along a street is that street's own pavement and stays out. The 50 bridges and underpasses and the
+53 bicycle paths that OSM adds were looked at in the aerial photo: one bridge came in, and no bicycle path. `osm: 1` marks them, so the step can be run again after any
+rebuild of `conn.json`: `python3 -I pipeline/paths_osm_v43.py`. The score of a park counts them; no other score does, and the ways to stations and places do not walk on
+them, because an end that stops at a fence looks the same as one that meets the street. What the 22 joins and the missing bridges would change in the walking times:
+docs/links-before-after.md.
+
 ### Names
 
 `core.snames` holds street names in spoken order (about 750 differ from the municipal register, which writes the surname first);

@@ -257,7 +257,8 @@ function drawOverlay(c){c.lineCap='round';c.lineJoin='round';storyOverlay(c);LIN
       for(const nr of S.nearest){if(!nr||nr.i<0||!DAILY.includes(nr.k))continue;const p=P[nr.k];const px=sx(p.xy[2*nr.i]),py=sy(p.xy[2*nr.i+1]);dot(c,px,py,5,'#fff','#121212',2.2);
         const lb=CAT[nr.k].one+' · '+fmtMin(nr.t),tw=c.measureText(lb).width,rc=[px-tw/2-2,py-21,px+tw/2+2,py-6];if(placed.some(q=>!(rc[2]<q[0]||rc[0]>q[2]||rc[3]<q[1]||rc[1]>q[3])))continue;placed.push(rc);c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.95)';c.strokeText(lb,px,py-8);c.fillStyle='#121212';c.fillText(lb,px,py-8);}}}}
 function drawScale(){if(!(V.s>0)||!isFinite(V.s))return;const target=110/V.s,p=Math.pow(10,Math.floor(Math.log10(target)));let v=p;for(const m of[1,2,5,10])if(m*p<=target)v=m*p;$('#scale').innerHTML=(v>=1000?(v/1000)+' ק״מ':v+' מ׳')+'<i style="width:'+(v*V.s).toFixed(0)+'px"></i>';}
-function loop(){if(dirty){dirty=false;render();}requestAnimationFrame(loop);}
+/* the next frame is asked for first, so an error in one frame does not freeze the map; behind a story that covers the whole phone nothing is drawn */
+function loop(){requestAnimationFrame(loop);if(dirty&&!MOB.covers()){dirty=false;render();}}
 
 /* ---------- interaction ---------- */
 const ptrs=new Map();let drag=null,moved=0,pinch=null,anim=null;

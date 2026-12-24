@@ -1,10 +1,11 @@
 /* ways: begin */
-/* ---------- the ways that are not streets (pipeline/paths_v32.py, conn.json `ways`): bicycle paths that run on their own, footbridges, underpasses, footpaths.
+/* ---------- the ways that are not streets (pipeline/paths_v32.py and, for footpaths in parks, paths_osm_v43.py; conn.json `ways`): bicycle paths that run on their own, footbridges, underpasses, footpaths.
    Drawn in every map view: a quiet grey line, and green when the lens is walking or cycling. Long dashes for a bicycle path, dots for a way on foot,
    and a bridge keeps its two sides. They have no score, so they never take a colour of the score. k: 1 bicycle path, 2 footbridge, 3 footbridge
    with a path, 4 underpass, 5 footpath, 6 underpass with a path ---------- */
 const WAYS=(()=>{const D_=J('d-conn').ways;if(!D_)return null;const L=polys(D_),n=L.n,bb=new Float32Array(4*n);for(let i=0;i<n;i++){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(let k=L.st[i];k<L.st[i+1];k+=2){a=Math.min(a,L.xy[k]);c=Math.max(c,L.xy[k]);b=Math.min(b,L.xy[k+1]);d=Math.max(d,L.xy[k+1]);}bb.set([a,b,c,d],4*i);}
   const foot=k=>k===2||k===4||k===5,bridge=k=>k===2||k===3,under=k=>k===4||k===6,rides=k=>k===1||k===3||k===6;
+  const osm=i=>!!(D_.osm&&D_.osm[i]),CSRC=D_.src.split('; ')[0];
   const NM=['','שביל אופניים','גשר להולכי רגל','גשר להולכי רגל ולאופניים','מעבר תת-קרקעי להולכי רגל','שביל להולכי רגל','מעבר תת-קרקעי להולכי רגל ולאופניים'];
   /* how strongly way i speaks now: 0 not drawn, 1 quiet, 2 strong */
   const role=()=>connWalk()?'walk':connBike()?'bike':'';
@@ -52,17 +53,17 @@ const WAYS=(()=>{const D_=J('d-conn').ways;if(!D_)return null;const L=polys(D_),
     return mlHTML((two?(under(k)?'מעבר מתחת לאדמה':bridge(k)?'גשר':'שביל')+' בין '+lk(a)+' ל'+lk(b):NM[k]+(one?(one.in?' ב':' ליד ')+lk(one):''))+(over?', '+over:'')+'.');}
   function card(i){const p=mid(i),x=p[0],y=p[1],E_=ends(i),sd=E_.map(e=>nearestNode(e[0],e[1],400)).filter(Boolean),sv=saves(i),k=D_.k[i];S.ent={t:'way',i};bump();
     const T_=[[nice(D_.len[i])+' מ׳','אורך']];if(sv)T_.push([sv.net===Infinity?'4 ק״מ ומעלה':nice(sv.net)+' מ׳','אותה הליכה ברחובות, בלי '+(under(k)?'המעבר':'הגשר')]);if(D_.w[i])T_.push([D_.w[i]/10+' מ׳','רוחב השביל']);if(D_.y[i])T_.push([String(D_.y[i]),'שנת הבנייה']);
-    const foot_='<section class="foot">'+svLink(x,y)+src('מקור: '+D_.src+'. '+(rides(k)?'':'השכבות לא אומרות אם מותר לרכוב כאן. ')+'לדרכים שאינן רחובות אין ציון באטלס. הדרכים וזמני ההליכה בכרטיסי התחנות והמקומות עוברים גם בהן, ונתוני השכונות והציונים עוד לא.')+'</section>',hd=head(name(i),D_.n[i]?NM[k]:'דרך שאינה רחוב');
+    const foot_='<section class="foot">'+svLink(x,y)+src(osm(i)?'מקור: OpenStreetMap, מפה שהגולשים בה מעדכנים, 23.12.2026. לעירייה אין שכבה של שבילי הליכה בפארקים. לשביל אין ציון, והדרכים שהאתר מציע לתחנות ולמקומות לא עוברות בו, כי המפה לא אומרת אם יש בקצה שלו גדר או שער.':'מקור: '+CSRC+'. '+(rides(k)?'':'השכבות לא אומרות אם מותר לרכוב כאן. ')+'לדרכים שאינן רחובות אין ציון באטלס. הדרכים וזמני ההליכה בכרטיסי התחנות והמקומות עוברים גם בהן, ונתוני השכונות והציונים עוד לא.')+'</section>',hd=head(name(i),D_.n[i]?NM[k]:'דרך שאינה רחוב');
     const lead='<section><p class="pl-lead">'+about(i)+'</p></section>',dist=sd.length?dijkstra(sd.map(o=>o.n),sd.map(o=>o.d),1600):null;
     if(isMobile()){const t=fitBB([bb[4*i]-90,bb[4*i+1]-90,bb[4*i+2]+90,bb[4*i+3]+90],24);flyTo(t.cx,t.cy,Math.min(t.s,Math.max(V.s,0.6)),450);}
     showCard(hd+lead+'<section>'+tiles(T_.slice(0,3))+'</section>'+(bridge(k)||under(k)?'<section>'+sitePlan(x,y,name(i),'#2f7d4f')+'</section>':'')+PCL.html('way'+i+':'+S.future,PCL.way(i,{x,y,sv,dist,near:dist?stationsWithin(dist,6,null):[]}))+foot_,q=>PCL.bind(q));}
   /* the way that is pointed at, and the one whose card is open */
   function mark(c,i,on){c.save();c.lineCap='round';c.lineJoin='round';c.beginPath();path(c,i);if(on){c.strokeStyle='#121212';c.lineWidth=Math.max(7,V.s*9);c.stroke();c.strokeStyle='#fff';c.lineWidth=Math.max(3,V.s*5);c.stroke();}else{c.strokeStyle='rgba(18,18,18,.55)';c.lineWidth=Math.max(4,V.s*7);c.stroke();}c.restore();}
   function legend(){if(S.origin)return '';const r=role(),col=r?'#2f7d4f':'#8b8f7f',row=(cl,t,cc)=>'<span><i class="ln'+cl+'" style="border-color:'+(cc||col)+';border-top-width:2px"></i>'+t+'</span>';
-    return '<div class="lg-k lg-w2" data-tip="'+esc('דרכים שאינן רחובות: שבילי אופניים בפארקים, בטיילת ועל גשרים, גשרים ומעברים להולכי רגל. אין להם ציון, ולכן הם לא בצבעי הציון. מקור: '+D_.src+'. לשבילי הליכה בתוך פארקים אין שכבה עירונית.')+'">'+(lanes()?'':row('','שביל אופניים, לא לאורך רחוב'))+row(' dot','גשר או שביל להולכי רגל',r==='bike'?'#8b8f7f':null)+(r==='bike'&&S.mode==='score'&&V.s>=0.42?'<span><i class="ln wb"></i>רחוב עם שביל אופניים</span>':'')+'</div>';}
+    return '<div class="lg-k lg-w2" data-tip="'+esc('דרכים שאינן רחובות: שבילי אופניים בפארקים, בטיילת ועל גשרים, גשרים ומעברים להולכי רגל. אין להם ציון, ולכן הם לא בצבעי הציון. מקור: '+CSRC+'. שבילי ההליכה בפארקים ובטיילת: OpenStreetMap, מפה שהגולשים בה מעדכנים.')+'">'+(lanes()?'':row('','שביל אופניים, לא לאורך רחוב'))+row(' dot','גשר או שביל להולכי רגל',r==='bike'?'#8b8f7f':null)+(r==='bike'&&S.mode==='score'&&V.s>=0.42?'<span><i class="ln wb"></i>רחוב עם שביל אופניים</span>':'')+'</div>';}
   /* cycling lens, close up: a street that has a bicycle path carries it as a white dashed line */
   function onStreets(c,lw){if(role()!=='bike'||S.mode!=='score'||V.s<0.42)return;c.save();c.lineCap='butt';c.setLineDash([5,4]);strokeEdges(c,e=>EBK[e]>0,'rgba(255,255,255,.95)',Math.max(1.1,lw*0.32));c.restore();}
-  return{draw,labels,useCtx,hit,label,card,about,bridge,under,mark,legend,onStreets,mid,ends,saves,name,L,D:D_,level,role};})();
+  return{osm,CSRC,draw,labels,useCtx,hit,label,card,about,bridge,under,mark,legend,onStreets,mid,ends,saves,name,L,D:D_,level,role};})();
 /* ways: end */
 /* ---------- water and parks the green layer misses (scripts/water_parks.py, conn.json) ----------
    water: the municipal streams layer (504) — the Yarkon, the Yarkon and Ayalon channel, the Yarkon lake — in the sea's colour.
