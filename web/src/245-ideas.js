@@ -206,7 +206,7 @@ const IDEA=(()=>{const Q=J('d-ideas'),I32=s=>dec(s,Int32Array),nm=sid=>goodName(
   const andL=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' ו'+a[a.length-1];
   const cellName=c=>{const s=sideN(c);return s.length>1?'בין '+s[0]+' ל'+s[1]:HOODS[c.h]?HOODS[c.h].name:'האזור';};
   /* the streets a car uses today only to cut across, by name */
-  const viaN=c=>{if(!c.way)return[];const L=new Map();for(const e of c.way.ed){const n=nm(ES[e]);if(n)L.set(n,(L.get(n)||0)+EW[e]);}return[...L].sort((a,b)=>b[1]-a[1]).map(q=>q[0]).slice(0,3);};
+  const viaN=c=>{if(!c.way)return[];const L=new Map(),no=[nm(c.way.a),nm(c.way.b)];for(const e of c.way.ed){const n=nm(ES[e]);if(n&&!no.includes(n))L.set(n,(L.get(n)||0)+EW[e]);}return[...L].sort((a,b)=>b[1]-a[1]).map(q=>q[0]).slice(0,3);};
   function cellStory(c){const v=viaN(c),A=c.way&&nm(c.way.a),B=c.way&&nm(c.way.b),n=c.f.length;
     return (!n?'':(c.way&&A&&B&&v.length?'היום אפשר לחתוך ברכב מ'+A+' ל'+B+' דרך '+andL(v):'היום אפשר לחתוך ברכב דרך האזור הזה, מרחוב ראשי אחד לאחר')+/* every filter after the first was added because another way through was left */(n>1?', ויש כאן עוד קיצורים כאלה. ':'. '))+(n?(n===1?'מחסום אחד של עציצים סוגר את הקיצור':cnt(n,'מחסומים',1)+' של עציצים סוגרים את כולם')+'. הולכי רגל, אופניים ורכב חירום עוברים בין העציצים, ולכל בית עדיין מגיעים ברכב.':'כבר היום אי אפשר לחתוך דרך האזור הזה ברכב מרחוב ראשי אחד לאחר. זה מה ששומר עליו שקט.');}
   /* a small map of the cell: its streets, the drive that cuts through it today, or the filters and the way in and out of each side */

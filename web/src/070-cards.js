@@ -141,6 +141,7 @@ function routesCanvas(id,x,y,rs,focus){const cv2=document.getElementById(id);if(
   let R=1500;for(const ri of rs)for(let p=RFIRST[ri];p<RFIRST[ri+1];p++)for(let k=RPST[p];k<RPST[p+1];k+=2){const d=Math.max(Math.abs(RXY[k]-x),Math.abs(RXY[k+1]-y));if(d>R)R=d;}R=Math.min(R*1.05,6500);
   const s=Math.min(w/(2*R),h/(2*R)),X=xx=>w/2+(xx-x)*s,Y=yy=>h/2-(yy-y)*s;c.fillStyle='#e9e5db';c.fillRect(0,0,w,h);
   c.beginPath();trace2(c,BL.city,X,Y);c.fillStyle='#fbfaf7';c.fill();
+  c.beginPath();trace2(c,BL.sea,X,Y);c.fillStyle=TOK.sea;c.fill();
   c.strokeStyle='#e2ddd2';c.lineWidth=0.6;c.beginPath();for(let e=0;e<M;e+=2){const a=E[2*e],b=E[2*e+1];c.moveTo(X(NXY[2*a]),Y(NXY[2*a+1]));c.lineTo(X(NXY[2*b]),Y(NXY[2*b+1]));}c.stroke();
   c.lineCap='round';c.lineJoin='round';
   const line=(ri,col,w)=>{c.beginPath();for(let p=RFIRST[ri];p<RFIRST[ri+1];p++){const a=RPST[p],b=RPST[p+1];c.moveTo(X(RXY[a]),Y(RXY[a+1]));for(let q=a+2;q<b;q+=2)c.lineTo(X(RXY[q]),Y(RXY[q+1]));}c.strokeStyle='#fff';c.lineWidth=w+2;c.stroke();c.strokeStyle=col;c.lineWidth=w;c.stroke();};
@@ -233,7 +234,7 @@ function destCard(i){const o=DEST[i];S.dest=i;S.ent={t:'dest',i};bump();const nn
 /* a few words on a place (a garden, a park, a site): what it is, where, how it meets its neighbourhood, and the one or two
    streets around it that stand out for better or worse. No figures; the tiles below carry them (Ido, 23.12.2026) */
 function placeLead(m,x,y,cat,st){if(!m)return '';const h=hoodAt(x,y),A=m.a||0,R=Math.max(140,Math.sqrt(A)/2+90),by=new Map();
-  for(let e=0;e<M;e++){const dx=EMX[e]-x,dy=EMY[e]-y;if(Math.abs(dx)>R||Math.abs(dy)>R||Math.hypot(dx,dy)>R)continue;const k=ES[e];if(!SNAMES[k])continue;
+  for(let e=0;e<M;e++){const dx=EMX[e]-x,dy=EMY[e]-y;if(Math.abs(dx)>R||Math.abs(dy)>R||Math.hypot(dx,dy)>R)continue;const k=ES[e];if(!goodName(SNAMES[k]))continue;
     const o=by.get(k)||{k,ed:[],L:0,veh:0,xg:0,act:0,ped:0,sx:0,sy:0};o.ed.push(e);const w=EW[e];o.L+=w;o.veh+=(EPED[e]===1?0:EVEH[e]*100)*w;o.xg+=CF.xing[e]*w;o.act+=LACT[e]/10*w;o.ped+=(EPED[e]===1?1:0)*w;o.sx+=dx*w;o.sy+=dy*w;by.set(k,o);}
   const S0=[...by.values()].filter(o=>o.L>=60).map(o=>({...o,veh:o.veh/o.L,xg:o.xg/o.L,act:o.act/o.L,ped:o.ped/o.L,ax:o.sx/o.L,ay:o.sy/o.L}));
   const dirW=o=>Math.abs(o.ax)>Math.abs(o.ay)?(o.ax>0?'ממזרח':'ממערב'):(o.ay>0?'מצפון':'מדרום');const sl=o=>ML(SNAMES[o.k],{ed:o.ed});
@@ -243,7 +244,7 @@ function placeLead(m,x,y,cat,st){if(!m)return '';const h=hoodAt(x,y),A=m.a||0,R=
   const bad=S0.filter(o=>o.veh>=15000&&o.xg<0.45).sort((a,b)=>b.veh-a.veh)[0];
   const good=S0.filter(o=>o.act>=10||o.ped>=0.5&&o.act>=4).sort((a,b)=>b.act-a.act)[0];
   if(bad)out.push('כדי להגיע '+dirW(bad)+' צריך לחצות את '+sl(bad)+', כביש עמוס שקשה לחצות.');
-  if(good&&(!bad||good.k!==bad.k))out.push((good.ped>=0.5?sl(good)+', בלי מכוניות ועם עסקים, נמצא ממש ליד.':sl(good)+' '+dirW(good)+' הוא רחוב חי, עם עסקים פתוחים לרחוב.'));
+  if(good&&(!bad||good.k!==bad.k)){const w=/^(שדרות|דרך|רחוב|כיכר|ככר|טיילת|סמטת|מדרחוב) ?/.test(SNAMES[good.k])?'':'רחוב ';out.push(good.ped>=0.5?'ממש ליד: '+w+sl(good)+', בלי מכוניות ועם עסקים.':w+sl(good)+', '+dirW(good)+': רחוב חי, עם עסקים שפתוחים אליו.');}
   const s0=st&&st[0];if(s0&&s0.t<=6){const l=P.rail_future.l[s0.i],fut=l==='סגול'||l==='ירוק';if(!fut||S.future){const o_=WAYTO.at(x,y),d_=WAYTO.ofStation(s0.i);out.push(ML('תחנת '+P.rail_future.n[s0.i].split(' · ').pop(),{go:()=>ARG.show(WAYTO.sceneOf(o_,d_))})+(l==='rail'?' של רכבת ישראל':' של הקו ה'+l)+' במרחק הליכה קצר.');}}
   if(cat.p5<1500&&m.kind==='garden'&&A<100000)out.push('מעט תושבים גרים במרחק חמש דקות הליכה ממנו.');
   else if(cat.p5>=7000)out.push('הרבה תושבים גרים במרחק הליכה של כמה דקות.');

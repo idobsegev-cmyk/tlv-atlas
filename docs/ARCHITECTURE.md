@@ -12,7 +12,7 @@ city GIS, MOT GTFS, Open Bus, OSM, canopy survey      <- raw/ is not in the repo
    │  pipeline/*.py  (numpy, scipy, shapely)
    ▼
 data/*.json      17 files: base64 typed arrays. The only thing the page reads
-web/src/*.js     44 modules, one scope   ·   web/index.html  the page and all its CSS   ·   web/parts/  drawings set into the page
+web/src/*.js     45 modules, one scope   ·   web/index.html  the page and all its CSS   ·   web/parts/  drawings set into the page
 street3d/src/    the street at eye level (three.js), bundled by `npm run build:3d` into web/street3d.js
    │  tools/build.mjs
    ▼
@@ -34,7 +34,7 @@ number. Add a module with a free number; the build picks it up.
 
 | File | What it holds |
 |---|---|
-| 010-util, 020-data, 030-model | DOM helpers and decoding; the data as typed arrays, the text of each file is dropped once parsed; the state `S`, `LENSES`, `COMP`, icons |
+| 010-util, 020-data, 025-border, 030-model | DOM helpers and decoding; the data as typed arrays, the text of each file is dropped once parsed; what lies beyond the city line (`BORDER`); the state `S`, `LENSES`, `COMP`, icons |
 | 040-map, 050-interventions, 060-ways | The view, the cached scene, labels, 3D tilt; proposals and networks; `WAYS`, the ways that are not streets |
 | 070-cards, 080-drawer, 090-illustration | The card shell `showCard` and every entity card; the drawer under the map; the street from above, the street card |
 | 100-ui, 110-search, 112-start, 120-boot | Tooltips, clicks, legend, area panel, tablet sheet; search and the methods page; what the search offers before a letter (`START`); first render and `PROTO_ROUTE`, the address |
@@ -293,6 +293,18 @@ the head of every card on a public copy (the phone's share sheet, or the clipboa
 nowhere), a good street and a weak one drawn by lot (150 m and more, 75 and up or 35 and down, none twice before all the others), and the last three cards that were open
 (`localStorage atlas.last`). `PROTO_ROUTE` tells it of every card.
 
+**51. The edges of what the site knows (night of 23.12.2026).**
+- **The city line (`BORDER`, 025-border).** Streets, shops and clinics end at the border, so a sentence about "the nearest" may be wrong near it. `BORDER.of(edges, walk)` gives the
+  station beyond the line that may be nearer than `walk` metres on foot (air line x 1.25), `over(edges, walk)` the neighbouring city that is nearer than a missing need, and
+  `hood(h)` the outside station within 900 m of a neighbourhood. The stations: the Red Line's from GTFS (`conn.json lines.red`), and Bnei Brak - Ramat HaHayal of Israel
+  Railways. The cards say so in words and give the air line only. The index does not count them; `VS` leaves such a row out.
+- **Lanes (`osmLanes`, `twoLanes`, `laneState`, `laneGuess`, 020-data).** Known where OSM tags at least 40% of a street. A proposal that takes a lane (`road_diet`, `bus_paint`) is
+  made only where two lanes a direction are tagged on 60% of it, for 150 m and more, in a street 18 m wide or wider: 24 proposals of one lane less, where a rule of
+  thumb had made 528.
+  A bus-lane proposal says whether there are two lanes, one, or no data. `laneGuess` is for drawings only.
+- **The sea** (`ctx.json sea`, `pipeline/coast_v51.py`): the municipality's own coast line (layer 627, tools/gis/coast-2026-12-24.txt). Until then the blue began at the municipal
+  boundary, which runs in the water 400 m off the beach. It is painted after the city and its beaches.
+
 **38. The phone (`MOB`, 23 Dec 2026).** CSS "section 38" at the end of `<style>`. Only at 760 px and narrower
 ; tablets (up to 980 px) have the panel as a sheet under the map. Nothing changes on a wider screen.
 - A card is told as a story over the whole screen. `src()` picks what to tell: the open card (`#card`, tab "נבחר"), the chosen neighbourhood
@@ -347,3 +359,4 @@ and before anything ships a before/after table (`compare_lens.py`).
 - No open data on: car speeds, the pavement's surface, ramps and stairs, street parking places, signal timing, the entrances of stations. The page says so under "מה לא נכלל".
 - Width is estimated from building fronts (`corr_m`); lanes are known only where OSM has them. Shade of buildings is not measured.
 - The aerial photo is of August 2022: a crossing painted since then, and not yet in OSM, is missing.
+- Nothing beyond the city line is counted: stations, shops, schools and clinics of the neighbouring cities (section 51). Whether the index should count the stations is Ido's to decide.

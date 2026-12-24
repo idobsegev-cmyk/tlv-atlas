@@ -67,14 +67,14 @@ const SEC=(()=>{
       if(o.op==='remove'&&o.strip==='swbike'){for(const q of st)if(q.k==='sw'&&q.bike){q.bike=null;q.wider=true;}}
       else if(o.op==='remove'){const i=o.strip==='lane'?find('lane',o.side):find(o.strip,o.side);if(i>=0){freed+=st[i].w;st.splice(i,1);}}
       else if(o.op==='convert'){const i=o.strip==='lane'?find('lane',o.side):find(o.strip,o.side);if(i<0)continue;const q=st[i];
-        if(o.to==='bus'){q.k='lane';q.bus=true;q.isNew=true;}
+        if(o.to==='bus'){q.k='lane';q.bus=true;q.isNew=true;if(q.dir==null)q.dir=o.side===-1?-1:1;if(o.w){freed+=q.w-o.w;q.w=o.w;}}
         else if(o.to==='bike'){st[i]={k:'bike',w:o.w||q.w,side:o.side||1,two:!!o.two,isNew:true,prot:true};freed+=q.w-(o.w||q.w);}
         else if(o.to==='trees'){st[i]={k:'treepits',w:q.w,side:q.side,isNew:true};}
         else if(o.to==='paving'){st.length=0;st.push({k:'sw',w:M.tot,side:-1,flex:1,paved:true,trees:(M.trees['-1']||0)+(M.trees['1']||0),isNew:true,bike:M.bike?{w:BIKE2}:null});freed=0;break;}
         else if(o.to==='sidewalk'){freed+=q.w;st.splice(i,1);}}
       else if(o.op==='add'){const sw=st.filter(q=>q.k==='sw');const at=o.side===-1?0:st.length-1;
         if(o.strip==='trees'){sw.forEach(q=>{q.trees=Math.max(q.trees||0,2);q.newTrees=true;});}
-        else if(o.strip==='bike'){const i=o.side===-1?1:st.length-1;st.splice(i,0,{k:'bike',w:o.w||(o.two?BIKE2:BIKE1),side:o.side||1,two:!!o.two,isNew:true,prot:true,contra:!!o.contra});const take=o.w||(o.two?BIKE2:BIKE1);freed-=take;}
+        else if(o.strip==='bike'){const i=o.side===-1?1:st.length-1;st.splice(i,0,{k:'bike',w:o.w||(o.two?BIKE2:BIKE1),side:o.side||1,two:!!o.two,isNew:true,prot:!o.paint,contra:!!o.contra});const take=o.w||(o.two?BIKE2:BIKE1);freed-=take;}
         else if(o.strip==='crossing'){M.crossing=true;}
         else if(o.strip==='stop'){M.stop=true;}
         else if(o.strip==='slow'){M.slow=true;}}}

@@ -115,7 +115,7 @@ const WAYTO=(()=>{
   const and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' ו'+(/^[*"״]*[א-ת]/.test(mlText(a[a.length-1]))?'':'-')+a[a.length-1];
   const stL=s=>NARR.stLink({sid:s,name:disp(s)}),rdL=h=>h.un?h.n:stL(h.sid);
   function words(R){const T=better(R),bk=R.md==='bike',p=[];
-    p.push('**'+fmtM(R.len)+', '+mins(R.len,R.md)+(bk?' רכיבה':' הליכה')+'**'+(R.via.length?' דרך '+and(R.via.map(stL)):'')+(R.br.length&&WAYS.D.n[R.br[0]]?', על '+WAYS.D.n[R.br[0]]:R.br.length?', על '+(WAYS.D.k[R.br[0]]===4||WAYS.D.k[R.br[0]]===6?'מעבר תת-קרקעי':'גשר להולכי רגל'):'')+'.');
+    p.push('**'+fmtM(R.len)+', '+mins(R.len,R.md)+(bk?' רכיבה':' הליכה')+'**'+(R.via.length?(/^דרך /.test(disp(R.via[0]))?' לאורך ':' דרך ')+and(R.via.map(stL)):'')+(R.br.length&&WAYS.D.n[R.br[0]]?', על '+WAYS.D.n[R.br[0]]:R.br.length?', על '+(WAYS.D.k[R.br[0]]===4||WAYS.D.k[R.br[0]]===6?'מעבר תת-קרקעי':'גשר להולכי רגל'):'')+'.');
     if(R.hard.length){const u=[...new Map(R.hard.map(h=>[h.sid,h])).values()].slice(0,3);p.push((bk?'צומת קשה: ':'קשה לחצות בדרך את ')+and(u.map(rdL))+'.');}
     if(bk){p.push(R.path>=.95?'כל הדרך בשבילים או ברחובות בלי מכוניות.':Math.round(R.path*100)+'% מהדרך בשבילים או בלי מכוניות'+(R.mix>=100?', ו'+(/^\d/.test(fmtM(R.mix))?'-':'')+fmtM(R.mix)+' בין מכוניות רבות':'')+'.');}
     else if(R.shade===R.shade){const s=R.sun.reduce((t,u)=>t+u.len,0);p.push(R.shade>=50?'רוב הדרך בצל.':s>=150?fmtM(s)+' מהדרך כמעט בלי צל.':'צל חלקי.');}

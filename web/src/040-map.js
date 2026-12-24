@@ -42,10 +42,11 @@ let sceneMs=999;function renderScene(){const _t0=performance.now();
   const c=sctx;c.setTransform(DPR,0,0,DPR,0,0);c.lineCap='round';c.lineJoin='round';
   const t3=is3D(),muted=streetKind()==='muted';CLUSTERS=[];
   c.fillStyle='#e9e5db';c.fillRect(0,0,W,H);
-  c.beginPath();trace(c,BL.sea,null,true);c.fillStyle=TOK.sea;c.fill();
   c.beginPath();trace(c,BL.neigh,null,true);c.fillStyle=TOK.neigh;c.fill();c.strokeStyle=TOK.neighEdge;c.lineWidth=1;c.stroke();
   c.beginPath();trace(c,BL.city,null,true);c.fillStyle='#fbfaf7';c.fill();
   c.beginPath();trace(c,BL.beach,null,true);c.fillStyle='#f1e8d2';c.fill();
+  /* the sea after the city and its beaches: the municipal boundary runs in the water, some 400 m off the sand, and the beaches are drawn as boxes (section 51) */
+  c.beginPath();trace(c,BL.sea,null,true);c.fillStyle=TOK.sea;c.fill();
   c.fillStyle=S.mode==='access'?'#d3e6cf':'#e3ead7';c.beginPath();trace(c,BL.green,null,true,'fill');c.fill();
   drawConnGardens(c);drawWater(c);
   c.beginPath();for(let i=0;i<BL.roads.n;i++){if(roadsEx[i]!==1)continue;const a=BL.roads.st[i],b=BL.roads.st[i+1],xy=BL.roads.xy;c.moveTo(sx(xy[a]),sy(xy[a+1]));for(let k=a+2;k<b;k+=2)c.lineTo(sx(xy[k]),sy(xy[k+1]));}
