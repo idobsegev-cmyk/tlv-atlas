@@ -5,7 +5,7 @@
    lights the existing lane or path on the map. Nothing here is guessed: a fact the data lacks is left out */
 const NETX=(()=>{
   const EDAY=GT.edge_day?dec(GT.edge_day,Uint16Array):null;
-  const BUSK=/^(bus_lane|bus_paint|busgate|flex)$/,BIKEK=/^(path_upgrade|bike_lane|contraflow|bikestreet)$/;
+  const BUSK=/^(bus_lane|bus_paint|busgate|flex)$/,BIKEK=/^(bike_lane|contraflow|bikestreet)$/;
   const road=f=>{if(f.r)return f.r;if(!f.ed||!f.ed.length)return null;const m=f.ed[f.ed.length>>1],sid=ES[m];if(!goodName(SNAMES[sid]))return null;
     return EROAD[m]>=0?ROADS[EROAD[m]]:streetProfile(sid,m);};
   const order=r=>r._ord||(r._ord=r.edges.map((e,j)=>j).sort((i,j)=>r.pos[i]-r.pos[j]));
@@ -33,7 +33,7 @@ const NETX=(()=>{
     const[aU,eU]=run(r,s,1,test),[aD,eD]=run(r,s,-1,test),X=meets(f,r,test),out=[];
     if(aU>=80&&aD>=80)out.push(ML('משני הצדדים כבר יש '+what+', '+len(aU)+' '+A.up+' ו-'+len(aD)+' '+A.dn,{ed:eU.concat(eD)})+', וההצעה סוגרת את הפער ביניהם.');
     else if(aU>=80||aD>=80){const[m,ed,w]=aU>=80?[aU,eU,A.up]:[aD,eD,A.dn];out.push('ההצעה ממשיכה '+ML('את ה'+what+' הקיים, שנמשך מכאן עוד '+len(m)+' '+w,{ed})+'.');}
-    if(X.size){const nm=[...X.keys()].slice(0,2);out.push('בקצה הקטע היא פוגשת '+nm.map(n=>ML('את ה'+what+' של '+n,{ed:X.get(n)})).join(' ו')+'.');}
+    if(X.size){const nm=[...X.keys()].slice(0,2);out.push((out.length?'בקצה הקטע היא גם פוגשת ':'בקצה הקטע ההצעה פוגשת ')+nm.map(n=>ML('את ה'+what+' של '+n,{ed:X.get(n)})).join(' ו')+'.');}
     if(!out.length)out.push('ברחוב עצמו אין היום '+what+' שממשיך אותה, ולכן '+it+' הזה יעמוד לבד עד שיתווסף לו המשך.');
     if(bus&&EDAY){let d=0;for(const e of f.ed)d=Math.max(d,EDAY[e]);if(d>=20)out.unshift('ביום חול עוברים כאן כ-'+nice(Math.round(d/10)*10)+' אוטובוסים, בשני הכיוונים.');}
     return ' '+out.join(' ');}
