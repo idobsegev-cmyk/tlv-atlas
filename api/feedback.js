@@ -2,7 +2,7 @@
 // a copy of the site on its own domain has none, so its notes come here and are kept as one small JSON file each in the
 // project's Vercel Blob store (BLOB_READ_WRITE_TOKEN, set by Vercel when the store is connected).
 //   POST /api/feedback        one record, as the page builds it (anyone; size and rate limited)
-//   GET  /api/feedback?key=…  every record, newest first, for reading the notes (FEEDBACK_KEY)
+//   GET  /api/feedback?key=…  every record, newest first, for reading the notes (FEEDBACK_KEY); &probe=1 writes a test note first
 const API = 'https://blob.vercel-storage.com';
 const VER = '7';
 const MAX = 24000;            // bytes in one record
@@ -74,6 +74,8 @@ export default async function handler(req, res) {
     if (req.method === 'GET') {
       const key = process.env.FEEDBACK_KEY;
       if (!key || String((req.query && req.query.key) || '') !== key) return res.status(403).json({ ok: false, error: 'key' });
+      // ?probe=1 with the key writes one test note first, so the whole round trip can be checked from a GET
+      if (req.query && req.query.probe) { const t = new Date().toISOString(); await putBlob(token, 'fb/' + t.slice(0, 10) + '/probe-' + Date.now().toString(36) + '.json', JSON.stringify({ id: 'probe-' + Date.now().toString(36), at: t, cat: 'probe', free: 'בדיקת חיבור', via: 'vercel', status: 'seen' })); }
       const blobs = (await listBlobs(token)).sort((a, b) => String(b.uploadedAt).localeCompare(String(a.uploadedAt))).slice(0, 500);
       const rows = [];
       for (let i = 0; i < blobs.length; i += 20) {
