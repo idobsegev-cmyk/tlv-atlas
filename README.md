@@ -11,7 +11,7 @@ takes the bus along it: what works, what does not, where exactly, and what could
 ## Layout
 
 ```
-web/        the page: index.html (all the CSS too), src/ (45 modules, joined by the build), parts/, fonts.css, street3d.js (built from street3d/)
+web/        the page: index.html (all the CSS too), src/ (46 modules, joined by the build), parts/, fonts.css, street3d.js (built from street3d/)
 data/       17 precomputed files, base64 typed arrays: the only thing the page reads
 pipeline/   Python that writes data/. One script per section of the spec, each says what it needs and what it changes
 street3d/   the street at eye level (three.js)

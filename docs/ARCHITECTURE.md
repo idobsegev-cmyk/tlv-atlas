@@ -12,7 +12,7 @@ city GIS, MOT GTFS, Open Bus, OSM, canopy survey      <- raw/ is not in the repo
    │  pipeline/*.py  (numpy, scipy, shapely)
    ▼
 data/*.json      17 files: base64 typed arrays. The only thing the page reads
-web/src/*.js     45 modules, one scope   ·   web/index.html  the page and all its CSS   ·   web/parts/  drawings set into the page
+web/src/*.js     46 modules, one scope   ·   web/index.html  the page and all its CSS   ·   web/parts/  drawings set into the page
 street3d/src/    the street at eye level (three.js), bundled by `npm run build:3d` into web/street3d.js
    │  tools/build.mjs
    ▼
@@ -46,7 +46,7 @@ number. Add a module with a free number; the build picks it up.
 | 250-top-strip, 260-place-texts, 265-city-plans, 270-hood-profile, 280-place-art, 290-grounds | The living strip; hand-written openings with a source; what the city has announced; a neighbourhood in words; known places, drawn; moving grounds |
 | 300-arguments, 310-place-cards, 315-crossings, 320-line | `ARG`, the claims of every card; claims of stations, gardens, gateways, networks (`PCL`); exact places for a crossing (`XC`); a station's line |
 | 330-feedback, 340-rankings | Feedback on any text (only inside claude.ai, where it can be sent); the lists (`RANKS`) |
-| 350-mobile, 360-guide, 365-versus, 370-share, 375-how | The phone (`MOB`); the first visit (`GUIDE`); two streets side by side (`VS`); the address of a card and the button that passes it on; the methods page from anywhere |
+| 350-mobile, 360-guide, 365-versus, 370-share, 374-table, 375-how | The phone (`MOB`); the first visit (`GUIDE`); two streets side by side (`VS`); the address of a card and the button that passes it on; all streets as a CSV (`TABLE`); the methods page from anywhere |
 | 900-end | `window.__T`, what the tests may touch |
 
 ### How the index reaches the screen
@@ -292,6 +292,9 @@ the head of every card on a public copy (the phone's share sheet, or the clipboa
 **50. Where to begin (`START`, 112-start).** The search field, before a letter is typed: the street under one's feet (the device's location, only on a public copy, kept
 nowhere), a good street and a weak one drawn by lot (150 m and more, 75 and up or 35 and down, none twice before all the others), and the last three cards that were open
 (`localStorage atlas.last`). `PROTO_ROUTE` tells it of every card.
+
+**52. The table (`TABLE`, 374-table).** All streets as a CSV: name, neighbourhood, length, the scores today and in 2031, shade, noise, vehicles, businesses and buses. At the head of the
+methods page, on a public copy only.
 
 **51. The edges of what the site knows (night of 23.12.2026).**
 - **The city line (`BORDER`, 025-border).** Streets, shops and clinics end at the border, so a sentence about "the nearest" may be wrong near it. `BORDER.of(edges, walk)` gives the

@@ -354,6 +354,11 @@ const pr = T.GATES.find(g => g.mode === 'bike' && g.fix.some(id => !/pair/.test(
     const sea = T.BL.sea.xy.subarray(T.BL.sea.st[0], T.BL.sea.st[1]); for (let e = 0; e < T.M; e++) if (T.EMX[e] < 1500 && T.inRing(sea, T.EMX[e], T.EMY[e])) throw new Error('a street in the sea: ' + T.SNAMES[T.ES[e]]);
     console.log('    lanes taken in half of the streets:', k);
   });
+  await step('the table of all streets: a full row for each, and no number out of its range', async () => {
+    const R = T.TABLE.rows(), n = T.TABLE.HEAD.length; if (R.length < 1500) throw new Error('only ' + R.length + ' streets');
+    for (const r of R) { if (r.length !== n) throw new Error('a short row: ' + r[0]); for (let k = 3; k < 9; k++) if (r[k] !== '' && !(r[k] >= 0 && r[k] <= 100)) throw new Error(r[0] + ', ' + T.TABLE.HEAD[k] + ': ' + r[k]); }
+    if (T.TABLE.text().split('\r\n').length !== R.length + 2) throw new Error('lines'); console.log('    streets in the table:', R.length);
+  });
   await step('the search before a letter is typed: a good street, a weak one, and the last ones', async () => {
     T.closeCard(); T.selectHood(-1); T.setMode('score'); await sleep(40); const p = T.START.pools(); if (p.good.length < 100 || p.bad.length < 10) throw new Error('pools ' + p.good.length + ' ' + p.bad.length);
     const open = () => { q('#q').value = ''; q('#q').dispatchEvent(new w.Event('focus')); return [...w.document.querySelectorAll('#sugg [data-i]')]; };
