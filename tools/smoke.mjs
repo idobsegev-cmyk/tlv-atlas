@@ -342,6 +342,12 @@ const pr = T.GATES.find(g => g.mode === 'bike' && g.fix.some(id => !/pair/.test(
   await step('the park line is a park: no cars, nothing to cross, no public transport in its score', async () => {
     const e = T.ES.findIndex(s => T.SNAMES[s] === 'פארק המסילה'); if (e < 0 || T.EPED[e] !== 1) throw new Error('cars in the park'); if (!(T.LS.score[e] > .8)) throw new Error('score ' + T.LS.score[e]);
   });
+  await step('the search before a letter is typed: a good street, a weak one, and the last ones', async () => {
+    T.closeCard(); T.selectHood(-1); T.setMode('score'); await sleep(40); const p = T.START.pools(); if (p.good.length < 100 || p.bad.length < 10) throw new Error('pools ' + p.good.length + ' ' + p.bad.length);
+    const open = () => { q('#q').value = ''; q('#q').dispatchEvent(new w.Event('focus')); return [...w.document.querySelectorAll('#sugg [data-i]')]; };
+    for (const k of ['בהפתעה', 'לתיקון']) { const b = open().find(e => e.textContent.includes(k)); if (!b) throw new Error('no row ' + k); b.onmousedown({ preventDefault() {} }); await sleep(60); if (!T.S.ent || T.S.ent.t !== 'road') throw new Error(k + ' opened ' + (T.S.ent && T.S.ent.t)); T.closeCard(); await sleep(60); }
+    T.START.seen('h=' + encodeURIComponent('פלורנטין'), 'פלורנטין'); const r = open().find(e => e.textContent.includes('פלורנטין')); if (!r) throw new Error('the last card is not in the list'); q('#q').dispatchEvent(new w.Event('blur')); T.closeCard();
+  });
   await step('two streets side by side: from a street, from the search, and as an address', async () => {
     const id = n => T.SNAMES.indexOf(n), top = ['דיזנגוף', 'אבן גבירול', 'אלנבי', 'הירקון', 'גורדון', 'יפת', 'לוי אשכול', 'שלומציון המלכה', 'פארק המסילה'];
     for (let i = 0; i < top.length; i++) { const a = id(top[i]), b = id(top[(i + 1) % top.length]); T.VS.card(a, b); const c = q('#card'); sound(top[i], c.textContent);

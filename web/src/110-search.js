@@ -4,7 +4,7 @@ const norm=s=>s.replace(/["'״׳`\-–]/g,'').replace(/\s+/g,' ').trim();
 const SN=ANAMES.map(norm);const byStreet=ANAMES.map(()=>[]);for(let j=0;j<NA;j++)byStreet[ASTR[j]].push(j);byStreet.forEach(a=>a.sort((x,y)=>ANUM[x]-ANUM[y]));
 const alabel=j=>ANAMES[ASTR[j]]+' '+ANUM[j]+(AENT[j]&&AENT[j]!==' '&&AENT[j]!=='0'?AENT[j]:'');
 let sugg=[],sel=-1;
-$('#q').addEventListener('input',e=>{const q=norm(e.target.value),box=$('#sugg');if(q.length<2){box.style.display='none';sugg=[];return;}
+$('#q').addEventListener('input',e=>{const q=norm(e.target.value),box=$('#sugg');if(!q){suggest(START.list());return;}if(q.length<2){box.style.display='none';sugg=[];return;}
   sugg=[];/* "הנמל" finds נמל תל אביב */const has=t=>{const n=norm(t);return n.includes(q)||(q.length>3&&q[0]==='ה'&&n.includes(q.slice(1)));};DEST.forEach((o,i)=>{if(has(o.n))sugg.push({t:'d',i,l:o.n,s:kindOf(DCAT[i],o.n)});});
   const st=P.rail_future;const seenSt=new Set();st.n.forEach((n,i)=>{if(has(n)&&!seenSt.has(n)){seenSt.add(n);sugg.push({t:'s',i,l:'תחנת '+n,s:st.l[i]==='rail'?'רכבת':'קו '+st.l[i]});}});
   HOODS.forEach(h=>{if(HPOP[h.i]>=50&&has(h.name))sugg.push({t:'h',i:h.i,l:h.name,s:'שכונה'});});
@@ -16,13 +16,15 @@ $('#q').addEventListener('input',e=>{const q=norm(e.target.value),box=$('#sugg')
   if(stn){const starts=[],inc=[];SN.forEach((s,i)=>{const rv=s.split(' ').reverse().join(' ');if(s.startsWith(stn)||rv.startsWith(stn))starts.push(i);else if(s.includes(stn)||rv.includes(stn))inc.push(i);});const streets=starts.sort((a,b)=>SN[a].length-SN[b].length).concat(inc).slice(0,5);
     for(const si of streets){let list=byStreet[si];if(num){list=list.filter(j=>String(ANUM[j]).startsWith(num));const ex=list.filter(j=>String(ANUM[j])===num);if(ex.length)list=ex;}for(const j of list.slice(0,num?8:3)){const l=alabel(j);if(sugg.some(g=>g.t==='a'&&g.l===l))continue;sugg.push({t:'a',i:j,l,s:AHOOD[j]<255?HOODS[AHOOD[j]].name:'כתובת'});if(sugg.length>=12)break;}if(sugg.length>=12)break;}}
   {const T={h:0,r:1,st:1,s:2,d:3,a:4},core=x=>norm(x).replace(/^(דרך|שדרות|תחנת|רחוב|שד) /,''),rk=g=>{const n=norm(g.l),c=core(g.l),z=num?q:stn;return (n===z||c===z?0:n.startsWith(z)||c.startsWith(z)?10:20)+T[g.t];};sugg=sugg.map((g,i)=>[rk(g),i,g]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]);}
-  sugg=sugg.slice(0,12);sel=sugg.length?0:-1;
-  box.innerHTML=sugg.length?sugg.map((g,i)=>'<div role="option" data-i="'+i+'" class="'+(i===sel?'on':'')+'"><span>'+esc(g.l)+'</span><small>'+esc(g.s)+'</small></div>').join(''):'<div class="none"><span>לא נמצא</span><small>אפשר לחפש רחוב, כתובת (רחוב ומספר), שכונה, תחנה או יעד</small></div>';box.style.display='block';
-  box.querySelectorAll('[data-i]').forEach(el=>el.onmousedown=ev=>{ev.preventDefault();pick(sugg[+el.dataset.i]);});});
-$('#q').addEventListener('keydown',e=>{const box=$('#sugg');if(!sugg.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+sugg.length)%sugg.length;box.querySelectorAll('[data-i]').forEach((el,i)=>el.classList.toggle('on',i===sel));}
+  suggest(sugg.slice(0,12),0);});
+/* the rows under the field. first: the row that Enter opens, if any */
+function suggest(L,first){const box=$('#sugg');sugg=L;sel=L.length&&first!=null?first:-1;
+  box.innerHTML=L.length?L.map((g,i)=>'<div role="option" data-i="'+i+'" class="'+(i===sel?'on':'')+'"><span>'+esc(g.l)+'</span><small>'+esc(g.s)+'</small></div>').join(''):'<div class="none"><span>לא נמצא</span><small>אפשר לחפש רחוב, כתובת (רחוב ומספר), שכונה, תחנה או יעד</small></div>';box.style.display='block';
+  box.querySelectorAll('[data-i]').forEach(el=>el.onmousedown=ev=>{ev.preventDefault();pick(sugg[+el.dataset.i]);});}
+$('#q').addEventListener('keydown',e=>{const box=$('#sugg');if(!sugg.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=sel<0?(e.key==='ArrowDown'?0:sugg.length-1):(sel+(e.key==='ArrowDown'?1:-1)+sugg.length)%sugg.length;box.querySelectorAll('[data-i]').forEach((el,i)=>el.classList.toggle('on',i===sel));}
   if(e.key==='Enter'&&sel>=0){e.preventDefault();pick(sugg[sel]);}if(e.key==='Escape')box.style.display='none';});
 $('#q').addEventListener('blur',()=>setTimeout(()=>$('#sugg').style.display='none',150));
-function pick(g){$('#sugg').style.display='none';$('#q').value='';$('#q').blur();
+function pick(g){$('#sugg').style.display='none';$('#q').value='';$('#q').blur();if(START.pick(g))return;
   if(g.t==='d')destCard(g.i);else if(g.t==='s'){const st=P.rail_future;flyTo(st.xy[2*g.i],st.xy[2*g.i+1],Math.max(V.s,0.7));stationCard(g.i);}
   else if(g.t==='h')pickHood(g.i);else if(g.t==='r')openRoad(g.i);else if(g.t==='st'){const ed=streetEdges(g.i);openStreet(g.i,ed[ed.length>>1]);}
   else{const x=AXY[2*g.i],y=AXY[2*g.i+1];setOrigin(x,y,g.l,ANODE[g.i],AOFF[g.i]);flyTo(x,y,Math.max(V.s,0.45));}

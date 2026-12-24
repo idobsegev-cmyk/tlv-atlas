@@ -12,5 +12,5 @@ const SHARE=(()=>{const on=!(window.claude&&window.claude.use)&&!/claude/.test(l
   function put(){for(const h of document.querySelectorAll('#card>.ch,#mbody>.ch,#mbody>.ctx,#stbody article.st>header')){if(h.querySelector('.sh-b'))continue;const b=document.createElement('button');b.type='button';b.className='x sh-b';b.setAttribute('aria-label','שיתוף הכרטיס');b.dataset.tip='קישור לכרטיס הזה';b.innerHTML=ICON;b.onclick=e=>{e.stopPropagation();go();};
       const x=h.querySelector(':scope>.fb-hb,:scope>.x,:scope>div>.x');if(x)x.parentElement.insertBefore(b,x);else h.appendChild(b);}}
   let q=0;const box=$('#pbody');new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>{q=0;put();});}).observe(box,{childList:true,subtree:true});put();
-  return{on,go,say};})();
+  return{on,go,say,hush(){if(tip)tip.classList.remove('on');}};})();
 /* share: end */

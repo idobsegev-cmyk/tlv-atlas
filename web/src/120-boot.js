@@ -47,7 +47,7 @@ const PROTO_ROUTE=(()=>{let applying=false,last=null,tail='';const TITLE='כל �
   /* the lens and the year belong to the address of a card, not to a story, which sets its own */
   const tailNow=()=>inStory()?'':(S.lens?'&l='+S.lens:'')+(S.future?'&y=2031':''),address=()=>(cur()+tailNow()).replace(/^&/,'');
   const mark=()=>cur()+'|'+(S.ent&&$('#card').innerHTML?navKey():'');
-  const name=T=>{document.title=(T?T+' · ':'')+TITLE+(T?'':' · תל אביב-יפו');};
+  const name=T=>{document.title=(T?T+' · ':'')+TITLE+(T?'':' · תל אביב-יפו');if(T)START.seen(cur(),T);};
   const here=()=>{const u=address();return location.pathname+location.search+(u?'#'+u:'');},set=()=>{if(here()!==location.pathname+location.search+location.hash)history.replaceState(history.state,'',here());last=mark();tail=tailNow();name(title());};
   const write=()=>{if(applying||document.documentElement.classList.contains('tour'))return;const m=mark(),t=tailNow();if(m===last&&t===tail)return;const to=here();
     /* a new card is a new step back; the first look at the page, or a change of lens or year, only corrects the address */

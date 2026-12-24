@@ -12,7 +12,7 @@ city GIS, MOT GTFS, Open Bus, OSM, canopy survey      <- raw/ is not in the repo
    │  pipeline/*.py  (numpy, scipy, shapely)
    ▼
 data/*.json      17 files: base64 typed arrays. The only thing the page reads
-web/src/*.js     43 modules, one scope   ·   web/index.html  the page and all its CSS   ·   web/parts/  drawings set into the page
+web/src/*.js     44 modules, one scope   ·   web/index.html  the page and all its CSS   ·   web/parts/  drawings set into the page
 street3d/src/    the street at eye level (three.js), bundled by `npm run build:3d` into web/street3d.js
    │  tools/build.mjs
    ▼
@@ -37,7 +37,7 @@ number. Add a module with a free number; the build picks it up.
 | 010-util, 020-data, 030-model | DOM helpers and decoding; the data as typed arrays, the text of each file is dropped once parsed; the state `S`, `LENSES`, `COMP`, icons |
 | 040-map, 050-interventions, 060-ways | The view, the cached scene, labels, 3D tilt; proposals and networks; `WAYS`, the ways that are not streets |
 | 070-cards, 080-drawer, 090-illustration | The card shell `showCard` and every entity card; the drawer under the map; the street from above, the street card |
-| 100-ui, 110-search, 120-boot | Tooltips, clicks, legend, area panel, tablet sheet; search and the methods page; first render and `PROTO_ROUTE`, the address |
+| 100-ui, 110-search, 112-start, 120-boot | Tooltips, clicks, legend, area panel, tablet sheet; search and the methods page; what the search offers before a letter (`START`); first render and `PROTO_ROUTE`, the address |
 | 130-text-links, 140-narrative, 150-section, 160-fixes | Links inside texts (`ML`); a street in words (`NARR`); a block as a model (`SEC`); one format for every proposal (`FIX`) |
 | 170-walk-data, 180-walk-view, 190-walk, 210-eye-level, 220-stroll | The street in metres, its block from above, the drawer's walk, eye level (`EYE`, `WSTAGE`), the story of a walk (`STROLL`) |
 | 200-stories | The guided stories (`STORY`) |
@@ -288,6 +288,10 @@ one's own, and what else is here. It can be left at any moment, and the "סיו�
 A new card is a new step back; a change of lens or year only corrects the address, and so does going back. The title of the page follows the card. `SHARE` puts a button in
 the head of every card on a public copy (the phone's share sheet, or the clipboard); inside claude.ai the page's address is not the card's, so there is no button.
 `HOW` opens the methods page from the colour key, from the sources of a card and from a story: any button with `data-how`.
+
+**50. Where to begin (`START`, 112-start).** The search field, before a letter is typed: the street under one's feet (the device's location, only on a public copy, kept
+nowhere), a good street and a weak one drawn by lot (150 m and more, 75 and up or 35 and down, none twice before all the others), and the last three cards that were open
+(`localStorage atlas.last`). `PROTO_ROUTE` tells it of every card.
 
 **38. The phone (`MOB`, 23 Dec 2026).** CSS "section 38" at the end of `<style>`. Only at 760 px and narrower
 ; tablets (up to 980 px) have the panel as a sheet under the map. Nothing changes on a wider screen.
