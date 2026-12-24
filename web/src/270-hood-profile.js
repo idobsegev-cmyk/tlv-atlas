@@ -84,7 +84,7 @@ const HP=(()=>{
       add('g300',(pct('g300',s.g300)+pct('gpp',s.gpp))/2,
         ()=>pc(s.g300)+' מהתושבים גרים עד 5 דקות הליכה מגן ציבורי'+(big?', והגדול שבהם '+L((big.t&&!big.n.startsWith(big.t)?big.t+' ':'')+big.n,circ([big])):'')+'.',
         ()=>L('מעט גנים',circ(P_.gard[h]))+': '+(s.gpp===s.gpp?(s.gpp<1?'פחות ממ״ר':Math.round(s.gpp)+' מ״ר')+' לתושב, ו-':'')+pc(100-s.g300)+' מהתושבים רחוקים מ-300 מ׳ מגן.',
-        ()=>({none:'לגן חדש אין באטלס הצעה, כי אין שכבה פתוחה של מגרשים שאפשר להפוך לגן.'}));}
+        ()=>({none:'לגן חדש אין באתר הצעה, כי אין שכבה פתוחה של מגרשים שאפשר להפוך לגן.'}));}
     const bikeEd=ED[h].filter(e=>EBK[e]),bikeSt=top(sr(h,e=>EBK[e]?1:0,300).filter(o=>o.v>0.6),o=>o.len),
       noBikeC=top(comm.filter(o=>o.v>=8&&o.len>=300).map(o=>({...o,b:shareE(stEd(h,o.s),e=>EBK[e])})).filter(o=>o.b<20),o=>o.v);
     add('bikep',(pct('bikep',s.bikep)+pct('bike',s.bike))/2,

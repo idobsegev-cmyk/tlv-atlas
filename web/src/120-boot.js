@@ -27,7 +27,7 @@ const PROTO_THUMB=(()=>{const card=document.getElementById('card');
 const PROTO_FIX=(()=>{const card=document.getElementById('card');
   /* section 31: one list for every kind of fix, from the shared FIXES (the pipeline's lists, the street's own catalogue, the gateways) */
   const fixes=r=>{FIX.onStreet(r);const L=fixesFor(new Set(r.edges));
-    if(!L.length)return '<section class="pf-fix"><div class="lbl"><span>מה יתקן</span><span>הצעות לפי השפעה</span></div><p class="pf-none">הנתונים לא מראים כאן בעיה שאחת ההצעות של האטלס פותרת.</p></section>';
+    if(!L.length)return '<section class="pf-fix"><div class="lbl"><span>מה יתקן</span><span>הצעות לפי השפעה</span></div><p class="pf-none">הנתונים לא מראים כאן בעיה שאחת ההצעות של האתר פותרת.</p></section>';
     return '<section class="pf-fix"><div class="lbl"><span>מה יתקן</span><span>גודל השינוי</span></div>'+FIX.list(L,8)+'</section>';};
   const put=()=>{if(!(S.ent&&S.ent.t==='road'&&S.prof))return;if(card.querySelector('.pf-fix'))return;const r=S.prof,crs=card.querySelector('.crs');if(!crs)return;
     const w=document.createElement('div');w.innerHTML=fixes(r);const f=w.firstChild;(card.querySelector('.ax')||crs.closest('section')||crs).after(f);

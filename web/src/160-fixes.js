@@ -132,11 +132,11 @@ const FIX=(()=>{
     else if(type==='slow30')o={ops:[{op:'add',strip:'slow'}],
       story:vr(id)?'רחוב מקומי עם כ-'+nice(F.veh)+' כלי רכב ביום ו-'+Math.round(F.db)+' dB על המדרכה. הגבלה ל-30 קמ״ש עם הגבהות בצמתים מורידה רעש ומקצרת את מרחק העצירה.':'זה רחוב מגורים, אבל הוא נשמע כמו כביש: '+Math.round(F.db)+' dB על המדרכה מכ-'+nice(F.veh)+' כלי רכב ביום. 30 קמ״ש, עם הגבהות בצמתים, מורידים כ-2–3 dB ומקצרים את מרחק הבלימה.',
       effect:[['מהירות מותרת',SPD?SPD.of(r.sid).label:'לא ידוע','30 קמ״ש'],['רעש על המדרכה',Math.round(F.db)+' dB','כ-'+(Math.round(F.db)-2)+'–'+(Math.round(F.db)-3)+' dB']],gain:{v:res,unit:'תושבים',label:'גרים עד 300 מ׳'},
-      basis:'ירידה מ-50 ל-30 קמ״ש מורידה את רעש התנועה בכ-2–3 dB (European Environment Agency, Noise in Europe 2020).',src:'מודל הרעש של האטלס; המהירות המותרת: '+(SPD?SPD.src:'לא ידועה')};
+      basis:'ירידה מ-50 ל-30 קמ״ש מורידה את רעש התנועה בכ-2–3 dB (European Environment Agency, Noise in Europe 2020).',src:'מודל הרעש של האתר; המהירות המותרת: '+(SPD?SPD.src:'לא ידועה')};
     else if(type==='calm30')o={ops:[{op:'add',strip:'slow'}],
       story:vr(id)?'השלט כאן כבר אומר 30 קמ״ש, אבל הרחוב עדיין נשמע כמו כביש: כ-'+nice(F.veh)+' כלי רכב ביום ו-'+Math.round(F.db)+' dB על המדרכה. הגבהות בצמתים ובמעברי החצייה, לאורך '+m(len)+', הן מה שגורם ל-30 להיות 30.':'המהירות המותרת ברחוב הזה 30 קמ״ש כבר היום, ובכל זאת עוברים בו כ-'+nice(F.veh)+' כלי רכב ביום והרעש על המדרכה '+Math.round(F.db)+' dB. מה שחסר הוא לא שלט אלא רחוב שמאט: צמתים מוגבהים ומעברי חצייה מוגבהים לאורך '+m(len)+'.',
       effect:[['מהירות מותרת','30 קמ״ש','30 קמ״ש'],['צמתים ומעברים מוגבהים','לא ידוע','בכל צומת']],gain:{v:res,unit:'תושבים',label:'גרים עד 300 מ׳'},
-      basis:'השלט לבדו לא מוריד את המהירות בפועל; הגבהה בצמתים כן. אין נתון פתוח על המהירות בפועל ועל הגבהות קיימות, ולכן הרעש אחרי השינוי לא מוערך כאן.',src:'מודל הרעש של האטלס; '+(SPD?SPD.src:'')};
+      basis:'השלט לבדו לא מוריד את המהירות בפועל; הגבהה בצמתים כן. אין נתון פתוח על המהירות בפועל ועל הגבהות קיימות, ולכן הרעש אחרי השינוי לא מוערך כאן.',src:'מודל הרעש של האתר; '+(SPD?SPD.src:'')};
     else if(type==='sidewalk')o={ops:[{op:'remove',strip:'park',side:-1}],
       story:'רחוב חד-סטרי עם חניה משני הצדדים, והמדרכות כאן צרות. ביטול החניה בצד אחד, לאורך '+m(len)+', מוסיף כ-2 מ׳ למדרכות ומפנה מקום לעגלה, לכיסא גלגלים ולעצים.',
       effect:[['רוחב המדרכות יחד','כ-'+Math.round(swNow)+' מ׳','כ-'+Math.round(swNow+2.2)+' מ׳'],['מקומות חניה','שני צדדים','צד אחד']],gain:{v:res,unit:'תושבים',label:'גרים עד 300 מ׳'},
@@ -144,7 +144,7 @@ const FIX=(()=>{
     else if(type==='coast_walk'){const two=M0.lpd>=2,inPark=M0.park>=1;o={ops:two?[{op:'remove',strip:'lane',side:-1},{op:'add',strip:'trees'}]:inPark?[{op:'convert',strip:'park',side:1,to:'trees'}]:[{op:'add',strip:'trees'}],
       story:'הרחוב מוביל מהחוף אל העיר, אבל לאורך '+m(len)+' הולכים כאן בשמש ובלי עסקים, ליד כ-'+nice(F.veh)+' כלי רכב ביום. '+(two?'נתיב אחד פחות':inPark?'חניה בצד אחד פחות':'שורת עצים בשולי המדרכה')+' מפנה מקום למדרכה רחבה ומוצלת, וחזית פתוחה בקומת הקרקע של בניינים חדשים הופכת את הקטע לכניסה לחוף ולא רק לדרך אליו.',
       effect:[['צל על המדרכה',Math.round(F.shade)+'%','יותר, תוך כמה שנים'],two?['נתיבי רכב',String(lanes),String(lanes-1)]:inPark?['מקומות חניה','שני צדדים','צד אחד']:['עסקים פתוחים לרחוב',F.act<1?'כמעט אין':'מעט','חזית פתוחה בבנייה חדשה']],gain:{v:res,unit:'תושבים',label:'גרים עד 300 מ׳'},
-      basis:'קו החוף לפי שכבת הים של האטלס; הצל לפי סקר החופות 2024; עסקים לפי רישוי עסקים. חזית פתוחה תלויה בתוכנית ובבנייה, ולא רק בעירייה.',src:'סקר חופות העצים העירוני 2024; רישוי עסקים עירוני; ספירות תנועה, משרד התחבורה'};}
+      basis:'קו החוף לפי שכבת הים של האתר; הצל לפי סקר החופות 2024; עסקים לפי רישוי עסקים. חזית פתוחה תלויה בתוכנית ובבנייה, ולא רק בעירייה.',src:'סקר חופות העצים העירוני 2024; רישוי עסקים עירוני; ספירות תנועה, משרד התחבורה'};}
     else if(type==='lot_front')o={ops:[],visual:'path',story:'חניון פתוח לצד '+Math.round(F.lot*100)+'% מהבלוק: קיר של מכוניות במקום חזית. בנייה בחזית החניון, עם עסקים בקומת הקרקע, מחזירה את הרחוב להולכי רגל.',
       effect:[['חזית לצד חניון',Math.round(F.lot*100)+'%','0%']],gain:{v:len,unit:'מ׳',label:'חזית'},basis:'שכבת החניונים העירונית: חניונים מורשים לא מקורים, 500 מ״ר ומעלה.',src:'GIS עיריית תל אביב-יפו: חניונים'};
     if(!o)return null;const f={...base,...o};{const ph=m(len),k0=f.story?f.story.indexOf(ph):-1;if(k0>=0)f.story=f.story.slice(0,k0)+ML(ph,{ed:base.ed})+f.story.slice(k0+ph.length);}f.title=T.label+' '+where;f.rank=rankOf(f.scale,need(ed,f.lens,res,type),null);return f;}
@@ -190,7 +190,7 @@ const FIX=(()=>{
   function card(i){const f=FIXES[i];if(!f)return;if(f.xc!=null){XC.card(f.xc);return;}/* a proposal that has a card of its own opens it: one card for one proposal */if(f.legacy){openEntity({t:f.legacy[0],i:f.legacy[1]});return;}S.ent={t:'fix',i};bump();const T=FIX_TYPES[f.type]||{label:'הצעה'};
     const eff=f.effect&&f.effect.length?'<table class="fx-eff"><thead><tr><th></th><th>היום</th><th>אחרי</th></tr></thead><tbody>'+f.effect.map(([l,a,b])=>'<tr><th>'+esc(l)+'</th><td>'+esc(a)+'</td><td><b>'+esc(b)+'</b></td></tr>').join('')+'</tbody></table>':'';
     showCard(head(titleOf(f),(streetOf(f)&&!mlText(titleOf(f)).includes(streetOf(f))?esc(streetOf(f))+' · ':'')+SCALE[f.scale||2]+' · '+(CONF[f.conf]||'הערכה'))+'<section><p class="verdict">'+(f.proof?ARG.rich(f.story||''):mlHTML(f.story||''))+'</p>'+(f.proof?'<div class="ax-c in lv fxv">'+visual(f)+'</div>':visual(f))+eff+(f.type==='shadeway'?'':CITYP.note(f.ed)+lrtNote(f.ed))+'</section>'+(f.proof?'<section>'+IDEA.proofHTML(f.proof)+'</section>':'')+
-      '<section class="foot">'+(f.basis?'<p class="note">'+esc(noSec(f.basis))+'</p>':'')+src('מקור: '+esc(noSec(f.src)||'האטלס'))+'</section>');
+      '<section class="foot">'+(f.basis?'<p class="note">'+esc(noSec(f.basis))+'</p>':'')+src('מקור: '+esc(noSec(f.src)||'האתר'))+'</section>');
     if(f.proof){ARG.show(IDEA.scene(f));return;}
     let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const e of f.ed){x0=Math.min(x0,EMX[e]);x1=Math.max(x1,EMX[e]);y0=Math.min(y0,EMY[e]);y1=Math.max(y1,EMY[e]);}if(f.lt&&f.lt.length<4000)for(const e of f.lt){x0=Math.min(x0,EMX[e]);x1=Math.max(x1,EMX[e]);y0=Math.min(y0,EMY[e]);y1=Math.max(y1,EMY[e]);}
     if(isFinite(x0)){const t=fitBB([x0-150,y0-150,x1+150,y1+150],30);flyTo(t.cx,t.cy,Math.min(t.s,2.2));}dirty=true;}

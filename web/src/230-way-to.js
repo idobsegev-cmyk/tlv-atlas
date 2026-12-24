@@ -121,7 +121,7 @@ const WAYTO=(()=>{
     else if(R.shade===R.shade){const s=R.sun.reduce((t,u)=>t+u.len,0);p.push(R.shade>=50?'רוב הדרך בצל.':s>=150?fmtM(s)+' מהדרך כמעט בלי צל.':'צל חלקי.');}
     return p.join(' ');}
   /* what is known about a short cut, and what is not (pipeline/passages_v35.py) */
-  const SEEN='הוא לא ברשת הרחובות, אבל רואים אותו בתצלום האוויר של העירייה מאוגוסט 2022. האטלס לא יודע אם יש בו שער.';
+  const SEEN='הוא לא ברשת הרחובות, אבל רואים אותו בתצלום האוויר של העירייה מאוגוסט 2022. האתר לא יודע אם יש בו שער.';
   function gain(R){const T=better(R);if(!T)return '';if(T.k==='pass'){const i=T.i[0],a=nameOf(PASS.ea[i]),b=nameOf(PASS.eb[i]);
       return '**יש קיצור: '+mins(T.R.len,'walk')+'.** שביל'+(a&&b&&a!==b?' בין '+ML(a,{lines:[passLine(i)]})+' ל'+(/^[א-ת]/.test(b)?'':'-')+ML(b,{lines:[passLine(i)]}):'')+' חוסך '+fmtM(T.save)+'. '+SEEN+' שילוט ותאורה יהפכו אותו לדרך של כולם.';}
     const o=T.L[0],nm=linkName(o.k.n),w=T.save>=100?'מקצר את הדרך ב-'+fmtM(T.save):T.mix>=100?'חוסך '+fmtM(T.mix)+' בין מכוניות רבות':'נותן דרך רציפה ושקטה יותר';
