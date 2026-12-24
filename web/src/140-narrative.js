@@ -122,8 +122,9 @@ const NARR=(()=>{
   function bikeCross(r){const own=new Set(r.edges),sid=r.sid!=null?r.sid:ES[r.edges[0]],got=new Map();
     for(const e of r.edges)for(const n of [E[2*e],E[2*e+1]])for(let q=off[n];q<off[n+1];q++){const e2=ade[q];if(own.has(e2)||!EBK[e2]||ES[e2]===sid)continue;const nm=SNAMES[ES[e2]];if(!goodName(nm))continue;if(!got.has(nm))got.set(nm,[]);got.get(nm).push(e2);}
     return [...got.entries()].slice(0,3);}
-  const le0=n=>(/^[א-ת]/.test(n)?'ל':'ל-')+hoodLink(n);
-  function hoodLink(name){const i=HOODS.findIndex(h=>h.name===name);return i<0?name:ML(name,{go:()=>selectHood(i)});}
+  /* the names that open with the article lose it after ב and ל: "במשתלה", "לצפון הישן" */
+  const HART=/^ה(?=משתלה|צפון ה|תקוה)/,le0=n=>(/^[א-ת]/.test(n)?'ל':'ל-')+hoodLink(n,1),be0=n=>'ב'+hoodLink(n,1);
+  function hoodLink(name,bare){const i=HOODS.findIndex(h=>h.name===name),t=bare===1?name.replace(HART,''):name;return i<0?t:ML(t,{go:()=>selectHood(i)});}
   function stLink(o){return ML(o.name,{go:()=>{const p=streetProfile(o.sid);if(p)openProfile(p,true);}});}
   /* one pass over the network: every named street with its traffic, crossing, longest gap, length and centre */
   let ST=null;function streets(){if(ST)return ST;const A=new Map();
@@ -260,7 +261,7 @@ const NARR=(()=>{
   
   /* "what would fix it": the place, what is there today, and what changes for whom */
   
-  return {le0,sides,barrier,barriersOf,better,stLink,hoodLink,facts,lead,lensLine,where,near,crossings,bikeBit,run};})();
+  return {le0,be0,sides,barrier,barriersOf,better,stLink,hoodLink,facts,lead,lensLine,where,near,crossings,bikeBit,run};})();
 /* the street card and the segment card read the story: the lead replaces the lens-by-lens verdict (kept as its hover), a line under each lens */
 NARR.of=r=>{const k=S.future?'_nf1':'_nf0';return r[k]||(r[k]=NARR.facts(Array.from(r.edges),r));};
 NARR.dress=(card,F)=>{const vp=card.querySelector('p.verdict');if(vp&&!vp.dataset.narr){vp.dataset.tip=vp.textContent;vp.dataset.narr='1';{const q=F.r&&PLACE_S.get(F.r.name);/* a hand-written line that already tells the two ends apart */if(q&&/במערב|במזרח/.test(q[0]))F._noHalf=true;const t=NARR.lead(F),i=t.indexOf('. ');if(q){vp.innerHTML='<b class="k1">'+mlHTML(placeTxt(q[0]))+'</b> '+mlHTML(t);vp.insertAdjacentHTML('afterend',placeSrc(q));}else vp.innerHTML=i>0?'<b class="k1">'+mlHTML(t.slice(0,i+1))+'</b> '+mlHTML(t.slice(i+2)):'<b class="k1">'+mlHTML(t)+'</b>';}}

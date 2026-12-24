@@ -36,22 +36,37 @@ const PROTO_FIX=(()=>{const card=document.getElementById('card');
   new MutationObserver(()=>put()).observe(card,{childList:true});
   return {put};})();
 
-/* rethink-proto route: the state lives in the address (spec section 15). #s=<street>&e=<edge> or #h=<hood>. Back and Esc go up one level */
-const PROTO_ROUTE=(()=>{let applying=false,last='';
-  const cur=()=>{if(S.ent&&S.ent.t==='road'&&S.prof&&S.prof.edges&&S.prof.edges.length){const e=S.prof.edges[0];return 's='+encodeURIComponent(SNAMES[ES[e]])+'&e='+e;}
+/* the state lives in the address (spec section 15, and docs/ARCHITECTURE.md section 47): #s=<street>&e=<edge>, #h=<neighbourhood>, #st=<story>,
+   or #c=<kind>.<index>&n=<title> for any other card, and then l=<lens> and y=2031. Back and Esc go up one level */
+const PROTO_ROUTE=(()=>{let applying=false,last=null,tail='';const TITLE='כל רחוב, כל דקה',inStory=()=>STORY.on&&$('#panel').dataset.tab==='story'?STORY.on.s:null;
+  const title=()=>{const st=inStory();if(st)return st.title;const h=S.ent&&document.querySelector('#card .ch h3');return h?h.textContent.trim():S.selHood>=0?HOODS[S.selHood].name:'';};
+  const cur=()=>{const st=inStory();if(st)return 'st='+st.id;const n=S.ent;if(n&&n.t==='road'&&S.prof&&S.prof.edges&&S.prof.edges.length){const e=S.prof.edges[0];return 's='+encodeURIComponent(SNAMES[ES[e]])+'&e='+e;}
+    if(n&&n.t==='seg'&&goodName(SNAMES[ES[n.i]]))return 's='+encodeURIComponent(SNAMES[ES[n.i]])+'&e='+n.i;
+    if(n&&n.t!=='road'&&n.t!=='seg'&&n.t!=='point'&&Number.isInteger(n.i)&&$('#card').innerHTML)return 'c='+n.t+'.'+n.i+'&n='+encodeURIComponent(title());
     const b=NAV.stack[0],hb=S.selHood>=0?S.selHood:b&&b.hood!=null?b.hood:-1;return hb>=0?'h='+encodeURIComponent(HOODS[hb].name):'';};
+  /* the lens and the year belong to the address of a card, not to a story, which sets its own */
+  const tailNow=()=>inStory()?'':(S.lens?'&l='+S.lens:'')+(S.future?'&y=2031':''),address=()=>(cur()+tailNow()).replace(/^&/,'');
   const mark=()=>cur()+'|'+(S.ent&&$('#card').innerHTML?navKey():'');
-  const write=()=>{if(applying)return;const m=mark();if(m===last)return;last=m;const h=cur();history.pushState(null,'',location.pathname+location.search+(h?'#'+h:''));};
-  const apply=()=>{applying=true;NAV.src='map';try{const q=new URLSearchParams(location.hash.slice(1));
-      if(q.has('s')){let sid=SNAMES.indexOf(q.get('s'));const e=q.has('e')?+q.get('e'):NaN;if(sid<0)sid=SNAMES0.indexOf(q.get('s'));if(sid>=0){if(Number.isFinite(e)&&e<M)openStreetAt(e);else{const ed=streetEdges(sid);if(ed.length)openStreetAt(ed[ed.length>>1]);}}}
+  const name=T=>{document.title=(T?T+' · ':'')+TITLE+(T?'':' · תל אביב-יפו');};
+  const here=()=>{const u=address();return location.pathname+location.search+(u?'#'+u:'');},set=()=>{if(here()!==location.pathname+location.search+location.hash)history.replaceState(history.state,'',here());last=mark();tail=tailNow();name(title());};
+  const write=()=>{if(applying||document.documentElement.classList.contains('tour'))return;const m=mark(),t=tailNow();if(m===last&&t===tail)return;const to=here();
+    /* a new card is a new step back; the first look at the page, or a change of lens or year, only corrects the address */
+    if(last===null||m===last)history.replaceState(history.state,'',to);else history.pushState(null,'',to);last=m;tail=t;name(title());};
+  const apply=first=>{applying=true;NAV.src='map';try{const q=new URLSearchParams(location.hash.slice(1));
+      if(first===true){const l=q.get('l');if(q.get('y')==='2031'&&!S.future)setFuture(true);if(PROTO_LENSES.some(([k])=>k===l)&&S.lens!==l)setLens(l);protoLensSync();}
+      if(q.has('st')){const i=STORY.LIB.findIndex(x=>x.id===q.get('st'));if(i>=0){setTab('story');STORY.open(i);}return;}
+      if(q.has('c')){const[t,i]=q.get('c').split('.');/* the lists are rebuilt with new data: an old link that now points at another card opens nothing */try{openEntity({t,i:+i});}catch(e){S.ent=null;}if(!S.ent||q.has('n')&&title()!==q.get('n'))closeCard();return;}
+      if(q.has('s')){const w=q.get('s'),e=q.has('e')?+q.get('e'):NaN;let sid=SNAMES.indexOf(w);if(sid<0)sid=SNAMES0.indexOf(w);if(sid>=0){if(e<M&&(SNAMES[ES[e]]===w||SNAMES0[ES[e]]===w))openStreetAt(e);else{const ed=streetEdges(sid);if(ed.length)openStreetAt(ed[ed.length>>1]);}}}
       else if(q.has('h')){const i=HOODS.findIndex(h=>h.name===q.get('h'));if(i>=0)selectHood(i,true);}
-      else{if(S.origin)clearOrigin();else if(S.ent)closeCard();if(S.selHood>=0)selectHood(-1);}}finally{applying=false;last=mark();}};
+      else{if(S.origin)clearOrigin();else if(S.ent)closeCard();if(S.selHood>=0)selectHood(-1);}}finally{applying=false;set();}};
   /* one step up: the large drawing, the open detail, the card this one was opened from, the card, the neighbourhood */
   const up=()=>{if(drawerOpen())setDrawer(false);else if(S.cfocus&&S.prof)focusComp(S.prof,S.cfocus.k);else if(navBack());else if(S.origin)clearOrigin();else if(S.ent)closeCard();else if(S.selHood>=0)selectHood(-1);write();};
-  const pop=()=>{const has=/(^#|&)s=/.test(location.hash);if(drawerOpen())setDrawer(false);const tp=NAV.stack[NAV.stack.length-1];if(tp?!(tp.hood!=null&&has):S.ent&&!has&&!/(^#|&)h=/.test(location.hash)){applying=true;try{if(!navBack()){if(S.origin)clearOrigin();else closeCard();}}finally{applying=false;last=mark();}}else apply();};
+  const pop=()=>{const has=/(^#|&)(s|c|st)=/.test(location.hash);if(drawerOpen())setDrawer(false);
+    if(inStory()&&!/(^#|&)st=/.test(location.hash)){applying=true;try{STORY.list();}finally{applying=false;set();}return;}
+    const tp=NAV.stack[NAV.stack.length-1];if(tp?!(tp.hood!=null&&has):S.ent&&!has&&!/(^#|&)h=/.test(location.hash)){applying=true;try{if(!navBack()){if(S.origin)clearOrigin();else closeCard();}}finally{applying=false;set();}}else apply();};
   new MutationObserver(()=>setTimeout(write,0)).observe(document.getElementById('card'),{childList:true});
   setInterval(write,400);
   addEventListener('popstate',pop);
   addEventListener('keydown',ev=>{if(ev.key!=='Escape')return;if(ev.target&&ev.target.id==='q')return;up();});
-  if(location.hash.length>1)setTimeout(apply,300);
-  return {apply,up,write,cur};})();
+  if(location.hash.length>1)setTimeout(()=>apply(true),300);else last=null;
+  return {apply,up,write,cur,address,title};})();

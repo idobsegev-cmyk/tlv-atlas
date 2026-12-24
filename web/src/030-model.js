@@ -2,8 +2,8 @@
 /* ---------- routing categories ---------- */
 const CATS=[
  {k:'food',label:'מכולת / סופר',one:'מכולת'},{k:'pharmacy',label:'בית מרקחת',one:'בית מרקחת'},{k:'clinic',label:'קופת חולים',one:'קופת חולים'},
- {k:'kinder',label:'גן ילדים',one:'גן ילדים'},{k:'school',label:'בית ספר יסודי',one:'בית ספר יסודי'},{k:'park',label:'גינה / גן משחקים',one:'גינה'},
- {k:'cafe',label:'בית קפה / מסעדה',one:'בית קפה'},{k:'rail_now',label:'רכבת / רק״ל היום',one:'תחנת רכבת או רק״ל'},
+ {k:'kinder',label:'גן ילדים',one:'גן ילדים'},{k:'school',label:'בית ספר יסודי',one:'בית ספר יסודי'},{k:'park',label:'גינה או גן משחקים',one:'גינה'},
+ {k:'cafe',label:'בית קפה או מסעדה',one:'בית קפה'},{k:'rail_now',label:'רכבת או רק״ל היום',one:'תחנת רכבת או רק״ל'},
  {k:'rail_future',label:'רכבת + סגול וירוק',one:'תחנה, כולל סגול וירוק'},{k:'bus',label:'תחנת אוטובוס',one:'תחנת אוטובוס'},
  {k:'bigpark',label:'פארק גדול',one:'פארק גדול'},{k:'shelter',label:'מקלט ציבורי',one:'מקלט ציבורי'}];
 const CAT=Object.fromEntries(CATS.map(c=>[c.k,c]));

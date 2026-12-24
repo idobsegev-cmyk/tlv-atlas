@@ -94,7 +94,7 @@ const MOB=(()=>{
       '<div class="ms-track"></div>'+
       '<div class="ms-foot"><button type="button" class="ms-walk" hidden>'+ic('walk')+'<span></span></button><button type="button" class="ms-map">'+ic('up')+'<span>על המפה</span></button><button type="button" class="ms-i ms-p" aria-label="עצירה"></button></div>'+
       '<div class="ms-peek" hidden><div class="ms-pk"><button type="button" class="ms-i ms-pv" aria-label="הקודם">'+ic('pv')+'</button><button type="button" class="ms-pb"><b></b><small>נגיעה חוזרת לסיפור</small></button><button type="button" class="ms-i ms-nx" aria-label="הבא">'+ic('nx')+'</button></div><div class="ms-det"></div></div>'+
-      '<div class="ms-menu" hidden><div class="ms-ln" role="group" aria-label="עדשה"></div><div class="ms-yr" role="group" aria-label="מתי"><button type="button" data-y="0">היום</button><button type="button" data-y="1">2031</button></div><button type="button" data-a="full">הכרטיס המלא, בגלילה</button><button type="button" data-a="fb">משוב על הכרטיס</button><button type="button" data-a="auto"></button><button type="button" data-a="close">סגירה</button></div>';
+      '<div class="ms-menu" hidden><div class="ms-ln" role="group" aria-label="עדשה"></div><div class="ms-yr" role="group" aria-label="מתי"><button type="button" data-y="0">היום</button><button type="button" data-y="1">2031</button></div><button type="button" data-a="share">לשתף</button><button type="button" data-a="full">הכרטיס המלא, בגלילה</button><button type="button" data-a="fb">משוב על הכרטיס</button><button type="button" data-a="auto"></button><button type="button" data-a="close">סגירה</button></div>';
     document.body.appendChild(box);
     box.querySelector('.ms-x').onclick=()=>close(true);box.querySelector('.ms-m').onclick=e=>{e.stopPropagation();menu();};
     box.querySelector('.ms-map').onclick=e=>{e.stopPropagation();peek(true);};
@@ -103,7 +103,7 @@ const MOB=(()=>{
     /* the lens and the year, as in the masthead: a press there draws the card again and the story keeps its slide */
     box.querySelector('.ms-menu').addEventListener('click',e=>{const l=e.target.closest('[data-ml]'),y=e.target.closest('.ms-yr [data-y]');if(!l&&!y)return;e.stopPropagation();
       const o=l?[...document.querySelectorAll('#modes button[data-l]')].find(b=>(b.dataset.l||'')===l.dataset.ml):document.querySelector('#modes .yr button[data-y="'+y.dataset.y+'"]');if(o)o.click();setTimeout(menuSync,80);},true);
-    box.querySelector('.ms-menu').onclick=e=>{const a=e.target.closest('[data-a]');if(!a)return;e.stopPropagation();const k=a.dataset.a;box.querySelector('.ms-menu').hidden=true;hold(false,'menu');
+    box.querySelector('.ms-menu').onclick=e=>{const a=e.target.closest('[data-a]');if(!a)return;e.stopPropagation();const k=a.dataset.a;box.querySelector('.ms-menu').hidden=true;hold(false,'menu');if(k==='share'){SHARE.go();return;}
       if(k==='full')full();else if(k==='close')close(true);else if(k==='auto'){auto=!auto;try{localStorage.setItem(AUTO_K,auto?'1':'0');}catch(_){}st.t0=performance.now();paint();}
       else if(k==='fb'){const b=st&&st.root.querySelector('.fb-hb');if(b)b.click();}};
     /* a press on a copy presses the original; a like keeps the mark it got in the card */
@@ -115,7 +115,7 @@ const MOB=(()=>{
     gestures(box.querySelector('.ms-track'));}
   function menuSync(){if(!box)return;const m=box.querySelector('.ms-menu'),ln=m.querySelector('.ms-ln');if(!ln.children.length)ln.innerHTML=PROTO_LENSES.map(([k,l])=>'<button type="button" data-ml="'+(k||'')+'">'+esc(l)+'</button>').join('');
     ln.querySelectorAll('[data-ml]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.ml||null)===(S.lens||null))));m.querySelectorAll('.ms-yr [data-y]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.y==='1'===!!S.future)));}
-  function menu(){const m=box.querySelector('.ms-menu');m.hidden=!m.hidden;menuSync();m.querySelector('[data-a="auto"]').textContent=auto?'לעבור לבד: פועל':'לעבור לבד: כבוי';m.querySelector('[data-a="fb"]').hidden=!(st&&st.root.querySelector('.fb-hb'));hold(!m.hidden,'menu');}
+  function menu(){const m=box.querySelector('.ms-menu');m.hidden=!m.hidden;menuSync();m.querySelector('[data-a="auto"]').textContent=auto?'לעבור לבד: פועל':'לעבור לבד: כבוי';m.querySelector('[data-a="share"]').hidden=!SHARE.on;m.querySelector('[data-a="fb"]').hidden=!(st&&st.root.querySelector('.fb-hb'));hold(!m.hidden,'menu');}
   /* reasons to stop the clock: a finger held down, the menu, the map, an open note */
   function hold(v,why){if(!st)return;if(v)st.holds.add(why);else st.holds.delete(why);if(!v&&!st.holds.size)st.t0=performance.now()-st.el;}
   function open(s){if(!box)shell();st={key:s.key,root:s.root,from:s.from,slides:[],title:'',i:0,bor:[],holds:new Set(),paused:false,el:0,t0:performance.now(),pk:false};const b=build(s);if(!b||!b.slides.length){giveBack();st=null;return;}

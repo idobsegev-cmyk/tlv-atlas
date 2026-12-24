@@ -177,7 +177,7 @@ const HP=(()=>{
   function barriers(h){const md=sideMed(),c=HOODS[h].c,S4=sides()[h],out=[];let bs=[];try{bs=NARR.barriersOf(h)||[];}catch(e){bs=[];}
     bs=[...bs].sort((p,q)=>q.veh*(1-q.xing)-p.veh*(1-p.xing));
     /* a stretch under 200 m does not cut a neighbourhood off */
-    bs=bs.filter(b=>(b.weak||[]).reduce((a,e)=>a+EW[e],0)>=200);
+    bs=bs.filter(b=>!/^רוקח נמיר$/.test(b.road||b.name||'')&&(b.weak||[]).reduce((a,e)=>a+EW[e],0)>=200);
     for(const b of bs.slice(0,3)){const ed=b.weak&&b.weak.length?b.weak:[];let x=0,y=0,n0=0;for(const e of ed){x+=EMX[e];y+=EMY[e];n0++;}if(!n0)continue;
       const side=sideOf(x/n0-c[0],y/n0-c[1]),q=S4[side],cross=new Set(),ced=[];for(const e of q.ed){const a=E[2*e],bb=E[2*e+1],o=NHOOD[a]===h?bb:a;if(NHOOD[o]===b.otherI){cross.add(o);ced.push(e);}}
       const km=(q.nb.get(b.otherI)||0)/1000;out.push({side,road:b,n:cross.size,ced,km,rate:km>0.2?cross.size/km:NaN});}
