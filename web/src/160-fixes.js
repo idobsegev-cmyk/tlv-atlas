@@ -15,27 +15,27 @@ const FIX=(()=>{
   /* the catalogue: label, size of the job (1 small: paint, signs, a stop, a fence; 2 medium: re-marking, a signal, a path; 3 large: a lane
      less, a street closed to cars), lenses, the trigger in words for the methods page, and what data is missing where there is none */
   Object.assign(FIX_TYPES,{
-    crossing:{label:'מעבר חצייה',scale:2,lens:['walk'],when:'ברחוב עמוס (ציר ראשי, או 8,000 כלי רכב ביום): 220 מ׳ ומעלה בין שני מקומות לחצות. הנקודה היא זו שחוסכת הכי הרבה הליכה, לפי התושבים עד 250 מ׳ בכל צד ומה שיש בצד השני: תחנה, בית ספר, גינה, עסקים. כל נקודה נבדקה בתצלום אוויר.'},
-    bus_lane:{label:'נת״צ',scale:1,lens:['transit'],when:'מקטעים עם 6+ אוטובוסים בשעה, בלי נת״צ, שבהם אוטובוס נוסע בשעת שיא לאט מבמוקדם בבוקר (Open Bus). איפה שיש שני נתיבים לכל כיוון לפי OpenStreetMap, צביעה של אחד מהם מספיקה.'},
-    bike_link:{label:'השלמת שביל',scale:1,lens:['bike'],when:'מקטע בלי שביל, עד 800 מ׳, שמחבר שני שבילים נפרדים. מדורג לפי השביל שמצטרף לרשת על כל מטר שנסלל.'},
-    contraflow:{label:'רכיבה לשני הכיוונים',scale:1,lens:['bike'],when:'רחוב חד-סטרי שקט שבו נמדד רוחב פנוי בין החונים (תצלום אוויר 2023), ושמחבר תושבים לרשת השבילים.'},
-    bike_lane:{label:'נתיבי אופניים',scale:1,lens:['bike'],when:'רחוב דו-סטרי בלי שביל, שנתיב מסומן בכל כיוון שלו מחבר תושבים לרשת השבילים.'},
-    path_upgrade:{label:'הורדת השביל מהמדרכה לכביש',scale:2,lens:['bike','walk'],when:'שביל ישן על המדרכה ברחוב שיש בו חניה, או שני נתיבים לכל כיוון לפי OpenStreetMap: השביל יורד לכביש, מופרד, והמדרכה חוזרת להולכי רגל.'},
-    road_diet:{label:'נתיב אחד פחות',scale:3,lens:['bike','walk'],when:'שני נתיבים לכל כיוון לפי OpenStreetMap ופחות מ-20,000 כלי רכב ביום, בלי רק״ל: נתיב אחד לכיוון מספיק (מדריך ה-Road Diet של מינהל הכבישים הפדרלי בארה״ב, FHWA 2014). הנתיב שמתפנה הופך לשביל מוגן, או למדרכה ועצים כשיש כבר שביל.'},
-    bus_paint:{label:'נת״צ',scale:1,lens:['transit'],when:'30+ אוטובוסים בשעת שיא לכל כיוון, שני נתיבים לכל כיוון לפי OpenStreetMap ואין נת״צ: צביעת הנתיב הימני.'},
-    pedestrian:{label:'רחוב בלי רכב',scale:3,lens:['walk'],when:'12+ עסקים פתוחים לרחוב בכל 100 מ׳ שלא מרוכזים בכתובת אחת, פחות מ-7,000 כלי רכב ביום ופחות מ-6 אוטובוסים בשעה, בלי רק״ל.'},
-    trees:{label:'שורת עצים',scale:1,lens:['walk','bike'],when:'פחות מ-20% מהמדרכות בצל עצים. ברחוב עם חניה: עץ בכל שלישי ממקומות החניה; בלי חניה: רק כשהמדרכה המשוערת רחבה מ-3.5 מ׳.'},
-    stop_move:{label:'הזזת תחנה',scale:1,lens:['transit','walk'],when:'תחנת אוטובוס בכביש שקשה לחצות, 50–250 מ׳ מהרמזור הקרוב: הזזה לצד הרמזור, כך שמי שיורד יכול לחצות שם.'},
-    slow30:{label:'30 קמ״ש',scale:1,lens:['walk','bike'],when:'רחוב מקומי (לא ציר ראשי) שהמהירות המותרת ברובו 50 קמ״ש ומעלה לפי שכבת העירייה, עם 2,500–10,000 כלי רכב ביום ורעש של 63 dB ומעלה על המדרכה.'},
-    calm30:{label:'מעברי חצייה מוגבהים',scale:1,lens:['walk','bike'],when:'רחוב מקומי שהמהירות המותרת בו כבר 30 קמ״ש לפי שכבת העירייה, ובכל זאת עוברים בו 2,500–10,000 כלי רכב ביום והרעש על המדרכה 63 dB ומעלה: השלט קיים, והרחוב לא בנוי לו.'},
-    coast_walk:{label:'דרך נעימה לחוף',scale:2,lens:['walk'],when:'קטע של עד 400 מ׳ מהחוף ברחוב עמוס (6,000+ כלי רכב ביום) שהולכים בו בשמש או בלי עסקים: מדרכה רחבה עם שורת עצים, וחזית פתוחה בקומת הקרקע.'},
-    sidewalk:{label:'מדרכה רחבה',scale:2,lens:['walk'],when:'רחוב חד-סטרי עם חניה משני הצדדים ומדרכות צרות: ביטול החניה בצד אחד.'},
-    lot_front:{label:'חנויות לאורך החניון',scale:3,lens:['walk'],when:'חניון פתוח לצד 20% ומעלה מהבלוק.'},
+    crossing:{label:'הוספת מעבר חצייה',scale:2,lens:['walk'],when:'ברחוב עמוס (ציר ראשי, או 8,000 כלי רכב ביום): 220 מ׳ ומעלה בין שני מקומות לחצות. הנקודה היא זו שחוסכת הכי הרבה הליכה, לפי התושבים עד 250 מ׳ בכל צד ומה שיש בצד השני: תחנה, בית ספר, גינה, עסקים. כל נקודה נבדקה בתצלום אוויר.'},
+    bus_lane:{label:'הוספת נת״צ',scale:1,lens:['transit'],when:'מקטעים עם 6+ אוטובוסים בשעה, בלי נת״צ, שבהם אוטובוס נוסע בשעת שיא לאט מבמוקדם בבוקר (Open Bus). איפה שיש שני נתיבים לכל כיוון לפי OpenStreetMap, צביעה של אחד מהם מספיקה.'},
+    bike_link:{label:'הוספת שביל אופניים בקטע שחסר',scale:1,lens:['bike'],when:'מקטע בלי שביל, עד 800 מ׳, שמחבר שני שבילים נפרדים. מדורג לפי השביל שמצטרף לרשת על כל מטר שנסלל.'},
+    contraflow:{label:'הוספת נתיב אופניים נגד כיוון התנועה',scale:1,lens:['bike'],when:'רחוב חד-סטרי שקט שבו נמדד רוחב פנוי בין החונים (תצלום אוויר 2023), ושמחבר תושבים לרשת השבילים.'},
+    bike_lane:{label:'הוספת נתיב אופניים בכל כיוון',scale:1,lens:['bike'],when:'רחוב דו-סטרי בלי שביל, שנתיב מסומן בכל כיוון שלו מחבר תושבים לרשת השבילים.'},
+    path_upgrade:{label:'העברת שביל האופניים מהמדרכה לכביש',scale:2,lens:['bike','walk'],when:'שביל ישן על המדרכה ברחוב שיש בו חניה, או שני נתיבים לכל כיוון לפי OpenStreetMap: השביל יורד לכביש, מופרד, והמדרכה חוזרת להולכי רגל.'},
+    road_diet:{label:'הורדת נתיב מכוניות',scale:3,lens:['bike','walk'],when:'שני נתיבים לכל כיוון לפי OpenStreetMap ופחות מ-20,000 כלי רכב ביום, בלי רק״ל: נתיב אחד לכיוון מספיק (מדריך ה-Road Diet של מינהל הכבישים הפדרלי בארה״ב, FHWA 2014). הנתיב שמתפנה הופך לשביל מוגן, או למדרכה ועצים כשיש כבר שביל.'},
+    bus_paint:{label:'הפיכת הנתיב הימני לנת״צ',scale:1,lens:['transit'],when:'30+ אוטובוסים בשעת שיא לכל כיוון, שני נתיבים לכל כיוון לפי OpenStreetMap ואין נת״צ: צביעת הנתיב הימני.'},
+    pedestrian:{label:'סגירת הרחוב לרכב',scale:3,lens:['walk'],when:'12+ עסקים פתוחים לרחוב בכל 100 מ׳ שלא מרוכזים בכתובת אחת, פחות מ-7,000 כלי רכב ביום ופחות מ-6 אוטובוסים בשעה, בלי רק״ל.'},
+    trees:{label:'שתילת שורת עצים',scale:1,lens:['walk','bike'],when:'פחות מ-20% מהמדרכות בצל עצים. ברחוב עם חניה: עץ בכל שלישי ממקומות החניה; בלי חניה: רק כשהמדרכה המשוערת רחבה מ-3.5 מ׳.'},
+    stop_move:{label:'הזזת התחנה אל הרמזור',scale:1,lens:['transit','walk'],when:'תחנת אוטובוס בכביש שקשה לחצות, 50–250 מ׳ מהרמזור הקרוב: הזזה לצד הרמזור, כך שמי שיורד יכול לחצות שם.'},
+    slow30:{label:'הורדת המהירות המותרת ל-30 קמ״ש',scale:1,lens:['walk','bike'],when:'רחוב מקומי (לא ציר ראשי) שהמהירות המותרת ברובו 50 קמ״ש ומעלה לפי שכבת העירייה, עם 2,500–10,000 כלי רכב ביום ורעש של 63 dB ומעלה על המדרכה.'},
+    calm30:{label:'הגבהת מעברי החצייה',scale:1,lens:['walk','bike'],when:'רחוב מקומי שהמהירות המותרת בו כבר 30 קמ״ש לפי שכבת העירייה, ובכל זאת עוברים בו 2,500–10,000 כלי רכב ביום והרעש על המדרכה 63 dB ומעלה: השלט קיים, והרחוב לא בנוי לו.'},
+    coast_walk:{label:'שתילת עצים בדרך לחוף',scale:2,lens:['walk'],when:'קטע של עד 400 מ׳ מהחוף ברחוב עמוס (6,000+ כלי רכב ביום) שהולכים בו בשמש או בלי עסקים: מדרכה רחבה עם שורת עצים, וחזית פתוחה בקומת הקרקע.'},
+    sidewalk:{label:'הרחבת המדרכה במקום שורת חניה',scale:2,lens:['walk'],when:'רחוב חד-סטרי עם חניה משני הצדדים ומדרכות צרות: ביטול החניה בצד אחד.'},
+    lot_front:{label:'בניית חנויות לאורך החניון',scale:3,lens:['walk'],when:'חניון פתוח לצד 20% ומעלה מהבלוק.'},
     noise_src:{label:'רעש מכביש סמוך',scale:2,lens:['walk'],when:'הרעש ברחוב מגיע מכביש ראשי עד 60 מ׳ ממנו, ולא מהרחוב עצמו.'},
     walk_link:{label:'חיבור שכונה להליכה',scale:2,lens:['walk'],when:'מקטעים שמחברים תושבים לסביבת הליכה נעימה.'},
-    fence:{label:'הורדת גדר',scale:1,lens:['walk'],when:'',need:'אין שכבה פתוחה של גדרות ומעקות. OpenStreetMap (barrier=fence, מקור קהילתי) ייכנס אחרי מדידת הכיסוי במק.'},
+    fence:{label:'הסרת הגדר',scale:1,lens:['walk'],when:'',need:'אין שכבה פתוחה של גדרות ומעקות. OpenStreetMap (barrier=fence, מקור קהילתי) ייכנס אחרי מדידת הכיסוי במק.'},
     reroute:{label:'שינוי מסלול קו',scale:3,lens:['transit'],when:'',need:'דורש ספירות נוסעים לפי תחנה ומודל ביקושים. GTFS נותן רק תדירות ומסלול.'},
-    speed_cam:{label:'אכיפת מהירות',scale:1,lens:['walk'],when:'',need:'אין נתון פתוח על המהירות בפועל. המהירות המותרת לפי רחוב ידועה משכבת העירייה (נטענה 6.12.2026).'}});
+    speed_cam:{label:'הוספת אכיפת מהירות',scale:1,lens:['walk'],when:'',need:'אין נתון פתוח על המהירות בפועל. המהירות המותרת לפי רחוב ידועה משכבת העירייה (נטענה 6.12.2026).'}});
   const EASE={1:90,2:65,3:40};
   const resNear=(ed,R)=>{R=R||300;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const e of ed){x0=Math.min(x0,EMX[e]);x1=Math.max(x1,EMX[e]);y0=Math.min(y0,EMY[e]);y1=Math.max(y1,EMY[e]);}
     let s=0;for(let j=0;j<NA;j++){const x=AXY[2*j],y=AXY[2*j+1];if(x<x0-R||x>x1+R||y<y0-R||y>y1+R)continue;let ok=false;for(const e of ed){if(Math.abs(EMX[e]-x)>R+30||Math.abs(EMY[e]-y)>R+30)continue;if(segD(x,y,e)<=R){ok=true;break;}}if(ok)s+=APOP[j];}return s;};
@@ -116,7 +116,7 @@ const FIX=(()=>{
       w:{len,veh:F.veh,bike:toBike},
       effect:toBike?[['נתיבי רכב',String(lanes),String(lanes-2)],['שביל מוגן','אין','בשני הכיוונים']]:[['נתיבי רכב',String(lanes),String(lanes-2)],['רוחב המדרכות יחד','כ-'+Math.round(swNow)+' מ׳','כ-'+Math.round(swNow+2*LANEW)+' מ׳']],
       gain:{v:res,unit:'תושבים',label:'גרים עד 300 מ׳'},basis:'נתיב אחד לכיוון נושא עד כ-20,000 כלי רכב ביום (FHWA, Road Diet Informational Guide, 2014). '+LANESRC,src:'ספירות תנועה, משרד התחבורה; OpenStreetMap: נתיבים'};}
-    else if(type==='pedestrian'&&F.part>.5){const q=CLOSED.rule(ed);o={ops:[{op:'convert',strip:'lane',side:1,to:'paving'}],lbl:'רחוב בלי רכב כל היום',
+    else if(type==='pedestrian'&&F.part>.5){const q=CLOSED.rule(ed);o={ops:[{op:'convert',strip:'lane',side:1,to:'paving'}],
       w:{len,part:1,act:F.act,rule:q?q.w:''},
       effect:[['בלי מכוניות','בחלק מהשעות','כל היום']],gain:{v:Math.round(F.act*len/100),unit:'עסקים',label:'לאורך הקטע'},
       basis:'שעות הסגירה לפי השלטים, מתוך השכבה העירונית של הרחובות מוטי ההליכה (24.12.2026).',src:'GIS עיריית תל אביב-יפו; רישוי עסקים עירוני'};}
@@ -139,7 +139,7 @@ const FIX=(()=>{
     else if(type==='calm30')o={ops:[{op:'add',strip:'slow'}],
       w:{len,veh:F.veh,db:F.db},
       effect:[['מהירות מותרת','30 קמ״ש','30 קמ״ש'],['צמתים ומעברים מוגבהים','לא ידוע','בכל צומת']],gain:{v:res,unit:'תושבים',label:'גרים עד 300 מ׳'},
-      basis:'השלט לבדו לא מוריד את המהירות בפועל; הגבהה בצמתים כן. אין נתון פתוח על המהירות בפועל ועל הגבהות קיימות, ולכן הרעש אחרי השינוי לא מוערך כאן.',src:'מודל הרעש של האתר; '+(SPD?SPD.src:'')};
+      basis:'השלט לבדו לא מוריד את המהירות בפועל; הגבהה בצמתים כן. הרעש כאן חושב לפי המהירות שבשלט. אין נתון פתוח על המהירות בפועל ועל הגבהות קיימות, ולכן הרעש אחרי השינוי לא מוערך.',src:'מודל הרעש של האתר; '+(SPD?SPD.src:'')};
     else if(type==='sidewalk')o={ops:[{op:'remove',strip:'park',side:-1}],
       w:{len,sw:swNow},
       effect:[['רוחב המדרכות יחד','כ-'+Math.round(swNow)+' מ׳','כ-'+Math.round(swNow+2.2)+' מ׳'],['מקומות חניה','שני צדדים','צד אחד']],gain:{v:res,unit:'תושבים',label:'גרים עד 300 מ׳'},
@@ -150,10 +150,10 @@ const FIX=(()=>{
       basis:'הקרבה לים לפי הטיילת והחופים שבשכבות העירוניות; הצל לפי סקר החופות 2024; עסקים לפי רישוי עסקים. חזית פתוחה תלויה בתוכנית ובבנייה, ולא רק בעירייה.',src:'סקר חופות העצים העירוני 2024; רישוי עסקים עירוני; ספירות תנועה, משרד התחבורה'};}
     else if(type==='lot_front')o={ops:[],visual:'path',w:{len,lot:F.lot},
       effect:[['חזית לצד חניון',Math.round(F.lot*100)+'%','0%']],gain:{v:len,unit:'מ׳',label:'חזית'},basis:'שכבת החניונים העירונית: חניונים מורשים לא מקורים, 500 מ״ר ומעלה.',src:'GIS עיריית תל אביב-יפו: חניונים'};
-    if(!o)return null;const f={...base,...o};f.title=(o.lbl||T.label)+' '+where;f.rank=rankOf(f.scale,need(ed,f.lens,res,type),null);return f;}
+    if(!o)return null;const f={...base,...o};f.title=WORDS.act(f)+' '+where;f.rank=rankOf(f.scale,need(ed,f.lens,res,type),null);return f;}
   const LANEW=3.25;let SEAPTS=null;
   function stopFix(r,b,s){const n=BUSSTOPS.n[s.i];const res=resNear([s.e],300);return{id:'cat-stop_move-'+s.i,type:'stop_move',scale:1,lens:['transit','walk'],ed:Int32Array.from([s.e]),lt:new Int32Array(0),x:BUSSTOPS.xy[2*s.i],y:BUSSTOPS.xy[2*s.i+1],visual:'plan',stop:s.i,sig:s.sk>=0?[SIG[2*s.sk],SIG[2*s.sk+1]]:null,where:NARR.near(r,(b.a+b.b)/2),
-    title:'הזזת התחנה '+n,w:{n,d:Math.round(s.sd)},
+    title:'הזזת התחנה '+n+' אל הרמזור',w:{n,d:Math.round(s.sd)},
     effect:[['הליכה לרמזור',m(Math.round(s.sd)),'פחות מ-30 מ׳'],['יציאות בשעת שיא',String(Math.round(BUSSTOPS.peak[s.i]/2)),String(Math.round(BUSSTOPS.peak[s.i]/2))]],gain:{v:Math.round(s.sd),unit:'מ׳',label:'פחות הליכה לכל נסיעה'},
     basis:'מיקום התחנות לפי GTFS; רמזורים לפי השכבה העירונית. לא נבדק אם יש מקום לתחנה ליד הרמזור.',src:'GTFS משרד התחבורה; GIS עיריית תל אביב-יפו: רמזורים',conf:'estimate',rank:rankOf(1,need([s.e],['transit','walk'],res,'stop_move'),null),res};}
 
@@ -163,8 +163,8 @@ const FIX=(()=>{
     const ps=[];r.edges.forEach((e,j)=>{if(f.ed.includes(e))ps.push(r.pos[j]);});if(!ps.length)return f.where='';const a=Math.min(...ps),b=Math.max(...ps);return f.where=(b-a<60?NARR.near(r,(a+b)/2):NARR.where(r,a,b));}
   const streetOf=f=>{if(f.street==null){if(f.r){f.street=goodName(f.r.name)?f.r.name:'';}else where(f);}return f.street||'';};
   /* outside its own street a fix is named with the street it is on */
-  const nameOf=f=>{const t=mlText(titleOf(f)),st=streetOf(f);return st&&FIX_TYPES[f.type]&&!t.includes('ב'+st)&&!t.includes('על '+st)?FIX_TYPES[f.type].label+' ב'+st:t;};
-  const titleOf=f=>f.title||((FIX_TYPES[f.type]?FIX_TYPES[f.type].label:'הצעה')+(where(f)?' '+where(f):streetOf(f)?' ב'+streetOf(f):''));
+  const nameOf=f=>{const t=mlText(titleOf(f)),st=streetOf(f);return st&&FIX_TYPES[f.type]&&!t.includes('ב'+st)&&!t.includes('על '+st)?WORDS.act(f)+' ב'+st:t;};
+  const titleOf=f=>f.title||(WORDS.act(f)+(where(f)?' '+where(f):streetOf(f)?' ב'+streetOf(f):''));
   /* the block the drawing stands in: the fix's own block, or the block of its middle edge on its street */
   function blockOf(f){if(f.blk&&f.r)return[f.r,f.blk];const m=f.ed[f.ed.length>>1];const sid=ES[m];const r=EROAD[m]>=0?ROADS[EROAD[m]]:goodName(SNAMES[sid])?streetProfile(sid,m):null;if(!r)return[null,null];const B=SEC.blocks(r);const b=B.find(q=>q.ed.includes(m))||B[0];return[r,b];}
   /* one drawing with a line to drag across it: today on its right, the street after the fix on its left */
@@ -186,7 +186,7 @@ const FIX=(()=>{
     if(f.type==='path_upgrade'&&f.gate!=null)return '<div class="ax-c in lv fxv">'+beforeAfter(IDEA.trail(0),IDEA.trail(1))+'<p class="v-n">שביל מלמעלה, איור. הרוחב כאן לא נמדד.</p></div>';
     return '';}
   /* the key of the map while a proposal is open */
-  const leg=f=>/^nb-/.test(f.id)&&f.type==='contraflow'?[['#121212','כאן משנים'],['#6b6862','לכאן נוסעות המכוניות'],['#2e8b57','לכאן יהיה מותר גם לרכוב']]:f.stop!=null?[['#d4220f','התחנה היום'],['#2e8b57','המקום המוצע'],['#121212','הרמזור']]:[['#121212','כאן משנים']].concat(f.lt&&f.lt.length?[[colRG(.95),'השבילים שמתחברים']]:[]);
+  const leg=f=>/^nb-/.test(f.id)&&f.type==='contraflow'?[['#121212',WORDS.act(f)],['#6b6862','לכאן נוסעות המכוניות'],['#2e8b57','לכאן אפשר יהיה גם לרכוב']]:f.stop!=null?[['#d4220f','התחנה היום'],['#2e8b57','המקום המוצע'],['#121212','הרמזור']]:[['#121212',WORDS.act(f)]].concat(f.lt&&f.lt.length?[[colRG(.95),'השבילים שמתחברים']]:[]);
   /* a bus stop moved to the signal: the street from above, the stop now and after, the signal and the walk between them */
   function planStop(f){const i=f.stop;const x=BUSSTOPS.xy[2*i],y=BUSSTOPS.xy[2*i+1];let sx_=0,sy_=0,bd=1e9;for(let k=0;k<SIG.length/2;k++){const d=Math.hypot(SIG[2*k]-x,SIG[2*k+1]-y);if(d<bd){bd=d;sx_=SIG[2*k];sy_=SIG[2*k+1];}}
     const W2=340,H2=120,d=Math.max(60,bd),k=(W2-80)/d,y0=58;const xs=40+0,xg=40+bd*k;
@@ -223,7 +223,7 @@ const FIX=(()=>{
   const row=(f,nm)=>'<button type="button" class="pf-it fx-it" data-fix="'+f.i+'" data-tip="'+esc(mlText((f.story||'').split('. ')[0]).replace(/\*\*/g,'')+'.')+'">'+FXI(f.type)+'<b>'+esc(nm(f))+'</b><span class="szk" data-tip="'+esc(SCALE[f.scale||2])+'" role="img" aria-label="'+esc(SCALE[f.scale||2])+'">'+[1,2,3].map(k=>'<i'+(k<=(f.scale||2)?' class="on"':'')+'></i>').join('')+'</span></button>';
   function list(fx,max){fx=fx.filter(f=>f.type!=='trees').concat(fx.filter(f=>f.type==='trees').slice(0,1));if(S.lens){const a=fx.filter(f=>((FIX_TYPES[f.type]||{}).lens||[]).includes(S.lens));if(a.length)fx=a;}const c={},K=fx.filter(f=>(c[f.type]=(c[f.type]||0)+1)<=2).slice(0,max||8),n=5;
     /* on its own street an idea needs only its kind: the street's name is already the title of the card. Two of a kind also say where */
-    const nm=f=>{if(!f.proof||['shadeway','cell','square'].includes(f.type))return titleOf(f);const l=FIX_TYPES[f.type].label;return K.some(q=>q!==f&&q.type===f.type)?(l+' '+IDEA.stretch(f)).trim():l;};
+    const nm=f=>{if(!f.proof||['shadeway','cell','square'].includes(f.type))return titleOf(f);const l=WORDS.act(f);return K.some(q=>q!==f&&q.type===f.type)?(l+' '+IDEA.stretch(f)).trim():l;};
     return K.slice(0,n).map(f=>row(f,nm)).join('')+(K.length>n?fold('עוד הצעות ברחוב',K.slice(n).map(f=>row(f,nm)).join(''),K.length-n):'');}
   /* the neighbourhood's own ranked list: every named street that runs through it, run through onStreet in small slices
      so the panel never freezes, cached per neighbourhood and year */
@@ -247,7 +247,7 @@ const FIX=(()=>{
   /* a stop that moves: where it is, the signal, and the place beside the signal */
   const stopAt=f=>{const x=BUSSTOPS.xy[2*f.stop],y=BUSSTOPS.xy[2*f.stop+1];if(!f.sig)return{x,y};const[a,b]=f.sig,d=Math.hypot(x-a,y-b)||1;return{x,y,sx:a,sy:b,nx:a+(x-a)/d*18,ny:b+(y-b)/d*18};};
   /* the change itself, in one sentence */
-  const change=f=>mlText(f.what||String(f.story||'').split('. ')[0]+'.').replace(/\*\*/g,'');
+  const change=f=>WORDS.act(f)+'. '+mlText(f.what||String(f.story||'').split('. ')[0]+'.').replace(/\*\*/g,'');
   return {stopAt,lead,fromLists,onStreet,card,list,titleOf,nameOf,hoodSection,beforeAfter,change,roadBlock:blockOf,visual,leg,says};})();
 function fixCard(i){FIX.card(i);}
 /* the map: the open fix bold, and what it connects lit in the strong end of the scale */
@@ -267,4 +267,4 @@ function fixOverlay(c){const f=openFix();if(!f||S.arg)return;const lw=Math.max(5
       lab('התחנה היום',x,y,'#b01c0c');lab('המקום המוצע',nx,ny,'#1f6b40');c.font='600 11px '+SANS();c.textBaseline='top';c.lineWidth=3;c.strokeStyle='#fff';c.strokeText('רמזור',gx,gy+8);c.fillStyle='#121212';c.fillText('רמזור',gx,gy+8);}
     else dot(c,x,y,7,'#fff','#121212',2.5);return;}
   /* what the black line is, written beside it */
-  const t=FIX_TYPES[f.type].label,x=sx(f.x),y=sy(f.y)-Math.max(26,lw+18);c.font='700 14px '+SANS();c.textAlign='center';c.textBaseline='middle';const w=c.measureText(t).width+12;c.fillStyle='#fff';c.fillRect(x-w/2,y-11,w,22);c.strokeStyle='#121212';c.lineWidth=1;c.strokeRect(x-w/2,y-11,w,22);c.fillStyle='#121212';c.fillText(t,x,y+1);}
+  const t=WORDS.act(f),x=sx(f.x),y=sy(f.y)-Math.max(26,lw+18);c.font='700 14px '+SANS();c.textAlign='center';c.textBaseline='middle';const w=c.measureText(t).width+12;c.fillStyle='#fff';c.fillRect(x-w/2,y-11,w,22);c.strokeStyle='#121212';c.lineWidth=1;c.strokeRect(x-w/2,y-11,w,22);c.fillStyle='#121212';c.fillText(t,x,y+1);}

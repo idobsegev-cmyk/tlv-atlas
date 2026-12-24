@@ -76,7 +76,9 @@ posted limit and not 28 km/h everywhere; no articulated trucks and half the ligh
 and the pavement takes off 2.8 dB (measured: Montes González et al., Environmental Research 2020). A main street counts as one lane where the sign says 30, where OSM counts one lane or where it is one-way and
 narrow, and there is no bus lane and fewer than 20 buses an hour. On every other main street of 30 only the speed is put right (28 km/h, it was 40). Traffic volumes stay as they were. One-way streets at 30 km/h
 go from 60.4 to 57.2 dB on average, and the city's own map gives them 57.4. `noise_v57.py` runs last, moves the noise points alone and keeps what it replaced under `v57` (`--undo` puts it back before an
-earlier step is run again). Before and after: docs/REVIEW.md.
+earlier step is run again). Before and after: docs/REVIEW.md. After it: `proposals_v27.py`, `flows_v29.py`, `ideas_v41.py`.
+`flows_v29.py` picks the gateways by the scores from before sections 55 and 57 (kept under `v54` and `v57`), so that every crossing on the way is one that was checked in the aerial photo, and describes them by
+today's: on 24.12.2026 the set of 175 gateways and of their 20 proposals stayed the same, and 18 of them got a new score or a shorter weak stretch.
 
 ### Businesses per street (section 30, live 23.12.2026)
 
@@ -188,7 +190,7 @@ says that the city is already there. These are announcements and not layers: no 
 A street's story has one slide per subject (`SUB`), at most four and a proposal or two; each proposal comes right after the claim it answers (`PAIR`), and a claim that has a proposal keeps its
 own cure to itself. The same car count is told once (`once`, `VH`). A neighbourhood's proposal is one, the strongest, and says where it is. Every scene on the map has its own key (`leg`).
 A proposal says, in this order: what changes, how it looks (today and after from the sidewalk, `FIXV`), a button that walks or rides there after the change, and why there. The words of a kind stand once, in
-`WORDS` (155-fix-words); a title is an action (`act`: "להוסיף כאן מעבר חצייה"). The card of a proposal has a claim under it only where it adds a fact (the width and the parking of a street that would open
+`WORDS` (155-fix-words); the name of a proposal is the act itself (`act`: "הוספת נת״צ במקום שורת חניה", "הורדת נתיב והרחבת המדרכה"), and that one name is its title, its label on the map, its line in the key and its row in a list; the first sentence (`what`) adds the measure and the way, and does not say the name again. The card of a proposal has a claim under it only where it adds a fact (the width and the parking of a street that would open
 to riders, who lives on each side of a missing crossing, how many buses stand in the queue); its rank among its kind stands with the sources. On the map the open proposal has its name beside it and a key that
 says what each line is: `openFix` and `fixOverlay` (160-fixes) for the ranked lists and the catalogue, `IDEA.scene` for the ideas, `XC.scene` for a crossing.
 

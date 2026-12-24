@@ -4,11 +4,11 @@ const BCAND=INT.bike.map(o=>({...o,ed:dec(o.edges,Int32Array)})),XCAND=INT.cross
 const ECOMP=dec(INT.edge_bcomp,Uint8Array);
 /* section 20: neighbourhood connections, ranked by the residents they connect (pipeline/streets_v20.py → int.json) */
 const NBCAND=(INT.nbike||[]).map(o=>({...o,ed:dec(o.edges,Int32Array)})),NWCAND=(INT.nwalk||[]).map(o=>({...o,ed:dec(o.edges,Int32Array)}));
-const NB_KIND={contraflow:'פתיחת הרחוב לרכיבה נגד הכיוון',contraflow_park:'רכיבה נגד הכיוון, עם ביטול חניה בצד אחד',contraflow_check:'רכיבה נגד הכיוון: לבדוק בשטח אם חונים משני הצדדים',lane:'נתיבי אופניים צבועים',contraflow_lane:'נתיב אופניים מסומן נגד הכיוון',contraflow_lane_park:'נתיב נגד הכיוון, עם ביטול חניה בצד אחד',protected:'שביל מוגן בכביש ראשי'};
+const NB_KIND={contraflow:'הוספת נתיב אופניים נגד כיוון התנועה',contraflow_park:'הוספת נתיב נגד כיוון התנועה, במקום שורת חניה',contraflow_check:'הוספת נתיב נגד כיוון התנועה, אם חונים רק בצד אחד',lane:'הוספת נתיב אופניים בכל כיוון',contraflow_lane:'הוספת נתיב אופניים נגד כיוון התנועה',contraflow_lane_park:'הוספת נתיב נגד כיוון התנועה, במקום שורת חניה',protected:'הוספת שביל אופניים מופרד'};
 /* three axes (section 20): space, ease, need, 0-100 each; overall = (space + ease + 2 x need) / 4 */
 const AX=[['sp','מקום','יש מקום פיזי לשינוי: רוחב אחרי החניה, נמדד בתצלום האוויר 2023. 50 = לא נמדד'],['ea','קלות','כמה זול ופשוט: שלטים, צבע, נתיב, שביל מוגן, ומקומות החניה שיורדים'],['ne','צורך','תושבים שמתחברים, ערך לרשת (חיבור בין חלקים וקיצור דרך) והסכנה היום']];
 const axLine=k=>AX.map(([a,l])=>l+' '+k[a]).join(' · ');
-const NW_FIX={wid:'מדרכה רחבה יותר על חשבון חניה בצד אחד',shade:'עצים לאורך המדרכה',noise:'האטת התנועה ל-30 קמ״ש',xing:'מעברי חצייה והאטה בצמתים',lot:'חזית לרחוב במקום החניון',noise_src:'טיפול ברעש בכביש הראשי הסמוך'};
+const NW_FIX={wid:'הרחבת המדרכה במקום שורת חניה',shade:'שתילת עצים לאורך המדרכה',noise:'הורדת המהירות המותרת ל-30 קמ״ש',xing:'הוספת מעברי חצייה והאטה בצמתים',lot:'בניית חזית לרחוב במקום החניון',noise_src:'הורדת הרעש בכביש הראשי הסמוך'};
 for(const o of INT.bus)if(CAND[o.i])Object.assign(CAND[o.i],{run:o.run,gain:o.gain,touch:o.touch});
 
 const CAND_COL=TOK.busLaneCand;
@@ -84,14 +84,15 @@ function bindInterventions(root){root.querySelectorAll('[data-bcand]').forEach(b
 function nbrCard(t,i){const bike=t==='nbcand',L=bike?NBCAND:NWCAND,k=L[i];if(!k)return;S.ent={t,i};bump();
   const id=(bike?'nb-':'nw-')+i,hood=HOODS[k.hood]?HOODS[k.hood].name:'',lead=FIX.lead(id),f=FIXES[FIXID.get(id)];
   const why=({contraflow:'בין המכוניות החונות נשארים 3 מ׳ ומעלה, וזה מספיק כדי לרכוב גם נגד כיוון הנסיעה: שלט "למעט אופניים" וסימון בכביש, בלי עבודות (התקן הבלגי, 1998).',contraflow_park:'חונים כאן משני הצדדים, ונשארים פחות מ-2.6 מ׳. כדי לרכוב גם נגד כיוון הנסיעה, צריך לבטל חניה בצד אחד.',contraflow_check:'כשחונים בצד אחד נשארים בדרך כלל 4–5.5 מ׳, וזה מספיק לרכיבה נגד הכיוון. כשחונים משני הצדדים נשארים 2.4–3.5 מ׳, ואז צריך לבדוק בשטח.',contraflow_lane:'יש כאן תנועה רבה, ולכן ההצעה היא נתיב צבוע ולא רק שלט. ברחוב עם אוטובוסים צריך 3.5 מ׳ לנתיב התנועה ועוד 1.75 מ׳ לנתיב האופניים.',contraflow_lane_park:'הרחוב עמוס, ונתיב אופניים נגד כיוון הנסיעה נכנס רק אם מבטלים חניה בצד אחד.'}[k.kind]||'');
-  const kind=bike?/^contraflow/.test(k.kind)?'רכיבה לשני הכיוונים':k.kind==='protected'?'שביל מופרד':'נתיבי אופניים':f&&FIX_TYPES[f.type]?FIX_TYPES[f.type].label:'חיבור שכונה';
+  const kind=f?WORDS.act(f):bike?NB_KIND[k.kind]:NW_FIX[k.fix];
   showCard(head(kind+': '+k.n,(bike?'חיבור שכונה לאופניים':'חיבור שכונה להליכה')+(hood?' · '+esc(hood):''))+lead+(bike?PCL.html(t+i,PCL.hoodLink(k,{why})):'')+
     '<section class="foot">'+src('זו הצעה '+(i+1)+' מתוך '+L.length+' כאלה בעיר. הדירוג, מ-0 עד 100: '+axLine(k)+', והצורך שווה חצי מהציון. התושבים: אומדן עירוני לכל כתובת, אם ההצעה תבוצע לבדה. רוחב וחניה: תצלום האוויר העירוני 2023, נמדד ידנית. הכול הערכה, לא תכנון מפורט.')+'</section>',p=>PCL.bind(p));
   fitEdges(k.ed,250);}
 
 function fitEdges(ed,pad){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const e of ed){x0=Math.min(x0,EMX[e]);x1=Math.max(x1,EMX[e]);y0=Math.min(y0,EMY[e]);y1=Math.max(y1,EMY[e]);}const t=fitBB([x0-pad,y0-pad,x1+pad,y1+pad],40);flyTo(t.cx,t.cy,Math.min(t.s,1.6));}
 function bikeCandCard(i){const k=BCAND[i];S.ent={t:'bcand',i};bump();
-  showCard(head(k.n==='הולכי רגל'?'השלמת שביל במעבר להולכי רגל':'השלמת השביל ב'+k.n,'חוליה חסרה '+(i+1)+' בדירוג העירוני',CAND_COL)+FIX.lead('k-'+i)+
+  const f=FIXES[FIXID.get('k-'+i)],act=f?WORDS.act(f):'הוספת שביל אופניים בקטע שחסר';
+  showCard(head(k.n==='הולכי רגל'?'הוספת שביל אופניים במעבר להולכי רגל':act+' ב'+k.n,'חוליה חסרה '+(i+1)+' בדירוג העירוני',CAND_COL)+FIX.lead('k-'+i)+
     '<section class="foot">'+(k.ph?'<p class="note">בתצלום האוויר מאוגוסט 2022 אין בצומת סימון לאופניים. אולי סומן מאז.</p>':'')+src('שכבת שבילי האופניים של עיריית תל אביב-יפו; רשת הרחובות העירונית; אוכלוסייה: אומדן עירוני. אורך ההשלמה: הדרך הקצרה ברשת הרחובות בין שני מקטעי שביל נפרדים. שביל שיתחבר: המקטע הקטן מבין השניים, ועוד ההשלמה עצמה.')+'</section>',p=>PCL.bind(p));
   fitEdges(k.ed,250);}
 function crossCard(i){XC.card(i);}

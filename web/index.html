@@ -390,6 +390,8 @@ section>.lbl:not(:first-child),#cdet>.lbl:not(:first-child),.tiles+.tiles{margin
 .zm{transform:translateX(calc(100cqw - var(--x)*1cqw))}.zl,.zw,.zr{transform-origin:0 0}.zs,.zn{transform-box:fill-box;transform-origin:50% 100%}
 .ax-b:hover .axb-t{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}.ax-b.on{outline:2px solid var(--ink);outline-offset:-2px}.ax-b:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
 .ax-cs{position:relative;padding:0 16px 8px}
+/* one chapter alone: no list of chapters and no strip above it, they would only say its heading twice more */
+.ax-z:not(:has(>:nth-child(2))),.ax-nav:not(:has(>:nth-child(2))){display:none}
 .ax-nav{position:sticky;top:60px;z-index:3;display:flex;gap:4px;padding:8px 16px;margin:0 -16px;background:#fff;border-bottom:1px solid var(--rule)}
 .ax-nav button{flex:1;height:8px;padding:0;border:0;background:color-mix(in srgb,var(--g,#dad7cf) 72%,#5c564b);cursor:pointer;position:relative;transition:background .2s,flex .3s}.ax-nav button::after{content:'';position:absolute;inset:-9px -2px}
 .ax-nav button:hover{background:var(--ink-3)}.ax-nav button.on{background:var(--ink);flex:2.2}

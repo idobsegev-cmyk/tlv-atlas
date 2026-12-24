@@ -125,7 +125,7 @@ const HP=(()=>{
   function nwFix(h,kinds){const o=NWCAND.map((k,i)=>({k,i})).filter(o=>o.k.hood===h&&goodName(o.k.n)&&o.k.n!=='רחוב בלי שם'&&(!kinds||kinds.includes(o.k.fix)))[0];
     return o?{t:'nwc',i:o.i,title:NW_FIX[o.k.fix]+' ב'+o.k.n,why:'זה יצרף '+nice(o.k.gain)+' תושבים לסביבת הליכה'}:null;}
   function bikeFix(h){const o=NBCAND.map((k,i)=>({k,i})).filter(o=>o.k.hood===h)[0];if(o)return{t:'nb',i:o.i,title:NB_KIND[o.k.kind]+' ב'+o.k.n,why:'זה יחבר '+nice(o.k.gain)+' תושבים לרשת השבילים'};
-    const b=BCAND.map((k,i)=>({k,i})).filter(o=>inH(o.k.x,o.k.y)===h)[0];return b?{t:'bcand',i:b.i,title:'השלמת השביל ב'+linkName(b.k.n),why:fmtM(b.k.len)+' של שביל יצרפו '+fmtM(b.k.gain)+' לרשת'}:null;}
+    const b=BCAND.map((k,i)=>({k,i})).filter(o=>inH(o.k.x,o.k.y)===h)[0];return b?{t:'bcand',i:b.i,title:((g=>g?WORDS.act(g):'הוספת שביל אופניים בקטע שחסר')(FIXES[FIXID.get('k-'+b.i)]))+' ב'+linkName(b.k.n),why:fmtM(b.k.len)+' של שביל יצרפו '+fmtM(b.k.gain)+' לרשת'}:null;}
   function busFix(h){const o=CAND.map((k,i)=>({k,i})).filter(o=>inH(o.k.x,o.k.y)===h).sort((a,b)=>(b.k.run||0)-(a.k.run||0))[0];
     return o?{t:'cand',i:o.i,title:'נת״צ ב'+o.k.n,why:o.k.bph+' אוטובוסים לשעה נוסעים שם בשיא '+o.k.vp+' קמ״ש, ומוקדם בבוקר '+o.k.v0+' קמ״ש'}:null;}
   function xcandIn(h){return XCAND.map((k,i)=>({k,i})).filter(o=>inH(o.k.x,o.k.y)===h);}

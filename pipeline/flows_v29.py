@@ -150,7 +150,11 @@ class G:
         self.ew = dec(C['ew'], np.float32).astype(np.float64)
         self.es = dec(C['e_street'], np.uint16); self.sn = C['snames']
         u = lambda k: dec(self.LZ[k], np.uint8)
-        self.walk = u('walk').astype(float); self.bike = u('bike').astype(float)
+        # Two sets of scores. `pick`: the ones the gateways were chosen by, before sections 55 and 57, so that every crossing on the way stays one that was checked in the
+        # aerial photo (gates_seen.json). `now`: today's, for everything that is said about them (the weak stretch, the score, the proposal).
+        old = lambda s, k: dec(self.LZ[s][k], np.uint8) if s in self.LZ and k in self.LZ[s] else u(k)
+        self.pick = (old('v54', 'walk').astype(float), old('v57', 'bike').astype(float)); self.now = (u('walk').astype(float), u('bike').astype(float))
+        self.walk, self.bike = self.pick
         self.bclass = u('bclass'); self.ebike = u('edge_bike'); self.crped = u('cr_ped'); self.crall = u('cr_all')
         self.veh = dec(self.LZ['veh'], np.uint16)
         self.ped = dec(self.V3['edge_ped'], np.uint8); self.wonly = dec(self.CONN['walkonly'], np.uint8)
@@ -949,7 +953,7 @@ def fixes_for(g, gw, d, mode, chains, idx):
     if mode == 'bike' and d['dismount'] > 15:
         rec(len(out), type='path_upgrade', scale=1, x=float(g.nxy[gw['nodes'][0], 0]), y=float(g.nxy[gw['nodes'][0], 1]),
             edges=b64([e for e in gw['edges'] if e < g.M and g.walk_only(e)], np.int32),
-            title=f'לפתוח לרכיבה את המקטע {between(A, B)}',
+            title=f'פתיחת המעבר {between(A, B)} גם לרכיבה',
             story=f'{he_m(d["dismount"])} בדרך {between(A, B)} הם שביל או רחוב להולכי רגל בלבד, ושם צריך לרדת מהאופניים. '
                   'נתיב רכיבה מסומן ומופרד מההולכים שומר על הרצף.',
             effect=longer,
@@ -960,7 +964,7 @@ def fixes_for(g, gw, d, mode, chains, idx):
         st = collections.Counter(g.street(e) for e in gw['edges'] if e < g.M and not g.has_bike_path(e) and g.bclass[e] == BUSY).most_common(1)[0][0]
         rec(len(out), type='bike_link', scale=2, x=float(g.nxy[gw['nodes'][0], 0]), y=float(g.nxy[gw['nodes'][0], 1]),
             edges=b64([e for e in gw['edges'] if e < g.M and not g.has_bike_path(e) and g.bclass[e] == BUSY], np.int32),
-            title=f'שביל מוגן ב{st} {between(A, B)}',
+            title=f'הוספת שביל אופניים מופרד ב{st} {between(A, B)}',
             story=f'{between(A, B)} רוכבים {he_m(d["nopath_busy"])} ב{st} בלי שביל, לצד תנועה כבדה. '
                   f'שביל מוגן במקטע הזה מחבר {joined:.1f} ק״מ של רכיבה רציפה.',
             effect=longer,
@@ -1012,7 +1016,7 @@ def corridor_fix(g, cs, gates, mode):
         'id': f'gw-pair-{mode}', 'type': 'crossing', 'scale': 3, 'lens': [mode], 'gate': both[0][0],
         'x': float(np.mean(xs)), 'y': float(np.mean(ys)),
         'edges': b64(edges, np.int32), 'lights': b64(lights, np.int32), 'conf': 'estimate', 'visual': 'path',
-        'title': 'לחצות את הרברט סמואל והירקון בבת אחת, ' + ('ברגל' if mode == 'walk' else 'באופניים'),
+        'title': 'תיאום הרמזורים בהרברט סמואל ובהירקון, לחצייה בבת אחת ' + ('ברגל' if mode == 'walk' else 'באופניים'),
         'story': (f'{len(both)} מתוך {len(ent)} הכניסות מהטיילת לעיר ' + ('ברגל' if mode == 'walk' else 'באופניים')
                   + ' עוברות בשני כבישים סואנים, אחד מיד אחרי השני, ובכל אחד מהם מחכים לירוק מחדש. '
                   + 'רמזורים מתואמים יתנו למי שקיבל ירוק בהרברט סמואל להמשיך ישר גם ברחוב הירקון. '
@@ -1063,11 +1067,13 @@ def main():
            'chains': {}, 'gates': [], 'fixes': []}
     report = []
     for mode in ('walk', 'bike'):
+        g.walk, g.bike = g.pick
         cs = chains[mode]
         nm = named_entries(g, cs, mode)
         auto = entries(g, cs, mode)
         auto = [w for w in auto if not any(math.hypot(*(g.nxy[w['nodes'][0]] - g.nxy[n['nodes'][0]])) < 200 for n in nm)]
         gws = gateways(g, cs, mode) + auto + nm
+        g.walk, g.bike = g.now
         recs = []
         for gw in gws:
             d = describe(g, dem, gw, mode, cs)

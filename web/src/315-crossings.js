@@ -28,7 +28,7 @@ const XC=(()=>{const cap=(v,a,b)=>Math.max(a,Math.min(b,v)),m=v=>nice(v)+' מ׳'
   function between(k){const a=nm(k.ends[0].sid),b=nm(k.ends[1].sid);if(a&&b&&a!==b)return 'בין '+a+' '+toS(b);const q=a?k.ends[0]:b?k.ends[1]:null;return !q?'':q.m<=150?'ליד '+(a||b):FROM[BACK[q.at]]+' '+toS(a||b);}
   /* a name that opens with ה needs the word street before a one-letter preposition */
   const inS=n=>/^ה/.test(n)?'ברחוב '+n:'ב'+n,toS=toSt;
-  const title=k=>'מעבר חצייה '+inS(protoDisp(k.sid)),sub=k=>between(k);
+  const title=k=>'הוספת מעבר חצייה '+inS(protoDisp(k.sid)),sub=k=>between(k);
   function story(k){const I=info(k),z=k.sides[I.from],goal=I.T[I.to].filter(q=>!(q.k==='stop'&&I.T[I.from].some(p=>p.k==='stop'))).slice(0,3),b=beside(k);
     const g=(goal.length?goal:I.T[I.to].slice(0,2)).map(q=>'אל '+link(q)+(q.k==='rail_new'?', שתיפתח עד 2031':''));
     return{what:'מוסיפים מעבר חצייה עם רמזור '+ML(between(k)||'כאן',pt(k.x,k.y,14))+(b?', '+b[0]+link(b[1]):'')+'.',why:'היום מי שגרים '+FROM[z.at]+' לכביש והולכים '+or(g)+' הולכים קודם '+TO[I.near.at]+', עד '+endL(I.near)+', חוצים שם וחוזרים.'};}
