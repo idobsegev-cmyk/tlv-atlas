@@ -127,6 +127,8 @@ const DICON={
  stadium:{l:'אצטדיון והיכל ספורט',d:'M3 12c0-3.3 4-6 9-6s9 2.7 9 6-4 6-9 6-9-2.7-9-6zM7.5 12c0-1.6 2-2.8 4.5-2.8s4.5 1.2 4.5 2.8-2 2.8-4.5 2.8-4.5-1.2-4.5-2.8z'}};
 function destCat(n){if(/נמל/.test(n))return 'port';if(/שוק/.test(n))return 'market';if(/מדרחוב/.test(n))return 'walk';if(/חוף/.test(n))return 'beach';if(/אצטדיון|מנורה/.test(n))return 'stadium';if(/אוניברסיט/.test(n))return 'uni';
   if(/פארק|^גן |גני יהושע/.test(n))return 'park';if(/סנטר|עזריאלי|שרונה/.test(n))return 'shop';if(/^כיכר/.test(n))return 'square';if(/מוזיאון|היכל התרבות|תערוכה|דלל/.test(n))return 'culture';return 'historic';}
+/* the word for a place's kind. The city's layer has one kind for universities and colleges */
+const kindOf=(k,n)=>k==='uni'&&!/אוניברסיט/.test(n)?'מכללה':DICON[k].l;
 const DPATH={};for(const k in DICON)DPATH[k]=new Path2D(DICON[k].d);
 const dIconSVG=k=>'<svg class="di" viewBox="0 0 24 24" aria-hidden="true"><path d="'+DICON[k].d+'"/></svg>';
 

@@ -39,11 +39,11 @@ function hitLabel(h){const{t,i}=h;const st=P.rail_future;{const r=labelIntervent
   if(t==='play')return['גן משחקים נגיש',ACC.play[i].n];if(t==='apark')return[ACC.parks[i].n||'גינה','מסומנת כנגישה בשכבת השטחים הירוקים'];if(t==='beach')return[ACC.beaches[i].n,ACC.beaches[i].t];
   if(t==='constr')return['אתר בנייה פעיל',CONSTR[i].use||''];if(t==='permits'){const r=PERM.rows[i];return[PERM.stages[r[2]],(r[3]?r[3]+' יח״ד · ':'')+'לחצו לפרטים'];}if(t==='taba')return[TABA[i].n||'תכנית','בהליך תכנון'];if(t==='afford')return[AFF[i].n,'דיור בהישג יד'];
   if(t==='cand'){const k=CAND[i];return['הצעה לנת״צ: '+k.n,k.bph+' אוטובוסים לשעה · עד '+fmtSec(k.dps)+' לכל אוטובוס · לחצו לפרטים'];}
-  if(t==='place')return[PLACES[i].n,DICON[PLACES[i].c].l+' · לחצו לטווח ההליכה'];
+  if(t==='place')return[PLACES[i].n,kindOf(PLACES[i].c,PLACES[i].n)+' · לחצו לטווח ההליכה'];
   if(t==='art'){const o=ARTW[i];return[o.n,[o.a,o.yr].filter(Boolean).join(', ')+' · לחצו לפרטים'];}
   if(t==='way')return WAYS.label(i);
   if(t==='garden'){const g=GARDENS[i],cn=connOn()&&connText(i);return[g.n,g.t+' · '+nice(g.a)+' מ״ר'+(g.hrs?' · '+g.hrs:'')+(cn?' · מקצרת הליכה ב-'+nice(cn.save)+' מ׳':'')+' · לחצו לפרטים'];}
-  if(t==='dest')return[DEST[i].n,DICON[DCAT[i]].l+' · לחצו לנגישות ברגל, באופניים, בתחבורה ציבורית וברכב'];
+  if(t==='dest')return[DEST[i].n,kindOf(DCAT[i],DEST[i].n)+' · לחצו לנגישות ברגל, באופניים, בתחבורה ציבורית וברכב'];
   const s=poiSet(t),why=poiWhy(t,s.xy[2*i],s.xy[2*i+1]);return[(s.n&&s.n[i])||PC[t].label,PC[t].label+(why?' · '+why:'')];}
 
 /* ---------- card shell ---------- */
@@ -84,7 +84,7 @@ const tiles=arr=>'<div class="tiles">'+arr.filter(Boolean).map(([v,l,tip])=>'<di
 const kv=rows=>'<div class="kv">'+rows.filter(Boolean).map(([k,v])=>'<span>'+k+'</span><b>'+v+'</b>').join('')+'</div>';
 const how=t=>'<details class="fold srcs"><summary><span>איך זה מחושב</span></summary><p class="src">'+t+'</p></details>';
 const fold=(t,h,n)=>'<details class="fold"><summary><span>'+t+'</span>'+(n!=null?'<b class="num">'+n+'</b>':'')+'</summary><div>'+h+'</div></details>';
-const src=t=>'<details class="fold srcs"><summary><span>מקורות ואיך חישבנו</span></summary><p class="src">'+t+'</p></details>';
+const src=t=>'<details class="fold srcs"><summary><span>מקורות ואיך חישבנו</span></summary><p class="src">'+t+' <button type="button" class="lk" data-how="">איך כל דבר באתר חושב</button></p></details>';
 const lbl=(t,r)=>'<div class="lbl"><span>'+t+'</span>'+(r?'<span>'+r+'</span>':'')+'</div>';
 const lonlat=(x,y)=>[CORE.proj.lon0+x/CORE.proj.kx,CORE.proj.lat0+y/CORE.proj.ky];
 const svLink=(x,y)=>{const[lo,la]=lonlat(x,y);return '<a class="ext" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+la.toFixed(6)+','+lo.toFixed(6)+'" target="_blank" rel="noopener" data-tip="פותח את Google Street View בנקודה הזו, בלשונית חדשה">Street View ↗</a>';};
@@ -115,7 +115,7 @@ const lineChip=l=>{const m={'אדום':['#d1253a','הקו האדום · פועל
 
 /* ---------- station card ---------- */
 function stationCard(i){const st=P.rail_future,l=st.l[i],nm=st.n[i],x=st.xy[2*i],y=st.xy[2*i+1];const op=l==='אדום'||l==='rail';
-  const dist=WAYTO.dist(st.node[i],st.off[i],2000);const cat=catchment(dist);const bus=stopsWithin(dist,300);
+  const dist=WAYTO.dist(st.node[i],st.off[i],2000);const cat=catchment(dist),bus=stopsWithin(dist,300);if(WAYTO.mode()!=='bike'){const n10=WAYTO.access(i).pop;if(n10>=cat.p5&&n10<=cat.p15)cat.p10=n10;}/* one count of the people within ten minutes in the whole card */
   const g=op?gtfsRail(x,y,l==='rail'?[2]:[0]):null;const tr=stationsWithin(dist,10,nm);
   /* first the line, then how one gets to it. With a lens on, what that lens is about comes first */
   const base=PCL.station(i,{dist,cat,bus,g,op}),lc=LINE.lineClaim(i),ac=LINE.accessClaims(i),nx=LINE.nextClaim(i),md=S.lens==='walk'||WAYTO.mode()==='bike'||S.mode==='walk',claims=(md?[...ac,lc,...base.filter(q=>q.k!=='bus'),nx]:S.lens==='transit'?[lc,...base,nx]:[lc,...base.filter(q=>q.k==='open'),...ac.slice(0,3),...base.filter(q=>q.k!=='open'),nx]).filter(Boolean);
@@ -223,7 +223,7 @@ function destCard(i){const o=DEST[i];S.dest=i;S.ent={t:'dest',i};bump();const nn
   for(const q of AHZ){if(Math.hypot(q.x-o.x,q.y-o.y)<=400){ah+=q.v||0;ahN++;}}
   const hd=hoodAt(o.x,o.y);
   const openL=LOTS.filter(q=>q.k===0&&Math.hypot(q.x-o.x,q.y-o.y)<=400);
-  showCard(head(o.n,DICON[DCAT[i]].l+(hd?' · '+esc(hd.name):''))+placeLead({kind:'place',lbl:DICON[DCAT[i]].l,a:0,n:o.n},o.x,o.y,cat,rail)+(()=>{const a=artNear(o.x,o.y,180);return a?'<section class="artn"><h4>פסלים ואנדרטאות במקום</h4><p>'+a+'</p></section>':'';})()+'<section>'+sitePlan(o.x,o.y,o.n,'#57534e')+'</section>'+
+  showCard(head(o.n,kindOf(DCAT[i],o.n)+(hd?' · '+esc(hd.name):''))+placeLead({kind:'place',lbl:kindOf(DCAT[i],o.n),a:0,n:o.n},o.x,o.y,cat,rail)+(()=>{const a=artNear(o.x,o.y,180);return a?'<section class="artn"><h4>פסלים ואנדרטאות במקום</h4><p>'+a+'</p></section>':'';})()+'<section>'+sitePlan(o.x,o.y,o.n,'#57534e')+'</section>'+
     PCL.html('dst'+i+':'+S.future,PCL.dest(o,{dist,cat,b15:Math.round(b15/1000)*1000,bus,rail,openA,openL,spaces:ah+sp}))+
     '<section class="foot">'+svLink(o.x,o.y)+src('מקורות: שמות מקומות וחניונים: GIS עיריית תל אביב-יפו; תחבורה: GTFS משרד התחבורה; תושבים: אומדן לפי אזורים סטטיסטיים 2022.')+'</section>',
     p=>PCL.bind(p));
@@ -258,7 +258,7 @@ function walkPlaceCard(title,sub,col,x,y,extraTiles,source,meta){const nn=neares
 function gardenCard(i){const g=GARDENS[i];S.ent={t:'garden',i};bump();
   if(g.muza){walkPlaceCard(g.n,esc(g.t)+' · '+esc(g.hrs),'#2f7d4f',g.x,g.y,g.tiles,g.src,{kind:'site',lbl:g.t||'אתר',a:0});return;}
   walkPlaceCard(g.n,esc(g.t),'#2f7d4f',g.x,g.y,null,'מקור: שכבת השטחים הירוקים והגנים הציבוריים, עיריית תל אביב-יפו; תושבים: אומדן לפי אזורים סטטיסטיים 2022.',{kind:'garden',a:g.a,t:g.t,n:g.n,gi:i,acc:g.acc});}
-function placeCard(i){const o=PLACES[i];S.ent={t:'place',i};bump();walkPlaceCard(o.n,DICON[o.c].l,'#57534e',o.x,o.y,null,'מקור: שכבת שמות המקומות, עיריית תל אביב-יפו; תושבים: אומדן לפי אזורים סטטיסטיים 2022.',{kind:'place',lbl:DICON[o.c].l,a:0});}
+function placeCard(i){const o=PLACES[i];S.ent={t:'place',i};bump();walkPlaceCard(o.n,kindOf(o.c,o.n),'#57534e',o.x,o.y,null,'מקור: שכבת שמות המקומות, עיריית תל אביב-יפו; תושבים: אומדן לפי אזורים סטטיסטיים 2022.',{kind:'place',lbl:kindOf(o.c,o.n),a:0});}
 function openEntity(hit){const{t,i}=hit;hideTip();
   if(t==='cluster'){flyTo(hit.c.x,hit.c.y,Math.min(8,Math.max(V.s*2.4,0.55)));return;}
   if(t==='hood')return pickHood(i);

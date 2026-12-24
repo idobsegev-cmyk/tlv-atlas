@@ -5,7 +5,7 @@ const SN=ANAMES.map(norm);const byStreet=ANAMES.map(()=>[]);for(let j=0;j<NA;j++
 const alabel=j=>ANAMES[ASTR[j]]+' '+ANUM[j]+(AENT[j]&&AENT[j]!==' '&&AENT[j]!=='0'?AENT[j]:'');
 let sugg=[],sel=-1;
 $('#q').addEventListener('input',e=>{const q=norm(e.target.value),box=$('#sugg');if(q.length<2){box.style.display='none';sugg=[];return;}
-  sugg=[];/* "הנמל" finds נמל תל אביב */const has=t=>{const n=norm(t);return n.includes(q)||(q.length>3&&q[0]==='ה'&&n.includes(q.slice(1)));};DEST.forEach((o,i)=>{if(has(o.n))sugg.push({t:'d',i,l:o.n,s:DICON[DCAT[i]].l});});
+  sugg=[];/* "הנמל" finds נמל תל אביב */const has=t=>{const n=norm(t);return n.includes(q)||(q.length>3&&q[0]==='ה'&&n.includes(q.slice(1)));};DEST.forEach((o,i)=>{if(has(o.n))sugg.push({t:'d',i,l:o.n,s:kindOf(DCAT[i],o.n)});});
   const st=P.rail_future;const seenSt=new Set();st.n.forEach((n,i)=>{if(has(n)&&!seenSt.has(n)){seenSt.add(n);sugg.push({t:'s',i,l:'תחנת '+n,s:st.l[i]==='rail'?'רכבת':'קו '+st.l[i]});}});
   HOODS.forEach(h=>{if(HPOP[h.i]>=50&&has(h.name))sugg.push({t:'h',i:h.i,l:h.name,s:'שכונה'});});
   ROADS.forEach(r=>{const rv=String(r.raw).split(/\s+/).reverse().join(' '),al=[r.name,r.raw,rv,SNAMES0[r.sid]||'',String(r.name).replace(/^(דרך|שדרות|שד׳|שד')\s+/,'')].map(norm);if(al.some(x=>x.includes(q)))sugg.push({t:'r',i:r.i,l:r.name,s:'ציר ראשי'});});

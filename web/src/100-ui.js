@@ -103,6 +103,7 @@ function updateLegend(){const L=$('#legend'),k=streetKind();let h='';
   else if(S.mode==='walk'&&S.access)h=keys([['#1f8a4c','רחוב הולכי רגל'],['#121212','שירותים עם תא נכים',1],['#121212','גן משחקים נגיש'],['#5f9c4f','גינה נגישה'],['#8d8980','חוף נגיש']]);
   else if(S.mode==='build')h=keys([['#121212','אתר בנייה'],[PSTG_COL[0],PERM.stages[0]],[PSTG_COL[1],PERM.stages[1]],[PSTG_COL[2],PERM.stages[2]],['#a8a49a','תכנית בתכנון']]);
   h+=connLegend();if(WAYS&&!netOn())h+=WAYS.legend();
+  if(h)h+='<button type="button" class="lg-m" data-how="'+(k==='score'?'ציון הרחוב':'')+'">איך זה חושב</button>';
   L.innerHTML=h;L.style.display=h?'block':'none';
   /* on a phone the legend shows its scale only; a tap opens the rest */
   L.classList.toggle('more',[...L.children].some(e=>!e.matches('b,.lg-bar,.lg-t')));if(!L.dataset.tap){L.dataset.tap=1;L.addEventListener('click',()=>{if(innerWidth<=640){L.classList.toggle('open');legendMoved();}});}legendMoved();}
@@ -233,7 +234,7 @@ function renderPanel(){if(!AREA)computeArea();const mb=$('#mbody');let h=areaTit
     h+='<section>'+lbl('מה להציג')+'<div class="chips">'+items.map(([k,l,n,c])=>'<button class="chip" data-b="'+k+'" aria-pressed="'+S.build.has(k)+'"><i style="background:'+c+'"></i>'+l+' <small class="num">'+nice(n)+'</small></button>').join('')+'</div></section>';
     const mu=Math.max(1,...units.slice(0,3));h+='<section>'+lbl('יחידות דיור בבקשות ובהיתרים')+[0,1,2].map(i=>hbar(units[i],mu,PSTG_COL[i],PERM.stages[i]+' · '+nice(units[i])+' יח״ד')).join('')+how('לפי מספר יחידות הדיור שנרשם בכל בקשה.')+'</section>';}
   if(destOn()){const dv=DEST.map((o,i)=>i).filter(i=>AREA.f(DEST[i].x,DEST[i].y));
-    if(dv.length)h+='<section>'+lbl('יעדים כאן','נגישות בכל אמצעי')+'<div class="dests">'+dv.slice(0,10).map(i=>'<button data-d="'+i+'" data-tip="'+esc(DICON[DCAT[i]].l)+'">'+dIconSVG(DCAT[i])+esc(DEST[i].n)+'</button>').join('')+(dv.length>10?'<span class="note">ועוד '+(dv.length-10)+'. התקרבו או חפשו.</span>':'')+'</div></section>';}
+    if(dv.length)h+='<section>'+lbl('יעדים כאן','נגישות בכל אמצעי')+'<div class="dests">'+dv.slice(0,10).map(i=>'<button data-d="'+i+'" data-tip="'+esc(kindOf(DCAT[i],DEST[i].n))+'">'+dIconSVG(DCAT[i])+esc(DEST[i].n)+'</button>').join('')+(dv.length>10?'<span class="note">ועוד '+(dv.length-10)+'. התקרבו או חפשו.</span>':'')+'</div></section>';}
   mb.innerHTML=h;bindPanel(mb);if(m==='score')ARG.bind(mb);}
 /* the street check needs a pointer that can rest over a street */
 const CAN_HOVER=typeof matchMedia!=='function'||matchMedia('(hover:hover)').matches;

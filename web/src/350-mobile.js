@@ -137,7 +137,7 @@ const MOB=(()=>{
     B.forEach((b,k)=>{b.style.transform='scaleX('+(k<st.i?1:k>st.i?0:run||st.el?Math.min(1,st.el/(s.d||1)):0)+')';});
     const p=box.querySelector('.ms-p');p.hidden=!(auto&&s.d>0);p.innerHTML=ic(st.paused?'play':'pause');p.setAttribute('aria-label',st.paused?'המשך':'עצירה');}
   function loop(){cancelAnimationFrame(raf);const f=()=>{if(!st||box.hidden){raf=0;return;}const s=st.slides[st.i];
-      if(auto&&s.d>0&&!st.paused&&!st.holds.size&&!st.pk&&!document.hidden&&!document.querySelector('.fb-wrap:not([hidden])')){st.el=performance.now()-st.t0;if(st.el>=s.d){if(st.i<st.slides.length-1)go(st.i+1);else{st.el=s.d;st.paused=true;}}paint();}else st.t0=performance.now()-st.el;
+      if(auto&&s.d>0&&!st.paused&&!st.holds.size&&!st.pk&&!document.hidden&&!document.querySelector('.fb-wrap:not([hidden]),html.how')){st.el=performance.now()-st.t0;if(st.el>=s.d){if(st.i<st.slides.length-1)go(st.i+1);else{st.el=s.d;st.paused=true;}}paint();}else st.t0=performance.now()-st.el;
       raf=requestAnimationFrame(f);};raf=requestAnimationFrame(f);}
   /* a finger on the story: tap a side, hold, swipe */
   /* a finger on the story. Sideways the slide follows the finger and the next one comes in beside it; down the whole story follows it and

@@ -374,28 +374,10 @@ near_big = {}
 
 # ---------------------------------------------------------------- the last 400 m to a station
 def station_shade():
-    W = csr_matrix((np.r_[EW, EW], (np.r_[E[:, 0], E[:, 1]], np.r_[E[:, 1], E[:, 0]])), shape=(N, N)); nT = cKDTree(XY)
-    npop = np.zeros(N); np.add.at(npop, nT.query(AX)[1], AP); e_of = {}
-    for e in range(M): e_of[(int(E[e, 0]), int(E[e, 1]))] = e_of[(int(E[e, 1]), int(E[e, 0]))] = e
-    out = []
-    for kind in ('rail_now', 'rail_future'):
-        o = CJ['pois'][kind]; xy = dec(o['xy'], '<f4').reshape(-1, 2)
-        for i, n in enumerate(o['n']):
-            if kind == 'rail_future' and o['l'][i] in ('אדום', 'rail'): continue   # running today, in the first list
-            s = nT.query(xy[i])[1]; d, pr = dijkstra(W, indices=s, limit=800, return_predecessors=True); ix = np.nonzero(np.isfinite(d))[0]
-            fl = np.where(np.isfinite(d), npop, 0.0); hot = tot = 0.0; ed = []
-            for u in ix[np.argsort(-d[ix])]:
-                q = pr[u]
-                if q < 0: continue
-                fl[q] += fl[u]; e = e_of[(int(q), int(u))]
-                if d[u] <= 400 and fl[u] > 0:
-                    tot += fl[u] * EW[e]
-                    if SH[e] < 20: hot += fl[u] * EW[e]; ed.append((fl[u], e))
-            if not tot: continue
-            top = [e for f, e in sorted(ed, key=lambda q: -q[0]) if f >= 0.04 * fl[s]][:60]; by = defaultdict(float)
-            for f, e in ed: by[int(ES[e])] += f * EW[e]
-            st = sorted(((v, k) for k, v in by.items() if named(k)), reverse=True)[:2]
-            out.append(dict(k=0 if kind == 'rail_now' else 1, i=i, n=n, x=float(xy[i][0]), y=float(xy[i][1]), pop=float(fl[s]), sun=hot / tot, ed=top, st=[k for v, k in st]))
+    """The walk itself is the atlas's own (tools/station_walks.py), so that a station has one count of people in its card and in the lists."""
+    with open(os.path.join(HERE, 'station_walks.json'), encoding='utf8') as f: S = json.load(f)
+    out = [dict(k=0 if o['l'] in ('אדום', 'rail') else 1, i=i, n=o['n'], x=o['x'], y=o['y'], pop=float(o['pop']), sun=o['sun'], ed=o['ed'], st=[k for k in o['st'] if named(k)][:2])
+           for i, o in enumerate(S) if o['sun'] is not None]
     return sorted(out, key=lambda r: -r['pop'] * r['sun'])
 
 
@@ -404,7 +386,7 @@ SQUARES = [
     dict(n='האי של צקלג', at='בין צקלג, סעדיה גאון והאחים ביילסקי', x=84, y=-2017, a=2680, now='חניון', near='תחנת קרליבך', plan='תוכנית צקלג, 4894, עוד לפני הפקדה'),
     dict(n='האי הצפוני של צקלג', at='בין צקלג, קרליבך ושמחה בלאס', x=112, y=-1936, a=2030, now='חניון', near='תחנת קרליבך', plan='תוכנית צקלג, 4894, עוד לפני הפקדה'),
     dict(n='האי של נרדור', at='בין נרדור, סומקן ויצחק רובינשטין', x=-2210, y=-5517, a=1760, now='חניון', near='', plan=''),
-    dict(n='האי של״ג', at='בין של״ג, הירקון והרברט סמואל', x=-1248, y=-316, a=1030, now='דשא', near='הטיילת', plan=''),
+    dict(n='האי ברחוב של״ג', at='בין של״ג, הירקון והרברט סמואל', x=-1248, y=-316, a=1030, now='דשא', near='הטיילת', plan=''),
     dict(n='האי של דוד זהבי', at='בין דוד זהבי, אבן סינא וההגה', x=-2981, y=-4150, a=950, now='חניון', near='', plan=''),
     dict(n='האי של גורן גולדשטיין', at='בתוך הלולאה של רחוב גורן גולדשטיין', x=-567, y=-4433, a=940, now='חניון', near='', plan=''),
     dict(n='האי של גולדברג', at='בין יהודה הלוי, מזא״ה וגולדברג', x=-290, y=-2147, a=650, now='עצים', near='', plan='')]
