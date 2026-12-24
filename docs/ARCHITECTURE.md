@@ -115,6 +115,12 @@ rebuild of `conn.json`: `python3 -I pipeline/paths_osm_v43.py`. The score of a p
 them, because an end that stops at a fence looks the same as one that meets the street. What the 22 joins and the missing bridges would change in the walking times:
 docs/links-before-after.md.
 
+**Section 55 (24.12.2026, Ido: "להכניס").** The 22 joins and the Yehudit footbridge are now in the score too (the cards already walked over them).
+`pipeline/links_v55.py`, run last: it adds them to the network of core.json and moves `dest_min`/`w_dest` (by the difference between the two networks,
+since the original daily-needs script is not in the repo; this one reproduces it at r = 0.999) and `rail_m`/`t_rapid` (as lens_v18), then `walk`,
+`transit`, `score` and their 2031 versions by what those add. Park HaMesila keeps section 44. Keeps what it replaced under `v54`; `--undo` puts it back,
+and must run before any earlier step is run again. Before and after per street and neighbourhood: docs/links-score-v55.md.
+
 ### Names
 
 `core.snames` holds street names in spoken order (about 750 differ from the municipal register, which writes the surname first);
