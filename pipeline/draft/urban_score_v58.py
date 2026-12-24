@@ -62,21 +62,27 @@ while pq:
 sea=np.minimum(dist[E[:,0]],dist[E[:,1]])
 lg=lambda v,lo,hi:np.clip(np.log(np.maximum(v,1e-9)/lo)/np.log(hi/lo),0,1)
 c_shop=lg(shops,20,250);c_mix=e2(((S[:,1:6]>=5).sum(1))/5.0);c_int=lin(inter,10,45);c_pop=lin(pop,5000,25000);c_sea=lin(-np.nan_to_num(sea,nan=1e9,posinf=1e9),-1500,-400)
-c_dest=np.nan_to_num(u8(Z['w_dest']));c_tr=np.nan_to_num(np.nanmean(np.vstack([u8(Z['t_freq']),u8(Z['t_rapid'])]),0))
-W=dict(shop=25,mix=10,dest=15,int=15,tr=15,pop=10,sea=10)
-surr=(W['shop']*c_shop+W['mix']*c_mix+W['dest']*c_dest+W['int']*c_int+W['tr']*c_tr+W['pop']*c_pop+W['sea']*c_sea)/100
+c_dest=np.nan_to_num(u8(Z['w_dest']));civ=e2(S[:,7]);bsh=e2(S[:,8])
+c_civ=lg(civ+1,2,14);c_bs=lin(bsh,0,2)
+c_tr=0.4*np.nan_to_num(u8(Z['t_freq']))+0.4*np.nan_to_num(u8(Z['t_rapid']))+0.2*c_bs
+W=dict(shop=20,civ=10,mix=10,dest=15,int=15,tr=15,pop=5,sea=10)
+surr=(W['shop']*c_shop+W['civ']*c_civ+W['mix']*c_mix+W['dest']*c_dest+W['int']*c_int+W['tr']*c_tr+W['pop']*c_pop+W['sea']*c_sea)/100
 walk,bike,tr=u8(Z['walk']),u8(Z['bike']),u8(Z['transit'])
 wd=u8(Z['w_dest']);walkS=np.clip((walk-0.24*np.nan_to_num(wd))/0.76,0,1)
 bp=u8(Z['b_path']);bn=np.nan_to_num(u8(Z['b_net']))
 bikeS=np.where(np.isnan(bp),bike*(0.75+0.25*bn),bike)
 ts=np.nanmean(np.vstack([u8(Z['t_speed']),u8(Z['t_pri'])]),0)
-street=np.nanmean(np.vstack([walkS,bikeS,ts]),0)
+blvd=dec(Z['edge_wblvd'],np.uint8)>0
+walkS=np.where(blvd,np.clip(walkS+0.10,0,1),walkS)  # a boulevard's shaded, car-free middle walk (Ido 24.12: strengths the model misses)
+Wst=np.vstack([0.5*np.ones(m),0.3*np.ones(m),0.2*np.ones(m)]);Vst=np.vstack([walkS,bikeS,ts]);okst=~np.isnan(Vst)
+street=(np.where(okst,Vst,0)*Wst*okst).sum(0)/np.maximum((Wst*okst).sum(0),1e-9)
 old=u8(Z['score']);avg3=(walk+bike+tr)/3
 new=np.cbrt(street)*np.power(surr,2/3)
 new=np.minimum(new,surr+0.15)
 weak=old<avg3-0.005
 new=np.where(weak,np.minimum(new,old),new)
-np.savez('/tmp/u6/new.npz',new=new,surr=surr,street=street,sea=sea)
+np.savez('/tmp/u6/new.npz',new=new,surr=surr,street=street,sea=sea,civ=civ,bsh=bsh)
+print('civ pct',np.percentile(civ,[10,25,50,75,90]).round(1),'bsh',np.percentile(bsh,[50,75,90]).round(1))
 def hav(v):
     out={}
     for h,x in enumerate(X['hoods']):

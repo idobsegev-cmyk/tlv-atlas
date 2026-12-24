@@ -25,9 +25,32 @@ for i,(x,y) in enumerate(B):
                 d=(N[j,0]-x)**2+(N[j,1]-y)**2
                 if d<bd:bd=d;best=j
     if bd<=120**2:bn[i]=best
-w=np.zeros((n,7))
+w=np.zeros((n,9))
 ok=bn>=0
 np.add.at(w,(bn[ok],BG[ok]),1)
+def snap(P):
+    out=np.full(len(P),-1)
+    for i,(x,y) in enumerate(P):
+        cx,cy=int(np.floor(x/cell)),int(np.floor(y/cell));best=-1;bd=1e18
+        for dx in(-1,0,1):
+            for dy in(-1,0,1):
+                for j in G.get((cx+dx)*100000+cy+dy,()):
+                    d=(N[j,0]-x)**2+(N[j,1]-y)**2
+                    if d<bd:bd=d;best=j
+        if bd<=150**2:out[i]=best
+    return out
+def pts(k,dedup=0):
+    P=dec(X['layers'][k]['xy'],np.int16).reshape(-1,2).astype(float)
+    if dedup:
+        keep=[];
+        for p in P:
+            if all((p[0]-q[0])**2+(p[1]-q[1])**2>dedup**2 for q in keep):keep.append(p)
+        P=np.array(keep) if keep else P[:0]
+    return P
+# civic and leisure destinations people walk to besides shops (Ido 24.12: streets with real strengths the model misses)
+for k,dd in [('culture',0),('community',0),('school_all',0),('playground',30),('courts',60),('fitness',30)]:
+    s=snap(pts(k,dd));o=s>=0;np.add.at(w[:,7],s[o],1)
+s=snap(pts('telofan',30));o=s>=0;np.add.at(w[:,8],s[o],1)
 an=dec(C['a_node'],np.int32);ap=dec(X['a_pop'],np.float32).astype(float)
 pop=np.zeros(n);okk=(an>=0)&(an<n);np.add.at(pop,an[okk],ap[okk])
 inter=(deg>=3).astype(float)
@@ -38,7 +61,7 @@ thr=through.tolist()
 def one(s):
     # states: (dist,node,crossed,cameHard)
     best={}
-    pq=[(0.0,s,0,0)];shops=np.zeros(7);ints=0.0;pp=0.0;seen={}
+    pq=[(0.0,s,0,0)];shops=np.zeros(9);ints=0.0;pp=0.0;seen={}
     while pq:
         d,u,c,h=heapq.heappop(pq)
         k=(u,c,h)
@@ -62,7 +85,7 @@ def one(s):
             heapq.heappush(pq,(nd,v,nc,1 if eh else 0))
     return shops,ints,pp
 t=time.time()
-S=np.zeros((n,7));I=np.zeros(n);P=np.zeros(n)
+S=np.zeros((n,9));I=np.zeros(n);P=np.zeros(n)
 lim=int(sys.argv[1]) if len(sys.argv)>1 else n
 for s in range(lim):
     a,b,c=one(s);S[s]=a;I[s]=b;P[s]=c
