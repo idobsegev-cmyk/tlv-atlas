@@ -101,7 +101,7 @@ try:
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
         for vw, vh, mob, streets in ((1280, 860, False, ['יגאל אלון', 'שדרות רוטשילד', 'ראש פינה']), (390, 844, True, ['דיזנגוף'])):
-            pg = b.new_page(viewport={'width': vw, 'height': vh}) if not mob else b.new_context(viewport={'width': vw, 'height': vh}, has_touch=True, is_mobile=True).new_page(); errs = []
+            pg = b.new_page(viewport={'width': vw, 'height': vh}) if not mob else b.new_context(viewport={'width': vw, 'height': vh}, has_touch=True, is_mobile=True).new_page(); errs = []; pg.add_init_script("try{localStorage.setItem('atlas.door','1')}catch(e){}")  # skip the first-visit door (section 42)
             pg.on('pageerror', lambda e: errs.append(str(e)[:300])); pg.on('console', lambda m: errs.append(m.text[:300]) if m.type == 'error' and '404' not in m.text else None)
             for s in ([] if os.environ.get('ONLY') == 'story' else streets): run(pg, errs, s, mob)
             story(pg, errs, mob)

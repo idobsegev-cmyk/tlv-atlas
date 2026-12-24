@@ -13,7 +13,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
     for nm,w,h in (('desktop',1440,900),('mobile',390,844)):
         print('==',nm);er=[]
-        ctx=b.new_context(viewport={'width':w,'height':h},has_touch=nm=='mobile',is_mobile=nm=='mobile');pg=ctx.new_page()
+        ctx=b.new_context(viewport={'width':w,'height':h},has_touch=nm=='mobile',is_mobile=nm=='mobile');ctx.add_init_script("try{localStorage.setItem('atlas.door','1')}catch(e){}");pg=ctx.new_page()  # the first-visit door (section 42) makes the page inert
         pg.on('pageerror',lambda e:er.append(str(e)));pg.goto('http://localhost:8797/index.html'+('?classic' if nm=='mobile' else ''));pg.wait_for_timeout(5000)
         J=pg.evaluate;W=lambda t=700:pg.wait_for_timeout(t)
         st=lambda:J("()=>({ent:__T.S.ent&&__T.S.ent.t,tab:document.querySelector('#panel').dataset.tab,t:(document.querySelector('#card h3')||{}).textContent||'',back:(document.querySelector('.navb')||{}).textContent||'',n:__T.NAV.stack.length,hash:decodeURIComponent(location.hash),mode:__T.S.mode,lens:__T.S.lens,drawer:document.querySelector('.drawer').classList.contains('on'),cf:!!__T.S.cfocus,hood:__T.S.selHood,top:document.querySelector('#pbody').scrollTop})")
