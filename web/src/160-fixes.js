@@ -243,9 +243,11 @@ const FIX=(()=>{
   function hoodSection(mb){const el=mb.querySelector('#hfix');if(!el)return;const h=S.selHood,bind=()=>el.querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>card(+b.dataset.fix));
     const fx=hoodFixes(h,f=>{const x=document.querySelector('#hfix');if(x&&S.selHood===h){x.querySelector('.srank').innerHTML=hoodHTML(f);x.querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>card(+b.dataset.fix));}});
     el.querySelector('.srank').innerHTML=hoodHTML(fx);bind();}
+  /* a stop that moves: where it is, the signal, and the place beside the signal */
+  const stopAt=f=>{const x=BUSSTOPS.xy[2*f.stop],y=BUSSTOPS.xy[2*f.stop+1];if(!f.sig)return{x,y};const[a,b]=f.sig,d=Math.hypot(x-a,y-b)||1;return{x,y,sx:a,sy:b,nx:a+(x-a)/d*18,ny:b+(y-b)/d*18};};
   /* the change itself, in one sentence */
   const change=f=>mlText(f.what||String(f.story||'').split('. ')[0]+'.').replace(/\*\*/g,'');
-  return {lead,fromLists,onStreet,card,list,titleOf,nameOf,hoodSection,beforeAfter,change,roadBlock:blockOf,visual,leg,says};})();
+  return {stopAt,lead,fromLists,onStreet,card,list,titleOf,nameOf,hoodSection,beforeAfter,change,roadBlock:blockOf,visual,leg,says};})();
 function fixCard(i){FIX.card(i);}
 /* the map: the open fix bold, and what it connects lit in the strong end of the scale */
 function fixOverlay(c){if(!(S.ent&&S.ent.t==='fix')||S.story)return;const f=FIXES[S.ent.i];if(!f||f.proof)return;const lw=Math.max(5,V.s*12);
@@ -253,10 +255,12 @@ function fixOverlay(c){if(!(S.ent&&S.ent.t==='fix')||S.story)return;const f=FIXE
   if(f.lt&&f.lt.length){path(f.lt);c.strokeStyle='#fff';c.lineWidth=lw*0.7+3;c.stroke();c.strokeStyle=colRG(0.95);c.lineWidth=lw*0.7;c.stroke();}
   path(f.ed);c.strokeStyle='#fff';c.lineWidth=lw+5;c.stroke();c.strokeStyle='#121212';c.lineWidth=lw;c.stroke();
   /* a stop that moves: where it is today in red, the signal, and the place beside the signal in green, with the walk saved between them */
-  if(f.stop!=null){const X0=BUSSTOPS.xy[2*f.stop],Y0=BUSSTOPS.xy[2*f.stop+1],x=sx(X0),y=sy(Y0);
-    if(f.sig){const[SX,SY]=f.sig,dl=Math.hypot(X0-SX,Y0-SY)||1,NX=SX+(X0-SX)/dl*18,NY=SY+(Y0-SY)/dl*18,nx=sx(NX),ny=sy(NY),gx=sx(SX),gy=sy(SY);
+  if(f.stop!=null){const P_=FIX.stopAt(f),x=sx(P_.x),y=sy(P_.y);
+    if(f.sig){const nx=sx(P_.nx),ny=sy(P_.ny),gx=sx(P_.sx),gy=sy(P_.sy);
       c.save();c.setLineDash([6,5]);c.beginPath();c.moveTo(x,y);c.lineTo(nx,ny);c.strokeStyle='#121212';c.lineWidth=2;c.stroke();c.restore();
       dot(c,gx,gy,5,'#121212','#fff',2);dot(c,x,y,8,'#d4220f','#fff',2.5);dot(c,nx,ny,8,'#2e8b57','#fff',2.5);
       const lab=(t,px,py,col)=>{c.font='700 12px '+SANS();c.textAlign='center';c.textBaseline='bottom';c.lineWidth=3.5;c.strokeStyle='#fff';c.strokeText(t,px,py-11);c.fillStyle=col;c.fillText(t,px,py-11);};
       lab('התחנה היום',x,y,'#b01c0c');lab('המקום המוצע',nx,ny,'#1f6b40');c.font='600 11px '+SANS();c.textBaseline='top';c.lineWidth=3;c.strokeStyle='#fff';c.strokeText('רמזור',gx,gy+8);c.fillStyle='#121212';c.fillText('רמזור',gx,gy+8);}
-    else dot(c,x,y,7,'#fff','#121212',2.5);}}
+    else dot(c,x,y,7,'#fff','#121212',2.5);return;}
+  /* what the black line is, written beside it */
+  const t=FIX_TYPES[f.type].label,x=sx(f.x),y=sy(f.y)-Math.max(26,lw+18);c.font='700 14px '+SANS();c.textAlign='center';c.textBaseline='middle';const w=c.measureText(t).width+12;c.fillStyle='#fff';c.fillRect(x-w/2,y-11,w,22);c.strokeStyle='#121212';c.lineWidth=1;c.strokeRect(x-w/2,y-11,w,22);c.fillStyle='#121212';c.fillText(t,x,y+1);}

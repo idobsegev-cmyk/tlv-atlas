@@ -82,7 +82,7 @@ const WSTAGE=(()=>{let view=null,box=null,W=null,r=null,loading=null,onMove=null
   /* the sidewalks one can cross to: right, left, and the middle of a boulevard */
   const next=()=>{const L=W&&W.med?[0,1,-1]:[1,-1];return L[(L.indexOf(st.side)+1)%L.length];};
   function fit(){if(!box)return;const mob=isMobile()?116:0;box.style.bottom=(drawerOpen()?Math.max(0,drawerEl.offsetHeight-1)+mob:0)+'px';}
-  function say(){if(!box)return;const p=box.querySelector('#w3-play'),v=st.mode==='ride'?['לרכוב','עצירה']:['ללכת','עצירה'];p.innerHTML=ic(st.play?'pause':'play')+'<span>'+v[st.play?1:0]+'</span>';box.querySelectorAll('.seg2 button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===st.mode)));
+  function say(){if(!box)return;const p=box.querySelector('#w3-play'),v=st.mode==='ride'?['לרכוב','עצירה']:['ללכת','עצירה'];p.innerHTML=ic(st.play?'pause':'play')+'<span>'+v[st.play?1:0]+'</span>';box.querySelectorAll('.w3-bar [data-m]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===st.mode)));
     box.querySelector('#w3-side').hidden=st.mode==='ride';const rt=box.querySelector('#w3-rate');rt.setAttribute('aria-pressed',String(st.rate>1));rt.textContent='×'+st.rate;rt.setAttribute('aria-label','קצב פי '+st.rate);}
   /* turn around: the other way along the street, on the same sidewalk; a rider may have to change sides */
   /* riding: does the way you face run with the traffic here. Measured every few metres */
@@ -93,7 +93,7 @@ const WSTAGE=(()=>{let view=null,box=null,W=null,r=null,loading=null,onMove=null
   function mode(m){st.mode=m;if(view){view.mode(m);if(m==='ride'){const s=view.state().s;if(flow(s,st.dir)<0&&flow(s,-st.dir)>0)turnBack();}if(!st.play)toggle(true);}say();cap(null);}
   /* what a rider rides on, while it is not a path: it stays on the screen as long as it is so */
   const RIDE_ON={road:'אין כאן שביל. רוכבים בכביש',other:'השביל כאן הוא רק לכיוון השני. בכיוון הזה רוכבים בכביש',against:'הרחוב חד-סטרי לכיוון השני, ואסור לרכוב נגד התנועה',allowed:'חד-סטרי למכוניות. לאופניים מותר לשני הכיוונים'};
-  let capT='',hint=0;function cap(q){const el=box&&box.querySelector('.w3-cap span');if(!el)return;if(q&&!hint)hint=performance.now()+9000;const t=q&&q.ride&&RIDE_ON[q.why]?RIDE_ON[q.why]:q&&performance.now()<hint?'גררו כדי להסתכל סביב':q&&q.el>=2&&q.trod>=60?'בשעה '+hh(st.hour)+', '+Math.round(q.shade/q.trod*100)+'% מהדרך עד כאן בצל':'';if(t!==capT){capT=t;el.textContent=t;el.parentNode.hidden=!t;}}
+  let capT='',hint=0,note='';function cap(q){if(q)note=q.ride&&RIDE_ON[q.why]?RIDE_ON[q.why]:'';const el=box&&box.querySelector('.w3-cap span');if(!el)return;if(q&&!hint)hint=performance.now()+9000;const t=q&&q.ride&&RIDE_ON[q.why]?RIDE_ON[q.why]:q&&performance.now()<hint?'גררו כדי להסתכל סביב':q&&q.el>=2&&q.trod>=60?'בשעה '+hh(st.hour)+', '+Math.round(q.shade/q.trod*100)+'% מהדרך עד כאן בצל':'';if(t!==capT){capT=t;el.textContent=t;el.parentNode.hidden=!t;}}
   /* ---------- a proposal on this street: today, or the street after it. The same place, the same walk ---------- */
   let fxv=null,after=false,offer=null,seen=null;const streetNow=()=>after&&fxv?fxv.W:WSTREET.build(r);
   function fxBar(){const el=box&&box.querySelector('#w3-fx');if(!el)return;const v=fxv||offer;el.hidden=!v;el.classList.toggle('ask',!fxv);if(!v){el.innerHTML='';return;}const t=esc(FIX_TYPES[v.f.type].label);
@@ -119,5 +119,5 @@ const WSTAGE=(()=>{let view=null,box=null,W=null,r=null,loading=null,onMove=null
   /* the same place after the year or the street record changed */
   function refresh(){if(!r)return;if(fxv){const v=FIXV.of(fxv.f);if(!v){fxv=null;after=false;}else fxv=v;}const n=streetNow();if(n===W||!view)return;const s=view.state(),p=s.play;W=n;drop();EYE.extAttach(box,r,W,st.mode);mount(s.s,false);if(!p)toggle(false);}
   const goto=s=>{if(view)view.goto(s);};
-  return {open,close,goto,toggle,refresh,ok,then,load,swap,get fx(){return fxv;},get after(){return after;},get W(){return W;},flow:(W_,s,d)=>WSTREET.rideAt(W_.blockAt(clamp(s,0,W_.len)),d).why==='against'?-1:1,get dir(){return st.dir;},get on(){return !!(box&&box.classList.contains('on'));},get view(){return view;},get r(){return r;},key:k=>view&&view.key(k),get mode(){return st.mode;}};})();
+  return {open,close,goto,toggle,refresh,ok,then,load,swap,get fx(){return fxv;},get after(){return after;},get W(){return W;},flow:(W_,s,d)=>WSTREET.rideAt(W_.blockAt(clamp(s,0,W_.len)),d).why==='against'?-1:1,get dir(){return st.dir;},get note(){return note;},get on(){return !!(box&&box.classList.contains('on'));},get view(){return view;},get r(){return r;},key:k=>view&&view.key(k),get mode(){return st.mode;}};})();
 /* walk-view: end */
