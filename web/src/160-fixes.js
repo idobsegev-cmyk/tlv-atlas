@@ -207,8 +207,8 @@ const FIX=(()=>{
     return t=>w(I[t]||tree);})();
   const row=(f,nm)=>'<button type="button" class="pf-it fx-it" data-fix="'+f.i+'" data-tip="'+esc(mlText((f.story||'').split('. ')[0]).replace(/\*\*/g,'')+'.')+'">'+FXI(f.type)+'<b>'+esc(nm(f))+'</b><span class="szk" data-tip="'+esc(SCALE[f.scale||2])+'" role="img" aria-label="'+esc(SCALE[f.scale||2])+'">'+[1,2,3].map(k=>'<i'+(k<=(f.scale||2)?' class="on"':'')+'></i>').join('')+'</span></button>';
   function list(fx,max){fx=fx.filter(f=>f.type!=='trees').concat(fx.filter(f=>f.type==='trees').slice(0,1));if(S.lens){const a=fx.filter(f=>((FIX_TYPES[f.type]||{}).lens||[]).includes(S.lens));if(a.length)fx=a;}const c={},K=fx.filter(f=>(c[f.type]=(c[f.type]||0)+1)<=2).slice(0,max||8),n=5;
-    /* on its own street an idea needs only its kind: the street's name is already the title of the card */
-    const nm=f=>f.proof&&!['shadeway','cell','square'].includes(f.type)?FIX_TYPES[f.type].label:titleOf(f);
+    /* on its own street an idea needs only its kind: the street's name is already the title of the card. Two of a kind also say where */
+    const nm=f=>{if(!f.proof||['shadeway','cell','square'].includes(f.type))return titleOf(f);const l=FIX_TYPES[f.type].label;return K.some(q=>q!==f&&q.type===f.type)?(l+' '+IDEA.stretch(f)).trim():l;};
     return K.slice(0,n).map(f=>row(f,nm)).join('')+(K.length>n?fold('עוד הצעות ברחוב',K.slice(n).map(f=>row(f,nm)).join(''),K.length-n):'');}
   /* the neighbourhood's own ranked list: every named street that runs through it, run through onStreet in small slices
      so the panel never freezes, cached per neighbourhood and year */

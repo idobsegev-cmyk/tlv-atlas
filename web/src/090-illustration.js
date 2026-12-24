@@ -199,7 +199,7 @@ function profileCard(r){S.ent={t:'road',i:r.i,sid:r.sid};bump();const ed=r.edges
   let args='';try{args=ARG.html('s'+r.sid+'/'+r.edges[0]+S.future+(S.lens||''),ARG.streetClaims(r));}catch(e){console.error(e);}
   const L=r.len;showCard(head(r.name,(r.i>=0?'ציר ראשי':LINEP.has(r.name)?'פארק':'רחוב')+' · '+fmtM(L)+(r.hoods&&r.hoods.length?' · '+esc(r.hoods.slice(0,3).join(', ')):''),colRG(tot))+
     '<section>'+verdict(k=>meanN(ed,e=>LS[k][e]),tot)+scoreStrip({tot,tot0:S.future?tot0:null,val:k=>meanN(ed,e=>LS[k][e]),val0:S.future?k=>meanN(ed,e=>LST[k][e]):null,ref:k=>CITY.lens[k],city:CITY.lens.score,park:LINEP.has(r.name)})+'<div class="crs">'+rows+'</div></section>'+args+
-    '<section class="st-main">'+lbl('ציון '+lensName()+' לאורך הרחוב','כל פס: 50 מ׳')+compStrip(r,sv,colScore,'ציון '+lensName()+' לאורך הרחוב')+'</section><section id="cdet" hidden></section>'+(S.future?futureStreet(r):'')+
+    '<section class="st-main">'+lbl('ציון '+lensName()+' לאורך הרחוב','כל פס: 50 מ׳')+compStrip(r,sv,colScore,'ציון '+lensName()+' לאורך הרחוב')+'</section><section id="cdet" hidden></section>'+(S.future?futureStreet(r):'')+VS.ask(r)+
     '<section class="foot">'+src('מקורות: GIS עיריית תל אביב-יפו; GTFS משרד התחבורה; Open Bus; תאונות: הלמ״ס. ממוצעים לפי אורך.')+'</section>',
     p=>{bindRows(p,r);ARG.bind(p);bindStrip(p.querySelector('.st-main'),r,sv,(e,v)=>'ציון '+Math.round(v*100));});}
 /* ---------- one criterion of a street, opened from its row: where along the street, what is there, marked on the map ---------- */

@@ -68,7 +68,7 @@ function modeBack(){const m=NAV.m0;NAV.m0=null;if(m!==null&&S.mode===NAV.m1&&S.m
 /* a street always opens as its own card, from the map, a list or the search */
 function openStreetAt(e){if(EROAD[e]>=0)openRoad(EROAD[e]);else if(goodName(SNAMES[ES[e]]))openStreet(ES[e],e);else segmentCard(e);}
 /* the open card follows the lens chosen above the map */
-function cardLens(){if(!S.ent||!$('#card').innerHTML)return;const q=NAV.quiet;NAV.quiet=true;try{if(S.ent.t==='road'&&S.prof)profileCard(S.prof);else if(S.ent.t==='seg')segmentCard(S.ent.e);else if(S.ent.t==='station')stationCard(S.ent.i);else if(S.ent.t==='garden')gardenCard(S.ent.i);else if(S.ent.t==='place')placeCard(S.ent.i);else if(S.ent.t==='point')renderPoint();}finally{NAV.quiet=q;}}
+function cardLens(){if(!S.ent||!$('#card').innerHTML)return;const q=NAV.quiet;NAV.quiet=true;try{if(S.ent.t==='road'&&S.prof)profileCard(S.prof);else if(S.ent.t==='seg')segmentCard(S.ent.e);else if(S.ent.t==='station')stationCard(S.ent.i);else if(S.ent.t==='garden')gardenCard(S.ent.i);else if(S.ent.t==='place')placeCard(S.ent.i);else if(S.ent.t==='point')renderPoint();else if(S.ent.t==='vs')VS.open(S.ent.i);}finally{NAV.quiet=q;}}
 function showCard(html,after){const t=S.ent&&S.ent.t,key=navKey(),open=!!$('#card').innerHTML&&NAV.cur,same=open&&NAV.cur.key===key,top=same?$('#pbody').scrollTop:0;
   if(!same&&!NAV.quiet){if(open&&NAV.src==='card'&&$('#panel').dataset.tab==='sel'){const at=NAV.stack.findIndex(q=>q.key===key);if(at>=0)NAV.stack.length=at;else{NAV.stack.push({...NAV.cur,cf:NAV.src==='card'&&$('#cdet')&&!$('#cdet').hidden&&$('#cdet').previousElementSibling?$('#cdet').previousElementSibling.dataset.ck:null,top:$('#pbody').scrollTop,v:{cx:V.cx,cy:V.cy,s:V.s},mode:S.mode,m0:NAV.m0,m1:NAV.m1});if(NAV.stack.length>12)NAV.stack.shift();}}else{const b=NAV.stack[0];NAV.stack.length=0;if(b&&b.hood!=null&&S.selHood<0&&entIn(b.hood))NAV.stack.push(b);}}
   if(!same&&!NAV.quiet&&open)modeBack();
@@ -264,6 +264,7 @@ function openEntity(hit){const{t,i}=hit;hideTip();
   if(t==='hood')return pickHood(i);
   S.ent={t,i};
   if(t==='fix')return fixCard(i);
+  if(t==='vs')return VS.open(i);
   if(t==='cand')return candCard(i);
   if(t==='bcand')return bikeCandCard(i);
   if(t==='nbcand'||t==='nwcand')return nbrCard(t,i);
@@ -306,7 +307,7 @@ function roadBusBins(r){const nb=r.bins.length,peak=new Float32Array(nb),lane=ne
 /* the drawing in the drawer, never the icon of a button that sits above it */
 const illSvg=()=>[...drawerEl.querySelectorAll('svg')].find(v=>!v.closest('button'))||null;
 let LASTILL=null;
-function openProfile(r,fit){if(S.dview==='walk')setDrawer(false);S.prof=r;S.road=r.i;renderDrawer();LASTILL={r,sv:illSvg()};if(drawerOpen())setDrawer(false);profileCard(r);
+function openProfile(r,fit){if(typeof VS!=='undefined'&&VS.take(r))return;if(S.dview==='walk')setDrawer(false);S.prof=r;S.road=r.i;renderDrawer();LASTILL={r,sv:illSvg()};if(drawerOpen())setDrawer(false);profileCard(r);
   if(fit!==false){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const e of r.edges){x0=Math.min(x0,EMX[e]);x1=Math.max(x1,EMX[e]);y0=Math.min(y0,EMY[e]);y1=Math.max(y1,EMY[e]);}
     setTimeout(()=>{const t=fitBB([x0-120,y0-120,x1+120,y1+120],30);flyTo(t.cx,t.cy,Math.min(t.s,r.i>=0?1.2:Math.max(V.s,0.6)));},40);}dirty=true;}
 function openRoad(i){openProfile(ROADS[i]);}

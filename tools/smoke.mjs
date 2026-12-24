@@ -339,6 +339,18 @@ const pr = T.GATES.find(g => g.mode === 'bike' && g.fix.some(id => !/pair/.test(
   await step('the park line is a park: no cars, nothing to cross, no public transport in its score', async () => {
     const e = T.ES.findIndex(s => T.SNAMES[s] === 'פארק המסילה'); if (e < 0 || T.EPED[e] !== 1) throw new Error('cars in the park'); if (!(T.LS.score[e] > .8)) throw new Error('score ' + T.LS.score[e]);
   });
+  await step('two streets side by side: from a street, from the search, and as an address', async () => {
+    const id = n => T.SNAMES.indexOf(n), top = ['דיזנגוף', 'אבן גבירול', 'אלנבי', 'הירקון', 'גורדון', 'יפת', 'לוי אשכול', 'שלומציון המלכה', 'פארק המסילה'];
+    for (let i = 0; i < top.length; i++) { const a = id(top[i]), b = id(top[(i + 1) % top.length]); T.VS.card(a, b); const c = q('#card'); sound(top[i], c.textContent);
+      if (c.querySelectorAll('.vs-o svg').length < 2) throw new Error('no two pictures: ' + top[i]); if (!c.querySelectorAll('.ax-c').length) throw new Error('nothing to say: ' + top[i]);
+      if (!T.PROTO_ROUTE.address().startsWith('c=vs.' + (a * 1e4 + b))) throw new Error('address ' + T.PROTO_ROUTE.address()); }
+    for (const r of T.ROADS) { const m = T.VS.mates(r); if (!m.length || m.some(x => x[0] === r.sid)) throw new Error('no pair for ' + r.name); }
+    T.VS.arm(id('דיזנגוף')); if (!T.VS.waiting) throw new Error('not waiting'); T.openStreet(id('גורדון')); if (T.VS.waiting || !/מול/.test(q('#card h3').textContent)) throw new Error('the second street did not become the pair');
+  });
+  await step('what the city has announced: on the street, with a source, and beside a proposal there', async () => {
+    if (T.CITYP.L.length < 10) throw new Error('plans: ' + T.CITYP.L.length);
+    for (const p of T.CITYP.L) { const e = p.ed[p.ed.length >> 1]; T.openStreet(T.ES[e], e); const c = q('#card .ax-c.k-plan'); if (!c) throw new Error('no word of it: ' + p.st); sound(p.st, c.textContent); if (!c.querySelector('.ax-r a[href^="https"]')) throw new Error('no source: ' + p.st); }
+  });
   await step('hand-written place texts: every name exists, every link opens, no figures', async () => {
     const names = new Set(T.HOODS.map(h => h.name));
     for (const [k, q] of T.PLACE_H) if (!names.has(k)) throw new Error('no neighbourhood ' + k);

@@ -301,5 +301,5 @@ const IDEA=(()=>{const Q=J('d-ideas'),I32=s=>dec(s,Int32Array),nm=sid=>goodName(
     const k=ev.target.closest&&ev.target.closest('[data-cnc]');if(k){const f=corner(+k.dataset.cnc);if(f)fixCard(f.i);return;}
     const t=ev.target.closest&&ev.target.closest('[data-ft]');if(t){const b=t.closest('.tflex');b.querySelectorAll('[data-ft]').forEach(x=>x.setAttribute('aria-pressed',x===t));b.querySelectorAll('[data-fv]').forEach(x=>x.hidden=x.dataset.fv!==t.dataset.ft);}});
   const RP=new Map();const rOf=sid=>{const p=S.prof;if(p&&p.sid===sid)return p;const R=ROADS.find(q=>q.sid===sid);if(R)return R;if(!RP.has(sid))RP.set(sid,streetProfile(sid));return RP.get(sid);};
-  return{typical,portrait,T,PROOF,CK,CELLS,CELLOF,Q,NC,CXY,CT,CCR,CB,CSC,add,vis,scene,proofHTML,plan,top,trail,name,why,legs,corner,cornersOf,streetClaim,hoodClaim,cityClaim,claimOf,cellSVG,cellStory,cellName,near,rOf,ready,rows,open,LOOK,streetVis,mini};})();
+  return{stretch,typical,portrait,T,PROOF,CK,CELLS,CELLOF,Q,NC,CXY,CT,CCR,CB,CSC,add,vis,scene,proofHTML,plan,top,trail,name,why,legs,corner,cornersOf,streetClaim,hoodClaim,cityClaim,claimOf,cellSVG,cellStory,cellName,near,rOf,ready,rows,open,LOOK,streetVis,mini};})();
 /* ideas: end */

@@ -12,7 +12,7 @@ city GIS, MOT GTFS, Open Bus, OSM, canopy survey      <- raw/ is not in the repo
    │  pipeline/*.py  (numpy, scipy, shapely)
    ▼
 data/*.json      17 files: base64 typed arrays. The only thing the page reads
-web/src/*.js     42 modules, one scope   ·   web/index.html  the page and all its CSS   ·   web/parts/  drawings set into the page
+web/src/*.js     43 modules, one scope   ·   web/index.html  the page and all its CSS   ·   web/parts/  drawings set into the page
 street3d/src/    the street at eye level (three.js), bundled by `npm run build:3d` into web/street3d.js
    │  tools/build.mjs
    ▼
@@ -45,7 +45,7 @@ number. Add a module with a free number; the build picks it up.
 | 250-top-strip, 260-place-texts, 265-city-plans, 270-hood-profile, 280-place-art, 290-grounds | The living strip; hand-written openings with a source; what the city has announced; a neighbourhood in words; known places, drawn; moving grounds |
 | 300-arguments, 310-place-cards, 315-crossings, 320-line | `ARG`, the claims of every card; claims of stations, gardens, gateways, networks (`PCL`); exact places for a crossing (`XC`); a station's line |
 | 330-feedback, 340-rankings | Feedback on any text (only inside claude.ai, where it can be sent); the lists (`RANKS`) |
-| 350-mobile, 360-guide, 370-share, 375-how | The phone (`MOB`); the first visit (`GUIDE`); the address of a card and the button that passes it on; the methods page from anywhere |
+| 350-mobile, 360-guide, 365-versus, 370-share, 375-how | The phone (`MOB`); the first visit (`GUIDE`); two streets side by side (`VS`); the address of a card and the button that passes it on; the methods page from anywhere |
 | 900-end | `window.__T`, what the tests may touch |
 
 ### How the index reaches the screen
@@ -159,6 +159,12 @@ grey; a bus lane is the yellow of the line painted on the road; rail lines keep 
 `CITYP` (265-city-plans) reads `fut.json: city`, written by `pipeline/plans_v48.py`: the bus lanes of 2027, the promenade, Kaplan, King Saul and Shlomo Road, each with
 its stretch, its sources and what was not published. A planned street gets a claim right after its summary, and a proposal of the atlas that falls on a planned stretch
 says that the city is already there. These are announcements and not layers: no score and nothing in the 2031 view reads them. A claim may carry `from: [[title, link], …]`.
+
+### Two streets side by side (section 49)
+
+`VS` (365-versus): at the end of a street's card "מול רחוב אחר" offers the street beside it and one that meets it, each time the one that differs most, or waits for a street from the
+search or from the map (`arm`, `take`). The card is made of the parts every card has: two streets from above, one sentence, and claims, the largest difference first. A
+measure (`M`) says how large a difference counts as one step, and what does not reach it is not said. Address: `#c=vs.<first sid × 10000 + second sid>`.
 
 ### Proposals and ideas (sections 31, 41)
 

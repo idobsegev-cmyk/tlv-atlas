@@ -61,7 +61,7 @@ Sections 13, 16 and 18 hold the approved index (thresholds, weights, sources); 6
   and must be mirrored in `COMP` (weight and tip) in `web/src/030-model.js`.
 - New component: compute in Python with a named source → decode in the `data` module → entry in
   `COMP` → detail in `focusComp` → a row on the methods page.
-- The app is `web/src/*.js`: 42 modules that share one scope, joined by `tools/build.mjs` in the order of
+- The app is `web/src/*.js`: 43 modules that share one scope, joined by `tools/build.mjs` in the order of
   their numbers into `dist/app.js` (table in `docs/ARCHITECTURE.md`). `const` does not hoist: a top-level
   statement may only use what is defined in a lower number.
 - **Before any change, map what can break** (which modules read the arrays or state you touch) and
