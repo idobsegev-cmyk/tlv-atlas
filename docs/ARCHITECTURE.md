@@ -295,6 +295,11 @@ the goal and the source, the same words as on hover.
 nowhere), a good street and a weak one drawn by lot (150 m and more, 75 and up or 35 and down, none twice before all the others), and the last three cards that were open
 (`localStorage atlas.last`). `PROTO_ROUTE` tells it of every card.
 
+**54. The search forgives (`find`, 110-search).** What was typed is read as it was meant: letters of a keyboard left in English (`inHeb`: shzbdu; is דיזנגוף), a word before the name
+(רחוב, שכונת, תחנת), another name of a street (`AKA`), one name in two spellings (`th`: נווה and נוה, כיכר and ככר), a house number that does not exist (the street itself). `findIn` looks in streets,
+neighbourhoods, stations, places, gardens (`spots`: the largest part of each name, 1,000 sqm and up), the central bus station and addresses; houses come last unless a number was typed. When nothing has
+the letters, `nearly` offers up to five names that are one or two letters away, marked "אולי הכוונה".
+
 **52. The table (`TABLE`, 374-table).** All streets as a CSV: name, neighbourhood, length, the scores today and in 2031, shade, noise, vehicles, businesses and buses. At the head of the
 methods page, on a public copy only.
 

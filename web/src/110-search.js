@@ -1,31 +1,57 @@
 /* search: places, neighbourhoods, main roads, addresses */
 /* ================= search: places, neighbourhoods, main roads, addresses ================= */
 const norm=s=>s.replace(/["'״׳`\-–]/g,'').replace(/\s+/g,' ').trim();
-const SN=ANAMES.map(norm);const byStreet=ANAMES.map(()=>[]);for(let j=0;j<NA;j++)byStreet[ASTR[j]].push(j);byStreet.forEach(a=>a.sort((x,y)=>ANUM[x]-ANUM[y]));
+/* two spellings of one name are one: נווה and נוה, כיכר and ככר */
+const th=t=>norm(t.replace(/[-–]/g,' ')).replace(/וו/g,'ו').replace(/יי/g,'י').replace(/(^| )כיכר(?= |$)/g,'$1ככר');
+const SN=ANAMES.map(th);const byStreet=ANAMES.map(()=>[]);for(let j=0;j<NA;j++)byStreet[ASTR[j]].push(j);byStreet.forEach(a=>a.sort((x,y)=>ANUM[x]-ANUM[y]));
 const alabel=j=>ANAMES[ASTR[j]]+' '+ANUM[j]+(AENT[j]&&AENT[j]!==' '&&AENT[j]!=='0'?AENT[j]:'');
 let sugg=[],sel=-1;
-$('#q').addEventListener('input',e=>{const q=norm(e.target.value),box=$('#sugg');if(!q){suggest(START.list());return;}if(q.length<2){box.style.display='none';sugg=[];return;}
-  sugg=[];/* "הנמל" finds נמל תל אביב */const has=t=>{const n=norm(t);return n.includes(q)||(q.length>3&&q[0]==='ה'&&n.includes(q.slice(1)));};DEST.forEach((o,i)=>{if(has(o.n))sugg.push({t:'d',i,l:o.n,s:kindOf(DCAT[i],o.n)});});
-  const st=P.rail_future;const seenSt=new Set();st.n.forEach((n,i)=>{if(has(n)&&!seenSt.has(n)){seenSt.add(n);sugg.push({t:'s',i,l:'תחנת '+n,s:st.l[i]==='rail'?'רכבת':'קו '+st.l[i]});}});
-  HOODS.forEach(h=>{if(HPOP[h.i]>=50&&has(h.name))sugg.push({t:'h',i:h.i,l:h.name,s:'שכונה'});});
-  ROADS.forEach(r=>{const rv=String(r.raw).split(/\s+/).reverse().join(' '),al=[r.name,r.raw,rv,SNAMES0[r.sid]||'',String(r.name).replace(/^(דרך|שדרות|שד׳|שד')\s+/,'')].map(norm);if(al.some(x=>x.includes(q)))sugg.push({t:'r',i:r.i,l:r.name,s:'ציר ראשי'});});
-  const m=q.match(/^(.*?)\s*(\d+)?\s*([א-ת])?$/),stn=(m&&m[1]||q).trim(),num=m&&m[2];
+/* what people type and how: the keyboard left in English (shzbdu; is דיזנגוף), a word before the name, a street called by its other name */
+const HEKEY={q:'/',w:"'",e:'ק',r:'ר',t:'א',y:'ט',u:'ו',i:'ן',o:'ם',p:'פ',a:'ש',s:'ד',d:'ג',f:'כ',g:'ע',h:'י',j:'ח',k:'ל',l:'ך',';':'ף',z:'ז',x:'ס',c:'ב',v:'ה',b:'נ',n:'מ',m:'צ',',':'ת','.':'ץ'};
+const inHeb=t=>/[א-ת]/.test(t)||!/[a-z]/i.test(t)?t:[...t.toLowerCase()].map(c=>HEKEY[c]||c).join('');
+const AKA=[['קינג גורג','המלך גורג'],['סלמה','שלמה'],['תחנה מרכזית','התחנה המרכזית']];
+/* what has a card of its own and is neither a street nor a neighbourhood: places, gardens (the largest part of each name), and the central bus station, by its busiest
+   platforms */
+let SPOTS=null;function spots(){if(SPOTS)return SPOTS;const own=new Set(DEST.map(o=>th(o.n))),L=[],G=new Map();PLACES.forEach((o,i)=>{const k=th(o.n);if(!own.has(k)){own.add(k);L.push({t:'p',i,l:o.n,s:kindOf(o.c,o.n)});}});
+  GARDENS.forEach((g,i)=>{if(!g.n||g.n==='סימטת'||!(g.a>=1000))return;const l=(/^(גן|גני|גינת|פארק|חורשת|שדרת|כיכר)( |$)/.test(g.n)?'':g.t==='חורשה'?'חורשת ':'גן ')+g.n,k=th(l),o=G.get(k);if(!own.has(k)&&(!o||GARDENS[o.i].a<g.a))G.set(k,{t:'g',i,l,s:(g.t||'גן')+' · '+fmt.format(Math.round(g.a/1000))+' דונם'});});
+  let b=-1;BUSSTOPS.n.forEach((n,i)=>{if(/^תחנה מרכזית תל אביב/.test(n)&&(b<0||BUSSTOPS.peak[i]>BUSSTOPS.peak[b]))b=i;});if(b>=0)L.push({t:'b',i:b,l:'התחנה המרכזית',s:'אוטובוסים'});
+  return SPOTS=L.concat([...G.values()]);}
+/* everything whose name has the letters: q in full, stn without a house number, num the number */
+function findIn(q,first){const out=[];/* "הנמל" finds נמל תל אביב */const has=t=>{const n=th(t);return n.includes(q)||(q.length>3&&q[0]==='ה'&&n.includes(q.slice(1)));};DEST.forEach((o,i)=>{if(has(o.n))out.push({t:'d',i,l:o.n,s:kindOf(DCAT[i],o.n)});});for(const o of spots())if(has(o.l))out.push(o);
+  const st=P.rail_future;const seenSt=new Set();st.n.forEach((n,i)=>{if(has(n)&&!seenSt.has(n)){seenSt.add(n);out.push({t:'s',i,l:'תחנת '+n,s:st.l[i]==='rail'?'רכבת':'קו '+st.l[i]});}});
+  HOODS.forEach(h=>{if(HPOP[h.i]>=50&&has(h.name))out.push({t:'h',i:h.i,l:h.name,s:'שכונה'});});
+  ROADS.forEach(r=>{const rv=String(r.raw).split(/\s+/).reverse().join(' '),al=[r.name,r.raw,rv,SNAMES0[r.sid]||'',String(r.name).replace(/^(דרך|שדרות|שד׳|שד')\s+/,'')].map(th);if(al.some(x=>x.includes(q)))out.push({t:'r',i:r.i,l:r.name,s:'ציר ראשי'});});
+  const m=q.match(/^(.*?)(?:\s*(\d+)\s*[א-ת]?)?$/),stn=(m&&m[1]||q).trim(),num=m&&m[2];
   /* any street (not only the main axes): opens its profile along the street */
-  if(stn&&!num){const roadIds=new Set(ROADS.map(r=>r.sid)),hits=[];SNAMES.forEach((n,sid)=>{if(!goodName(n)||roadIds.has(sid)||!(SLEN[sid]>=60))return;const s=norm(n),rv=norm(SNAMES0[sid]);if(s.startsWith(stn)||rv.startsWith(stn))hits.push([0,s.length,sid]);else if(s.includes(stn)||rv.includes(stn))hits.push([1,s.length,sid]);});
-    hits.sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,4).forEach(h=>sugg.push({t:'st',i:h[2],l:SNAMES[h[2]],s:'רחוב · '+(SLEN[h[2]]>=1000?(SLEN[h[2]]/1000).toFixed(1)+' ק״מ':Math.round(SLEN[h[2]]/10)*10+' מ׳')}));}
+  if(stn&&!num){const roadIds=new Set(ROADS.map(r=>r.sid)),hits=[];SNAMES.forEach((n,sid)=>{if(!goodName(n)||roadIds.has(sid)||!(SLEN[sid]>=60))return;const s=th(n),rv=th(SNAMES0[sid]);if(s.startsWith(stn)||rv.startsWith(stn))hits.push([0,s.length,sid]);else if(s.includes(stn)||rv.includes(stn))hits.push([1,s.length,sid]);});
+    hits.sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,4).forEach(h=>out.push(stRow(h[2])));}
   if(stn){const starts=[],inc=[];SN.forEach((s,i)=>{const rv=s.split(' ').reverse().join(' ');if(s.startsWith(stn)||rv.startsWith(stn))starts.push(i);else if(s.includes(stn)||rv.includes(stn))inc.push(i);});const streets=starts.sort((a,b)=>SN[a].length-SN[b].length).concat(inc).slice(0,5);
-    for(const si of streets){let list=byStreet[si];if(num){list=list.filter(j=>String(ANUM[j]).startsWith(num));const ex=list.filter(j=>String(ANUM[j])===num);if(ex.length)list=ex;}for(const j of list.slice(0,num?8:3)){const l=alabel(j);if(sugg.some(g=>g.t==='a'&&g.l===l))continue;sugg.push({t:'a',i:j,l,s:AHOOD[j]<255?HOODS[AHOOD[j]].name:'כתובת'});if(sugg.length>=12)break;}if(sugg.length>=12)break;}}
-  {const T={h:0,r:1,st:1,s:2,d:3,a:4},core=x=>norm(x).replace(/^(דרך|שדרות|תחנת|רחוב|שד) /,''),rk=g=>{const n=norm(g.l),c=core(g.l),z=num?q:stn;return (n===z||c===z?0:n.startsWith(z)||c.startsWith(z)?10:20)+T[g.t];};sugg=sugg.map((g,i)=>[rk(g),i,g]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]);}
-  suggest(sugg.slice(0,12),0);});
+    for(const si of streets){let list=byStreet[si];if(num){list=list.filter(j=>String(ANUM[j]).startsWith(num));const ex=list.filter(j=>String(ANUM[j])===num);if(ex.length)list=ex;}for(const j of list.slice(0,num?8:3)){const l=alabel(j);if(out.some(g=>g.t==='a'&&g.l===l))continue;out.push({t:'a',i:j,l,s:AHOOD[j]<255?HOODS[AHOOD[j]].name:'כתובת'});if(out.length>=12)break;}if(out.length>=12)break;}}
+  const T={h:0,r:1,st:1,s:2,d:3,b:3,p:4,g:5,a:num?6:30};/* a house only after every name, unless a number was typed */if(first)T[first]=-30;/* asked for by its kind */const core=x=>th(x).replace(/^(דרך|שדרות|תחנת|רחוב|שד) /,''),rk=g=>{const n=th(g.l),c=core(g.l),z=num?q:stn;return (n===z||c===z?0:n.startsWith(z)||c.startsWith(z)?10:20)+T[g.t];};
+  return out.map((g,i)=>[rk(g),i,g]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]);}
+const stRow=sid=>({t:'st',i:sid,l:SNAMES[sid],s:'רחוב · '+(SLEN[sid]>=1000?(SLEN[sid]/1000).toFixed(1)+' ק״מ':Math.round(SLEN[sid]/10)*10+' מ׳')});
+/* letters apart, up to a limit: one too many, one missing, one instead of another, or two that changed places */
+function apart(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let p2=null,p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];let lo=i;for(let j=1;j<=b.length;j++){let v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(p2&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,p2[j-2]+1);c[j]=v;if(v<lo)lo=v;}if(lo>max)return max+1;p2=p;p=c;}return p[b.length];}
+/* nothing has the letters: the names that are nearly it. A name may go on after what was typed, and double ו and י do not count */
+let NEAR=null;function nearly(q){if(!NEAR){const thin=t=>th(t).replace(/^(דרך|שדרות|שד|ככר) /,'');NEAR={thin,L:[...HOODS.filter(h=>HPOP[h.i]>=50).map(h=>({t:'h',i:h.i,l:h.name,s:'שכונה',w:9e3})),...ROADS.map(r=>({t:'r',i:r.i,l:r.name,s:'ציר ראשי',w:5e3})),...DEST.map((o,i)=>({t:'d',i,l:o.n,s:kindOf(DCAT[i],o.n),w:4e3})),...spots().map(o=>({...o,w:900}))]};const main=new Set(ROADS.map(r=>r.sid));SNAMES.forEach((n,sid)=>{if(goodName(n)&&!main.has(sid)&&SLEN[sid]>=60)NEAR.L.push({...stRow(sid),w:SLEN[sid]});});NEAR.L.forEach(g=>g.k=thin(g.l));}
+  const z=NEAR.thin(q);if(z.length<4)return[];const max=z.length>=7?2:1;return NEAR.L.map(g=>{let d=apart(z,g.k,max);for(let k=z.length-1;k<=z.length+1;k++)if(g.k.length>k)d=Math.min(d,apart(z,g.k.slice(0,k),max)+.4);return[d,g];}).filter(x=>x[0]<=max+.4).sort((a,b)=>a[0]-b[0]||b[1].w-a[1].w).slice(0,5).map(x=>({...x[1],s:'אולי הכוונה · '+x[1].s}));}
+function find(raw){let q=th(inHeb(raw)),first=null;for(const[a,b]of AKA)if(q.startsWith(th(a))){const L=findIn(th(b)+q.slice(th(a).length));if(L.length)return L;}
+  const pre=/^(רחוב|רח|שכונת|תחנת|תחנה|דרך|שדרות|שדרת|שד|ככר|סמטת|גן|פארק|גינת) (?=.{2})/.exec(q);if(pre&&(/^(רחוב|רח|שכונת|תחנת)$/.test(pre[1])||!findIn(q).length)){q=q.slice(pre[0].length);first=/^תחנ/.test(pre[1])?'s':pre[1]==='שכונת'?'h':null;}
+  let L=findIn(q,first);
+  /* a number that the street does not have: the street itself */
+  if(!L.length){const w=q.replace(/\s*\d+\s*[א-ת]?$/,'');if(w!==q&&w.length>=2)L=findIn(w);q=w;}
+  /* a station alone may stand under a name whose street is spelled another way: what is nearly it comes after */
+  if(!L.length)return nearly(q);if(L.length<3&&!L.some(g=>g.t!=='s'&&g.t!=='a')&&!/\d/.test(q))return L.concat(nearly(q));return L;}
+$('#q').addEventListener('input',e=>{const v=e.target.value,box=$('#sugg');if(!norm(v)){suggest(START.list());return;}if(norm(v).length<2){box.style.display='none';sugg=[];return;}suggest(find(v).slice(0,12),0);});
 /* the rows under the field. first: the row that Enter opens, if any */
 function suggest(L,first){const box=$('#sugg');sugg=L;sel=L.length&&first!=null?first:-1;
-  box.innerHTML=L.length?L.map((g,i)=>'<div role="option" data-i="'+i+'" class="'+(i===sel?'on':'')+'"><span>'+esc(g.l)+'</span><small>'+esc(g.s)+'</small></div>').join(''):'<div class="none"><span>לא נמצא</span><small>אפשר לחפש רחוב, כתובת (רחוב ומספר), שכונה, תחנה או יעד</small></div>';box.style.display='block';
+  box.innerHTML=L.length?L.map((g,i)=>'<div role="option" data-i="'+i+'" class="'+(i===sel?'on':'')+'"><span>'+esc(g.l)+'</span><small>'+esc(g.s)+'</small></div>').join(''):'<div class="none"><span>לא נמצא</span><small>אפשר לחפש רחוב, כתובת, שכונה, תחנה, גן או מקום ידוע</small></div>';box.style.display='block';
   box.querySelectorAll('[data-i]').forEach(el=>el.onmousedown=ev=>{ev.preventDefault();pick(sugg[+el.dataset.i]);});}
 $('#q').addEventListener('keydown',e=>{const box=$('#sugg');if(!sugg.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=sel<0?(e.key==='ArrowDown'?0:sugg.length-1):(sel+(e.key==='ArrowDown'?1:-1)+sugg.length)%sugg.length;box.querySelectorAll('[data-i]').forEach((el,i)=>el.classList.toggle('on',i===sel));}
   if(e.key==='Enter'&&sel>=0){e.preventDefault();pick(sugg[sel]);}if(e.key==='Escape')box.style.display='none';});
 $('#q').addEventListener('blur',()=>setTimeout(()=>$('#sugg').style.display='none',150));
 function pick(g){$('#sugg').style.display='none';$('#q').value='';$('#q').blur();if(START.pick(g))return;
-  if(g.t==='d')destCard(g.i);else if(g.t==='s'){const st=P.rail_future;flyTo(st.xy[2*g.i],st.xy[2*g.i+1],Math.max(V.s,0.7));stationCard(g.i);}
+  if(g.t==='d')destCard(g.i);else if(g.t==='p'||g.t==='g'||g.t==='b'){const o=g.t==='p'?PLACES[g.i]:g.t==='g'?GARDENS[g.i]:{x:BUSSTOPS.xy[2*g.i],y:BUSSTOPS.xy[2*g.i+1]};openEntity({t:g.t==='p'?'place':g.t==='g'?'garden':'stop',i:g.i});flyTo(o.x,o.y,Math.max(V.s,.6));}else if(g.t==='s'){const st=P.rail_future;flyTo(st.xy[2*g.i],st.xy[2*g.i+1],Math.max(V.s,0.7));stationCard(g.i);}
   else if(g.t==='h')pickHood(g.i);else if(g.t==='r')openRoad(g.i);else if(g.t==='st'){const ed=streetEdges(g.i);openStreet(g.i,ed[ed.length>>1]);}
   else{const x=AXY[2*g.i],y=AXY[2*g.i+1];setOrigin(x,y,g.l,ANODE[g.i],AOFF[g.i]);flyTo(x,y,Math.max(V.s,0.45));}
   if(window.innerWidth<=980)mapEl.scrollIntoView({behavior:'smooth',block:'start'});}

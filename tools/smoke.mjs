@@ -379,6 +379,11 @@ const pr = T.GATES.find(g => g.mode === 'bike' && g.fix.some(id => !/pair/.test(
     for (const r of R) { if (r.length !== n) throw new Error('a short row: ' + r[0]); for (let k = 3; k < 9; k++) if (r[k] !== '' && !(r[k] >= 0 && r[k] <= 100)) throw new Error(r[0] + ', ' + T.TABLE.HEAD[k] + ': ' + r[k]); }
     if (T.TABLE.text().split('\r\n').length !== R.length + 2) throw new Error('lines'); console.log('    streets in the table:', R.length);
   });
+  await step('the search forgives: the keyboard in English, a word before the name, a number that is not there, a letter astray', async () => {
+    const top = v => { q('#q').value = v; q('#q').dispatchEvent(new w.Event('input')); const e = q('#sugg [data-i] span'); return e ? e.textContent : ''; };
+    for (const [v, want] of [['shzbdu;', 'דיזנגוף'], ['רחוב דיזנגוף', 'דיזנגוף'], ['דיזנגוף 9999', 'דיזנגוף'], ['דיזינגוף', 'דיזנגוף'], ['רוטשלד', 'רוטשילד'], ['אלנביי', 'אלנבי'], ['קינג ג׳ורג׳', 'המלך ג׳ורג׳'], ['סלמה', 'שלמה'], ['שכונת פלורנטין', 'פלורנטין'], ['דיזנגוף 100', 'דיזנגוף 100']]) { const t = top(v); if (!t.includes(want)) throw new Error(v + ' found ' + (t || 'nothing')); }
+    if (top('טטטטטטט')) throw new Error('found what does not exist'); q('#q').value = ''; q('#q').dispatchEvent(new w.Event('blur'));
+  });
   await step('the search before a letter is typed: a good street, a weak one, and the last ones', async () => {
     T.closeCard(); T.selectHood(-1); T.setMode('score'); await sleep(40); const p = T.START.pools(); if (p.good.length < 100 || p.bad.length < 10) throw new Error('pools ' + p.good.length + ' ' + p.bad.length);
     const open = () => { q('#q').value = ''; q('#q').dispatchEvent(new w.Event('focus')); return [...w.document.querySelectorAll('#sugg [data-i]')]; };
