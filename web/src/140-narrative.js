@@ -163,7 +163,7 @@ const NARR=(()=>{
   const PARKY=/פארק|גן |גני |הירקון|חוף|טיילת/;
   function lead(F){const r=F.r,sd=hash(r?r.name:(F.ed[0]+''));F._kind=false;F._used=new Set();
     const O=LB.osm||{lanes:{},sq:[],ped:{}},pdO=r?O.ped[r.name]:null;
-    const busy=F.veh>=15000||F.main>0.5,ped=F.ped>0.5||!!(pdO&&pdO[0]>=r.len*0.6&&F.veh<4000),blvd=F.blvd>0.5;
+    const lin=!!(r&&/^(פארק|גן) /.test(r.name)),busy=!lin&&(F.veh>=15000||F.main>0.5),ped=lin||F.ped>0.5||!!(pdO&&pdO[0]>=r.len*0.6&&F.veh<4000),blvd=F.blvd>0.5;/* a park that the register lists as a street (פארק המסילה) is a park, not a residential street (feedback 23.12) */
     const rn=r?(()=>{const s=new Set();for(const e of r.edges){s.add(E[2*e]);s.add(E[2*e+1]);}return [...s];})():[];
     const dTo=(x,y)=>{let d=1e9;for(const n of rn)d=Math.min(d,Math.hypot(NXY[2*n]-x,NXY[2*n+1]-y));return d;};
     const central=r&&(blvd?r.len>=1200&&(F.bus>=30||F.veh>=10000):r.len>=1500&&F.row>=10&&(F.row>=15||F.bus>=30));
@@ -175,6 +175,7 @@ const NARR=(()=>{
     else if(r&&!ped&&busy&&F.c_xing<0.45&&(()=>{const[L0,R0]=sides(r).n;F._thru=[...L0.keys()].filter(k=>Math.min(L0.get(k),R0.get(k)||0)>=3).sort((a,b)=>Math.min(R0.get(b),L0.get(b))-Math.min(R0.get(a),L0.get(a))).slice(0,2);return F._thru.length;})()){
       const wk=Array.from(r.edges).filter(e=>CF.xing[e]<0.3&&EPED[e]!==1);F._used.add('barrier');
       s1=word+' '+pick(sd,['שעובר באמצע ','שחוצה את '])+and2(F._thru.map(hoodLink))+' ו'+ML(F._thru.length>1?'מפריד בין חלקיהן':'מפריד בין שני חלקיה',{ed:wk});}
+    else if(lin)s1=/^פארק/.test(r.name)?'פארק ארוך וצר, שבילים להליכה ולרכיבה בלי מכוניות'+(F.row>=6?', ובתי קפה ועסקים לאורכו':''):'גן עירוני להליכה ולשהייה';
     else if(ped)s1=F.row>=8?'רחוב בלי מכוניות, מלא עסקים פתוחים לרחוב':'רחוב בלי מכוניות';
     else if(blvd)s1=(central?'אחת השדרות המרכזיות בעיר, ':'שדרה ')+'עם שביל הליכה באמצע'+(F.row>=6?' וחנויות לאורכה':'');
     else if(F.row>=10)s1=central?pick(sd,['אחד הרחובות המסחריים המרכזיים בעיר, מלא חנויות ובתי קפה','רחוב מסחר מרכזי של העיר, עם חנויות ובתי קפה לאורכו']):pick(sd,['רחוב מסחרי חי','רחוב של חנויות ובתי קפה']);

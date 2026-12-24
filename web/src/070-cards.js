@@ -251,14 +251,22 @@ function placeLead(m,x,y,cat,st){if(!m)return '';const h=hoodAt(x,y),A=m.a||0,R=
   const T=m.t&&m.t!=='גן'&&m.t!=='גינה'?m.t:'';const what=m.kind==='garden'?(T?(A>=30000?T+' גדולה':T):A>=30000?'פארק גדול':A>=8000?'גן ציבורי גדול':A&&A<2000?'גינה קטנה':'גן שכונתי'):(m.lbl||'מקום');
   const inName=h&&m.n&&(h.name.includes(m.n)||m.n.includes(h.name));
   const out=[what+(h&&!inName?' ב'+(/^(שכונת|נווה|נוה|קרית|קריית|רמת|כפר|גבעת|יד|תל|הדר|צפון|דרום|לב|יפו)/.test(h.name)?'':'שכונת ')+NARR.hoodLink(h.name):'')+'.'];
-  const bad=S0.filter(o=>o.veh>=15000&&o.xg<0.45).sort((a,b)=>b.veh-a.veh)[0];
+  /* a footbridge or an underpass is told by what it crosses and what it joins, not by the neighbourhood around it (feedback 23.12, Azrieli bridge) */
+  let over=-1;if(m.way!=null&&typeof WAYS!=='undefined'&&WAYS){const k=WAYS.D.k[m.way],un=k===4||k===6;if(k===2||k===3||un){
+    const near=(px,py,skip,R)=>{let b=-1,bd=R;for(let e=0;e<M;e++){if(ES[e]===skip||EPED[e]===1||!SNAMES[ES[e]]||!goodName(SNAMES[ES[e]]))continue;const d=Math.hypot(EMX[e]-px,EMY[e]-py);if(d<bd){bd=d;b=e;}}return b;};
+    const ue=near(x,y,-2,45);over=ue>=0?ES[ue]:-1;const nm=(WAYS.D.n[m.way]||'').replace(/\s*\(.*\)$/,''),pr=nm.replace(/^גשר\s+/,'').split(/\s+[–-]\s+/);
+    const E2=WAYS.ends(m.way),ea=near(E2[0][0],E2[0][1],over,90),eb=near(E2[1][0],E2[1][1],over,90);
+    const sa=ea>=0?SNAMES[ES[ea]]:'',sb=eb>=0?SNAMES[ES[eb]]:'',ol=over>=0?ML(SNAMES[over],{ed:(by.get(over)||{ed:[ue]}).ed}):'';
+    const toL=n=>'ל'+(/^ה/.test(n)?'רחוב '+n:n),bw=pr.length===2?' בין '+pr[0]+' '+toL(pr[1]):sa&&sb&&sa!==sb?' בין '+sa+' '+toL(sb):'';
+    out[0]=(m.lbl||'גשר להולכי רגל')+(ol?(un?' מתחת ל':' מעל ')+ol:'')+bw+'.';}}
+  const bad=m.way!=null?null:S0.filter(o=>o.veh>=15000&&o.xg<0.45).sort((a,b)=>b.veh-a.veh)[0];
   const good=S0.filter(o=>o.act>=10||o.ped>=0.5&&o.act>=4).sort((a,b)=>b.act-a.act)[0];
   if(bad)out.push('כדי להגיע '+dirW(bad)+' צריך לחצות את '+sl(bad)+', כביש עמוס שקשה לחצות.');
   if(good&&(!bad||good.k!==bad.k))out.push((good.ped>=0.5?sl(good)+', בלי מכוניות ועם עסקים, נמצא ממש ליד.':sl(good)+' '+dirW(good)+' הוא רחוב חי, עם עסקים פתוחים לרחוב.'));
   const s0=st&&st[0];if(s0&&s0.t<=6){const l=P.rail_future.l[s0.i],fut=l==='סגול'||l==='ירוק';if(!fut||S.future){const o_=WAYTO.at(x,y),d_=WAYTO.ofStation(s0.i);out.push(ML('תחנת '+P.rail_future.n[s0.i].split(' · ').pop(),{go:()=>ARG.show(WAYTO.sceneOf(o_,d_))})+(l==='rail'?' של רכבת ישראל':' של הקו ה'+l)+' במרחק הליכה קצר.');}}
   if(cat.p5<1500&&m.kind==='garden'&&A<100000)out.push('מעט תושבים גרים במרחק חמש דקות הליכה ממנו.');
   else if(cat.p5>=7000)out.push('הרבה תושבים גרים במרחק הליכה של כמה דקות.');
-  if(out.length<2)return '';
+  if(out.length<(m.way!=null?1:2)||m.way!=null&&out.length===1&&out[0]===(m.lbl||'גשר להולכי רגל')+'.')return '';
   return '<section><p class="pl-lead">'+mlHTML(out.join(' '))+'</p></section>';}
 function walkPlaceCard(title,sub,col,x,y,extraTiles,source,meta){const nn=nearestNode(x,y,400);if(!nn)return;const dist=WAYTO.dist(nn.n,nn.d,1600);const cat=catchment(dist);
   const st=stationsWithin(dist,15,null);const bus=stopsWithin(dist,300);

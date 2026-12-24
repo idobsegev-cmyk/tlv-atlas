@@ -187,7 +187,13 @@ const FIX=(()=>{
         const v=p.querySelector('.fx-vis');if(v&&FIX_VIS[f.visual])FIX_VIS[f.visual](f,v);});
     if(f.proof){ARG.show(IDEA.scene(f));return;}
     let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const e of f.ed){x0=Math.min(x0,EMX[e]);x1=Math.max(x1,EMX[e]);y0=Math.min(y0,EMY[e]);y1=Math.max(y1,EMY[e]);}if(f.lt&&f.lt.length<4000)for(const e of f.lt){x0=Math.min(x0,EMX[e]);x1=Math.max(x1,EMX[e]);y0=Math.min(y0,EMY[e]);y1=Math.max(y1,EMY[e]);}
-    if(isFinite(x0)){const t=fitBB([x0-150,y0-150,x1+150,y1+150],30);flyTo(t.cx,t.cy,Math.min(t.s,2.2));}dirty=true;}
+    if(isFinite(x0)){const t=fitBB([x0-150,y0-150,x1+150,y1+150],30);flyTo(t.cx,t.cy,Math.min(t.s,2.2));}
+    /* a crossing is a point: mark it on the map, and say in the card why this point (feedback 23.12: "where exactly, and why there") */
+    if(f.type==='crossing'&&isFinite(f.x)){ARG.show({layers:[{ed:f.ed,col:'#8b8f7f',w:0.7}],rings:[{x:f.x,y:f.y,r:38,fill:'#fff',col:'#121212'}],labels:[{x:f.x+260,y:f.y,t:'כאן המעבר המוצע',dy:0,inv:true}]});
+      let stop=false;if(typeof BUSSTOPS!=='undefined'&&BUSSTOPS)for(let j=0;j<BUSSTOPS.xy.length;j+=2)if(Math.hypot(BUSSTOPS.xy[j]-f.x,BUSSTOPS.xy[j+1]-f.y)<=70){stop=true;break;}
+      const el=document.querySelector('#card .verdict');if(el&&!el.parentNode.querySelector('.fx-where')){const L=f.effect&&f.effect[0]?f.effect[0][2]:'';const q=document.createElement('p');q.className='fx-where';
+        q.textContent='איפה בדיוק: הנקודה המסומנת על המפה, באמצע הבלוק'+(L?', כ-'+L+' מכל קצה':'')+'. שם הדרך לצד השני הכי ארוכה, ושם מעבר אחד מקצר אותה הכי הרבה'+(stop?'. יש גם תחנת אוטובוס במרחק של עד 70 מ׳, ומי שיורד בה רוצה לחצות בדיוק כאן.':'.');el.after(q);}}
+    dirty=true;}
   /* the street card's list: each fix as its place, a sentence and its size, opening the fix card */
   /* one row for a proposal, in every list: what and where, and how big a job it is (one to three blocks) */
   /* what is done to the street, as a sign that keeps doing it: a stripe is painted, a tree grows, a stop moves */

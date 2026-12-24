@@ -40,7 +40,7 @@ const WAYS=(()=>{const D_=J('d-conn').ways;if(!D_)return null;const L=polys(D_),
     if(!sd.length){showCard(hd+'<section>'+tiles(T_.slice(0,3))+'</section>'+foot_);return;}
     const dist=dijkstra(sd.map(o=>o.n),sd.map(o=>o.d),1600),cat=catchment(dist),st=stationsWithin(dist,15,null),bus=stopsWithin(dist,300),rail=st.filter(q=>q.t<=10);
     if(isMobile()){const t=fitBB([bb[4*i]-90,bb[4*i+1]-90,bb[4*i+2]+90,bb[4*i+3]+90],24);flyTo(t.cx,t.cy,Math.min(t.s,Math.max(V.s,0.6)),450);}
-    showCard(hd+placeLead({kind:'site',lbl:NM[k],a:0},x,y,cat,st)+'<section>'+tiles(T_.slice(0,3))+'</section><section>'+sitePlan(x,y,name(i),'#2f7d4f')+'</section>'+PCL.html('way'+i+':'+S.future,PCL.garden({x,y,a:0,i:-1},{dist,cat,rail,bus}))+foot_,q=>PCL.bind(q));}
+    showCard(hd+placeLead({kind:'site',lbl:NM[k],a:0,way:i},x,y,cat,st)+'<section>'+tiles(T_.slice(0,3))+'</section><section>'+sitePlan(x,y,name(i),'#2f7d4f')+'</section>'+PCL.html('way'+i+':'+S.future,PCL.garden({x,y,a:0,i:-1},{dist,cat,rail,bus}))+foot_,q=>PCL.bind(q));}
   /* the way that is pointed at, and the one whose card is open */
   function mark(c,i,on){c.save();c.lineCap='round';c.lineJoin='round';c.beginPath();path(c,i);if(on){c.strokeStyle='#121212';c.lineWidth=Math.max(7,V.s*9);c.stroke();c.strokeStyle='#fff';c.lineWidth=Math.max(3,V.s*5);c.stroke();}else{c.strokeStyle='rgba(18,18,18,.55)';c.lineWidth=Math.max(4,V.s*7);c.stroke();}c.restore();}
   function legend(){if(S.origin)return '';const r=role(),col=r?'#2f7d4f':'#8b8f7f',row=(cl,t,cc)=>'<span><i class="ln'+cl+'" style="border-color:'+(cc||col)+';border-top-width:2px"></i>'+t+'</span>';
