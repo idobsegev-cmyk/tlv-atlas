@@ -351,7 +351,8 @@ and before anything ships a before/after table (`compare_lens.py`).
    is one. Drawing is mocked: it catches crashes and wrong words, not a wrong look. `ONLY='criteria' WIDTH=1440 npm run smoke` runs a part.
 3. `python3 tools/ui-tests/click_paths.py dist` presses its way through the site in Chrome (desktop and tablet); `street_walk.py dist` walks a street at eye level.
 4. Look at it: the default view, a neighbourhood, a street, a station, a destination, at 1440, on a 13.6" laptop and at 390.
-5. Before saving to the artifact: `list_files` on it, and compare with `tools/live-manifest.txt`. If they differ, someone edited the page: bring that in first.
+5. The date in the footer of `web/index.html` is the date of the release.
+6. Before saving to the artifact: `list_files` on it, and compare with `tools/live-manifest.txt`. If they differ, someone edited the page: bring that in first.
 
 ## 8. Known gaps
 

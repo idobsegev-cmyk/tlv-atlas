@@ -342,6 +342,18 @@ const pr = T.GATES.find(g => g.mode === 'bike' && g.fix.some(id => !/pair/.test(
   await step('the park line is a park: no cars, nothing to cross, no public transport in its score', async () => {
     const e = T.ES.findIndex(s => T.SNAMES[s] === 'פארק המסילה'); if (e < 0 || T.EPED[e] !== 1) throw new Error('cars in the park'); if (!(T.LS.score[e] > .8)) throw new Error('score ' + T.LS.score[e]);
   });
+  await step('the edges of what the site knows: the city line, the lanes, the sea', async () => {
+    /* a street beside the station of Bnei Brak does not say that the nearest one is more than 5 km away */
+    for (const n of ['ראול ולנברג', 'הגולן', 'משה שלוש']) { const r = T.streetProfile(T.SNAMES.indexOf(n)), t = T.ARG.streetClaims(r).map(c => c.t + ' ' + T.mlText(c.p)).join(' '); if (/יותר מ-5 ק״מ/.test(t)) throw new Error('more than 5 km in ' + n); }
+    if (T.BORDER.stations().length < 20 || !T.BORDER.hood(T.HOODS.findIndex(h => h.name === 'רמת החייל'))) throw new Error('no stations beyond the line');
+    /* a lane is taken only where two are mapped; riding against the traffic is offered only in a one-way street */
+    let k = 0; for (let s = 0; s < T.SNAMES.length; s += 2) { if (!/[א-ת]/.test(T.SNAMES[s])) continue; const r = T.IDEA.rOf(s); if (!r || !r.edges || !r.edges.length) continue; for (const f of T.FIX.onStreet(r)) if (f.type === 'road_diet' || f.type === 'bus_paint') { k++; if (!T.twoLanes(r)) throw new Error('a lane less in ' + r.name + ', where nobody counted the lanes'); } }
+    const one = f => { let w = 0, o = 0; for (const e of f.ed) { w += T.EW[e]; if (T.ETYPE[e] & 8) o += T.EW[e]; } return o / w; };
+    for (const f of T.FIXES) { if (f.type === 'contraflow' && one(f) < .5) throw new Error('against the traffic of a two-way street: ' + f.i); if (f.type === 'bike_lane' && one(f) > .5) throw new Error('two lanes in a one-way street: ' + f.i); }
+    /* no street runs in the sea */
+    const sea = T.BL.sea.xy.subarray(T.BL.sea.st[0], T.BL.sea.st[1]); for (let e = 0; e < T.M; e++) if (T.EMX[e] < 1500 && T.inRing(sea, T.EMX[e], T.EMY[e])) throw new Error('a street in the sea: ' + T.SNAMES[T.ES[e]]);
+    console.log('    lanes taken in half of the streets:', k);
+  });
   await step('the search before a letter is typed: a good street, a weak one, and the last ones', async () => {
     T.closeCard(); T.selectHood(-1); T.setMode('score'); await sleep(40); const p = T.START.pools(); if (p.good.length < 100 || p.bad.length < 10) throw new Error('pools ' + p.good.length + ' ' + p.bad.length);
     const open = () => { q('#q').value = ''; q('#q').dispatchEvent(new w.Event('focus')); return [...w.document.querySelectorAll('#sugg [data-i]')]; };
