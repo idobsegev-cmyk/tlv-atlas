@@ -6,6 +6,8 @@
    Records go to the artifact's database (collection "feedback"); without it they wait in this browser and are sent
    on the next visit that has it. Nothing here touches the renderers: targets are found in the DOM they produce. */
 const FB=(()=>{try{
+  /* on a public copy of the site there is no place to send to, so the buttons do not appear at all: the notes are kept only where the artifact's database is (and on a developer's own machine) */
+  if(!(window.claude&&window.claude.use)&&!/^(localhost|127\.|\[::1\]|atlas\.local$|$)|claude/.test(location.hostname))return null;
   const KEY='atlas-fb-v1',SCOPES=[['#card','card'],['#mbody','area'],['#stbody','story'],['#drawer','walk']];
   const T=s=>String(s==null?'':s).replace(/\s+/g,' ').trim();
   const cut=(s,n)=>{s=T(s);return s.length>n?s.slice(0,n-1)+'…':s;};
@@ -272,10 +274,5 @@ const FB=(()=>{try{
 
   hdr();likeRows();setInterval(()=>{try{hdr();likeRows();}catch(e){}},2500);setTimeout(()=>{db();build();},4000);window.__FB={open,close,targets,list,get state(){return st;}};
   return {open,close,targets,list,flush,get state(){return st;},get queue(){return mem.q;},get db(){return dbTried?(DB?'on':'off'):'wait';},CATS};
-  }catch(e){window.__FBERR=String(e&&e.stack||e);console.error(e);return null;}})();
-/* preview builds only: <html data-fbdebug> shows what the feedback layer sees on this device */
-if(document.documentElement.hasAttribute('data-fbdebug')){const errs=[];addEventListener('error',e=>errs.push(String(e.message||e.error)));addEventListener('unhandledrejection',e=>errs.push('promise: '+String(e.reason&&e.reason.message||e.reason)));
-  const b=document.createElement('div');b.className='fb-dbg';document.body.appendChild(b);
-  setInterval(()=>{const n=document.querySelectorAll('.fb-hb').length,l=document.querySelectorAll('.fb-lk').length;
-    b.textContent='משוב '+(FB?'פעיל':'נכשל')+' · מאגר: '+(FB?{on:'מחובר',off:'לא זמין',wait:'בודק'}[FB.db]:'-')+' · כפתורים '+n+' · לייקים '+l+' · רוחב '+innerWidth+(window.__FBERR?' · שגיאה: '+window.__FBERR.slice(0,140):'')+(errs.length?' · '+errs.slice(-2).join(' | ').slice(0,160):'');},1500);}
+  }catch(e){console.error(e);return null;}})();
 /* feedback: end */
