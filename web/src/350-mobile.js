@@ -90,7 +90,11 @@ const MOB=(()=>{
     const used=new Set([head,lead&&lead.closest('section'),sec,R.querySelector('#cdet'),st.plan,st.cred]);const rest=[...R.children].filter(n=>n.nodeType===1&&!used.has(n)&&!n.classList.contains('navb')&&!n.classList.contains('illthumb')&&!n.classList.contains('gsky')&&!n.classList.contains('crs')&&!n.classList.contains('wk-open')&&n.id!=='cdet'&&(n.textContent||'').trim());
     /* a card with no claims and hardly a word is one screen: its few facts stand under the title, and nothing moves on by itself */
     if(rest.length&&!sec&&words(body)<30&&!cov.querySelector('.ms-ba')){const w=document.createElement('div');w.className='ms-few';rest.forEach(n=>{const c=take(n);if((c.textContent||'').trim())w.appendChild(c);});body.appendChild(w);rest.length=0;}
-    if(rest.length){const m=document.createElement('section');m.className='ms-s ms-more';m.innerHTML='<div class="ms-scroll"><h3></h3></div>';m.querySelector('h3').textContent='עוד על '+title;const sc=m.querySelector('.ms-scroll');rest.forEach(n=>{const c=take(n);c.querySelectorAll('.sx').forEach(x=>{if(sx)x.remove();});if((c.textContent||'').trim())sc.appendChild(c);});slides.push({el:m,k:'more',t:'עוד על '+title});}
+    /* sources alone are no slide: they close the last one */
+    if(rest.length&&rest.every(n=>n.classList.contains('foot'))){const l=slides[slides.length-1].el,w=document.createElement('div');w.className='ms-few ms-end';rest.forEach(n=>w.appendChild(take(n)));(l.querySelector('.ax-cs')||body).appendChild(w);rest.length=0;}
+    if(rest.length){const m=document.createElement('section');m.className='ms-s ms-more';m.innerHTML='<div class="ms-scroll"><h3></h3></div>';m.querySelector('h3').textContent='עוד על '+title;const sc=m.querySelector('.ms-scroll');rest.forEach(n=>{const c=take(n);c.querySelectorAll('.sx').forEach(x=>{if(sx)x.remove();});if((c.textContent||'').trim())sc.appendChild(c);});let mt='עוד על '+title;
+      /* a proposal: where it was tried is the subject of its last slide */
+      {const p=sc.querySelector('.pf-w .pf-at');if(p){mt=p.textContent;p.remove();m.querySelector('h3').textContent=mt;}}slides.push({el:m,k:'more',t:mt});}
     const back=R.querySelector(':scope>.navb');return{title,slides,back:back?take(back):null};}
   /* the research note under a claim: one line that opens */
   function fold(p){if(p.dataset.mf)return;p.dataset.mf='1';const b=document.createElement('button');b.type='button';b.className='ms-src';b.textContent='מה המחקר אומר';b.onclick=e=>{e.stopPropagation();p.classList.toggle('open');b.hidden=true;};p.classList.add('ms-fold');p.before(b);}
@@ -192,7 +196,9 @@ const MOB=(()=>{
   let tt=0;function toast(t){let e=box.querySelector('.ms-toast');if(!e){e=document.createElement('div');e.className='ms-toast';e.setAttribute('role','status');box.appendChild(e);e.onclick=ev=>{ev.stopPropagation();e.hidden=true;};}
     e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{e.hidden=true;},Math.min(9000,2500+t.length*45));}
   /* the claim on the map: the story shrinks to a bar and the map shows what the slide says */
-  function showOnMap(){const s=st.slides[st.i];if(s.k==='claim'&&s.b){busy++;s.b.click();flush();busy--;}else if(typeof ARG!=='undefined')ARG.drop();
+  /* what the card itself shows on the map, on the slides that are not a claim: a crossing and an idea have a scene of their own, any other proposal is framed */
+  function ownScene(){const n=S.ent,f=n&&n.t==='fix'?FIXES[n.i]:null;if(f&&f.proof){ARG.show(IDEA.scene(f));return;}if(n&&n.t==='xcand'){ARG.show(XC.scene(XCAND[n.i]));return;}ARG.drop();const o=openFix();if(o&&o.ed.length)fitEdges(o.ed,o.ed.length>12?160:120);}
+  function showOnMap(){const s=st.slides[st.i];if(s.k==='claim'&&s.b){busy++;s.b.click();flush();busy--;}else{if(st.pk)occ(box.querySelector('.ms-peek').offsetHeight+16+NAVH());ownScene();}
     box.querySelector('.ms-pb b').textContent=s.k==='cover'?st.title:s.t;
     /* what the lines and the marks on the map are: the map's own key, inside the bar */
     updateLegend();const L=$('#legend'),g=box.querySelector('.ms-lg');g.innerHTML=L&&L.style.display!=='none'?L.innerHTML:'';g.querySelectorAll('button').forEach(b=>b.remove());g.hidden=!g.textContent.trim();if(st.pk)occ(box.querySelector('.ms-peek').offsetHeight+16+NAVH());}

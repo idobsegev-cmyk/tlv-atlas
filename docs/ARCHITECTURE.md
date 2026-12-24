@@ -181,7 +181,9 @@ says that the city is already there. These are announcements and not layers: no 
 A street's story has one slide per subject (`SUB`), at most four and a proposal or two; each proposal comes right after the claim it answers (`PAIR`), and a claim that has a proposal keeps its
 own cure to itself. The same car count is told once (`once`, `VH`). A neighbourhood's proposal is one, the strongest, and says where it is. Every scene on the map has its own key (`leg`).
 A proposal says, in this order: what changes, how it looks (today and after from the sidewalk, `FIXV`), a button that walks or rides there after the change, and why there. The words of a kind stand once, in
-`WORDS` (155-fix-words); a title is an action (`act`: "להוסיף כאן מעבר חצייה").
+`WORDS` (155-fix-words); a title is an action (`act`: "להוסיף כאן מעבר חצייה"). The card of a proposal has a claim under it only where it adds a fact (the width and the parking of a street that would open
+to riders, who lives on each side of a missing crossing, how many buses stand in the queue); its rank among its kind stands with the sources. On the map the open proposal has its name beside it and a key that
+says what each line is: `openFix` and `fixOverlay` (160-fixes) for the ranked lists and the catalogue, `IDEA.scene` for the ideas, `XC.scene` for a crossing.
 
 ### Two streets side by side (section 49)
 
@@ -312,6 +314,10 @@ the head of every card on a public copy (the phone's share sheet, or the clipboa
 `method()` (110-search) and ordered by its `ORDER`: the score first, then the cards, then the data. Each component of `COMP` is a row with its weight, which opens to its `tip`:
 the goal and the source, the same words as on hover.
 
+**The back button (`BACK`, 120-boot, 24.12.2026).** What lies over the page (the map or the street of a phone's story, the methods page, the large drawing, each step of the tour, the street on a wide screen) is
+a step in the history: `BACK.open(close, off)` adds it, `BACK.shut(step, then)` takes it back when the layer closes by itself. One listener serves all of it, because on `window` listeners run in the order they
+were added and none can stop an earlier one: with a listener for each, going back from the street on a phone left the site. Test: `tools/ui-tests/back_button.py`.
+
 **50. Where to begin (`START`, 112-start).** The search field, before a letter is typed: the street under one's feet (the device's location, only on a public copy, kept
 nowhere), a good street and a weak one drawn by lot (150 m and more, 75 and up or 35 and down, none twice before all the others), and the last three cards that were open
 (`localStorage atlas.last`). `PROTO_ROUTE` tells it of every card.
@@ -350,7 +356,8 @@ sheet under the map. Nothing changes on a wider screen.
 - **One bar at the foot, always the same (`.mn`)**: הקודם · מפה | הסבר | ברחוב · הבא. The three in the middle are three looks at the same slide: `view('map')` shows the claim on the map with
   its key (`.ms-lg`), `view('words')` the slide, `view('street')` goes down to the place the claim is about (`ARG` `see`), or to the street after the change (`walk`). Before and next work in all three.
 - Nothing moves by itself, and a tap on the words does nothing: people read at their own pace. A swipe to the side turns a slide, a swipe down closes.
-- The phone's back button goes up one step: map or street → words → out of the card (`dive`, `rise`, `deep`).
+- The phone's back button goes up one step: map or street → words → out of the card (`dive`, `rise`, and `BACK`, see section 47).
+- On the map every slide shows what it is about: a claim its scene, any other slide the card's own subject (`ownScene`). Sources alone are no slide, they close the last one.
 - A proposal's slide opens with its picture, today and after, and says what changes before it says why.
 - The street at eye level (`html.mw3`): the masthead, panel and drawer leave; the name and × at the top, the narrator at the foot, the rest behind "…".
 - During the tour `MOB` steps aside (`touring()`).
@@ -382,7 +389,8 @@ and before anything ships a before/after table (`compare_lens.py`).
 2. `npm run smoke`: boots the page in jsdom at 1440 and 390 px and walks every kind of card, all lenses, 2031, the lists, the stories, the tour. It reads the texts of
    about 450 streets, every neighbourhood and every place, and fails on a broken number, an empty line, a street without letters, a crossing said to have no light where there
    is one. Drawing is mocked: it catches crashes and wrong words, not a wrong look. `ONLY='criteria' WIDTH=1440 npm run smoke` runs a part.
-3. `python3 tools/ui-tests/click_paths.py dist` presses its way through the site in Chrome (desktop and tablet); `street_walk.py dist` walks a street at eye level.
+3. `python3 tools/ui-tests/click_paths.py dist` presses its way through the site in Chrome (desktop and tablet); `street_walk.py dist` walks a street at eye level; `back_button.py dist` goes back
+   through every layer, on a phone and on a wide screen.
 4. Look at it: the default view, a neighbourhood, a street, a station, a destination, at 1440, on a 13.6" laptop and at 390.
 5. The date in the footer of `web/index.html` is the date of the release.
 6. Before saving to the artifact: `list_files` on it, and compare with `tools/live-manifest.txt`. If they differ, someone edited the page: bring that in first.
