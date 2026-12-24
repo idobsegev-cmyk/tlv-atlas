@@ -20,7 +20,7 @@ export class Walker {
     for (let i = 0; i < n; i++) {
       let want = go ? B * Math.min(1, pace) : 0; const me = this.me(go || this.dir); if (go) { const g = this.C.ahead(me);
         /* leaving a path for the road: first a look over the shoulder. After a short wait the cars make room */
-        const C = this.C, on = C.onRoad(this.s, this.u), q = this.crossing(go); this.cross = on ? q : null; if (!on && q) { if (C.coming(q)) { want = 0; this.look = (this.look || 0) + h; } C.ghost = this.look > 1.5 ? q : null; } else { this.look = 0; C.ghost = null; } if (this.ride || this.C.onRoad(this.s, this.u)) want = Math.min(want, Math.max(0, (g - 0.9) * 0.9)); }
+        const C = this.C, on = C.onRoad(this.s, this.u), q = this.crossing(go); this.cross = on ? q : null; if (!on && q) { if (C.coming(q)) { want = 0; this.look = (this.look || 0) + h; } C.ghost = this.look > 1.5 ? q : null; } else { this.look = 0; C.ghost = null; } if (this.ride && !this.foot || on) want = Math.min(want, Math.max(0, (g - 0.9) * 0.9)); }
       this.w += clamp(want - this.w, -6 * h, (this.ride ? 2.2 : 3) * h); this.w = Math.max(0, this.w); let s = this.s + (go || this.last || 1) * this.w * h; if (go) this.last = go;
       if (this.goal != null && (this.goal - this.s) * (this.goal - s) <= 0) { s = this.goal; this.goal = null; go = this.play ? this.dir : 0; }
       if (s <= 2 || s >= W.len - 2) { s = clamp(s, 2, W.len - 2); this.w = 0; if (this.play && (this.dir > 0 ? s > W.len - 3 : s < 3)) end = true; }

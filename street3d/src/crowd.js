@@ -12,7 +12,8 @@ export class Crowd {
   R() { return rnd(this.seed++, 77); }
   phase(z) { return (this.t + (Math.round(z.s) % 5) * 3) % CYCLE; }
   /** red for the cars. A rider who comes near on the road gets green: nobody here rides through a red light */
-  red(z) { return z.sig !== false && z !== this.green && this.phase(z) > CYCLE - RED; }
+  /* a stretch that is kept for whoever waits to cross it is let to empty first */
+  red(z) { const q = this.ghost; if (q && z.s > q.a - 16 && z.s < q.z + 16) return false; return z.sig !== false && z !== this.green && this.phase(z) > CYCLE - RED; }
 
   /* first fill, and again after a jump along the street */
   reset(me) { this.cars.length = this.people.length = this.bikes.length = this.trams.length = 0; this.me = me; for (let x = me.s - BACK; x < me.s + AHEAD; x += 10) this.spawn(x, x + 10); }
@@ -68,33 +69,40 @@ export class Crowd {
 
   /* vehicles keep a gap to the one ahead, stop at red and for whoever is on the road, pull over at stops, and pass a rider only where there is room */
   vehicles(dt, me) {
-    const W = this.W, s0 = me.s - BACK, s1 = me.s + AHEAD, soft = this.bikes.slice(), feet = this.people.filter(p => p.x), shut = [this.ghost, me.cross].filter(Boolean); if (me.ride && !me.foot) soft.push(me); else if (this.onRoad(me.s, me.u)) feet.push(me);
+    const W = this.W, s0 = me.s - BACK, s1 = me.s + AHEAD, soft = this.bikes.slice(), feet = this.people.filter(p => p.x), shut = [this.ghost, me.cross].filter(Boolean); const road = this.onRoad(me.s, me.u), nose = road && me.v < 0.2; let push = null; if (me.ride && !me.foot) soft.push(me); else if (road) feet.push(me);
     for (const c of this.cars) {
       if (c.turn) { /* off into the side street, once nobody walks across its mouth */
         const q = c.turn, x = c.u * q.sd + 2.2, cross = p => { const g = (q.s - p.s) * p.dir; return p.u * q.sd > x - 0.6 && g > -5 && g < 5 + p.v * 2.4; }, busy = x < q.h + 3.4 && (cross(me) || this.bikes.some(cross) || this.people.some(p => !p.x && p.u * q.sd > q.h - 0.6 && Math.abs(p.s - q.s) < 4.5)); c.v += clamp((busy ? 0 : 4) - c.v, -6 * dt, 2 * dt); c.v = Math.max(0, c.v); q.a = Math.min(Math.PI / 2, q.a + c.v / 5.5 * dt); c.s += c.v * Math.cos(q.a) * c.dir * dt; c.u += c.v * Math.sin(q.a) * q.sd * dt; if (Math.abs(c.u) > q.h + 24) c.dead = 1; continue; }
-      const b = W.blockAt(clamp(c.s, 0, W.len)); if (!b.car) { c.dead = 1; continue; } const hw = half(c), L = this.lanes(b); let gap = 1e9, vmax = c.v0, tu = this.laneU(b, c); if (c.u == null) c.u = tu; let r0 = 1e9, r1 = -1e9; for (const l of L) { r0 = Math.min(r0, l.u0); r1 = Math.max(r1, l.u1); }
+      const b = W.blockAt(clamp(c.s, 0, W.len)); if (!b.car) { c.dead = 1; continue; } const hw = half(c), L = this.lanes(b); let gap = 1e9, vmax = c.v0, tu = this.laneU(b, c); if (c.u == null) c.u = tu;
+      /* where the lanes shift from one block to the next, the turn of the wheel is made around the line between them */
+      { const n = W.blockAt(clamp(c.s + c.dir * (c.len / 2 + 4), 0, W.len)); if (n !== b && n.car && this.lanes(n).some(l => l.dir === c.dir && (c.bus || !l.bus))) { const k = c.lane; tu = this.laneU(n, c); c.lane = k; } } let r0 = 1e9, r1 = -1e9; for (const l of L) { r0 = Math.min(r0, l.u0); r1 = Math.max(r1, l.u1); }
       /* on a road too narrow for its drawing a vehicle keeps off the curbs */
       { const h = b.rw / 2 - hw - 0.1; tu = h > 0 ? clamp(tu, -h, h) : 0; } c.to = tu; const lane = tu; for (const q of soft) {
         const g = (q.s - c.s) * c.dir, same = q.dir === c.dir; if (g < -(c.len / 2 + 2.2) || g > (same ? 24 : 38)) continue; const need = hw + 0.38 + 0.75; 
         /* the lane bends across a rider's way: hold the line until the rider is past */
-        if ((q.u - c.u) * (q.u - lane) < 0 || Math.abs(lane - q.u) < hw + 0.6 && Math.abs(c.u - q.u) >= hw + 0.6 && Math.abs(g) < c.len / 2 + 3) { if (g < c.len / 2 + 9) { tu = c.u; vmax = Math.min(vmax, Math.max(0.8, same ? q.v * 0.55 : 1)); } continue; }
+        if ((q.u - c.u) * (q.u - lane) < 0 || Math.abs(lane - q.u) < hw + 0.6 && Math.abs(c.u - q.u) >= hw + 0.6 && Math.abs(g) < c.len / 2 + 3) { if (g < c.len / 2 + 9) { tu = c.u; vmax = Math.min(vmax, Math.max(0.8, same ? q.v * 0.55 : 1)); if (Math.abs(c.u - q.u) < hw + 0.44 && g > -c.len / 2) gap = Math.min(gap, g - c.len / 2 - 0.9); } continue; }
         if (Math.abs(lane - q.u) >= need && Math.abs(c.u - q.u) >= hw + 0.7) continue;
         let to = null; for (const m of same ? [0.75] : [0.75, 0.35, 0.15]) { const w = hw + 0.38 + m; for (const x of [q.u - w, q.u + w].sort((x, y) => Math.abs(x - c.u) - Math.abs(y - c.u))) if (x - hw >= r0 - 0.12 && x + hw <= r1 + 0.12 && this.band(c, x, hw, q)) { to = x; break; } if (to != null) break; }
-        if (to != null) { tu = to; vmax = Math.min(vmax, same ? q.v + 5 : 4); } if (Math.abs(c.u - q.u) < hw + 0.38 + 0.22 && g > -c.len / 2) gap = Math.min(gap, g - c.len / 2 - 0.9 - (same ? 0 : 1.5)); }
+        if (to != null) { tu = to; vmax = Math.min(vmax, same ? q.v + 5 : 4); } if (Math.abs(c.u - q.u) < hw + 0.38 + (q.v < 0.3 ? 0.02 : 0.22) && g > -c.len / 2) gap = Math.min(gap, g - c.len / 2 - 0.9 - (same ? 0 : 1.5)); }
       for (const o of this.cars) { if (o === c || o.dir !== c.dir) continue; const g = (o.s - c.s) * c.dir - (o.len + c.len) / 2; if (g > 60 || g < -(o.len + c.len)) continue; const ou = o.u == null ? 0 : o.u; if (Math.min(Math.abs(ou - c.u), Math.abs(ou - tu)) >= hw + half(o) + 0.2) continue; if (g > -0.6) gap = Math.min(gap, g); else if ((o.s - c.s) * c.dir > 0 || o.s === c.s && o.id < c.id) gap = Math.min(gap, 0); }
       for (const z of W.zebra) { const g = (z.s - c.s) * c.dir - c.len / 2 - 3.6; if (g > -0.5 && g < 40 && this.red(z) && g > c.v * c.v / 9 - 1) gap = Math.min(gap, g + 1.5); }
-      for (const q of shut) { const front = c.s + c.dir * c.len / 2, g = c.dir > 0 ? q.a - front : front - q.z; if (g > -1 && g < 40 && this.meets(c, q)) gap = Math.min(gap, g + 0.9); }
+      /* the stretch may grow towards a car that already waits before it: that one goes on waiting */
+      let held = false; for (const q of shut) { const front = c.s + c.dir * c.len / 2, g = c.dir > 0 ? q.a - front : front - q.z; /* also the lane beside it: the lanes may shift inside the stretch *//* one that is already in it, going the same way and in front, drives on and clears it */if (c.dir === me.dir && g < -0.5 && (c.s - me.s) * me.dir > -c.len / 2) continue; if (g > (c.held ? -7 : -1) && g < 40 && this.meets(c, q, 2.6)) { gap = Math.min(gap, g + 0.9); held = held || c.v < 1; } } c.held = held;
       for (const p of feet) { const g = (p.s - c.s) * c.dir - c.len / 2 - 2; if (g > -1.4 && g < 40 && Math.abs(p.u - c.u) < hw + (p === me ? 1.6 : 2.6)) gap = Math.min(gap, g + 1.4); }
       if (c.bus && !c.done) for (const z of W.stops) if (z.side === c.dir) { const g = (z.s - c.s) * c.dir; if (g > -1 && g < 34) { gap = Math.min(gap, g + 1.8); if (g < 1.6 && c.v < 0.4) { c.wait += dt; if (c.wait > 6) { c.done = z.s; c.wait = 0; } } } } if (c.done && Math.abs(c.done - c.s) > 45) c.done = 0;
       const x = c.ex || this.exit(b, c.dir, c.bus); if (x && (c.ex || (x.x - c.s) * c.dir < 45)) { c.ex = x; const g = (x.s - c.s) * c.dir; if (g < 5.5 && x.sd) { c.turn = { a: 0, sd: x.sd, h: b.rw / 2, s: x.s }; continue; } if (g < 1 || (x.x - c.s) * c.dir < 0.5) { c.dead = 1; continue; } vmax = Math.min(vmax, 3.6 + g * 0.3); }
-      const want = Math.max(0, Math.min(vmax, (gap - 1.8) * 0.75)); c.v = Math.max(0, c.v + clamp(want - c.v, -7 * dt, 2.2 * dt)); c.s += c.v * dt * c.dir; const lat = Math.min(1.5, 0.35 * c.v + 0.1) * dt; c.u += clamp(tu - c.u, -lat, lat);
+      const want = Math.max(0, Math.min(vmax, (gap - 1.8) * 0.75)); c.v = Math.max(0, c.v + clamp(want - c.v, -7 * dt, 2.2 * dt)); c.s += c.v * dt * c.dir;
+      /* nose to nose with someone on the road who has nowhere to go: back up, and whoever stands behind backs up first */
+      { const g = (me.s - c.s) * c.dir - c.len / 2; if (nose && c.dir !== me.dir && c.v < 0.1 && g > -c.len && g < (c.back > 1.5 ? 4 : 2.4) && Math.abs(me.u - c.u) < hw + 0.7) { c.back = (c.back || 0) + dt; if (c.back > 1.5) push = c; } else c.back = 0; }
+      const lat = Math.min(2.2, (Math.abs(tu - c.u) > 1.2 ? 0.6 : 0.35) * c.v + 0.1) * dt; c.u += clamp(tu - c.u, -lat, lat);
       if (c.s < Math.max(-22, s0 - 30) || c.s > Math.min(W.len + 22, s1 + 30)) c.dead = 1;
     }
+    if (push) { let last = push; const Q = this.cars.filter(o => o !== push && !o.turn && o.dir === push.dir && (push.s - o.s) * push.dir > 0 && Math.abs(o.u - push.u) < half(o) + half(push)).sort((a, b) => (b.s - a.s) * push.dir), line = [push]; for (const o of Q) { if ((last.s - o.s) * push.dir - (last.len + o.len) / 2 > 2.2) break; line.push(last = o); } line.forEach((o, i) => { const n = line[i + 1]; if (!n || (o.s - n.s) * o.dir - (o.len + n.len) / 2 > 0.9) { o.v = 0; o.s -= o.dir * 1.3 * dt; } }); }
     if (this.cars.some(c => c.dead)) this.cars = this.cars.filter(c => !c.dead);
   }
   /** is a vehicle about to come into this stretch, or still in it */
-  meets(c, q) { return !c.turn && Math.max(c.u, c.to == null ? c.u : c.to) + half(c) > q.u0 - 0.6 && Math.min(c.u, c.to == null ? c.u : c.to) - half(c) < q.u1 + 0.6; }
-  coming(q) { return this.cars.some(c => { if (!this.meets(c, q)) return false; const front = c.s + c.dir * c.len / 2, g = c.dir > 0 ? q.a - front : front - q.z, gone = c.dir > 0 ? c.s - c.len / 2 > q.z : c.s + c.len / 2 < q.a; return !gone && g < 2 + c.v * 3.2 && !(c.v < 0.8 && g > -2.6); }); }
+  meets(c, q, m = 0.6) { return !c.turn && Math.max(c.u, c.to == null ? c.u : c.to) + half(c) > q.u0 - m && Math.min(c.u, c.to == null ? c.u : c.to) - half(c) < q.u1 + m; }
+  coming(q) { return this.cars.some(c => { if (!this.meets(c, q)) return false; const front = c.s + c.dir * c.len / 2, g = c.dir > 0 ? q.a - front : front - q.z, gone = c.dir > 0 ? c.s - c.len / 2 > q.z : c.s + c.len / 2 < q.a; return !gone && g < 2 + c.v * 3.2 && !(c.v < 0.8 && (c.held || g > -2.6)); }); }
   /* is a band of the road free for a vehicle that wants to pass q there */
   band(c, x, hw, q) { const a = -(c.len / 2 + 4), z = (q.s - c.s) * c.dir + c.len + 10; for (const o of this.cars) { if (o === c || o.u == null) continue; if (Math.abs(o.u - x) >= hw + half(o) + 0.25) continue; const g = (o.s - c.s) * c.dir; if (o.dir === c.dir ? g > a - o.len / 2 && g < z : g > a && g < z + 50) return false; } return true; }
 
@@ -136,8 +144,8 @@ export class Crowd {
   /** the free way in front of a rider, metres: to a vehicle, a bicycle or a person ahead in the same band. b: how near a thing beside counts */
   ahead(me) {
     /* the place of the walker beside each thing, not here: the way may bend before it */
-    let g = 1e9; const f = (s, u, w, l) => { const d = (s - me.s) * me.dir - l; if (d < -0.8 || d > 45) return; for (const k of l > 1.5 ? [l - 0.6, l / 2, 0, -l / 2, 0.6 - l] : [0]) { const x = s - me.dir * k; if ((x - me.s) * me.dir > -0.5 && Math.abs(u - me.at(x)) < w) { g = Math.min(g, d); return; } } };
-    for (const c of this.cars) f(c.s, c.u == null ? 0 : c.u, half(c) + 0.38 + (c.dir === me.dir ? 0.12 : 0), c.len / 2 + 0.95); for (const c of this.bikes) f(c.s, c.u, 0.72, 1.9); for (const p of this.people) if (p.x) { const d = (p.s - me.s) * me.dir; if (d > 0 && d < 18 && Math.abs(p.u - me.u) < 2.6 && (me.u - p.u) * p.x.d > -0.5) g = Math.min(g, d - 1.2); } else f(p.s, p.u, 0.55, 1.1);
+    let g = 1e9; const f = (s, u, w, l) => { const d = (s - me.s) * me.dir - l; if (d < (l > 1.5 ? 0.6 - 2 * l : -0.8) || d > 45) return; /* beside a car the way must stay beside it to its end */for (const k of l > 1.5 ? [l - 0.6, l / 2, 0, -l / 2, 0.6 - l] : [0]) { const x = s - me.dir * k; if ((x - me.s) * me.dir > -0.5 && Math.abs(u - me.at(x)) < w) { g = Math.min(g, d); return; } } };
+    for (const c of this.cars) f(c.s, c.u == null ? 0 : c.u, half(c) + 0.38 + (c.dir === me.dir ? 0.12 : 0), c.len / 2 + 0.95); for (const c of this.bikes) f(c.s, c.u, 0.72, 1.9); for (const p of this.people) if (p.x && p.w > 0.05) { const d = (p.s - me.s) * me.dir; if (d > 0 && d < 18 && Math.abs(p.u - me.u) < 2.6 && (me.u - p.u) * p.x.d > -0.5) g = Math.min(g, d - 1.2); } else f(p.s, p.u, 0.55, 1.1);
     return g;
   }
 }
