@@ -4,7 +4,7 @@
    leaves the reader where they were (docs/ARCHITECTURE.md, section 47). */
 const HOW=(()=>{const root=document.documentElement,box=$('#method');let from=null,hist=false;
   const x=document.createElement('button');x.type='button';x.className='how-x';x.onclick=()=>close();
-  function open(k,by){if(!x.isConnected)box.prepend(x);const d=k&&[...box.querySelectorAll('details')].find(q=>q.querySelector('summary').textContent.trim().startsWith(k));if(d)d.open=true;from=by||null;const h=(d&&d.querySelector('summary'))||box.querySelector('h2');
+  function open(k,by){if(!x.isConnected)box.prepend(x);const d=k&&[...box.querySelectorAll(':scope>div>details')].find(q=>q.querySelector('summary').textContent.trim().startsWith(k));if(d)d.open=true;from=by||null;const h=(d&&d.querySelector('summary'))||box.querySelector('h2');
     const ph=root.classList.contains('mh');x.textContent=ph?'×':'חזרה למפה';x.classList.toggle('x',ph);if(ph)x.setAttribute('aria-label','סגירה');else x.removeAttribute('aria-label');
     if(root.classList.contains('mh')){root.classList.add('how');box.scrollTop=0;if(d)box.scrollTop=Math.max(0,d.offsetTop-64);if(!hist)try{history.pushState({how:1},'',location.href);hist=true;}catch(e){}x.focus({preventScroll:true});}
     else{root.classList.add('how-d');(d||box).scrollIntoView({behavior:calmUI()?'auto':'smooth',block:'start'});if(d)h.focus({preventScroll:true});}}

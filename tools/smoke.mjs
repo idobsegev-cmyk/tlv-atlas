@@ -367,6 +367,13 @@ const pr = T.GATES.find(g => g.mode === 'bike' && g.fix.some(id => !/pair/.test(
     for (const [k, re] of [['נוה שאנן', /סגור לרכב/], ['נחלת בנימין', /9:00/], ['אלנבי', /הקו הסגול/], ['פלורנטין', /מאז 2024/]]) if (!re.test(txt(T.ARG.streetClaims(prof(k)).find(x => x.k === 'closed')))) throw new Error('the wrong rule on ' + k);
     console.log('    streets with something closed:', n);
   });
+  await step('how it is calculated: the score first, every component with its weight, its goal and its source', async () => {
+    const M = q('#method'), parts = [...M.querySelectorAll(':scope>div>details>summary')].map(x => x.textContent.trim()), rows = [...M.querySelectorAll('.cw')];
+    if (parts.length < 14 || !/^ציון הרחוב/.test(parts[0]) || new Set(parts).size !== parts.length) throw new Error('the parts: ' + parts.join(' | '));
+    if (rows.length !== T.COMP.filter(c => c.lens !== 'street').length || rows.some(d => d.querySelector('p').textContent.trim().length < 20)) throw new Error('rows: ' + rows.length);
+    for (const l of ['walk', 'bike', 'transit']) { const s = T.COMP.filter(c => c.lens === l).reduce((a, c) => a + c.w, 0); if (Math.abs(s - 100) > 1) throw new Error('the weights of ' + l + ' make ' + s); }
+    if (/undefined|NaN/.test(M.textContent)) throw new Error('a broken word on the methods page');
+  });
   await step('the table of all streets: a full row for each, and no number out of its range', async () => {
     const R = T.TABLE.rows(), n = T.TABLE.HEAD.length; if (R.length < 1500) throw new Error('only ' + R.length + ' streets');
     for (const r of R) { if (r.length !== n) throw new Error('a short row: ' + r[0]); for (let k = 3; k < 9; k++) if (r[k] !== '' && !(r[k] >= 0 && r[k] <= 100)) throw new Error(r[0] + ', ' + T.TABLE.HEAD[k] + ': ' + r[k]); }

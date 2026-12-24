@@ -287,7 +287,9 @@ one's own, and what else is here. It can be left at any moment, and the "סיו�
 
 A new card is a new step back; a change of lens or year only corrects the address, and so does going back. The title of the page follows the card. `SHARE` puts a button in
 the head of every card on a public copy (the phone's share sheet, or the clipboard); inside claude.ai the page's address is not the card's, so there is no button.
-`HOW` opens the methods page from the colour key, from the sources of a card and from a story: any button with `data-how`.
+`HOW` opens the methods page from the colour key, from the sources of a card and from a story: any button with `data-how`. The page is written by
+`method()` (110-search) and ordered by its `ORDER`: the score first, then the cards, then the data. Each component of `COMP` is a row with its weight, which opens to its `tip`:
+the goal and the source, the same words as on hover.
 
 **50. Where to begin (`START`, 112-start).** The search field, before a letter is typed: the street under one's feet (the device's location, only on a public copy, kept
 nowhere), a good street and a weak one drawn by lot (150 m and more, 75 and up or 35 and down, none twice before all the others), and the last three cards that were open
