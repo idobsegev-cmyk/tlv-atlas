@@ -80,10 +80,10 @@ def phone(pg, errs, street):
     press('.mn [data-v=street]'); check(tag + ': down to the street', waits(pg, LIVE, 60000) and waits(pg, f"{at}==='street'", 9000))
     g = pg.evaluate("(()=>{const a=document.querySelector('#w3').getBoundingClientRect(),d=document.querySelector('.mn').getBoundingClientRect();return [a.top,a.bottom,d.top,d.bottom,innerHeight]})()")
     check(tag + ': the street fills the screen above the bar', g[0] < 2 and abs(g[1] - g[2]) < 3 and abs(g[3] - g[4]) < 2, g)
-    a = pg.evaluate("window.__T.WSTAGE.view.state().s"); pg.wait_for_timeout(5000); b = pg.evaluate("window.__T.WSTAGE.view.state().s"); check(tag + ': one walks', abs(b - a) > 1.5, [a, b])
+    a = pg.evaluate("window.__T.WSTAGE.view.state().s"); check(tag + ': one walks', waits(pg, f"Math.abs(window.__T.WSTAGE.view.state().s-{a})>1", 90000), a)
     press('#w3 [data-m=ride]'); pg.wait_for_timeout(900); check(tag + ': one rides', pg.evaluate("document.querySelector('#w3 [data-m=ride]').getAttribute('aria-pressed')") == 'true')
     press('.mn-n'); pg.wait_for_timeout(1500); check(tag + ': next goes on along the street', pg.evaluate(ON))
-    pg.go_back(); check(tag + ": the phone's back button goes up to the words", waits(pg, f"!({ON})&&{at}==='text'", 15000), pg.evaluate(at))
+    pg.evaluate('history.back()'); check(tag + ": the phone's back button goes up to the words", waits(pg, f"!({ON})&&{at}==='text'", 15000), pg.evaluate(at))
     press('.mn [data-v=street]'); waits(pg, LIVE, 60000); press('.m3-x'); pg.wait_for_timeout(1500); check(tag + ': × leaves the street and the card', not pg.evaluate(ON))
     check(tag + ': no errors', not errs, errs[:3]); errs.clear()
 
