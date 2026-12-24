@@ -13,11 +13,24 @@ const WAYTO=(()=>{
   const BW={};function bikeW(){const k=S.future?1:0;if(BW[k])return BW[k];const W_=new Float32Array(M);for(let e=0;e<M;e++){const v=EVEH[e]*100;W_[e]=EW[e]*(EBK[e]?(BQK[e]>=10?1:1.15):EPED[e]===1||EVSRC[e]===3?1.1:v<=1500?1.2:v<=3000?1.45:v<=6000?1.9:v<=10000?2.7:3.6);}return BW[k]=W_;}
   let OPEN_=null;const openSet=()=>OPEN_||(OPEN_=(()=>{const m=new Map();NBCAND.forEach((k,i)=>k.ed.forEach(e=>{if(!m.has(e))m.set(e,{t:'nbcand',i,k});}));BCAND.forEach((k,i)=>k.ed.forEach(e=>{if(!m.has(e))m.set(e,{t:'bcand',i,k});}));return m;})());
   let BWO={};function bikeWO(){const k=S.future?1:0;if(BWO[k])return BWO[k];const W_=Float32Array.from(bikeW());for(const e of openSet().keys())W_[e]=Math.min(W_[e],EW[e]*1.05);return BWO[k]=W_;}
+  /* a station's own footbridge ends at the platforms and at the place it leads to, far from any street (Hashalom station and Azrieli). It ties the two:
+     v its points from the place to the station, st the station, d the place (DEST), pn the street junction nearest to the place */
+  let OB_=null;function ownBridges(){if(OB_)return OB_;OB_=[];const st=P.rail_future,near=(q,n,f)=>{let b=-1,bd=130;for(let j=0;j<n;j++){const[x,y]=f(j),d=Math.hypot(x-q[0],y-q[1]);if(d<bd){bd=d;b=j;}}return{j:b,d:bd};},ns=q=>near(q,st.n.length,j=>[st.xy[2*j],st.xy[2*j+1]]);
+    if(WAYS)for(let i=0;i<WAYS.n;i++){if(!WAYS.bridge(WAYS.D.k[i])||!/תחנת/.test(WAYS.D.n[i]))continue;const L=WAYS.L,v=[];for(let k=L.st[i];k<L.st[i+1];k+=2)v.push([L.xy[k],L.xy[k+1]]);let a=ns(v[0]),b=ns(v[v.length-1]);if(a.d<b.d){v.reverse();b=a;}if(b.j<0)continue;
+      const p=near(v[0],DEST.length,j=>[DEST[j].x,DEST[j].y]);if(p.j<0)continue;const pn=nearestNode(DEST[p.j].x,DEST[p.j].y,400);if(pn)OB_.push({i,v,st:b.j,d:p.j,pn:pn.n});}
+    return OB_;}
+  /* the way over it, from the platforms to the place and back, never touches a street */
+  function overOwn(o,d){for(const z of ownBridges()){const q=DEST[z.d],is=p=>Math.abs(p.x-q.x)<2&&Math.abs(p.y-q.y)<2,bk=d.st===z.st&&is(o);if(!bk&&!(o.st===z.st&&is(d)))continue;const V_=bk?z.v:z.v.slice().reverse(),xy=[[o.x,o.y],...V_,[d.x,d.y]],segs=[];let len=0;
+      for(let k=1;k<xy.length;k++){const A=xy[k-1],B=xy[k],w=Math.hypot(A[0]-B[0],A[1]-B[1]);segs.push({e:-1,a:N,b:N,A,B,w,at:len,ps:-1});len+=w;}
+      return{o,d,md:'walk',x:{},segs,len,used:[],ed:[],xy:Float32Array.from([].concat(...xy)),cost:len,hard:[],sun:[],shade:NaN,path:0,mix:0,off:len,min:len/WALK_V,via:[],br:[z.i]};}return null;}
   /* the network with the ways that are not streets, and on request with the short cuts as well */
   /* and with the joins that the street layer misses near stations: two nodes a few metres apart, seen in the aerial photo (conn.json `join`) */
   const JOIN=J('d-conn').join||[],JL=20,BG={};function base(md){if(BG[md])return BG[md];const G=RANKS.offPaths(md==='bike',1),X=G.X.slice(),Y=G.Y.slice(),to=G.to.slice(),ln=G.ln.slice(),link=new Map(G.link),j0=X.length;
     for(const[a,b,w]of JOIN){const q=X.length;X.push(NXY[2*a]);Y.push(NXY[2*a+1]);to.push([-1-a,-1-b]);ln.push([.1,w]);link.set(a,(link.get(a)||[]).concat([[q,.1]]));link.set(b,(link.get(b)||[]).concat([[q,w]]));}
-    return BG[md]={n:X.length,j0,j1:X.length,X,Y,to,ln,link};}
+    const j1=X.length;
+    if(md==='walk')for(const z of ownBridges()){const q0=X.length;z.v.forEach((v,j)=>{X.push(v[0]);Y.push(v[1]);to.push([]);ln.push([]);if(j){const w=Math.hypot(v[0]-z.v[j-1][0],v[1]-z.v[j-1][1]);to[q0+j].push(q0+j-1);ln[q0+j].push(w);to[q0+j-1].push(q0+j);ln[q0+j-1].push(w);}});
+      for(const[q,v]of[[q0,z.pn],[X.length-1,P.rail_future.node[z.st]]]){const w=Math.hypot(X[q]-NXY[2*v],Y[q]-NXY[2*v+1]);to[q].push(-1-v);ln[q].push(w);link.set(v,(link.get(v)||[]).concat([[q,w]]));}}
+    return BG[md]={n:X.length,j0,j1,X,Y,to,ln,link};}
   const joinAt=(G,v)=>v>=N+G.j0&&v<N+G.j1?v-N-G.j0:-1;
   /* the road that a join of more than 20 m crosses, if it is hard to cross */
   const JH=[];function joinHard(j){if(JH[j]!==undefined)return JH[j];const[a,b,w,sid]=JOIN[j];if(w<=JL)return JH[j]=null;let h=null;for(const n of[a,b])for(let q=off[n];q<off[n+1];q++){const f=ade[q];if(EPED[f]===1||EVSRC[f]===3||EVEH[f]*100<1500||ease_(f)>=X_HARD||(sid!=null&&ES[f]!==sid))continue;if(!h||ease_(f)<ease_(h.f))h={n,f};}return JH[j]=h;}
@@ -48,7 +61,7 @@ const WAYTO=(()=>{
   const at=(x,y)=>{const q=nearestNode(x,y,400);return q?{x,y,n:q.n,o:q.d}:null;};
   const ofStation=i=>{const s=P.rail_future;return{x:s.xy[2*i],y:s.xy[2*i+1],n:s.node[i],o:s.off[i],st:i,l:'תחנת '+s.n[i].split(' · ').pop()};};
   const ofPoi=(k,i,l)=>{const p=P[k];return{x:p.xy[2*i],y:p.xy[2*i+1],n:p.node[i],o:p.off[i],l:l||p.n[i]||CAT[k].one};};
-  function run(o,d,md,x){x=x||{};const bk=md==='bike',G=graph(md,x.pass),W_=bk?(x.open?bikeWO():bikeW()):EW,q=RANKS.ways(o.n,W_,bk?16000:7000,bk,G,x.open?{open:openSet()}:null);if(!(q.D[d.n]<1e9))return null;
+  function run(o,d,md,x){x=x||{};const own=md==='bike'?null:overOwn(o,d);if(own)return own;const bk=md==='bike',G=graph(md,x.pass),W_=bk?(x.open?bikeWO():bikeW()):EW,q=RANKS.ways(o.n,W_,bk?16000:7000,bk,G,x.open?{open:openSet()}:null);if(!(q.D[d.n]<1e9))return null;
     const nd=[d.n],ed=[];let v=d.n,g=0;while(v!==o.n&&g++<9000){ed.push(q.pe[v]);v=q.pn[v];if(v<0)return null;nd.push(v);}nd.reverse();ed.reverse();
     const pts=[[o.x,o.y]],segs=[],put=(x_,y_)=>{const p=pts[pts.length-1];if(Math.hypot(p[0]-x_,p[1]-y_)>1)pts.push([x_,y_]);};let len=o.o||0;const p0=gxy(G,nd[0]);put(p0[0],p0[1]);
     const used=[];ed.forEach((e,i)=>{const a=nd[i],b=nd[i+1],A=gxy(G,a),B_=gxy(G,b);let w=e>=0?EW[e]:Math.hypot(A[0]-B_[0],A[1]-B_[1]),ps=-1;
@@ -156,7 +169,9 @@ const WAYTO=(()=>{
       for(let j=0;j<NA;j++){const n=ANODE[j],d1=Q.D[n]+(s.o||0)+AOFF[j];if(!(d1<=lim)||!APOP[j])continue;const d0=len[n]+AOFF[j],g=(isFinite(d0)?d0:d1+200)-d1;if(g<30)continue;for(const z of pa(n)){const o=ps.get(z)||{i:z,ppl:0,nw:0,m:0};o.ppl+=APOP[j];o.m+=g*APOP[j];if(!(d0<=lim))o.nw+=APOP[j];ps.set(z,o);}}
       gate=[...ps.values()].filter(o=>o.ppl>=60).sort((a,b)=>b.m-a.m);}
     const r={s,md,lim,pop,air,bad,own,X,bare,shade:shl?shp/shl:NaN,tree,gate};AC.set(k,r);return r;}
-  return{SEEN,rdL,sigFar,find,better,scene,sceneOf,fig,rows,pois,at,ofStation,ofPoi,access,dist,mode,mins,passLine,nameOf,stL,and,words,gain,graph,run,reset(){cache.clear();AC.clear();},get forced(){return forced;},set forced(v){forced=v;}};})();
+  /* the stations near a place, with the one that has a footbridge of its own to it counted over the bridge */
+  function withOwn(x,y,L){for(const z of ownBridges()){const q=DEST[z.d];if(Math.abs(q.x-x)>2||Math.abs(q.y-y)>2)continue;const R=find(ofStation(z.st),at(x,y),'walk'),t=R?R.len/WALK_V:1e9,o=L.find(k=>k.i===z.st);if(!o)L.push({i:z.st,t});else if(t<o.t)o.t=t;L.sort((a,b)=>a.t-b.t);}return L;}
+  return{withOwn,SEEN,rdL,sigFar,find,better,scene,sceneOf,fig,rows,pois,at,ofStation,ofPoi,access,dist,mode,mins,passLine,nameOf,stL,and,words,gain,graph,run,reset(){cache.clear();AC.clear();},get forced(){return forced;},set forced(v){forced=v;}};})();
 /* the two networks take a third of a second each to join up, so they are made while nothing else happens */
 if(!/jsdom/i.test(navigator.userAgent)){const idle=window.requestIdleCallback||(f=>setTimeout(f,200));setTimeout(()=>idle(()=>{try{WAYTO.graph('walk',1);}catch(e){}idle(()=>{try{WAYTO.graph('bike');}catch(e){}});}),3500);}
 /* wayto: end */

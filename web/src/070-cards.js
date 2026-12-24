@@ -218,7 +218,7 @@ function affCard(i){const o=AFF[i];showCard(head(o.n,esc(o.a))+'<section>'+tiles
 /* ---------- destination card: every mode, parking as space ---------- */
 function destCard(i){const o=DEST[i];S.dest=i;S.ent={t:'dest',i};bump();const nn=nearestNode(o.x,o.y,400);if(!nn)return;
   const dist=WAYTO.dist(nn.n,nn.d,4000);const cat=catchment(dist);let b15=0;for(let j=0;j<NA;j++){if((dist[ANODE[j]]+AOFF[j])<=3750)b15+=APOP[j];}
-  const bus=stopsWithin(dist,500),rail=stationsWithin(dist,10,null);const n=nn.n;
+  const bus=stopsWithin(dist,500),rail=WAYTO.withOwn(o.x,o.y,stationsWithin(dist,10,null));const n=nn.n;
   let openA=0,openN=0,covN=0,sp=0,ah=0,ahN=0;for(const q of LOTS){if(Math.hypot(q.x-o.x,q.y-o.y)>400)continue;if(q.k===0){openA+=q.a;openN++;}else covN++;sp+=q.v;}
   for(const q of AHZ){if(Math.hypot(q.x-o.x,q.y-o.y)<=400){ah+=q.v||0;ahN++;}}
   const hd=hoodAt(o.x,o.y);
@@ -250,7 +250,7 @@ function placeLead(m,x,y,cat,st){if(!m)return '';const h=hoodAt(x,y),A=m.a||0,R=
   if(out.length<2)return '';
   return '<section><p class="pl-lead">'+mlHTML(out.join(' '))+'</p></section>';}
 function walkPlaceCard(title,sub,col,x,y,extraTiles,source,meta){const nn=nearestNode(x,y,400);if(!nn)return;const dist=WAYTO.dist(nn.n,nn.d,1600);const cat=catchment(dist);
-  const st=stationsWithin(dist,15,null);const bus=stopsWithin(dist,300);
+  const st=WAYTO.withOwn(x,y,stationsWithin(dist,15,null));const bus=stopsWithin(dist,300);
   const rail=st.filter(q=>q.t<=10);
   showCard(head(title,sub)+placeLead(meta,x,y,cat,st)+'<section>'+sitePlan(x,y,title,col)+'</section>'+(extraTiles?'<section>'+tiles(extraTiles)+'</section>':'')+
     PCL.html('pl'+title+':'+S.future,PCL.garden({x,y,a:meta&&meta.a||0,i:meta&&meta.gi!=null?meta.gi:-1,acc:meta&&meta.acc},{dist,cat,rail,bus}))+
