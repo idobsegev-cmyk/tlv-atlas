@@ -165,7 +165,7 @@ export class World {
   }
 
   trees_(g, D) {
-    const by = [[], [], []]; for (const t of D.trees) if (!this.T.hid.has(t.id)) by[t.id % 3].push(t);
+    const by = [[], [], []]; for (const t of D.trees) if (!this.T.hid.has(t.id)) by[t.id % 3].push(this.T.moved.has(t.id) ? { ...t, u: this.T.moved.get(t.id) } : t);
     by.forEach((list, v) => this.inst(g, this.geo.trees[v], this.mats.leaf, list, (t, m, c) => { const p = this.at(t.s, t.u, this.ground(t.s, t.u) - 0.02), r = rnd(t.id, 1), h = Math.min(13, 3.4 + t.d * 0.78) * (0.92 + r * 0.16); m.compose(new THREE.Vector3(...p), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r * 6.283), new THREE.Vector3(t.d * 1.02, h, t.d * 1.02)); const k = 0.88 + rnd(t.id, 2) * 0.24; c.setRGB(k, k, k * 0.96); }));
   }
 
