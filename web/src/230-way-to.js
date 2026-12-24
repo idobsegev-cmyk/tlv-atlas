@@ -168,7 +168,11 @@ const WAYTO=(()=>{
     let gate=null;if(!bk&&PASS){const Q=RANKS.ways(s.n,EW,lim,false,graph('walk',1),{rev:1}),G2=graph('walk',1);let sv=0,nw=0,cnt=0;const ps=new Map(),pa=(n)=>{let v=n,g=0,r=[];while(v!==s.n&&v>=0&&g++<3000){const p=Q.pn[v];if(v>=N+G2.n0&&p>=N+G2.n0)r.push((v-N-G2.n0)>>1);v=p;}return r;};
       for(let j=0;j<NA;j++){const n=ANODE[j],d1=Q.D[n]+(s.o||0)+AOFF[j];if(!(d1<=lim)||!APOP[j])continue;const d0=len[n]+AOFF[j],g=(isFinite(d0)?d0:d1+200)-d1;if(g<30)continue;for(const z of pa(n)){const o=ps.get(z)||{i:z,ppl:0,nw:0,m:0};o.ppl+=APOP[j];o.m+=g*APOP[j];if(!(d0<=lim))o.nw+=APOP[j];ps.set(z,o);}}
       gate=[...ps.values()].filter(o=>o.ppl>=60).sort((a,b)=>b.m-a.m);}
-    const r={s,md,lim,pop,air,bad,own,X,bare,shade:shl?shp/shl:NaN,tree,gate};AC.set(k,r);return r;}
+    /* every hard road right around the station (Ido, 24.12.2026: Arlozorov sits between Begin and Namir, and the card said nobody crosses a hard road).
+       Within 170 m of its point, named streets only, busiest first: their crossings are not counted, so the card has to name them instead of saying there are none */
+    const around=(()=>{if(md==='bike')return[];const m_=new Map();for(let e=0;e<M;e++){if(Math.abs(EMX[e]-s.x)>170||Math.abs(EMY[e]-s.y)>170)continue;if(Math.hypot(EMX[e]-s.x,EMY[e]-s.y)>170||EPED[e]===1||EVSRC[e]===3||!goodName(SNAMES[ES[e]]))continue;
+      if(!(ease_(e)<X_HARD&&EVEH[e]*100>=8000))continue;const sid=ES[e],v=EVEH[e]*100;if(!m_.has(sid)||m_.get(sid).v<v)m_.set(sid,{sid,v,ed:[]});m_.get(sid).ed.push(e);}return[...m_.values()].sort((a,b)=>b.v-a.v);})();
+    const r={s,md,lim,pop,air,bad,own,X,bare,shade:shl?shp/shl:NaN,tree,gate,around};AC.set(k,r);return r;}
   /* the stations near a place, with the one that has a footbridge of its own to it counted over the bridge */
   function withOwn(x,y,L){for(const z of ownBridges()){const q=DEST[z.d];if(Math.abs(q.x-x)>2||Math.abs(q.y-y)>2)continue;const R=find(ofStation(z.st),at(x,y),'walk'),t=R?R.len/WALK_V:1e9,o=L.find(k=>k.i===z.st);if(!o)L.push({i:z.st,t});else if(t<o.t)o.t=t;L.sort((a,b)=>a.t-b.t);}return L;}
   return{withOwn,SEEN,rdL,sigFar,find,better,scene,sceneOf,fig,rows,pois,at,ofStation,ofPoi,access,dist,mode,mins,passLine,nameOf,stL,and,words,gain,graph,run,reset(){cache.clear();AC.clear();},get forced(){return forced;},set forced(v){forced=v;}};})();
