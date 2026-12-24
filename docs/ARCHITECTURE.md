@@ -12,7 +12,7 @@ city GIS, MOT GTFS, Open Bus, OSM, canopy survey      <- raw/ is not in the repo
    │  pipeline/*.py  (numpy, scipy, shapely)
    ▼
 data/*.json      17 files: base64 typed arrays. The only thing the page reads
-web/src/*.js     41 modules, one scope   ·   web/index.html  the page and all its CSS   ·   web/parts/  drawings set into the page
+web/src/*.js     42 modules, one scope   ·   web/index.html  the page and all its CSS   ·   web/parts/  drawings set into the page
 street3d/src/    the street at eye level (three.js), bundled by `npm run build:3d` into web/street3d.js
    │  tools/build.mjs
    ▼
@@ -42,7 +42,7 @@ number. Add a module with a free number; the build picks it up.
 | 200-stories | The guided stories (`STORY`) |
 | 230-way-to | How one gets there (`WAYTO`), who walks to a station |
 | 240-flows, 245-ideas | Walking and cycling chains and the gateways between them; `IDEA`: something to try on every street and corner |
-| 250-top-strip, 260-place-texts, 270-hood-profile, 280-place-art, 290-grounds | The living strip; hand-written openings with a source; a neighbourhood in words; known places, drawn; moving grounds |
+| 250-top-strip, 260-place-texts, 265-city-plans, 270-hood-profile, 280-place-art, 290-grounds | The living strip; hand-written openings with a source; what the city has announced; a neighbourhood in words; known places, drawn; moving grounds |
 | 300-arguments, 310-place-cards, 315-crossings, 320-line | `ARG`, the claims of every card; claims of stations, gardens, gateways, networks (`PCL`); exact places for a crossing (`XC`); a station's line |
 | 330-feedback, 340-rankings | Feedback on any text (only inside claude.ai, where it can be sent); the lists (`RANKS`) |
 | 350-mobile, 360-guide, 370-share, 375-how | The phone (`MOB`); the first visit (`GUIDE`); the address of a card and the button that passes it on; the methods page from anywhere |
@@ -153,6 +153,12 @@ Proposals on the map fade to a fifth while a card is open, and leave the legend.
 Colour: the red-green ramp is the only colour that says good or bad. Bus volumes, bus routes, proposals, parking and building sites are ink and
 grey; a bus lane is the yellow of the line painted on the road; rail lines keep their official colours.
 `LACT` is capped at 50 businesses per 100 m when it is decoded: more than that sits inside a building.
+
+### What the city has announced (section 48)
+
+`CITYP` (265-city-plans) reads `fut.json: city`, written by `pipeline/plans_v48.py`: the bus lanes of 2027, the promenade, Kaplan, King Saul and Shlomo Road, each with
+its stretch, its sources and what was not published. A planned street gets a claim right after its summary, and a proposal of the atlas that falls on a planned stretch
+says that the city is already there. These are announcements and not layers: no score and nothing in the 2031 view reads them. A claim may carry `from: [[title, link], …]`.
 
 ### Proposals and ideas (sections 31, 41)
 
@@ -297,7 +303,7 @@ All geometry is in a local projection in metres: `x=(lon-lon0)·kx`, `y=(lat-lat
 | routes.json, obus.json | Bus routes and stops; measured bus speeds and bus-lane candidates |
 | int.json, net.json, gate.json | Proposals by network effect; walking and cycling networks; chains and gateways |
 | conn.json | Ways that are not streets, short cuts, joins, whole lines of the light rail |
-| fut.json, shade.json | 2031; canopy per edge and neighbourhood |
+| fut.json, shade.json | 2031, and what the city has announced; canopy per edge and neighbourhood |
 | ideas.json | Section 41 |
 
 **Order of the index:** lens_v18 → bike_v19 → streets_v20 → width_v22 → stale_v23 → noise_v24 → noise_v27 → frontage_v30 → sidewalk_v31 → crossing_v39 → crosswalks_v40 → parkline_v44.
