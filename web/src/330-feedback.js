@@ -50,6 +50,7 @@ const FB=(()=>{try{
     ['p.lsent',el=>{let p=el.previousElementSibling;while(p&&!p.matches('.cr'))p=p.previousElementSibling;return {k:'text',l:'המשפט על '+(p?T((p.querySelector('.cn')||p).textContent):'העדשה')};}],
     ['p.verdict',el=>({k:'text',l:scopeOf(el)[1]==='card'&&curEnt().t==='fix'?'תיאור ההצעה':'הפסקה הפותחת'})],
     ['.hp-txt p',el=>({k:'text',l:'פסקת הפתיחה'})],
+    ['p.uline',el=>({k:'text',l:'ממה בנוי הציון'})],
     ['.ax-p',el=>({k:'text',l:'הטיעון: '+T((el.closest('.ax-c').querySelector('.ax-h')||el).textContent)})],
     ['.ax-b',el=>({k:'text',l:'הכותרת: '+T(el.textContent)})],
     ['.fx-it,.pf-it,.srank button,.st-fix',el=>({k:'fix',l:'הצעה: '+cut((el.querySelector('b:not(.num)')||el.querySelector('small')||el.querySelector('span')||el).textContent,60)})],
@@ -249,7 +250,7 @@ const FB=(()=>{try{
       if(ev.shiftKey&&document.activeElement===a){ev.preventDefault();z.focus();}else if(!ev.shiftKey&&document.activeElement===z){ev.preventDefault();a.focus();}}},true);
 
   /* ---------- like / dislike: one tap on every note, stored with the same context as feedback ---------- */
-  const NOTE='.ax-p,.hp-txt p,p.verdict,p.lsent,.st-step>p,article.st>header>p,.wk-s,.st-card>span:last-child';
+  const NOTE='.ax-p,.hp-txt p,p.verdict,p.uline,p.lsent,.st-step>p,article.st>header>p,.wk-s,.st-card>span:last-child';
   const UP='<svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M6.5 9v7.5h-3V9zM6.5 9l3-5.5c1.2 0 2 .9 1.8 2L10.8 8h4.4c.9 0 1.6.9 1.4 1.8l-1.2 5.4c-.2.7-.8 1.3-1.6 1.3H6.5"/></svg>';
   const hsh=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36);};
   mem.l=mem.l||{};

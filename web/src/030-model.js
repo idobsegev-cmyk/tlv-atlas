@@ -19,10 +19,19 @@ const LENSES=[
 const LENS=Object.fromEntries(LENSES.map(l=>[l.k,l]));
 /* one plain sentence under a card's score: where the street is strong and where it is weak, by the three lenses */
 const LPREP={walk:'בהליכה',bike:'באופניים',transit:'בתחבורה ציבורית'};
-function verdict(val,tot){const g={hi:[],mid:[],lo:[]};let sum=0,n=0;for(const l of LENSES){const v=val(l.k);if(v!==v)continue;sum+=v;n++;const t=LPREP[l.k];(v>=0.75?g.hi:v>=0.5?g.mid:g.lo).push(t);}
+/* section 58: the combined score is a third the street itself and two thirds what one reaches from it on foot (pipeline/urban_v58.py) */
+let LU_=null;const LUq=()=>LU_||(LU_=(()=>{const o={};for(const k of ['u_street','u_surr','f_u_surr','u_shop','u_pub','u_mix','u_net','u_tr','u_pop','u_sea'])o[k]=LZ[k]!=null?u8f(LZ[k]):null;return o;})());
+const UPART=[['u_shop','הרבה עסקים ושירותים','מעט עסקים ושירותים'],['u_pub','מבני ציבור ופנאי קרובים','מעט מבני ציבור ופנאי'],['u_mix','מגוון סוגי עסקים','מעט סוגי עסקים'],['u_net','רשת רחובות צפופה','רשת רחובות דלילה'],['u_tr','תחבורה ציבורית טובה','מעט תחבורה ציבורית'],['u_pop','הרבה תושבים בסביבה','מעט תושבים בסביבה'],['u_sea','הים או פארק גדול קרובים','רחוק מהים ומפארק גדול']];
+function urbanLine(ed){const LU=LUq();if(!ed||!LU.u_surr||!LU.u_street)return '';const mean=a=>{let s=0,w=0;for(const e of ed){const v=a[e];if(v===v){s+=v*EW[e];w+=EW[e];}}return w?s/w:NaN;};
+  const su=mean(S.future&&LU.f_u_surr?LU.f_u_surr:LU.u_surr),st=mean(LU.u_street),sc=mean(LS.score);if(su!==su||st!==st)return '';
+  const P=UPART.filter(q=>LU[q[0]]).map(q=>[q,mean(LU[q[0]])]).filter(q=>q[1]===q[1]),hi=P.filter(q=>q[1]>=.7).sort((a,b)=>b[1]-a[1]).slice(0,2).map(q=>[q[0][1]]),lo=P.filter(q=>q[1]<=.35).sort((a,b)=>a[1]-b[1]).slice(0,2).map(q=>[q[0][2]]);
+  const nm=a=>a.map(q=>q[0]).join(', ');
+  return ' הציון המשולב הוא שליש הרחוב עצמו ('+Math.round(st*100)+') ושני שלישים מה שמגיעים אליו ברגל ('+Math.round(su*100)+').'+(hi.length?' מה שמרים את הסביבה: '+nm(hi)+'.':'')+(lo.length?' מה שמוריד אותה: '+nm(lo)+'.':'')+(sc===sc&&sc>=su+.13&&st>su+.15?' הסביבה מגבילה את הציון: רחוב נעים לא מפצה על סביבה שאין בה הרבה.':'');}
+function verdict(val,tot,ed){const g={hi:[],mid:[],lo:[]};let sum=0,n=0;for(const l of LENSES){const v=val(l.k);if(v!==v)continue;sum+=v;n++;const t=LPREP[l.k];(v>=0.75?g.hi:v>=0.5?g.mid:g.lo).push(t);}
   const and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' ו'+a[a.length-1];const parts=[];if(g.hi.length)parts.push('חזק '+and(g.hi));if(g.mid.length)parts.push('בינוני '+and(g.mid));if(g.lo.length)parts.push('חלש '+and(g.lo));
-  const cap=n===3&&tot===tot&&sum/3-tot>0.05?' קשה לחצות כאן, ולכן הציון המשולב נמוך מהממוצע של שלוש העדשות.':'';
-  return parts.length?'<p class="verdict">'+parts.join('; ')+'.'+cap+'</p>':'';}
+  const why=urbanLine(ed);
+  /* the score's make-up gets its own line: the opening paragraph is rewritten by the narrative (NARR.dress) */
+  return (parts.length?'<p class="verdict">'+parts.join('; ')+'.</p>':'')+(why?'<p class="uline">'+why.trim()+'</p>':'');}
 const COMP=[
  {k:'dest',lens:'walk',w:24,label:'יעדים יומיים',tip:'ממוצע דקות ההליכה ל-7 הצרכים היומיים: מכולת, בית מרקחת, קופת חולים, גן ילדים, בית ספר יסודי, גינה ובית קפה. 5 דק׳ = 100, 20 דק׳ = 0.'},
  {k:'cross',lens:'walk',w:9.5,label:'מעברים',tip:'אורך הבלוק בין נקודות חצייה. ברחוב מקומי כל צומת; בכביש ראשי רק רמזור, צומת מלא או מעבר חצייה מסומן. תקן: 100 מ׳ ברחוב מקומי, 200 מ׳ בכביש ראשי או בשדרה. פי שניים מהתקן = 0. מעברים מסומנים: OpenStreetMap (קהילתי, 5,367 בעיר), ובכבישים עמוסים גם 879 מעברים שנראים בתצלום האוויר העירוני מאוגוסט 2022. מעבר שמסתתר תחת עץ או שנצבע מאז יכול להיות חסר.'},
