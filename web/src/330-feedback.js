@@ -45,12 +45,9 @@ const FB=(()=>{try{
     ['.hp-txt p',el=>({k:'text',l:'פסקת הפתיחה'})],
     ['.ax-p',el=>({k:'text',l:'הטיעון: '+T((el.closest('.ax-c').querySelector('.ax-h')||el).textContent)})],
     ['.ax-b',el=>({k:'text',l:'הכותרת: '+T(el.textContent)})],
-    ['p.gstory',()=>({k:'text',l:'סיפור המעבר'})],
-    ['.pf-x',el=>({k:'box',l:T((el.querySelector('.pf-xh span')||el).textContent)})],
     ['.fx-it,.pf-it,.srank button,.st-fix',el=>({k:'fix',l:'הצעה: '+cut((el.querySelector('b:not(.num)')||el.querySelector('small')||el.querySelector('span')||el).textContent,60)})],
-    ['.gfix',el=>({k:'fix',l:'הצעה: '+cut((el.querySelector('.gfix-t')||el).textContent,60)})],
     ['.illthumb,.wk-sec,.st-fig',()=>({k:'drawing',l:'האיור'})],
-    ['.fx-ba',()=>({k:'drawing',l:'החתך לפני ואחרי'})],
+    ['.fxv',()=>({k:'drawing',l:'הרחוב היום ואחרי'})],
     ['table.fx-eff',()=>({k:'data',l:'טבלת ההשפעה'})],
     ['.tiles>div',el=>({k:'data',l:'נתון: '+T((el.querySelector('span')||el).textContent)})],
     ['.dist',el=>({k:'data',l:secLbl(el)||'התפלגות'})],
@@ -132,7 +129,7 @@ const FB=(()=>{try{
     text:['fact','data','text','score','idea','map'],box:['fact','data','score','text','idea'],story:['fact','data','text','map','idea'],card:['score','fact','data','fix','text','map','idea']};
   function catsFor(kind,root){let o=(ORDER[kind]||ORDER.text).slice();const hood=st&&st.scope==='area'&&S.selHood>=0;
     const t=st&&st.items[st.sel];if(hood&&t&&t.sel==='.hp-txt p')o=['rate'].concat(o);else if(kind==='text'||kind==='story')o=o.concat(['rate']);
-    o=o.filter((k,i)=>o.indexOf(k)===i);if(kind!=='text'&&kind!=='story')o=o.filter(k=>k!=='rate');if(kind==='card'){if(!root||!root.querySelector('.pillrow,.cr.lens'))o=o.filter(k=>k!=='score');if(!root||!root.querySelector('.fx-it,.pf-it,.gfix,.srank button,.st-fix')&&curEnt().t!=='fix')o=o.filter(k=>k!=='fix');}
+    o=o.filter((k,i)=>o.indexOf(k)===i);if(kind!=='text'&&kind!=='story')o=o.filter(k=>k!=='rate');if(kind==='card'){if(!root||!root.querySelector('.cr.lens'))o=o.filter(k=>k!=='score');if(!root||!root.querySelector('.fx-it,.pf-it,.srank button,.st-fix')&&curEnt().t!=='fix')o=o.filter(k=>k!=='fix');}
     for(const k of Object.keys(CATS))if(!o.includes(k)&&(k!=='rate'||kind==='text'||kind==='story'))o.push(k);return o;}
 
   /* ---------- the sheet ---------- */
@@ -232,7 +229,7 @@ const FB=(()=>{try{
       if(ev.shiftKey&&document.activeElement===a){ev.preventDefault();z.focus();}else if(!ev.shiftKey&&document.activeElement===z){ev.preventDefault();a.focus();}}},true);
 
   /* ---------- like / dislike: one tap on every note, stored with the same context as feedback ---------- */
-  const NOTE='.ax-p,.hp-txt p,p.verdict,p.lsent,.pf-x>p,p.gstory,.st-step>p,article.st>header>p,.wk-s,.gfix>p.note,.st-card>span:last-child';
+  const NOTE='.ax-p,.hp-txt p,p.verdict,p.lsent,.st-step>p,article.st>header>p,.wk-s,.st-card>span:last-child';
   const UP='<svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M6.5 9v7.5h-3V9zM6.5 9l3-5.5c1.2 0 2 .9 1.8 2L10.8 8h4.4c.9 0 1.6.9 1.4 1.8l-1.2 5.4c-.2.7-.8 1.3-1.6 1.3H6.5"/></svg>';
   const hsh=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36);};
   mem.l=mem.l||{};

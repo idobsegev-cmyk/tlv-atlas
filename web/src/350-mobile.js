@@ -4,11 +4,10 @@
    The parts are copied, not moved: the card stays as it was, and a press on a copy presses the same button in the card.
    Slides: the opening (picture, name, the opening paragraph, the three scores), one slide per claim, then what is left of the card.
    A press on the left goes on and on the right goes back (the bars fill right to left, as the text reads); holding stops the clock;
-   a swipe down closes, a swipe up or "על המפה" shows the claim on the map and leaves the story as a bar at the foot of the screen.
-   ?classic in the address keeps the old phone layout. */
+   a swipe down closes, a swipe up or "על המפה" shows the claim on the map and leaves the story as a bar at the foot of the screen. */
 const MOB=(()=>{
   const mq=window.matchMedia?matchMedia('(max-width:760px)'):null;
-  const on=()=>!!(mq&&mq.matches)&&!/[?&]classic\b/.test(location.search);
+  const on=()=>!!(mq&&mq.matches);
   const AUTO_K='atlas.mob.auto';let auto=(()=>{try{return localStorage.getItem(AUTO_K)!=='0';}catch(e){return true;}})();
   let box=null,st=null,busy=0,dismissed=null,obs=null,raf=0,deb=0;
   const IC={x:'<path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',more:'<circle cx="3.5" cy="8" r="1.5" fill="currentColor"/><circle cx="8" cy="8" r="1.5" fill="currentColor"/><circle cx="12.5" cy="8" r="1.5" fill="currentColor"/>',

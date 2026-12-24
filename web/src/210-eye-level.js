@@ -17,7 +17,7 @@
 const EYE=(()=>{
   const FL=3.2,EYEW=1.6,EYEB=1.7,VW=1.3,VB=4.5,NEAR=0.25,FAR=340,ST=2,TRAM_V=6.5,TRAM_HW=360;
   const hx=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
-  const SKY=hx('#f6f4ef'),GRND=hx('#e4dfd3'),HAZE=hx('#f2efe8');
+  const GRND=hx('#e4dfd3'),HAZE=hx('#f2efe8');
   const SC={...TOK.ill,asph:'#8f8a82',asph2:'#a39e95',curb:'#c9c1b0',mark:'#f7f4ec',rail:'#9b968c',track:'#5d5850',glass:'#bccbd2',sand:'#efe6d2',sea:TOK.sea};
   const COL={};const rgb=k=>COL[k]||(COL[k]=hx(SC[k]||k));
   const CARS=['#e6e5e1','#dcdad5','#c2bfb9','#a29f99','#7f7c77','#5c5a56','#3d3c3a','#2c2c2e','#aab0b4','#8a9095','#4d5866','#7d4a44'];
@@ -517,20 +517,16 @@ const EYE=(()=>{
     return s;}
   
 
-  /* ---------- over the 3D street: the same junction names and turns, what you pass, and the drawer's area, following the 3D walker ---------- */
-  let ext=false,xst=null,xW=null,xKey='',xC=-1e9,xD=0;
+  /* ---------- over the 3D street: the same junction names and turns, following the 3D walker ---------- */
+  let ext=false,xW=null,xC=-1e9,xD=0;
   function extAttach(box,r_,W,m){grids();if(!jel){jel=document.createElement('div');jel.id='eyej';jel.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-arm]');if(!b)return;ev.preventDefault();const a=jArms[+b.dataset.arm];if(a)WSTAGE.then(()=>{if(!STROLL.turned(a))turn(a);});});}
-    if(jel.parentNode!==box)box.appendChild(jel);if(!xst){xst=document.createElement('div');xst.className='eh-st w3-st';xst.setAttribute('aria-live','polite');}if(xst.parentNode!==box)box.appendChild(xst);
-    xW=W;r=r_;mode=m==='ride'?'bike':'walk';ext=true;on=true;dw=1;c=0;jel.style.display='block';jel.innerHTML='';xst.innerHTML='';jKey='';xKey='';xC=-1e9;xD=0;}
+    if(jel.parentNode!==box)box.appendChild(jel);
+    xW=W;r=r_;mode=m==='ride'?'bike':'walk';ext=true;on=true;dw=1;c=0;jel.style.display='block';jel.innerHTML='';jKey='';xC=-1e9;xD=0;}
   /* q: the 3D walker's state. Its place and its way along this street's own centre line */
   function extMove(q){if(!ext||!r||!xW)return;const L=centre(r);let bi=0,bd=1e18;for(let i=0;i<L.nb;i++){const d=(L.X[i]-q.x)**2+(L.Y[i]-q.y)**2;if(d<bd){bd=d;bi=i;}}
     c=clamp(bi*ST+(q.x-L.X[bi])*L.DX[bi]+(q.y-L.Y[bi])*L.DY[bi],0,r.len);const P=xW.pos(clamp(q.s,0,xW.len),0),P2=at(L,c);dw=(P[2]*P2.dx+P[3]*P2.dy)*(q.dir||1)>=0?1:-1;mode=q.ride?'bike':'walk';
     if(Math.abs(c-xC)<1.5&&dw===xD)return;xC=c;xD=dw;jTick();}
-  function extStatus(){if(!xst)return;const bi=blockAt(c),p=passing(),done=dw>0?c:r.len-c,txt=(p.crossed?'חציתם את '+p.crossed+(p.bits.length?' · ':''):'')+p.bits.join(' · '),fe=feel(bi),nx=ahead(bi);
-    const Ph=at(centre(r),c),wy=way(Ph.dx*dw,Ph.dy*dw),k=r.name+'|'+wy+'|'+txt+'|'+fe+'|'+nx+'|'+Math.round(done/10);if(k===xKey)return;xKey=k;
-    /* only what one passes right now; the block's own figures are in the drawer below */
-    xst.innerHTML=txt?'<i>'+esc(txt)+'</i>':'';}
-  function extDetach(){if(!ext)return;ext=false;on=false;xW=null;if(jel){jel.innerHTML='';jel.style.display='none';}if(xst)xst.innerHTML='';jKey='';xKey='';}
+  function extDetach(){if(!ext)return;ext=false;on=false;xW=null;if(jel){jel.innerHTML='';jel.style.display='none';}jKey='';}
 
   /* ---------- on and off ---------- */
   function start(r_,i,keep){grids();build();const B=SEC.blocks(r_);const same=r===r_;r=r_;

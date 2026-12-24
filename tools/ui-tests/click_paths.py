@@ -11,10 +11,10 @@ def chk(n,c,x=''):
     print(('  ok ' if c else 'FAIL ')+n,x if not c else '')
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
-    for nm,w,h in (('desktop',1440,900),('mobile',390,844)):
+    for nm,w,h in (('desktop',1440,900),('tablet',820,1100)):
         print('==',nm);er=[]
-        ctx=b.new_context(viewport={'width':w,'height':h},has_touch=nm=='mobile',is_mobile=nm=='mobile');pg=ctx.new_page()
-        pg.on('pageerror',lambda e:er.append(str(e)));pg.goto('http://localhost:8797/index.html'+('?classic' if nm=='mobile' else ''));pg.wait_for_timeout(5000)
+        ctx=b.new_context(viewport={'width':w,'height':h},has_touch=nm=='tablet',is_mobile=nm=='tablet');pg=ctx.new_page();pg.add_init_script("try{localStorage.setItem('atlas.door','1')}catch(e){}")
+        pg.on('pageerror',lambda e:er.append(str(e)));pg.goto('http://localhost:8797/index.html');pg.wait_for_timeout(5000)
         J=pg.evaluate;W=lambda t=700:pg.wait_for_timeout(t)
         st=lambda:J("()=>({ent:__T.S.ent&&__T.S.ent.t,tab:document.querySelector('#panel').dataset.tab,t:(document.querySelector('#card h3')||{}).textContent||'',back:(document.querySelector('.navb')||{}).textContent||'',n:__T.NAV.stack.length,hash:decodeURIComponent(location.hash),mode:__T.S.mode,lens:__T.S.lens,drawer:document.querySelector('.drawer').classList.contains('on'),cf:!!__T.S.cfocus,hood:__T.S.selHood,top:document.querySelector('#pbody').scrollTop})")
         def click(sel,i=0):
@@ -43,7 +43,7 @@ with sync_playwright() as p:
         click('#card [data-lens=walk]');click('#card .cr.sub.click');s=st();chk('detail open',s['cf'],s)
         at=J("()=>{const d=document.querySelector('#cdet');return d&&!d.hidden&&d.previousElementSibling&&d.previousElementSibling.dataset.ck}");chk('detail under its row',bool(at),at)
         click('.illthumb');s=st();chk('drawer open',s['drawer'],s)
-        if nm=='mobile': r=J("()=>{const d=document.querySelector('.drawer').getBoundingClientRect(),p=document.querySelector('#panel').getBoundingClientRect();return [d.top,d.bottom,p.top]}");chk('drawer above sheet',r[1]<=r[2]+2 and r[0]>=0,r);pg.screenshot(path='/tmp/nav_m_drawer.png')
+        if nm=='tablet': r=J("()=>{const d=document.querySelector('.drawer').getBoundingClientRect(),p=document.querySelector('#panel').getBoundingClientRect();return [d.top,d.bottom,p.top]}");chk('drawer above sheet',r[1]<=r[2]+2 and r[0]>=0,r);pg.screenshot(path='/tmp/nav_m_drawer.png')
         pg.keyboard.press('Escape');W();s=st();chk('Esc closes drawer only',not s['drawer'] and s['cf'] and s['ent']=='road',s)
         pg.keyboard.press('Escape');W();s=st();chk('Esc closes detail only',not s['cf'] and s['ent']=='road',s)
         pg.keyboard.press('Escape');W();s=st();chk('Esc closes card',s['ent'] is None and s['tab']=='area',s)
@@ -80,7 +80,7 @@ with sync_playwright() as p:
         pg.go_back();W(900);s=st();chk('browser back -> street',s['ent']=='road' and 'גבירול' in s['t'],s)
         # 8 deep links
         for u,ex in (('#s=דיזנגוף','דיזנגוף'),('#s=שפירא צבי הרמן','שפירא'),('#h=פלורנטין',None)):
-            pg.goto('about:blank');pg.goto('http://localhost:8797/index.html'+('?classic' if nm=='mobile' else '')+u);pg.wait_for_timeout(5000);s=st();chk('link '+u,(ex in s['t'] and s['ent']=='road') if ex else s['hood']>=0,s)
+            pg.goto('about:blank');pg.goto('http://localhost:8797/index.html'+u);pg.wait_for_timeout(5000);s=st();chk('link '+u,(ex in s['t'] and s['ent']=='road') if ex else s['hood']>=0,s)
         # 9 segment card
         J("()=>{__T.NAV.src='map';__T.segmentCard(20000)}");W();chk('segment link',J("!!document.querySelector('#seg-road')"));
         if J("!!document.querySelector('#seg-road')"): click('#seg-road');s=st();chk('segment -> street',s['ent']=='road' and 'חזרה אל' in s['back'],s)

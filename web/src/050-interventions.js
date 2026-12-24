@@ -8,7 +8,6 @@ const NB_KIND={contraflow:'פתיחת הרחוב לרכיבה נגד הכיוו�
 /* three axes (section 20): space, ease, need, 0-100 each; overall = (space + ease + 2 x need) / 4 */
 const AX=[['sp','מקום','יש מקום פיזי לשינוי: רוחב אחרי החניה, נמדד בתצלום האוויר 2023. 50 = לא נמדד'],['ea','קלות','כמה זול ופשוט: שלטים, צבע, נתיב, שביל מוגן, ומקומות החניה שיורדים'],['ne','צורך','תושבים שמתחברים, ערך לרשת (חיבור בין חלקים וקיצור דרך) והסכנה היום']];
 const axLine=k=>AX.map(([a,l])=>l+' '+k[a]).join(' · ');
-const axBars=k=>'<div class="crs">'+AX.map(([a,l,tip])=>'<div class="cr n3" data-tip="'+esc(tip)+'"><span class="cn">'+l+'</span><span class="cb"><i style="width:'+Math.max(3,k[a])+'%;background:'+colRG(k[a]/100)+'"></i></span><span class="cv num">'+k[a]+'</span></div>').join('')+'</div>';
 const NW_FIX={wid:'מדרכה רחבה יותר על חשבון חניה בצד אחד',shade:'עצים לאורך המדרכה',noise:'האטת התנועה ל-30 קמ״ש',xing:'מעברי חצייה והאטה בצמתים',lot:'חזית לרחוב במקום החניון',noise_src:'טיפול ברעש בכביש הראשי הסמוך'};
 for(const o of INT.bus)if(CAND[o.i])Object.assign(CAND[o.i],{run:o.run,gain:o.gain,touch:o.touch});
 
@@ -168,21 +167,19 @@ function binRail(r){if(r._rail)return r._rail;const D=illData(r);const nb=r.bins
 let LEVY=null;const lineDate=(l,y)=>{if(l==='סגול')return 'יוני 2028';if(LEVY==null){const st=P.rail_future;const i=st.n.findIndex((n,k)=>st.l[k]==='ירוק'&&n.includes('לוינסקי'));LEVY=i>=0?st.xy[2*i+1]:-1e9;}return y<=LEVY+1?'2028':'2030';};
 
 /* strong networks: bike routes (a continuous good two-way path, graded by the ECF benchmark of stops per km) and pleasant walking
-   routes, each one clickable as a whole; plus the bike map by zoom: quality in green from afar, one line per lane up close.
-   Data: scripts/networks.py → net.json */
+   routes, each one clickable as a whole; plus the bike map by zoom: quality in green from afar, one line per lane up close (net.json) */
 const NET=J('d-net');
 const BLN=(()=>{const L=NET.bike_lines,cnt=dec(L.cnt,Uint16Array),raw=dec(L.xy,Int32Array),n=cnt.length,st=new Int32Array(n+1),xy=new Float32Array(raw.length),bb=new Float32Array(4*n);
   let a=0;for(let i=0;i<n;i++){st[i]=a;a+=2*cnt[i];}st[n]=a;for(let k=0;k<raw.length;k++)xy[k]=raw[k]/2;
   for(let i=0;i<n;i++){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let k=st[i];k<st[i+1];k+=2){x0=Math.min(x0,xy[k]);x1=Math.max(x1,xy[k]);y0=Math.min(y0,xy[k+1]);y1=Math.max(y1,xy[k+1]);}bb.set([x0,y0,x1,y1],4*i);}
   return{n,st,xy,bb,d:L.d,q:L.q,y:L.y};})();
-function prepRoutes(list){const er=new Int16Array(M).fill(-1);list.forEach((r,i)=>{r.ed=dec(r.edges,Int32Array);if(r.line)r.pl=Float32Array.from(r.line);for(const e of r.ed)if(er[e]<0)er[e]=i;});return er;}
+for(const r of [...NET.bike,...NET.bike_f]){r.ed=dec(r.edges,Int32Array);if(r.line)r.pl=Float32Array.from(r.line);}
 // a route traced along its own path line (the promenade): the line, coloured by the 100 m piece it is in
 function routeLine(c,r,col,w,byScore){const P=r.pl,n=P.length/2;let cum=0;const L=r.st.len,nb=r.bins.length;
   c.beginPath();c.moveTo(sx(P[0]),sy(P[1]));for(let k=1;k<n;k++)c.lineTo(sx(P[2*k]),sy(P[2*k+1]));c.strokeStyle='#fff';c.lineWidth=w+3;c.stroke();if(!byScore){c.strokeStyle=col;c.lineWidth=w;c.stroke();return;}
   for(let k=1;k<n;k++){const d=Math.hypot(P[2*k]-P[2*k-2],P[2*k+1]-P[2*k-1]);const b=r.bins[Math.min(nb-1,Math.floor((cum+d/2)/L*nb))];cum+=d;c.beginPath();c.moveTo(sx(P[2*k-2]),sy(P[2*k-1]));c.lineTo(sx(P[2*k]),sy(P[2*k+1]));
     if(b&&b.gap)c.setLineDash([5,4]);c.strokeStyle=b&&b.v!=null?colRG(b.v/100):'#d6d1c6';c.lineWidth=w;c.stroke();c.setLineDash([]);}}
 function prepNets(list,sk){const er=new Int16Array(M).fill(-1);list.forEach((r,i)=>{r.ed=dec(r.edges,Int32Array);r.kd=dec(r.kind,Uint8Array);r.sc=dec(r[sk],Uint8Array);for(const e of r.ed)er[e]=i;});return er;}
-const ER_B=prepRoutes(NET.bike),ER_BF=prepRoutes(NET.bike_f);
 const ERED=dec(NET.red,Uint8Array);   // the Red Line today: 1 on the street, 2 in a tunnel
 const EN_B=prepNets(NET.bnet,'sc'),EN_BF=prepNets(NET.bnet_f,'sc'),EN_W=prepNets(NET.wnet,'w2'),NW2=dec(NET.w2,Uint8Array);
 for(const r of NET.wnet)for(const q of r.con||[])q.ed=dec(q.edges,Int32Array);
@@ -292,7 +289,6 @@ const streetRow=q=>'<button class="flyto" data-st="'+esc(q[0])+'" data-fx="'+q[4
 const destFold=(t,grp)=>grp.length?'<section class="tight">'+fold(t,grp.map(g=>'<p class="ngrp"><b>'+g[0]+'</b> '+g[1].slice(0,10).map(n=>'<span class="chip sm">'+esc(n)+'</span>').join('')+'</p>').join(''),grp.reduce((a,g)=>a+g[1].length,0))+'</section>':'';
 
 /* ---------- the route card: one road as a whole ---------- */
-const WCOMP=[['walk','הליכתיות'],['green','ירוק'],['shade','צל'],['quiet','שקט'],['interest','עניין'],['car','מופחת מכוניות']];
 // consecutive bins where test holds → stretches with their length and main street
 function stretches(r,test){const out=[];let cur=null;const step=r.st.len/r.bins.length;
   r.bins.forEach((b,j)=>{if(b&&test(b)){if(!cur)cur={a:j,b:j,s:new Map(),x:b.x,y:b.y};cur.b=j;cur.s.set(b.s,(cur.s.get(b.s)||0)+1);}else if(cur){out.push(cur);cur=null;}});if(cur)out.push(cur);

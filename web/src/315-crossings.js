@@ -63,7 +63,7 @@ const XC=(()=>{const cap=(v,a,b)=>Math.max(a,Math.min(b,v)),m=v=>nice(v)+' מ׳'
     if(d)g+='<path d="'+d+'" fill="#d6cebd"/>';
     const[k0,k1]=kerbs(k);let rs='',rm='';for(let e=0;e<M;e++){if(Math.abs(EMX[e]-cx)>R_||Math.abs(EMY[e]-cy)>R_||EPED[e]===1)continue;const q='M'+p(NXY[2*E[2*e]],NXY[2*E[2*e]+1])+'L'+p(NXY[2*E[2*e+1]],NXY[2*E[2*e+1]+1]);if(ES[e]===k.sid)rm+=q;else rs+=q;}
     const c0=(k0+k1)/2,rw=k1-k0,Bn=[],off=(s,v)=>{const q=L.at(s);return[q[0]-q[3]*v,q[1]+q[2]*v];};
-    let mid='';const sA=Math.min(L.a,L.b),sB=Math.max(L.a,L.b),tot=L.cum[L.cum.length-1];for(let s=0;s<=tot+.1;s+=Math.max(4,tot/60)){const q=off(Math.min(s,tot),c0);mid+=(mid?'L':'M')+p(q[0],q[1]);}
+    let mid='';const tot=L.cum[L.cum.length-1];for(let s=0;s<=tot+.1;s+=Math.max(4,tot/60)){const q=off(Math.min(s,tot),c0);mid+=(mid?'L':'M')+p(q[0],q[1]);}
     g+='<path d="'+rs+'" stroke="#fff" stroke-width="'+(8*K_).toFixed(1)+'" fill="none" stroke-linecap="round"/><path d="'+rm+'" stroke="'+TOK.ill.road+'" stroke-width="'+Math.max(6,rw*.6*K_).toFixed(1)+'" fill="none" stroke-linecap="round"/><path d="'+mid+'" stroke="'+TOK.ill.road+'" stroke-width="'+Math.max(9,rw*K_).toFixed(1)+'" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
     const zeb=(s,col,w)=>{const n=Math.max(4,Math.round(rw/3));let z='';for(let i=0;i<n;i++){const v=k0+(i+.5)*rw/n,a=off(s-w/2/K_,v),b=off(s+w/2/K_,v);z+='<path d="M'+p(a[0],a[1])+'L'+p(b[0],b[1])+'" stroke="'+col+'" stroke-width="'+Math.max(1.4,rw/n*.55*K_).toFixed(1)+'"/>';}return z;};
     /* today: along the kerb to the nearest crossing, over it and back */

@@ -32,7 +32,6 @@ const APOP=dec(X.a_pop,Float32Array);
 const hoodAddr=HOODS.map(()=>[]);for(let j=0;j<NA;j++){const h=AHOOD[j];if(h<255)hoodAddr[h].push(j);}
 const hoodIdx=hoodAddr.map(a=>Int32Array.from(a));
 const HPOP=HOODS.map((h,i)=>{let s=0;for(const j of hoodIdx[i])s+=APOP[j];return s;});
-const TOTPOP=APOP.reduce((a,b)=>a+b,0);
 
 /* ---------- node / edge indicators ---------- */
 const NHOOD=dec(X.node_hood,Uint8Array),NACT=dec(X.node_act,Uint16Array),NBIKE=dec(X.node_bike,Uint16Array);
@@ -46,7 +45,7 @@ const DAILY=CORE.daily;
 const D={};let BASKET=null;
 
 /* ---------- v3 indicators ---------- */
-const GT=MO.gtfs;const EBUSD=dec(GT.edge_day,Uint16Array),EBUSP=dec(GT.edge_peak,Uint16Array),EBL=dec(GT.edge_buslane,Uint8Array);
+const GT=MO.gtfs;const EBUSP=dec(GT.edge_peak,Uint16Array),EBL=dec(GT.edge_buslane,Uint8Array);
 const ETYPE=V3.edge_type?dec(V3.edge_type,Uint8Array):new Uint8Array(M);/* 1 boulevard (שדרות), 2 square (כיכר), municipal street type */
 /* which way traffic runs on a one-way edge: 1 from its first node to its second, 2 the other way, 3 one-way for cars and both ways for bicycles,
    0 two-way or not verified. From the city's streets layer and OSM, which must not contradict each other (pipeline/oneway_v31.py) */

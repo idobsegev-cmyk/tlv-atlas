@@ -99,7 +99,6 @@ const nLines=rs=>new Set(rs.map(ri=>RT.routes[ri].s+'|'+RT.routes[ri].a)).size;
 function sortRoutes(a){return a.sort((p,q)=>RT.routes[q].pk-RT.routes[p].pk||(parseInt(RT.routes[p].s)||999)-(parseInt(RT.routes[q].s)||999));}
 function stationsWithin(dist,lim,ex){const st=P.rail_future,res=[];for(let i=0;i<st.n.length;i++){const t=(dist[st.node[i]]+st.off[i])/80;if(t<=lim&&st.n[i]!==ex)res.push({i,t});}return res.sort((a,b)=>a.t-b.t);}
 function gtfsRail(x,y,kinds){let day=0,peak=0;for(const r of GT.rail){if(!kinds.includes(r.kind))continue;if(Math.hypot(r.x-x,r.y-y)<=250){day+=r.day;peak+=r.peak;}}return{day,peakH:peak/2};}
-function countXY(xy,dist,lim,key){const sn=snapXY(key,xy);let c=0;for(let i=0;i<sn.node.length;i++){if(sn.node[i]<0)continue;if(dist[sn.node[i]]+sn.off[i]<=lim)c++;}return c;}
 /* routes passing near a street segment (geometric match on GTFS shapes) */
 function routesAtEdge(e){const x=EMX[e],y=EMY[e],a=E[2*e],b=E[2*e+1];const ux=NXY[2*b]-NXY[2*a],uy=NXY[2*b+1]-NXY[2*a+1],ul=Math.hypot(ux,uy)||1;const res=[];
   for(let ri=0;ri<RT.routes.length;ri++){if(RT.routes[ri].t!==3)continue;let hit=false;
@@ -112,16 +111,6 @@ function bindRoutes(p,rs,on){S.selRoutes=rs.slice(0,40);S.routeFocus=-1;bump();i
   p.querySelectorAll('.rt').forEach(b=>b.onclick=()=>{const ri=+b.dataset.ri;S.routeFocus=S.routeFocus===ri?-1:ri;p.querySelectorAll('.rt').forEach(x=>x.classList.toggle('on',+x.dataset.ri===S.routeFocus));if(on)on(S.routeFocus);bump();});}
 
 /* ---------- clean walking-catchment mini map ---------- */
-function catchCanvas(id,x,y,dist,R){const cv2=document.getElementById(id);if(!cv2)return;const r=cv2.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1),w=r.width,h=r.height;cv2.width=w*dpr;cv2.height=h*dpr;const c=cv2.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
-  R=R||1250;const s=Math.min(w,h)/(2*R),X=xx=>w/2+(xx-x)*s,Y=yy=>h/2-(yy-y)*s;c.fillStyle='#f6f4ef';c.fillRect(0,0,w,h);
-  const{xy,st}=BL.green;c.fillStyle='#e3ead7';c.beginPath();for(let i=0;i<BL.green.n;i++){const a=st[i];if(Math.abs(xy[a]-x)>R*1.6||Math.abs(xy[a+1]-y)>R*1.6)continue;c.moveTo(X(xy[a]),Y(xy[a+1]));for(let k=a+2;k<st[i+1];k+=2)c.lineTo(X(xy[k]),Y(xy[k+1]));c.closePath();}c.fill();
-  if(BL.water){const W_=BL.water;c.fillStyle=TOK.sea;c.beginPath();for(let i=0;i<W_.n;i++){const a=W_.st[i];c.moveTo(X(W_.xy[a]),Y(W_.xy[a+1]));for(let k=a+2;k<W_.st[i+1];k+=2)c.lineTo(X(W_.xy[k]),Y(W_.xy[k+1]));c.closePath();}c.fill('evenodd');}
-  c.lineCap='round';const bands=[[0,5,'#1a7a43',2.6],[5,10,'#5fae5c',2.2],[10,15,'#b7d98b',1.8],[15,1e9,'#dcd7cc',1]];
-  for(let bi=3;bi>=0;bi--){const[a0,a1,col,lw]=bands[bi];c.strokeStyle=col;c.lineWidth=lw;c.beginPath();for(let e=0;e<M;e++){const a=E[2*e],b=E[2*e+1];const ax=NXY[2*a],ay=NXY[2*a+1];if(Math.abs(ax-x)>R*1.5||Math.abs(ay-y)>R*1.5)continue;const t=(dist[a]+dist[b])/2/80;if(t<a0||t>=a1)continue;c.moveTo(X(ax),Y(ay));c.lineTo(X(NXY[2*b]),Y(NXY[2*b+1]));}c.stroke();}
-  const rs=P.rail_future;for(let i=0;i<rs.n.length;i++){const a2=X(rs.xy[2*i]),b2=Y(rs.xy[2*i+1]);if(a2<-5||a2>w+5||b2<-5||b2>h+5)continue;const col=LINECOL[rs.l[i]]||'#121212';c.beginPath();c.arc(a2,b2,4.2,0,7);c.fillStyle='#fff';c.fill();c.strokeStyle=col;c.lineWidth=2.2;c.stroke();}
-  c.beginPath();c.arc(w/2,h/2,7,0,7);c.fillStyle='#121212';c.fill();c.strokeStyle='#fff';c.lineWidth=2.5;c.stroke();
-  const bar=500*s;c.fillStyle='#44423d';c.fillRect(10,h-12,bar,2);c.font='500 12px '+SANS();c.textAlign='left';c.fillText('500 מ׳',12,h-16);}
-const catchLegend='<div class="slegend">'+[['#1a7a43','עד 5 דק׳'],['#5fae5c','5–10'],['#b7d98b','10–15 דק׳ הליכה']].map(([c,t])=>'<span><i style="background:'+c+'"></i>'+t+'</span>').join('')+'</div>';
 const lineChip=l=>{const m={'אדום':['#d1253a','הקו האדום · פועל'],'סגול':['#7c4ea6','הקו הסגול · בתכנון וביצוע'],'ירוק':['#24995a','הקו הירוק · בתכנון וביצוע'],'rail':['#3b3935','רכבת ישראל · פועלת']}[l]||['#999',l];return '<span class="chip2" style="background:'+m[0]+'">'+m[1]+'</span>';};
 
 /* ---------- station card ---------- */
