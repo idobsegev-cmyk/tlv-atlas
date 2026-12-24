@@ -21,7 +21,7 @@ const FIX=(()=>{
     contraflow:{label:'הוספת נתיב אופניים נגד כיוון התנועה',scale:1,lens:['bike'],when:'רחוב חד-סטרי שקט שבו נמדד רוחב פנוי בין החונים (תצלום אוויר 2023), ושמחבר תושבים לרשת השבילים.'},
     bike_lane:{label:'הוספת נתיב אופניים בכל כיוון',scale:1,lens:['bike'],when:'רחוב דו-סטרי בלי שביל, שנתיב מסומן בכל כיוון שלו מחבר תושבים לרשת השבילים.'},
     path_upgrade:{label:'העברת שביל האופניים מהמדרכה לכביש',scale:2,lens:['bike','walk'],when:'שביל ישן על המדרכה ברחוב שיש בו חניה, או שני נתיבים לכל כיוון לפי OpenStreetMap: השביל יורד לכביש, מופרד, והמדרכה חוזרת להולכי רגל.'},
-    road_diet:{label:'הורדת נתיב מכוניות',scale:3,lens:['bike','walk'],when:'שני נתיבים לכל כיוון לפי OpenStreetMap ופחות מ-20,000 כלי רכב ביום, בלי רק״ל: נתיב אחד לכיוון מספיק (מדריך ה-Road Diet של מינהל הכבישים הפדרלי בארה״ב, FHWA 2014). הנתיב שמתפנה הופך לשביל מוגן, או למדרכה ועצים כשיש כבר שביל.'},
+    road_diet:{label:'הורדת נתיב מכוניות',scale:3,lens:['bike','walk'],when:'שני נתיבים לכל כיוון לפי OpenStreetMap ופחות מ-20,000 כלי רכב ביום, בלי רק״ל (הסף של מדריך ה-Road Diet של מינהל הכבישים הפדרלי בארה״ב, FHWA 2014). הנתיב שמתפנה הופך לשביל מוגן, או למדרכה ועצים כשיש כבר שביל.'},
     bus_paint:{label:'הפיכת הנתיב הימני לנת״צ',scale:1,lens:['transit'],when:'30+ אוטובוסים בשעת שיא לכל כיוון, שני נתיבים לכל כיוון לפי OpenStreetMap ואין נת״צ: צביעת הנתיב הימני.'},
     pedestrian:{label:'סגירת הרחוב לרכב',scale:3,lens:['walk'],when:'12+ עסקים פתוחים לרחוב בכל 100 מ׳ שלא מרוכזים בכתובת אחת, פחות מ-7,000 כלי רכב ביום ופחות מ-6 אוטובוסים בשעה, בלי רק״ל.'},
     trees:{label:'שתילת שורת עצים',scale:1,lens:['walk','bike'],when:'פחות מ-20% מהמדרכות בצל עצים. ברחוב עם חניה: עץ בכל שלישי ממקומות החניה; בלי חניה: רק כשהמדרכה המשוערת רחבה מ-3.5 מ׳.'},
@@ -113,9 +113,9 @@ const FIX=(()=>{
       effect:[['נתיבים לאוטובוס','0','2'],['נתיבים לרכב פרטי',String(lanes),String(lanes-2)]],gain:{v:Math.round(F.bus)*2,unit:'אוטובוסים',label:'בשעת שיא, בשני הכיוונים'},
       basis:LANESRC,src:'GTFS משרד התחבורה; GIS עיריית תל אביב-יפו: נת״צים; OpenStreetMap: נתיבים'};
     else if(type==='road_diet'){const toBike=!M0.bike;o={ops:toBike?[{op:'convert',strip:'lane',side:-1,to:'bike',w:LANEW,two:false},{op:'convert',strip:'lane',side:1,to:'bike',w:LANEW}]:[{op:'remove',strip:'lane',side:-1},{op:'remove',strip:'lane',side:1},{op:'add',strip:'trees'}],
-      w:{len,veh:F.veh,bike:toBike},
+      w:{len,veh:F.veh,bike:toBike,sw:Math.round(swNow),sw2:Math.round(swNow+2*LANEW)},
       effect:toBike?[['נתיבי רכב',String(lanes),String(lanes-2)],['שביל מוגן','אין','בשני הכיוונים']]:[['נתיבי רכב',String(lanes),String(lanes-2)],['רוחב המדרכות יחד','כ-'+Math.round(swNow)+' מ׳','כ-'+Math.round(swNow+2*LANEW)+' מ׳']],
-      gain:{v:res,unit:'תושבים',label:'גרים עד 300 מ׳'},basis:'נתיב אחד לכיוון נושא עד כ-20,000 כלי רכב ביום (FHWA, Road Diet Informational Guide, 2014). '+LANESRC,src:'ספירות תנועה, משרד התחבורה; OpenStreetMap: נתיבים'};}
+      gain:{v:res,unit:'תושבים',label:'גרים עד 300 מ׳'},basis:'נבחרו קטעים עם שני נתיבים לכל כיוון, בלי רק״ל ובלי קו אוטובוס עמוס, שבהם עוברים פחות מ-20,000 כלי רכב ביום (הסף של FHWA, Road Diet Informational Guide, 2014). '+LANESRC,src:'ספירות תנועה, משרד התחבורה; OpenStreetMap: נתיבים'};}
     else if(type==='pedestrian'&&F.part>.5){const q=CLOSED.rule(ed);o={ops:[{op:'convert',strip:'lane',side:1,to:'paving'}],
       w:{len,part:1,act:F.act,rule:q?q.w:''},
       effect:[['בלי מכוניות','בחלק מהשעות','כל היום']],gain:{v:Math.round(F.act*len/100),unit:'עסקים',label:'לאורך הקטע'},
