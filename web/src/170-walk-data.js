@@ -8,9 +8,11 @@ const WSTREET=(()=>{
   function bgrid(){if(BG)return BG;BG=new Map();const L=BL.bld;for(let i=0;i<L.n;i++){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let k=L.st[i];k<L.st[i+1];k+=2){const x=L.xy[k],y=L.xy[k+1];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
       for(let gx=Math.floor(x0/GC);gx<=Math.floor(x1/GC);gx++)for(let gy=Math.floor(y0/GC);gy<=Math.floor(y1/GC);gy++){const k=gx+','+gy;let a=BG.get(k);if(!a)BG.set(k,a=[]);a.push(i);}}return BG;}
   function bldNear(x0,y0,x1,y1){const g=bgrid(),s=new Set();for(let gx=Math.floor(x0/GC);gx<=Math.floor(x1/GC);gx++)for(let gy=Math.floor(y0/GC);gy<=Math.floor(y1/GC);gy++){const a=g.get(gx+','+gy);if(a)for(const i of a)s.add(i);}return s;}
+  /* a kiosk: up to 220 m², one or two floors. In the middle of a boulevard or of a street without cars it is not the wall of the street */
+  let KS=null;function kiosk(i){const L=BL.bld;if(!KS)KS=new Int8Array(L.n);if(!KS[i]){let A=0;for(let k=L.st[i],j=L.st[i+1]-2;k<L.st[i+1];j=k,k+=2)A+=L.xy[j]*L.xy[k+1]-L.xy[k]*L.xy[j+1];KS[i]=Math.abs(A)/2<=220&&(L.ex[i]||1)<=2?1:-1;}return KS[i]===1;}
   /* distance along a ray to the first building wall, up to lim */
-  function ray(x,y,dx,dy,lim){const L=BL.bld,ids=bldNear(Math.min(x,x+dx*lim),Math.min(y,y+dy*lim),Math.max(x,x+dx*lim),Math.max(y,y+dy*lim));let best=lim;
-    for(const i of ids){const a=L.st[i],b=L.st[i+1];for(let k=a,j=b-2;k<b;j=k,k+=2){const ax=L.xy[j]-x,ay=L.xy[j+1]-y,bx=L.xy[k]-L.xy[j],by=L.xy[k+1]-L.xy[j+1];const den=dx*by-dy*bx;if(Math.abs(den)<1e-9)continue;const t=(ax*by-ay*bx)/den,q=(ax*dy-ay*dx)/den;if(t>0.05&&t<best&&q>=0&&q<=1)best=t;}}return best;}
+  function ray(x,y,dx,dy,lim,skip){const L=BL.bld,ids=bldNear(Math.min(x,x+dx*lim),Math.min(y,y+dy*lim),Math.max(x,x+dx*lim),Math.max(y,y+dy*lim));let best=lim;
+    for(const i of ids){if(skip&&skip(i))continue;const a=L.st[i],b=L.st[i+1];for(let k=a,j=b-2;k<b;j=k,k+=2){const ax=L.xy[j]-x,ay=L.xy[j+1]-y,bx=L.xy[k]-L.xy[j],by=L.xy[k+1]-L.xy[j+1];const den=dx*by-dy*bx;if(Math.abs(den)<1e-9)continue;const t=(ax*by-ay*bx)/den,q=(ax*dy-ay*dx)/den;if(t>0.05&&t<best&&q>=0&&q<=1)best=t;}}return best;}
   const gauss=(A,sg,st)=>{const n=A.length,R=Math.max(1,Math.ceil(3*sg/st)),w=[];for(let i=0;i<=R;i++)w.push(Math.exp(-0.5*(i*st/sg)**2));const o=new Float64Array(n);for(let i=0;i<n;i++){let s=0,t=0;for(let j=-R;j<=R;j++){const k=i+j;if(k<0||k>=n)continue;s+=A[k]*w[Math.abs(j)];t+=w[Math.abs(j)];}o[i]=s/t;}return o;};
   /* the centre line: chainage-weighted means of the street's own edges, twice: once to learn the direction, once with every edge laid along it */
   function centre(r){const P0=[];const all=Array.from(r.edges);const st=10,n=Math.max(2,Math.ceil(r.len/st)+1);
@@ -38,18 +40,23 @@ const WSTREET=(()=>{
     const A=run(s0),B=run(A.f);if(B.m<12)return null;const path=[B.f];while(path[path.length-1]!==A.f)path.push(B.pr.get(path[path.length-1]));const near=n=>{let v=1e9;all.forEach((e,j)=>{if(E[2*e]===n||E[2*e+1]===n)v=Math.min(v,r.pos[j]);});return v;};if(near(path[0])>near(path[path.length-1]))path.reverse();
     const o=[[NXY[2*path[0]],NXY[2*path[0]+1]]];for(let i=1;i<path.length;i++){const x0=NXY[2*path[i-1]],y0=NXY[2*path[i-1]+1],x1=NXY[2*path[i]],y1=NXY[2*path[i]+1],m=Math.max(1,Math.round(Math.hypot(x1-x0,y1-y0)/5));for(let k=1;k<=m;k++)o.push([x0+(x1-x0)*k/m,y0+(y1-y0)*k/m]);}
     for(let it=0;it<3;it++)for(let i=1;i<o.length-1;i++){o[i][0]=(o[i-1][0]+2*o[i][0]+o[i+1][0])/4;o[i][1]=(o[i-1][1]+2*o[i][1]+o[i+1][1])/4;}return o.map((q,i)=>[q[0],q[1],r.len*i/(o.length-1)]);}
-  function build(r){const key='_ws'+S.future;if(r[key])return r[key];
+  /* fx: the street after a proposal. {id, ops, p0, p1: the stretch in metres of chainage, and what else changes: see FIXV}. Same line, same walls: only the
+     strips of the stretch, and what stands on them, are others */
+  function build(r,fx){const key='_ws'+S.future+(fx?'~'+fx.id:'');if(r[key])return r[key];
     const C0=centre(r);/* arc length, then even samples of 4 m, each with its chainage */
     const cum=new Float64Array(C0.n);for(let i=1;i<C0.n;i++)cum[i]=cum[i-1]+Math.hypot(C0.X[i]-C0.X[i-1],C0.Y[i]-C0.Y[i-1]);const len=cum[C0.n-1],n=Math.max(3,Math.floor(len/STEP)+1);
     let X=new Float64Array(n),Y=new Float64Array(n);const CH=new Float64Array(n);for(let i=0,k=0;i<n;i++){const s=Math.min(len,i*STEP);while(k<C0.n-2&&cum[k+1]<s)k++;const f=cum[k+1]>cum[k]?(s-cum[k])/(cum[k+1]-cum[k]):0;X[i]=C0.X[k]+(C0.X[k+1]-C0.X[k])*f;Y[i]=C0.Y[k]+(C0.Y[k+1]-C0.Y[k])*f;CH[i]=C0.P[k]+(C0.P[k+1]-C0.P[k])*f;}
     const tang=()=>{const tx=new Float64Array(n),ty=new Float64Array(n);for(let i=0;i<n;i++){const a=Math.max(0,i-2),b=Math.min(n-1,i+2);let dx=X[b]-X[a],dy=Y[b]-Y[a];const l=Math.hypot(dx,dy)||1;tx[i]=dx/l;ty[i]=dy/l;}return[tx,ty];};
     let[TX,TY]=tang();const B=SEC.blocks(r);const sOfP=p=>{let lo=0,hi=n-1;while(lo<hi){const m=(lo+hi)>>1;if(CH[m]<p)lo=m+1;else hi=m;}return lo*STEP;};
-    const blocks=B.map((b,i)=>{const M=SEC.model(r,b);const st=M.st.filter(q=>q.k!=='sw').map(q=>({...q}));let rw=st.reduce((s,q)=>s+q.w,0);const car=!(M.ped||M.part);let u=-rw/2;for(const q of st){q.u0=u;u+=q.w;q.u1=u;}
-      const sw=M.st.filter(q=>q.k==='sw'),bk={'-1':null,'1':null};if(car)for(const q of sw)if(q.bike)bk[q.side]={w:q.bike.w,old:!!q.bike.old,two:!!(M.bike&&M.bike.two)};
-      return{i,b,M,rw:car?rw:0,car,st:car?st:[],bk,pedBike:!car&&M.bike?{w:M.bike.two?3:1.8,old:M.bike.old,two:M.bike.two}:null,s0:i?sOfP(b.a):0,s1:i<B.length-1?sOfP(b.b):(n-1)*STEP};});
+    const block=(b,i,M,s0,s1,on)=>{const st=M.st.filter(q=>q.k!=='sw').map(q=>({...q}));let rw=st.reduce((s,q)=>s+q.w,0);const car=!(M.ped||M.part||M.st.some(q=>q.k==='sw'&&q.flex));let u=-rw/2;for(const q of st){q.u0=u;u+=q.w;q.u1=u;}
+      const sw=M.st.filter(q=>q.k==='sw'),bk={'-1':null,'1':null};if(car)for(const q of sw)if(q.bike)bk[q.side]={w:q.bike.w,old:!!q.bike.old,two:!!q.bike.two};
+      return{i,b,M,rw:car?rw:0,car,st:car?st:[],bk,pedBike:!car&&M.bike?{w:M.bike.two||M.bike.both?3:1.8,old:M.bike.old,two:M.bike.two||M.bike.both}:null,s0,s1,fx:on?fx:null};};
+    const F0=fx?clamp(sOfP(fx.p0),0,(n-1)*STEP):0,F1=fx?clamp(sOfP(fx.p1),0,(n-1)*STEP):0,blocks=[];
+    B.forEach((b,i)=>{const M=SEC.model(r,b),s0=i?sOfP(b.a):0,s1=i<B.length-1?sOfP(b.b):(n-1)*STEP;if(!fx||F1<=s0+STEP||F0>=s1-STEP||F1-F0<STEP){blocks.push(block(b,i,M,s0,s1));return;}
+      const a=F0>s0+STEP?F0:s0,z=F1<s1-STEP?F1:s1;if(a>s0)blocks.push(block(b,i,M,s0,a));blocks.push(block(b,i,fx.ops&&fx.ops.length?SEC.apply(M,fx.ops):M,a,z,true));if(z<s1)blocks.push(block(b,i,M,z,s1));});
     const bi=new Uint16Array(n);for(let i=0,k=0;i<n;i++){while(k<blocks.length-1&&i*STEP>=blocks[k].s1)k++;bi[i]=k;}
     /* the walls on both sides; where the drawn carriageway would run into them, the line moves to the middle of the real gap */
-    const LIM=45,dl=new Float64Array(n),dr=new Float64Array(n),sh=new Float64Array(n);const cast=()=>{for(let i=0;i<n;i++){const nx=TY[i],ny=-TX[i];dr[i]=ray(X[i],Y[i],nx,ny,LIM);dl[i]=ray(X[i],Y[i],-nx,-ny,LIM);}};
+    const LIM=45,dl=new Float64Array(n),dr=new Float64Array(n),sh=new Float64Array(n);const cast=()=>{for(let i=0;i<n;i++){const nx=TY[i],ny=-TX[i],q=blocks[bi[i]],sk=!q.car||q.M.blvd?kiosk:null;dr[i]=ray(X[i],Y[i],nx,ny,LIM,sk);dl[i]=ray(X[i],Y[i],-nx,-ny,LIM,sk);}};
     cast();for(let i=0;i<n;i++){const need=blocks[bi[i]].rw/2+1.8;let d=0;if(dl[i]<need&&dr[i]<need)d=(dr[i]-dl[i])/2;else if(dl[i]<need)d=Math.min(need-dl[i],dr[i]-need);else if(dr[i]<need)d=-Math.min(need-dr[i],dl[i]-need);sh[i]=clamp(d,-7,7);}
     const sg=gauss(sh,14,STEP);if(sg.some(v=>Math.abs(v)>0.15)){for(let i=0;i<n;i++){X[i]+=TY[i]*sg[i];Y[i]-=TX[i]*sg[i];}[TX,TY]=tang();cast();}
     /* where the drawing is still wider than the gap between the walls, its strips narrow to fit */
@@ -59,13 +66,16 @@ const WSTREET=(()=>{
     const outer=(D,side)=>{const raw=new Float64Array(n);for(let i=0;i<n;i++){const q=blocks[bi[i]],bkw=q.bk[side]?q.bk[side].w:0;const w=q.car?Math.max(1.3,Math.min(D[i]-q.rw/2-0.1,(q.M.biz[side]>=2?6.5:4.6)+bkw)):clamp(D[i],2.5,Math.max(4,q.M.tot/2));raw[i]=q.rw/2+w;}
       const mn=new Float64Array(n);for(let i=0;i<n;i++){let v=1e9;for(let j=-1;j<=1;j++)v=Math.min(v,raw[clamp(i+j,0,n-1)]);mn[i]=v;}return gauss(mn,4,STEP);};
     const oR=outer(dr,1),oL=outer(dl,-1);
-    const W={r,n,STEP,len:(n-1)*STEP,X,Y,TX,TY,CH,dl,dr,oL,oR,bi,blocks,sOfP};
+    const W={r,n,STEP,len:(n-1)*STEP,X,Y,TX,TY,CH,dl,dr,oL,oR,bi,blocks,sOfP,fx:fx||null,f0:F0,f1:F1};
     const at=(A,s)=>{const f=clamp(s/STEP,0,n-1),i=Math.min(n-2,Math.floor(f)),t=f-i;return A[i]+(A[i+1]-A[i])*t;};W.at=at;
     W.pos=(s,u)=>{const x=at(X,s),y=at(Y,s);let tx=at(TX,s),ty=at(TY,s);const l=Math.hypot(tx,ty)||1;tx/=l;ty/=l;/* past the two ends the line goes on straight */const o=s<0?s:s>W.len?s-W.len:0;return[x+tx*o+ty*u,y+ty*o-tx*u,tx,ty];};
     W.blockAt=s=>blocks[bi[clamp(Math.round(s/STEP),0,n-1)]];
     /* s and u of a map point near the street */
     W.proj=(x,y,lim)=>{let bd=(lim||60)**2,bi_=-1;for(let i=0;i<n;i++){const d=(X[i]-x)**2+(Y[i]-y)**2;if(d<bd){bd=d;bi_=i;}}if(bi_<0)return null;const dx=x-X[bi_],dy=y-Y[bi_];return[bi_*STEP+dx*TX[bi_]+dy*TY[bi_],dx*TY[bi_]-dy*TX[bi_]];};
-    junctions(W);furniture(W);lines(W);return r[key]=W;}
+    W.isl=islands(W);junctions(W);furniture(W);lines(W);if(fx)FIXV.dress(W,fx);return r[key]=W;}
+  /* kiosks on a boulevard: the drawing narrows the real middle strip, so one that falls on the drawn road is moved with it, across the street only. {building: metres} */
+  function islands(W){const o=new Map(),Q=BL.bld,seen=new Set();for(let k=0;k<W.n;k++){const b=W.blocks[W.bi[k]],m=b.car&&b.st.find(q=>q.k==='median');if(!m)continue;const h=b.rw/2+.6;for(const i of bldNear(W.X[k]-h,W.Y[k]-h,W.X[k]+h,W.Y[k]+h)){if(seen.has(i)||!kiosk(i))continue;let a=1e9,z=-1e9,far=false;for(let j=Q.st[i];j<Q.st[i+1];j+=2){const p=W.proj(Q.xy[j],Q.xy[j+1],40);if(!p){far=true;break;}a=Math.min(a,p[1]);z=Math.max(z,p[1]);}if(far||z<-h||a>h)continue;seen.add(i);
+        const m0=m.u0+.4,m1=m.u1-.4,du=z-a>m1-m0?(m0+m1-a-z)/2:a<m0?m0-a:z>m1?m1-z:0;/* one that stands by the outer curb is on the sidewalk, not in the middle */if(Math.abs(du)<=5)o.set(i,du);}}return o;}
   /* where other streets meet this one: the curb is cut there, on the side they come from */
   function roadW(e){if(EVSRC[e]>2||EPED[e]===1)return 2.6;if(ETYPE[e]&8)return PROTO_MAIN[e]?7:4.6;return PROTO_MAIN[e]?10:6;}
   function junctions(W){const own=new Set([...W.r.edges,...W.r.link]);const nodes=new Set();for(const e of W.r.edges){nodes.add(E[2*e]);nodes.add(E[2*e+1]);}const J=[];
@@ -89,39 +99,52 @@ const WSTREET=(()=>{
   function treesIn(W,s0,s1,wide){const out=[],C_=CAN.cell;const a=W.pos(clamp((s0+s1)/2,0,W.len),0),R=(s1-s0)/2+wide;const gx0=Math.max(0,Math.floor((a[0]-R)/C_)-CAN.x0),gx1=Math.min(CAN.nx-1,Math.floor((a[0]+R)/C_)-CAN.x0),gy0=Math.max(0,Math.floor((a[1]-R)/C_)-CAN.y0),gy1=Math.min(CAN.ny-1,Math.floor((a[1]+R)/C_)-CAN.y0);
     for(let gy=gy0;gy<=gy1;gy++)for(let gx=gx0;gx<=gx1;gx++){const cid=gy*CAN.nx+gx;for(let t=CAN.start[cid];t<CAN.start[cid+1];t++){const X=CAN.xy[2*t],Y=CAN.xy[2*t+1],d=CAN.r[t];if(d<3)continue;const m=d<=13?1:Math.min(26,Math.round((d/9.5)**2*0.62));
         for(let q=0;q<m;q++){const rr=m===1?0:Math.sqrt((q+.5)/m)*(d/2-3),an=q*2.39996+t;const x=X+rr*Math.cos(an),y=Y+rr*Math.sin(an);const p=W.proj(x,y,wide+20);if(!p)continue;let[s,u]=p;if(s<s0||s>=s1||Math.abs(u)>wide)continue;const b=W.blockAt(s);const dm=m===1?d:8+((t*7+q*13)%10)/4;
-          if(b.car&&Math.abs(u)<b.rw/2+0.75){const md=b.st.find(k=>k.k==='median');if(md&&u>md.u0-1&&u<md.u1+1){u=Math.abs(u-(md.u0+md.u1)/2)<1.6?(u<(md.u0+md.u1)/2?md.u0+0.8:md.u1-0.8):clamp(u,md.u0+0.7,md.u1-0.7);}else{const sd=u>=0?1:-1;u=sd*(b.rw/2+0.75);if(inCut(W,sd,s,0.6))continue;}}
-          const sd=u>=0?1:-1;const wall=(sd>0?W.at(W.dr,clamp(s,0,W.len)):W.at(W.dl,clamp(s,0,W.len)));if(wall<40&&Math.abs(Math.abs(u)-wall)<0.8)u=sd*Math.max(b.rw/2+0.75,wall-0.9);
+          const eg=q_=>b.rw/2+(b.bk[q_]?b.bk[q_].w+0.35:0)+(b.bk[q_]?0.5:0.75);if(b.car&&Math.abs(u)<eg(u>=0?1:-1)){const md=b.st.find(k=>k.k==='median');if(md&&u>md.u0-1&&u<md.u1+1){u=Math.abs(u-(md.u0+md.u1)/2)<1.6?(u<(md.u0+md.u1)/2?md.u0+0.8:md.u1-0.8):clamp(u,md.u0+0.7,md.u1-0.7);}else{const sd=u>=0?1:-1;u=sd*eg(sd);if(inCut(W,sd,s,0.6))continue;}}
+          const sd=u>=0?1:-1;const wall=(sd>0?W.at(W.dr,clamp(s,0,W.len)):W.at(W.dl,clamp(s,0,W.len)));if(wall<40&&Math.abs(Math.abs(u)-wall)<0.8)u=sd*Math.max(b.car?eg(sd):0,wall-0.9);
           out.push({s,u,d:clamp(dm,2.6,13),id:t*31+q});}}}
     return out;}
-  /* where a person walks or rides: down the sidewalk, around trunks and poles; the middle of a boulevard; the bike path, or the lane when there is none */
+  /* where a person would like to walk: down the sidewalk, or the middle of a boulevard. The street view finds the way around trunks, poles, tables and people */
   function lines(W){const n=W.n,mk=f=>{const A=new Float64Array(n);for(let i=0;i<n;i++)A[i]=f(i,W.blocks[W.bi[i]]);return A;};
-    const T=treesIn(W,-20,W.len+20,24);W.T=T;
-    const side=sd=>{const A=mk((i,b)=>{const o=sd>0?W.oR[i]:W.oL[i];if(!b.car)return sd*o*0.42;const bk=b.bk[sd]?b.bk[sd].w:0,a=b.rw/2+bk+0.55;return sd*(a+Math.max(0.35,Math.min(2,(o-a)*0.52)));});let G=gauss(A,9,W.STEP);
-      const ob=T.filter(t=>t.u*sd>0).map(t=>[t.s,t.u]).concat(W.stops.filter(q=>q.side===sd).map(q=>[q.s,sd*(W.blockAt(q.s).rw/2+1.5),1.5]));const D=new Float64Array(n);
-      for(const[s,u,ex] of ob){const i=Math.round(s/W.STEP);if(i<0||i>=n)continue;const g=G[i]-u,need=1.25+(ex||0),o=sd>0?W.oR[i]:W.oL[i];if(Math.abs(g)>=need)continue;let dir=g>=0?1:-1;/* outward when there is room, else toward the curb */if(sd*(u+dir*need)>o-0.35&&!ex)dir=-dir;const v=u+dir*need-G[i];if(Math.abs(v)>Math.abs(D[i]))D[i]=v;}
-      for(let i=0;i<n;i++)if(D[i])for(let j=-2;j<=2;j++){const k=i+j;if(k<0||k>=n)continue;const v=D[i]*Math.exp(-0.5*(j/1)**2);if(Math.abs(v)>Math.abs(D[k])&&j)D[k]=v;}
-      const O=new Float64Array(n);for(let i=0;i<n;i++)O[i]=G[i]+D[i];
-      /* never through a wall: where the sidewalk closes, the way steps off the curb, as it does in the street */
-      const wl=sd>0?W.dr:W.dl,cp=new Float64Array(n);for(let i=0;i<n;i++){let v=1e9;for(let j=-2;j<=2;j++)v=Math.min(v,wl[clamp(i+j,0,n-1)]);cp[i]=Math.max(0.6,v-0.6);}
-      const lim=()=>{for(let i=0;i<n;i++)if(O[i]*sd>cp[i])O[i]=sd*cp[i];};lim();const Z=gauss(O,3,W.STEP);for(let i=0;i<n;i++)O[i]=Z[i];lim();return O;};
+    W.T=treesIn(W,-20,W.len+20,24);
+    const side=sd=>gauss(mk((i,b)=>{const o=sd>0?W.oR[i]:W.oL[i];if(!b.car)return sd*o*0.42;const bk=b.bk[sd]?b.bk[sd].w+0.35:0,a=b.rw/2+bk+0.55;return sd*(a+Math.max(0.35,Math.min(2,(o-a)*0.52)));}),9,W.STEP);
     W.walk={'1':side(1),'-1':side(-1)};
     const hasMed=W.blocks.some(b=>b.car&&b.M.blvd&&b.st.some(q=>q.k==='median'));W.med=hasMed;
-    if(hasMed)W.walk['0']=gauss(mk((i,b)=>{const m=b.car&&b.st.find(q=>q.k==='median');return m?(m.u0+m.u1)/2+(m.bike?(m.u1-m.u0)*0.22:0):W.walk['1'][i];}),7,W.STEP);
-    /* riding: with a path, on it; without one, in the right-hand lane with the cars */
-    W.ride=new Float64Array(n);W.onPath=new Uint8Array(n);for(let i=0;i<n;i++){const b=W.blocks[W.bi[i]];let u=0,p=0;
-      if(!b.car){u=b.pedBike?0:W.oR[i]*0.2;p=b.pedBike?1:0;}
-      else{const rd=b.st.find(q=>q.k==='bike'),md=b.st.find(q=>q.k==='median'&&q.bike);if(rd){u=(rd.u0+rd.u1)/2+(rd.two?0.7:0);p=1;}else if(md){u=(md.u0+md.u1)/2-(md.u1-md.u0)*0.22;p=1;}
-        else if(b.bk['1']){u=b.rw/2+b.bk['1'].w/2+(b.bk['1'].two?0.7:0);p=1;}else if(b.bk['-1']){u=-(b.rw/2+b.bk['-1'].w/2)+(b.bk['-1'].two?0.7:0);p=1;}
-        else{const ln=b.st.filter(q=>q.k==='lane'&&q.dir===1).pop()||b.st.filter(q=>q.k==='lane').pop();u=ln?ln.u1-(b.M.park>=1?1.05:0.8):0;}}
-      W.ride[i]=u;W.onPath[i]=p;}
-    W.ride=gauss(W.ride,5,W.STEP);}
+    if(hasMed)W.walk['0']=gauss(mk((i,b)=>{const m=b.car&&b.st.find(q=>q.k==='median');return m?(m.u0+m.u1)/2+(m.bike?(m.u1-m.u0)*0.22:0):W.walk['1'][i];}),7,W.STEP);}
+  /* the paths of a block in street coordinates: {u0, u1, two, serves}. A path of one direction serves whoever has it on the right */
+  function paths(b){const o=[],h=b.rw/2;if(!b.car){if(b.pedBike)o.push({u0:-b.pedBike.w/2,u1:b.pedBike.w/2,two:true,serves:0,k:'ped'});return o;}
+    for(const q of b.st)if(q.k==='bike')o.push({u0:q.u0,u1:q.u1,two:!!q.two,serves:q.two?0:q.side,k:'road'});else if(q.k==='median'&&q.bike){const m=(q.u0+q.u1)/2-(q.u1-q.u0)*.22;o.push({u0:m-1.2,u1:m+1.2,two:true,serves:0,k:'median',A:q.u0+.5,B:q.u1-.5});}
+    for(const sd of [1,-1])if(b.bk[sd]){const a=h+.35,z=a+b.bk[sd].w;o.push({u0:sd>0?a:-z,u1:sd>0?z:-a,two:b.bk[sd].two,serves:b.bk[sd].two?0:sd,k:'walk'});}return o;}
+  /* where one rides, going one way along the street (d: 1 with the chainage): on a path that serves that way, else on the road, in the lane that runs that way.
+     why: 'path'; 'road' where there is no path; 'other' where the only path serves the other way; 'against' where the street is one-way, the other way, and no path helps;
+     'allowed' where it is one-way for cars alone; 'free' where there are no cars. Against the traffic one gets off and walks the bicycle on the sidewalk (foot) */
+  function rideAt(b,d){const P=paths(b),ok=P.filter(q=>q.two||q.serves===d).sort((x,y)=>(y.serves===d)-(x.serves===d)||d*((y.u0+y.u1)-(x.u0+x.u1)))[0];
+    if(ok){const m=(ok.u0+ok.u1)/2,w=ok.u1-ok.u0;return{why:'path',A:ok.A,B:ok.B,u0:ok.u0+.3,u1:ok.u1-.3,u:ok.two&&w>=2.2?m+d*Math.min(.75,w*.25):m};}
+    if(!b.car){const o=Math.max(2,b.M.tot/2);return{why:'free',A:-o+.5,B:o-.5,u0:-o+.8,u1:o-.8,u:d*Math.min(1.6,o*.25)};}
+    const L=b.st.filter(q=>q.k==='lane'),D=L.filter(q=>q.dir===d),ln=D.length?(d>0?D[D.length-1]:D[0]):null;
+    if(!ln){const q=d>0?L[L.length-1]:L[0];if(!q)return{why:'free',u0:-1,u1:1,u:0};if(!b.M.bw&&!(b.M.ow&&!b.M.tdir)){const h=b.rw/2+(b.bk[d]?b.bk[d].w+.35:0);return{why:'against',foot:true,u0:d*(h+1.4),u1:d*(h+1.4),u:d*(h+1.4)};}return{why:b.M.bw?'allowed':'road',u0:q.u0+.45,u1:q.u1-.45,u:d>0?q.u1-.6:q.u0+.6};}
+    return{why:P.length?'other':'road',u0:ln.u0+.45,u1:ln.u1-.45,u:d>0?ln.u1-.62:ln.u0+.62};}
+  /* what is built across the street, metre by metre: the stretches of the cross-line that lie inside a building, up to 26 m to each side. A building that
+     spans the street above the traffic is not in the way */
+  function solid(W){if(W.solid)return W.solid;const n=Math.floor(W.len)+1,out=new Array(n),Q=BL.bld,ov=new Map(),LIM=26,over=i=>{let v=ov.get(i);if(v==null)ov.set(i,v=!W.isl.has(i)&&spans(W,Q.xy,Q.st[i],Q.st[i+1]));return v;};
+    for(let m=0;m<n;m++){const p=W.pos(m,0),x=p[0],y=p[1],dx=p[3],dy=-p[2],L=[],ex=Math.abs(dx)*LIM,ey=Math.abs(dy)*LIM;for(const i of bldNear(x-ex,y-ey,x+ex,y+ey)){const a=Q.st[i],b=Q.st[i+1],T=[];for(let k=a,j=b-2;k<b;j=k,k+=2){const ax=Q.xy[j]-x,ay=Q.xy[j+1]-y,bx=Q.xy[k]-Q.xy[j],by=Q.xy[k+1]-Q.xy[j+1],den=dx*by-dy*bx;if(Math.abs(den)<1e-9)continue;const q=(ax*dy-ay*dx)/den;if(q>=0&&q<1)T.push((ax*by-ay*bx)/den);}
+        if(T.length<2||over(i))continue;T.sort((u,v)=>u-v);const du=W.isl.get(i);if(du)for(let k=0;k<T.length;k++)T[k]+=du;for(let k=0;k+1<T.length;k+=2)if(T[k+1]>-LIM&&T[k]<LIM&&T[k+1]-T[k]>.05)L.push([Math.max(-LIM,T[k]),Math.min(LIM,T[k+1])]);}
+      L.sort((u,v)=>u[0]-v[0]);const o=[];for(const q of L){const l=o[o.length-1];if(l&&q[0]<=l[1]+.1)l[1]=Math.max(l[1],q[1]);else o.push(q);}out[m]=o;}
+    return W.solid=out;}
+  /* how far the first wall beyond the curb (or beyond a path on the sidewalk) is, on each side. A kiosk in the middle of a boulevard is not that wall */
+  function walls(W){if(W.wall)return W.wall;const S_=solid(W),n=S_.length,o={'1':new Float32Array(n),'-1':new Float32Array(n)};
+    for(let i=0;i<n;i++){const b=W.blockAt(i);for(const sd of [1,-1]){const a=b.car?b.rw/2+(b.bk[sd]?b.bk[sd].w+.35:0):0;let w=26;for(const q of S_[i]){const lo=sd>0?q[0]:-q[1],hi=sd>0?q[1]:-q[0];if(hi>a+.4&&lo<w)w=Math.max(lo,0);}o[sd][i]=w;}}
+    /* a corner between two metres counts for both */
+    for(const k in o){const A=o[k],B=Float32Array.from(A);for(let i=0;i<n;i++)A[i]=Math.min(B[Math.max(0,i-1)],B[i],B[Math.min(n-1,i+1)]);}return W.wall=o;}
+  /* the open businesses along the street, at their distance from its line */
+  function shops(W){if(W.shops)return W.shops;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<W.n;i++){x0=Math.min(x0,W.X[i]);x1=Math.max(x1,W.X[i]);y0=Math.min(y0,W.Y[i]);y1=Math.max(y1,W.Y[i]);}const o=[];
+    for(let i=0;i<BIZG.length;i++){if(BIZG[i]<1||BIZG[i]>5)continue;const x=BIZXY[2*i],y=BIZXY[2*i+1];if(x<x0-45||x>x1+45||y<y0-45||y>y1+45)continue;const p=W.proj(x,y,45);if(!p||p[0]<0||p[0]>W.len)continue;const wl=W.at(p[1]>=0?W.dr:W.dl,clamp(p[0],0,W.len));if(Math.abs(p[1])>wl+12)continue;o.push({x,y,s:p[0],u:p[1],g:BIZG[i]});}return W.shops=o;}
   /* a building standing over the carriageway (a bridge between two wings): it starts above the traffic */
   function spans(W,Q,a,b){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let k=a;k<b;k+=2){x0=Math.min(x0,Q[k]);x1=Math.max(x1,Q[k]);y0=Math.min(y0,Q[k+1]);y1=Math.max(y1,Q[k+1]);}for(let i=0;i<W.n;i++){const x=W.X[i],y=W.Y[i];if(x<x0||x>x1||y<y0||y>y1)continue;let c=false;for(let k=a,j=b-2;k<b;j=k,k+=2){const yi=Q[k+1],yj=Q[j+1];if((yi>y)!==(yj>y)&&x<(Q[j]-Q[k])*(y-yi)/(yj-yi)+Q[k])c=!c;}if(c)return 1;}return 0;}
   function inGreen(x,y){const Q=BL.green;if(!GBB)GBB=polyBB(Q);for(let i=0;i<Q.n;i++){if(x<GBB[4*i]||x>GBB[4*i+2]||y<GBB[4*i+1]||y>GBB[4*i+3])continue;let c=false;for(let k=Q.st[i],j=Q.st[i+1]-2;k<Q.st[i+1];j=k,k+=2){const yi=Q.xy[k+1],yj=Q.xy[j+1];if((yi>y)!==(yj>y)&&x<(Q.xy[j]-Q.xy[k])*(y-yi)/(yj-yi)+Q.xy[k])c=!c;}if(c)return true;}return false;}
   /* everything within a stretch of the street, for the scene and the plan */
   function chunk(W,s0,s1,wide){wide=wide||110;const c=W.pos(clamp((s0+s1)/2,0,W.len),0),R=(s1-s0)/2+wide,x0=c[0]-R,y0=c[1]-R,x1=c[0]+R,y1=c[1]+R;const L=BL.bld,out={bld:[],roads:[],green:[],sand:[],sea:[],water:[]};const mid=(x,y)=>{const p=W.proj(x,y,wide+60);return p&&Math.abs(p[1])<=wide+30?p[0]:null;};
     const own=(s)=>s!=null&&(s>=s0||(s0<=0&&s<0))&&(s<s1||(s1>=W.len&&s>=s1));
-    for(const i of bldNear(x0,y0,x1,y1)){const a=L.st[i],b=L.st[i+1];let mx=0,my=0;for(let k=a;k<b;k+=2){mx+=L.xy[k];my+=L.xy[k+1];}const m=(b-a)/2;if(!own(mid(mx/m,my/m)))continue;out.bld.push({i,xy:L.xy.subarray(a,b),fl:Math.max(1,L.ex[i]||1),over:spans(W,L.xy,a,b)});}
+    for(const i of bldNear(x0,y0,x1,y1)){const a=L.st[i],b=L.st[i+1];let mx=0,my=0;for(let k=a;k<b;k+=2){mx+=L.xy[k];my+=L.xy[k+1];}const m=(b-a)/2;if(!own(mid(mx/m,my/m)))continue;const isl=W.isl.has(i);let xy=L.xy.subarray(a,b);if(isl&&W.isl.get(i)){const p=W.proj(mx/m,my/m,60),q=W.pos(p?p[0]:0,0),du=W.isl.get(i);xy=Float32Array.from(xy);for(let k=0;k<xy.length;k+=2){xy[k]+=q[3]*du;xy[k+1]-=q[2]*du;}}out.bld.push({i,xy,fl:Math.max(1,L.ex[i]||1),over:!isl&&spans(W,L.xy,a,b)});}
     const mine=new Set([...W.r.edges,...W.r.link]);for(let e=0;e<M;e++){if(EMX[e]<x0||EMX[e]>x1||EMY[e]<y0||EMY[e]>y1||mine.has(e))continue;if(!own(mid(EMX[e],EMY[e])))continue;const a=E[2*e],b=E[2*e+1];out.roads.push([NXY[2*a],NXY[2*a+1],NXY[2*b],NXY[2*b+1],roadW(e),EVSRC[e]>2||EPED[e]===1?1:0]);}
     const pol=(Q,bb,to)=>{if(!Q)return;for(let i=0;i<Q.n;i++){if(bb[4*i+2]<x0||bb[4*i]>x1||bb[4*i+3]<y0||bb[4*i+1]>y1)continue;to.push({i,xy:Q.xy.subarray(Q.st[i],Q.st[i+1])});}};
     if(!GBB)GBB=polyBB(BL.green);pol(BL.green,GBB,out.green);if(!BL.beach._bb)BL.beach._bb=polyBB(BL.beach);pol(BL.beach,BL.beach._bb,out.sand);if(BL.sea&&!BL.sea._bb)BL.sea._bb=polyBB(BL.sea);pol(BL.sea,BL.sea&&BL.sea._bb,out.sea);if(BL.water&&!BL.water._bb)BL.water._bb=polyBB(BL.water);pol(BL.water,BL.water&&BL.water._bb,out.water);
@@ -130,5 +153,5 @@ const WSTREET=(()=>{
     return out;}
   /* tall buildings on the skyline, by floors */
   function skyline(x,y,R,minFl){const L=BL.bld,o=[];for(let i=0;i<L.n;i++){if(L.ex[i]<minFl||Math.hypot(BLD_CX[i]-x,BLD_CY[i]-y)>R)continue;o.push({i,xy:L.xy.subarray(L.st[i],L.st[i+1]),fl:L.ex[i]});}return o;}
-  return {build,chunk,skyline,inCut,inGreen,roadW};})();
+  return {build,chunk,skyline,inCut,inGreen,roadW,paths,rideAt,solid,walls,shops};})();
 /* walk-data: end */

@@ -96,16 +96,16 @@ export function leafMaterial(U) {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true });
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;varying vec3 vL;varying float vH;')
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;varying vec3 vL;varying float vH;varying float vD;').replace('#include <project_vertex>', '#include <project_vertex>\nvD=length(mvPosition.xyz);')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
 vL=position;vH=position.y;
 #ifdef USE_INSTANCING
 float ph=instanceMatrix[3].x*.7+instanceMatrix[3].z*.5;float am=smoothstep(.25,1.,position.y)*.018;transformed.x+=sin(uTime*1.1+ph+position.y*3.)*am;transformed.z+=cos(uTime*.9+ph)*am;
 #endif`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vL;varying float vH;
+varying vec3 vL;varying float vH;varying float vD;
 ${NOISE}`).replace('#include <color_fragment>', `#include <color_fragment>
-{ float leaf=step(.001,diffuseColor.g-diffuseColor.r);vec3 p=vL*11.;float w=fwidth(p.x)+fwidth(p.y)+fwidth(p.z);float n=vn(p.xy+p.z)*.45+vn(p.zy*2.3+4.)*.3+vn(p.xz*5.1+p.y*3.7)*.35;float d=1.-smoothstep(.5,2.2,w);diffuseColor.rgb*=mix(1.,mix(1.,.66+.68*n,.35+.65*d),leaf); }`);
+{ float leaf=step(.001,diffuseColor.g-diffuseColor.r);if(leaf>.5&&vD<2.4&&h21(floor(gl_FragCoord.xy))>smoothstep(.7,2.4,vD))discard;vec3 p=vL*11.;float w=fwidth(p.x)+fwidth(p.y)+fwidth(p.z);float n=vn(p.xy+p.z)*.45+vn(p.zy*2.3+4.)*.3+vn(p.xz*5.1+p.y*3.7)*.35;float d=1.-smoothstep(.5,2.2,w);diffuseColor.rgb*=mix(1.,mix(1.,.66+.68*n,.35+.65*d),leaf); }`);
   };
   return m;
 }

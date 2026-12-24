@@ -51,7 +51,9 @@ const ETYPE=V3.edge_type?dec(V3.edge_type,Uint8Array):new Uint8Array(M);/* 1 bou
    0 two-way or not verified. From the city's streets layer and OSM, which must not contradict each other (pipeline/oneway_v31.py) */
 const EDIR=V3.edge_dir?dec(V3.edge_dir,Uint8Array):new Uint8Array(M);
 /* may a bicycle leave node n along edge e: not against one-way traffic, unless there is a two-way path or no cars. What is not verified is not blocked */
-function rideOut(e,n){return !EDIR[e]||EDIR[e]===3||EPED[e]===1||(EBK[e]&&BDK[e]===2)||(E[2*e]===n)===(EDIR[e]===1);}
+function rideOut(e,n){return !EDIR[e]||EDIR[e]===3||EPED[e]===1||(EBK[e]&&(BDK[e]===2||contra(e)))||(E[2*e]===n)===(EDIR[e]===1);}
+/* a path of one direction serves whoever has it on the right. On a one-way street, to the left of the cars, it is the way against them */
+const CTR=new Int8Array(M);function contra(e){if(!EBIKE[e]||LBDIRS[e]!==1||EDIR[e]!==1&&EDIR[e]!==2)return false;if(!CTR[e]){const a=E[2*e],b=E[2*e+1],l=Math.hypot(NXY[2*b]-NXY[2*a],NXY[2*b+1]-NXY[2*a+1])||1,q=SEC.pathsOf([e],{dx:(NXY[2*b]-NXY[2*a])/l,dy:(NXY[2*b+1]-NXY[2*a+1])/l})[EDIR[e]===1?-1:1];CTR[e]=q&&!q.two?1:-1;}return CTR[e]===1;}
 /* the same for a place on a street and a heading: 1 with the traffic or free, -1 against it. ed: the street's edges. A street with two carriageways is open when either is */
 function rideWay(ed,x,y,ux,uy){let ok=0,no=0;for(const e of ed){if(Math.abs(EMX[e]-x)>30||Math.abs(EMY[e]-y)>30)continue;const a=E[2*e],b=E[2*e+1],dx=NXY[2*b]-NXY[2*a],dy=NXY[2*b+1]-NXY[2*a+1],c=(dx*ux+dy*uy)/(Math.hypot(dx,dy)||1);if(Math.abs(c)<0.7)continue;if(rideOut(e,c>0?a:b))ok++;else no++;}return no&&!ok?-1:1;}
 const EPED=dec(V3.edge_ped,Uint8Array),NBUSDEP=dec(V3.node_busdep,Uint16Array),NSURF=dec(V3.node_surf,Uint16Array),NPSP=dec(V3.node_pspaces,Uint16Array);

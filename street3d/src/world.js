@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { Acc, col, rnd } from './geom.js';
 import * as P from './props.js';
 import { nightLights } from './materials.js';
+import { edge } from './things.js';
 
 export const CH = 100;                 // chunk length, metres
 const FLOOR = 3.1, UP = 0.14;          // storey height, curb height
@@ -14,8 +15,8 @@ const WALLS = ['#f7f4ec', '#efe9dc', '#faf8f2', '#e8dfce', '#f1ede4', '#dedad0',
 const AWN = ['#a8483c', '#3f6a78', '#e9e2d2', '#5e7a54', '#d2a24b', '#7d4b5c', '#ede6d8', '#44607f'].map(h => new THREE.Color(h));
 
 export class World {
-  constructor(W, src, mats, scene, opt, U) {
-    Object.assign(this, { W, src, mats, scene, opt }); this.ox = W.X[0]; this.oy = W.Y[0]; this.chunks = new Map(); this.n = Math.max(1, Math.ceil(W.len / CH));
+  constructor(W, T, src, mats, scene, opt, U) {
+    Object.assign(this, { W, T, src, mats, scene, opt }); this.ox = W.X[0]; this.oy = W.Y[0]; this.chunks = new Map(); this.n = Math.max(1, Math.ceil(W.len / CH));
     this.geo = { trees: P.trees(), unit: P.unitBox(), awn: P.awning(), hedge: P.hedge(), signal: P.signal(), shelter: P.shelter(), lamp: P.lamp(), cafe: P.cafe(), pole: P.pole(), car: P.car() };
     this.flat = nightLights(new THREE.MeshLambertMaterial({ vertexColors: true }), U);
     const base = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), this.groundFlat(C.bare)); base.rotation.x = -Math.PI / 2; base.position.y = -0.55; base.receiveShadow = true; scene.add(base); this.base = base;
@@ -97,10 +98,10 @@ export class World {
     const W = this.W, A = new Acc({ uv: 2 }); const put = (s, u, y, w, l, cell, flip) => { const p = [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([a, b]) => { const q = this.at(s + a * l / 2, u + b * w / 2, y), f = flip ? -1 : 1; return A.vert(q[0], q[1], q[2], 0, 1, 0, { uv: [0.5 + a * f * 0.49, (cell + 0.5 - b * f * 0.49) / 4] }); }); A.quad(p[0], p[1], p[2], p[3]); };
     for (const b of W.blocks) { const a = Math.max(b.s0, s0), z = Math.min(b.s1, s1);
       const each = (gap, off, fn) => { for (let x = Math.ceil((a - off) / gap) * gap + off; x < z; x += gap) if (!W.zebra.some(q => Math.abs(q.s - x) < 5)) fn(x); };
-      const bikeAt = (u, w, two, y, sd) => each(26, 9, x => { if (sd && this.src.inCut(W, sd, x, 1)) return; if (two) { put(x, u + w / 4, y, 1, 1.7, 0, false); put(x + 6, u - w / 4, y, 1, 1.7, 0, true); } else put(x, u, y, 1.05, 1.8, 0, false); });
+      const bikeAt = (u, w, two, y, sd, way) => each(26, 9, x => { if (sd && this.src.inCut(W, sd, x, 1)) return; if (two) { put(x, u + w / 4, y, 1, 1.7, 0, false); put(x + 6, u - w / 4, y, 1, 1.7, 0, true); } else { put(x, u, y, 1.05, 1.8, 0, way < 0); put(x + (way < 0 ? -2.6 : 2.6), u, y, 0.7, 2.2, 2, way < 0); } });
       if (b.pedBike) bikeAt(0, b.pedBike.w, b.pedBike.two, UP + 0.03); if (!b.car) continue;
-      for (const sd of [1, -1]) if (b.bk[sd]) bikeAt(sd * (b.rw / 2 + 0.35 + b.bk[sd].w / 2), b.bk[sd].w, b.bk[sd].two, UP + 0.03, sd);
-      for (const q of b.st) { const m = (q.u0 + q.u1) / 2; if (q.k === 'bike') bikeAt(m, q.u1 - q.u0, q.two, 0.045); if (q.k === 'median' && q.bike) bikeAt(m - (q.u1 - q.u0) * 0.22, 2.4, true, UP + 0.035); if (q.k === 'lane' && q.bus) each(14, 4, x => put(x, m, 0.045, 1.5, 2.6, 1, q.dir < 0)); else if (q.k === 'lane') each(90, 40, x => put(x, m, 0.045, 1.1, 3.4, 2, q.dir < 0)); } }
+      for (const sd of [1, -1]) if (b.bk[sd]) bikeAt(sd * (b.rw / 2 + 0.35 + b.bk[sd].w / 2), b.bk[sd].w, b.bk[sd].two, UP + 0.03, sd, sd);
+      for (const q of b.st) { const m = (q.u0 + q.u1) / 2; if (q.k === 'bike') bikeAt(m, q.u1 - q.u0, q.two, 0.045, 0, q.side); if (q.k === 'median' && q.bike) bikeAt(m - (q.u1 - q.u0) * 0.22, 2.4, true, UP + 0.035); if (q.k === 'lane' && q.bus) each(14, 4, x => put(x, m, 0.045, 1.5, 2.6, 1, q.dir < 0)); else if (q.k === 'lane') each(90, 40, x => put(x, m, 0.045, 1.1, 3.4, 2, q.dir < 0)); } }
     if (A.empty) return; const m = new THREE.Mesh(A.geometry(), this.mats.decal); m.receiveShadow = false; m.renderOrder = 1; g.add(m);
   }
 
@@ -155,18 +156,13 @@ export class World {
   furniture(g, D, s0, s1) {
     const W = this.W, flat = this.flat, V = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), Y = new THREE.Vector3(0, 1, 0), Q = a => new THREE.Quaternion().setFromAxisAngle(Y, a);
     const place = (geo, list) => this.inst(g, geo, flat, list, (q, m) => m.compose(new THREE.Vector3(...this.at(q.s, q.u, q.y == null ? this.ground(q.s, q.u) : q.y)), Q(this.yaw(q.s) + q.a), one));
-    const in_ = q => q.s >= s0 && q.s < s1, sig = [], sh = [], cafe = [], poles = [], lamps = [];
-    for (const z of W.zebra.filter(in_)) { const b = W.blockAt(z.s), h = b.rw / 2; sig.push({ s: z.s - 2.6, u: h + 0.5, a: Math.PI }, { s: z.s + 2.6, u: -h - 0.5, a: 0 }); }
-    for (const q of W.stops.filter(in_)) { const b = W.blockAt(q.s), bk = b.bk[q.side] ? b.bk[q.side].w + 0.35 : 0, o = (q.side > 0 ? W.at(W.oR, q.s) : W.at(W.oL, q.s)) - b.rw / 2 - bk; if (this.src.inCut(W, q.side, q.s, 3)) continue; if (o > 2.7) sh.push({ s: q.s, u: q.side * (b.rw / 2 + bk + 1.25), a: q.side > 0 ? 0 : Math.PI }); else poles.push({ s: q.s, u: q.side * (b.rw / 2 + bk + 0.35), a: 0 }); this.label(g, q.name, 'stop', this.at(q.s, q.side * (b.rw / 2 + bk + 0.9), 3.15)); }
-    for (const q of D.shops) { if (q.g !== 2 || rnd(Math.round(q.x * 7 + q.y), 3) < 0.35) continue; const sd = q.u >= 0 ? 1 : -1, b = W.blockAt(q.s), wall = sd > 0 ? W.at(W.dr, q.s) : W.at(W.dl, q.s), room = wall - b.rw / 2; if (wall > 40 || room < 4.6 || this.src.inCut(W, sd, q.s, 2)) continue; if (cafe.some(z => Math.abs(z.s - q.s) < 3.4 && z.u * sd > 0)) continue; const u = wall - 1.25; if (Math.abs(W.at(W.walk[sd], q.s)) > u - 1.7) continue; cafe.push({ s: q.s, u: sd * u, a: 0 }); }
-    for (const q of W.signs.filter(in_)) { const b = W.blockAt(q.s), u = q.side * (b.rw / 2 + (b.bk[q.side] ? b.bk[q.side].w + 0.35 : 0) + 0.45); poles.push({ s: q.s, u, a: 0 }); this.sign(g, q.name, this.at(q.s, u, 2.62), this.yaw(q.s)); }
+    const T = this.T, in_ = q => q.s >= s0 && q.s < s1;
+    place(this.geo.signal, T.sig.filter(in_)); place(this.geo.shelter, T.shelters.filter(in_)); place(this.geo.cafe, T.cafes.filter(in_)); place(this.geo.pole, T.poles.filter(in_)); place(this.geo.lamp, T.lamps.filter(in_));
+    for (const q of W.stops.filter(in_)) { if (this.src.inCut(W, q.side, q.s, 3)) continue; this.label(g, q.name, 'stop', this.at(q.s, q.side * (edge(W.blockAt(q.s), q.side) + 0.9), 3.15)); }
+    for (const q of T.poles) if (q.name && in_(q)) this.sign(g, q.name, this.at(q.s, q.u, 2.62), this.yaw(q.s));
     for (const q of W.names.filter(in_)) { const wall = q.side > 0 ? W.at(W.dr, q.s) : W.at(W.dl, q.s); this.label(g, q.name, 'place', this.at(q.s, q.side * Math.min(wall - 0.5, Math.abs(q.u)), 6.4)); }
-    /* lamps every 32 m on alternating sides, where there is a sidewalk: part of the drawing, not of the data */
-    for (let x = Math.ceil(s0 / 32) * 32 + 14; x < s1; x += 32) { const sd = Math.round(x / 32) % 2 ? 1 : -1, b = W.blockAt(x), u = b.car ? sd * (b.rw / 2 + 0.42) : sd * W.at(sd > 0 ? W.oR : W.oL, x) * 0.8; if (this.src.inCut(W, sd, x, 1) || D.trees.some(t => t.u * sd > 0 && Math.abs(t.s - x) < 2.2 && Math.abs(t.u - u) < 2)) continue; lamps.push({ s: x, u, a: sd > 0 ? Math.PI / 2 : -Math.PI / 2 }); }
-    place(this.geo.signal, sig); place(this.geo.shelter, sh); place(this.geo.cafe, cafe); place(this.geo.pole, poles); place(this.geo.lamp, lamps);
     /* parked cars where the block has parking */
-    const pk = []; for (const b of W.blocks) for (const q of b.st) { if (q.k !== 'park') continue; const a = Math.max(b.s0, s0), z = Math.min(b.s1, s1), u = (q.u0 + q.u1) / 2, sd = u > 0 ? 1 : -1; for (let x = Math.ceil(a / 5.7) * 5.7 + 2.8; x < z - 2; x += 5.7) { const id = Math.round(x * 10) + sd * 7919; if (rnd(id, 5) < 0.14 || this.src.inCut(W, sd, x, 3.2) || W.zebra.some(k => Math.abs(k.s - x) < 7) || W.stops.some(k => k.side === sd && Math.abs(k.s - x) < 10)) continue; pk.push({ s: x, u, a: sd > 0 ? 0 : Math.PI, id }); } }
-    const setCar = (q, m, c) => { m.compose(new THREE.Vector3(...this.at(q.s, q.u, 0.02)), Q(this.yaw(q.s) + q.a), one); c.set(CARS[Math.floor(rnd(q.id, 6) * CARS.length)]); };
+    const setCar = (q, m, c) => { m.compose(new THREE.Vector3(...this.at(q.s, q.u, 0.02)), Q(this.yaw(q.s) + q.a), one); c.set(CARS[Math.floor(rnd(q.id, 6) * CARS.length)]); }, pk = T.parked.filter(in_);
     this.inst(g, this.geo.car.paint, this.mats.paint, pk, setCar); this.inst(g, this.geo.car.rest, flat, pk, (q, m) => setCar(q, m, new THREE.Color()));
   }
   /* a street-name plate, both faces */

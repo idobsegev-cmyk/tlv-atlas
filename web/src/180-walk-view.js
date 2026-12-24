@@ -83,22 +83,24 @@ const WSTAGE=(()=>{let view=null,box=null,W=null,r=null,loading=null,onMove=null
   function fit(){if(!box)return;const mob=isMobile()?116:0;box.style.bottom=(drawerOpen()?Math.max(0,drawerEl.offsetHeight-1)+mob:0)+'px';}
   function say(){if(!box)return;const p=box.querySelector('#w3-play'),v=st.mode==='ride'?['לרכוב','עצירה']:['ללכת','עצירה'];p.innerHTML=ic(st.play?'pause':'play')+'<span>'+v[st.play?1:0]+'</span>';box.querySelectorAll('.seg2 button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===st.mode)));
     box.querySelector('#w3-side').hidden=st.mode==='ride';const rt=box.querySelector('#w3-rate');rt.setAttribute('aria-pressed',String(st.rate>1));rt.textContent='×'+st.rate;rt.setAttribute('aria-label','קצב פי '+st.rate);}
-  /* turn around: the other way along the street, on the sidewalk that is now on the right */
+  /* turn around: the other way along the street, on the same sidewalk; a rider may have to change sides */
   /* riding: does the way you face run with the traffic here. Measured every few metres */
-  let wayK='',wayV=1;function flow(s,dir){if(!W||!r)return 1;const k=r.name+'|'+Math.round(s/6)+'|'+dir+'|'+S.future;if(k!==wayK){wayK=k;const P=W.pos(clamp(s,0,W.len),0);wayV=rideWay(r.edges,P[0],P[1],P[2]*dir,P[3]*dir);}return wayV;}
-  function turnBack(){if(!view)return;st.dir=-(st.dir||1);view.dir(st.dir);if(st.side!==0){st.side=-st.side;view.side(st.side);}if(!st.play)toggle(true);say();}
+  const flow=(s,dir)=>W?WSTREET.rideAt(W.blockAt(clamp(s,0,W.len)),dir).why==='against'?-1:1:1;
+  function turnBack(){if(!view)return;st.dir=-(st.dir||1);view.dir(st.dir);if(!st.play)toggle(true);say();}
   function toggle(b){if(!view)return;st.play=b==null?!st.play:b;view.play(st.play);say();}
   /* getting on the bike turns you to the way the traffic runs, when only that way is open */
   function mode(m){st.mode=m;if(view){view.mode(m);if(m==='ride'){const s=view.state().s;if(flow(s,st.dir)<0&&flow(s,-st.dir)>0)turnBack();}if(!st.play)toggle(true);}say();cap(null);}
-  let capT='',hint=0;function cap(q){const el=box&&box.querySelector('.w3-cap span');if(!el)return;if(q&&!hint)hint=performance.now()+9000;const t=st.mode==='ride'&&q&&flow(q.s,st.dir)<0?'נגד כיוון הנסיעה':q&&performance.now()<hint?'גררו כדי להסתכל סביב':q&&q.el>=2&&q.trod>=60?'בשעה '+hh(st.hour)+', '+Math.round(q.shade/q.trod*100)+'% מהדרך עד כאן בצל':st.mode==='ride'&&q&&q.path===false?'רכיבה על הכביש, אין כאן שביל':'';if(t!==capT){capT=t;el.textContent=t;el.parentNode.hidden=!t;}}
+  /* what a rider rides on, while it is not a path: it stays on the screen as long as it is so */
+  const RIDE_ON={road:'אין כאן שביל. רוכבים בכביש',other:'השביל כאן הוא רק לכיוון השני. בכיוון הזה רוכבים בכביש',against:'הרחוב חד-סטרי לכיוון השני, ואסור לרכוב נגד התנועה',allowed:'חד-סטרי למכוניות. לאופניים מותר לשני הכיוונים'};
+  let capT='',hint=0;function cap(q){const el=box&&box.querySelector('.w3-cap span');if(!el)return;if(q&&!hint)hint=performance.now()+9000;const t=q&&q.ride&&RIDE_ON[q.why]?RIDE_ON[q.why]:q&&performance.now()<hint?'גררו כדי להסתכל סביב':q&&q.el>=2&&q.trod>=60?'בשעה '+hh(st.hour)+', '+Math.round(q.shade/q.trod*100)+'% מהדרך עד כאן בצל':'';if(t!==capT){capT=t;el.textContent=t;el.parentNode.hidden=!t;}}
   /* o: street, place along it, called with the position on every frame */
   async function open(o){build();const my=++tk;onMove=o.onMove;st.mode=o.mode||'walk';r=o.r;W=WSTREET.build(r);st.dir=o.dir||1;st.side=W.med?0:st.dir;if(!STROLL.going)st.rate=1;st.play=false;thenF=null;drop();EYE.extAttach(box,r,W,st.mode);STROLL.start(box,r,st.mode);box.classList.add('on');box.classList.toggle('live',!!snapEl);mapEl.classList.add('street');fit();say();cap(null);
     try{await load();}catch(e){if(my===tk)fail();return;}if(my!==tk)return;
     /* let the drawer settle, so the first picture has its final size */
     await new Promise(q=>setTimeout(q,calm()?0:320));if(my!==tk)return;fit();mount(o.s||0,o.enter!==false&&!calm());}
   function mount(s,enter){const c=document.createElement('canvas');c.tabIndex=0;c.setAttribute('role','img');c.setAttribute('aria-label','הרחוב '+r.name+' בתלת-ממד, מגובה העיניים. גרירה מסתכלת סביב');box.querySelector('.w3-c').replaceChildren(c);
-    fresh=true;try{view=STREET3D.mount(c,W,WSTREET,{s,mode:st.mode,side:st.side,enter,hour:st.hour,mobile:isMobile(),fromH:150,onMove:q=>{if(fresh){fresh=false;box.classList.add('live');unsnap();}cap(q);EYE.extMove(q);STROLL.move(q);onMove&&onMove(q);if(thenF){const f=thenF;thenF=null;const v0=view;snap();f();if(view===v0)unsnap();}},onEnd:()=>{st.play=false;then(()=>{if(!STROLL.end())say();});},onLost:lost});}catch(e){fail();return;}
-    view.rate(st.rate);if(st.dir<0)view.dir(-1);if(!calm()){st.play=true;view.play(true);}say();}
+    fresh=true;try{view=STREET3D.mount(c,W,WSTREET,{s,mode:st.mode,side:st.side,dir:st.dir,enter,hour:st.hour,mobile:isMobile(),calm:calm(),fromH:150,onMove:q=>{if(fresh){fresh=false;box.classList.add('live');unsnap();}cap(q);EYE.extMove(q);STROLL.move(q);onMove&&onMove(q);if(thenF){const f=thenF;thenF=null;const v0=view;snap();f();if(view===v0)unsnap();}},onEnd:()=>{st.play=false;then(()=>{if(!STROLL.end())say();});},onLost:lost});}catch(e){fail();return;}
+    view.rate(st.rate);if(!calm()){st.play=true;view.play(true);}say();}
   function lost(){close();if(drawerOpen())WALK.render();}
   /* no engine here: from now on the drawer shows the section at eye level instead */
   function fail(){ok.v=false;lost();}
@@ -106,6 +108,6 @@ const WSTAGE=(()=>{let view=null,box=null,W=null,r=null,loading=null,onMove=null
   function close(){tk++;thenF=null;drop();EYE.extDetach();STROLL.stop();W=r=null;onMove=null;if(box)box.classList.remove('on','live');mapEl.classList.remove('street');dirty=true;}
   /* the same place after the year or the street record changed */
   function refresh(){if(!r)return;const n=WSTREET.build(r);if(n===W||!view)return;const s=view.state(),p=s.play;W=n;drop();EYE.extAttach(box,r,W,st.mode);mount(s.s,false);if(!p)toggle(false);}
-  function goto(s){if(!view)return;const d=Math.abs(s-view.state().s);if(d<150){view.goto(s);return;}const c=box.querySelector('.w3-c');c.classList.add('cut');setTimeout(()=>{if(view)view.goto(s,true);c.classList.remove('cut');},calm()?0:190);}
-  return {open,close,goto,toggle,refresh,ok,then,flow:(W_,r_,s,d)=>{const P=W_.pos(clamp(s,0,W_.len),0);return rideWay(r_.edges,P[0],P[1],P[2]*d,P[3]*d);},get dir(){return st.dir;},get on(){return !!(box&&box.classList.contains('on'));},get view(){return view;},get r(){return r;},key:k=>view&&view.key(k),get mode(){return st.mode;}};})();
+  const goto=s=>{if(view)view.goto(s);};
+  return {open,close,goto,toggle,refresh,ok,then,flow:(W_,s,d)=>WSTREET.rideAt(W_.blockAt(clamp(s,0,W_.len)),d).why==='against'?-1:1,get dir(){return st.dir;},get on(){return !!(box&&box.classList.contains('on'));},get view(){return view;},get r(){return r;},key:k=>view&&view.key(k),get mode(){return st.mode;}};})();
 /* walk-view: end */

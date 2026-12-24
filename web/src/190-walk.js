@@ -67,7 +67,7 @@ const WALK=(()=>{let cur=null,lastWheel=0;
     if(p){const q=c.W.proj(p.x,p.y,80);if(q)at=clamp(q[0],3,c.W.len-3);const P=c.W.pos(at,0);dir=p.tx!=null?((c.W.proj(p.tx,p.ty,90)||[at])[0]>=at?1:-1):P[2]*p.dx+P[3]*p.dy>=0?1:-1;}
     const md=p&&p.mode?p.mode:S.lens==='bike'||S.mode==='bike'?'ride':'walk';
     /* a ride starts with the traffic: on a street that runs the other way, from the far end of it (or of the block that was picked) */
-    if(!p&&md==='ride'&&WSTAGE.flow(c.W,c.r,at,1)<0&&WSTAGE.flow(c.W,c.r,at,-1)>0){dir=-1;if(s==null&&!c.at){const b=c.W.blocks[c.i+1];at=c.i&&b?b.s0-4:c.W.len-6;}}c.at=null;
+    if(!p&&md==='ride'&&WSTAGE.flow(c.W,at,1)<0&&WSTAGE.flow(c.W,at,-1)>0){dir=-1;if(s==null&&!c.at){const b=c.W.blocks[c.i+1];at=c.i&&b?b.s0-4:c.W.len-6;}}c.at=null;
     WSTAGE.open({r:c.r,s:at,dir,enter:!p||!!p.fly,mode:md,onMove:moved});render();}
   /* off the street and back to the map: when the drawer closes, when another tab opens, or when a link in the text points at the map */
   function leave(){if(WSTAGE.on){WSTAGE.close();frame();}drawerEl.classList.remove('wk-on','wk-min');S.dview='ill';}
