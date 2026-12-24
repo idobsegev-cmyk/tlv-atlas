@@ -242,12 +242,18 @@ const NARR=(()=>{
     if(fem)s2=s2.replace('יש בו ','יש בה ').replace('אין לאורכו','אין לאורכה').replace('לכל אורכו','לכל אורכה');
     if(place)s2+=(s2?' ':'')+(fem?place.replace('ברחוב יש','בשדרה יש').replace('הרחוב נפתח','השדרה נפתחת').replace('בקצה הרחוב','בקצה השדרה'):place);
     /* transit, only where it says something about the street: a main bus axis, or a future line along it */
-    let s4='';if(r&&!ped){const st=P.rail_future,L={};for(let i=0;i<st.n.length;i++){const l=st.l[i];if(l!=='סגול'&&l!=='ירוק')continue;const n=st.node[i];if(dTo(NXY[2*n],NXY[2*n+1])<=200)L[l]=(L[l]||0)+1;}
-      const fl=Object.keys(L).sort((a,b)=>L[b]-L[a])[0],axis=F.bus>=40;
-      if(fl&&F.rail>700&&(F.veh>=6000||F.bus>=10))s4=L[fl]>=2?(axis?(fem?'זו':'זה')+' ציר אוטובוסים ראשי, ו':'')+'הקו ה'+fl+' שיעבור לאורכו צפוי לשנות את התחבורה בו.':(axis?(fem?'זו':'זה')+' ציר אוטובוסים ראשי, ו':'')+'תחנה של הקו ה'+fl+' תהיה ממש ליד.';
+    let s4='';if(r&&!ped){const st=P.rail_future,L={},al=lineAlong(r);for(let i=0;i<st.n.length;i++){const l=st.l[i];if(l!=='סגול'&&l!=='ירוק')continue;const n=st.node[i];if(dTo(NXY[2*n],NXY[2*n+1])<=200)L[l]=(L[l]||0)+1;}
+      const fl=al?al.l:Object.keys(L).sort((a,b)=>L[b]-L[a])[0],axis=F.bus>=40,ax_=axis?(fem?'זו':'זה')+' ציר אוטובוסים ראשי, ו':'';
+      if(fl&&F.rail>700&&(F.veh>=6000||F.bus>=10))s4=ax_+(al?al.f>=.5?'הקו ה'+fl+' שיעבור לאורכו צפוי לשנות את התחבורה בו.':'הקו ה'+fl+' יעבור בחלק ממנו.':L[fl]>=2?'תחנות של הקו ה'+fl+' יהיו ממש ליד.':'תחנה של הקו ה'+fl+' תהיה ממש ליד.');
       else if(axis&&!F.lane)s4=(fem?'זו':'זה')+' ציר אוטובוסים ראשי, ואין בו נת״צ.';}
     if(s1&&!half&&!s2&&!s4&&r&&!bar){const hc=new Map();for(const e of r.edges){const h=EHOOD[e];if(h<HOODS.length)hc.set(h,(hc.get(h)||0)+EW[e]);}const h=[...hc].sort((p,q)=>q[1]-p[1])[0];if(h)s1+=', '+hoodLink(HOODS[h[0]].name);}
     return ((s1?cap1(s1)+'. ':'')+(half?half+' ':'')+s2+(s4?' '+s4:'')).replace(/\s+/g,' ').trim();}
+  /* the light-rail line that is being built along a street, by the line itself (GIS) and not by its stations: a street beside it does not count.
+     f: the share of the street's length that lies on it; less than a fifth, or less than 200 m, is a crossing and not a line along the street */
+  function lineAlong(r){if(r._la!==undefined)return r._la;let best=null;for(const[l,B]of[['סגול',BL.purple],['ירוק',BL.greenl]]){let on=0,all=0;for(const e of r.edges){const x=EMX[e],y=EMY[e];all+=EW[e];let hit=false;
+        for(let k=0;k<B.n&&!hit;k++)for(let j=B.st[k];j<B.st[k+1]-2;j+=2)if(segDistW(x,y,B.xy[j],B.xy[j+1],B.xy[j+2],B.xy[j+3])<28){hit=true;break;}
+        if(hit)on+=EW[e];}
+      const f=all?on/all:0;if(on>=200&&f>=.2&&(!best||f>best.f))best={l,f,m:on};}return r._la=best;}
   const and2=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' ו'+a[a.length-1];
   const cap1=t=>t;
   /* one line under each lens row: what the lead did not already say */
@@ -265,7 +271,7 @@ const NARR=(()=>{
   
   /* "what would fix it": the place, what is there today, and what changes for whom */
   
-  return {blockFit,le0,be0,sides,barrier,barriersOf,better,stLink,hoodLink,facts,lead,lensLine,where,near,crossings,bikeBit,run};})();
+  return {lineAlong,blockFit,le0,be0,sides,barrier,barriersOf,better,stLink,hoodLink,facts,lead,lensLine,where,near,crossings,bikeBit,run};})();
 /* the street card and the segment card read the story: the lead replaces the lens-by-lens verdict (kept as its hover), a line under each lens */
 NARR.of=r=>{const k=S.future?'_nf1':'_nf0';return r[k]||(r[k]=NARR.facts(Array.from(r.edges),r));};
 NARR.dress=(card,F)=>{const vp=card.querySelector('p.verdict');if(vp&&!vp.dataset.narr){vp.dataset.tip=vp.textContent;vp.dataset.narr='1';{const q=F.r&&PLACE_S.get(F.r.name);/* a hand-written line that already tells the two ends apart */if(q&&/במערב|במזרח/.test(q[0]))F._noHalf=true;const t=NARR.lead(F),i=t.indexOf('. ');if(q){vp.innerHTML='<b class="k1">'+mlHTML(placeTxt(q[0]))+'</b> '+mlHTML(t);vp.insertAdjacentHTML('afterend',placeSrc(q));}else vp.innerHTML=i>0?'<b class="k1">'+mlHTML(t.slice(0,i+1))+'</b> '+mlHTML(t.slice(i+2)):'<b class="k1">'+mlHTML(t)+'</b>';}}

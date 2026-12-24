@@ -404,7 +404,7 @@ section>.lbl:not(:first-child),#cdet>.lbl:not(:first-child),.tiles+.tiles{margin
 .ggrid{position:absolute;inset:-48px;background:linear-gradient(#e6cfa8 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,#e6cfa8 1px,transparent 1px) 0 0/24px 24px;opacity:.7}
 .gsplit{position:absolute;inset:0 -60px;background:linear-gradient(104deg,#e3ecf0 49.7%,#fff 49.7% 50.3%,transparent 50.3%)}
 /* the head of a card, and the skyline */
-.ch.gh{position:relative;isolation:isolate;overflow:hidden;background:var(--g);min-height:112px;box-sizing:border-box}.ch.gh .x{background:#fff}.ch.gh .sub{color:var(--ink-2)}.ch.gh.gl-foot{padding-bottom:calc(var(--pt) + 10px)}.ch.gh.gl-side .cg>svg{left:64px}
+.ch.gh{position:relative;isolation:isolate;overflow:hidden;background:var(--g);min-height:112px;box-sizing:border-box}.ch.gh .x{background:#fff}.ch.gh .sub{color:var(--ink-2)}.ch.gh.gl-foot{padding-bottom:calc(var(--pt) + 10px)}.ch.gh.gl-side .cg>svg{left:8px;top:46px;transform:scale(.74);transform-origin:0 0}/* the buttons of a card stand in the corner, its drawing under them */
 /* the way to a place (WAYTO): walking or riding, the strip, what is hard, what would shorten it */
 .wt{margin:0}.wt .wt-md{display:inline-flex;width:auto;margin:0 0 8px}.wt .wt-md button{min-width:84px}.wt-s{display:block;width:100%}.wt-p{margin:8px 0 0;line-height:1.55}.wt-g{border-inline-start:3px solid #1a7a43;padding-inline-start:10px}
 .wt-row{padding:12px 0 14px}.xfer button.on{background:var(--ink);color:#fff}.xfer button.on em{color:#fff}.row[data-poi]{cursor:pointer}.row[data-poi]:hover .c,.row[data-poi][aria-expanded="true"] .c{text-decoration:underline;text-underline-offset:3px}
@@ -629,7 +629,7 @@ article.st>header{padding-top:12px}article.st>header .kick{padding-top:2px}
 .w3-trip i{position:absolute;right:0;bottom:0;height:4px;background:var(--ink)}.w3-trip button{flex:none;height:28px;padding:0 8px;border:1px solid var(--ink);background:#fff;font:600 12px/1 var(--sans);color:var(--ink);cursor:pointer;white-space:nowrap}.w3-trip button.tr-x{width:28px;padding:0;font-size:16px;border-color:transparent}
 .ej-t.ej-go{outline:2px solid #fff;outline-offset:-5px;background:#1f4fa8!important;color:#fff!important}
 .wk-story{list-style:none;margin:0 0 8px;padding:0}.wk-story li{font:400 14px/1.45 var(--serif);color:var(--ink);padding:2px 0}.wk-story li:first-child{font-weight:700;font-size:16px}
-.rk-d .wk-open{margin-top:12px}
+:is(section,.rk-d)>.wk-open{width:100%;margin:12px 0 0}
 @media (prefers-reduced-motion:no-preference){.nar-t.in{animation:narin .45s cubic-bezier(.2,.8,.2,1)}@keyframes narin{from{opacity:0;transform:translateX(14px)}}.w3-mood.hot{animation:hot 2.6s ease-in-out infinite}@keyframes hot{50%{filter:brightness(1.25) saturate(1.3)}}}
 @media (max-width:980px){.w3-nar{bottom:58px;padding:8px 12px 4px}.nar-t{font-size:15px;min-height:39px}  .nar-x{height:60px}.w3 .ej-side{top:auto!important;bottom:236px!important}.w3-trip{top:auto;bottom:auto;top:104px;left:12px;right:12px;max-width:none}.w3:has(.w3-trip:not([hidden])) .ej-top{top:164px!important}}
 /* while walking, the card does not offer the walk again */
@@ -722,6 +722,8 @@ html.mh .mast .lensbar,html.mh .mast .yr{box-shadow:0 1px 0 rgba(0,0,0,.02)}
 .ms-hero.ms-ba{display:block;padding-left:16px;padding-right:16px;padding-bottom:12px;background:#fbfaf7}.ms-hero.ms-ba .ba{margin:0}
 .ms-hero>.ms-art .cg{position:absolute;inset:auto 0 0;height:auto}
 .ms-hero>.ms-art .cg svg{display:block;width:100%;height:auto}
+/* a ground that is one drawing at the side of a chapter stands in the middle of the opening */
+.ms-hero>.ms-art .cg:is(.g-rails,.g-plan,.g-blue,.g-dial,.g-venn,.g-gauge,.g-sunny)>svg{transform:translate(calc(50% - 72px),57px) scale(1.2);transform-origin:0 0}
 .ms-hero>.gsky{position:absolute;bottom:0;right:0;left:auto;height:88px;width:calc(100% / 1.7);transform:scale(1.7);transform-origin:100% 100%}
 .ms-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px 20px calc(env(safe-area-inset-bottom) + 92px);-webkit-user-select:text;user-select:text}
 .ms-k{display:block;font:500 12px/1.2 var(--sans);color:var(--ink-3);letter-spacing:.02em}
@@ -750,10 +752,12 @@ html.mh .mast .lensbar,html.mh .mast .yr{box-shadow:0 1px 0 rgba(0,0,0,.02)}
 .ms-src{all:unset;align-self:flex-start;font:500 13px/1 var(--sans);color:var(--ink-2);text-decoration:underline dotted;text-underline-offset:4px;padding:10px 0}
 .ms-fold{display:none}.ms-fold.open{display:block;font-size:14px}
 /* what is left of the card */
+/* a card without a picture begins under the row of buttons */
+.ms-cover:not(:has(>.ms-hero))>.ms-body{padding-top:calc(env(safe-area-inset-top) + 76px)}
 .ms-more{background:#fbfaf7}
 .ms-scroll{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 76px) 0 calc(env(safe-area-inset-bottom) + 40px)}
 .ms-scroll>h3{margin:0 20px 6px;font:700 26px/1.15 var(--serif)}
-.ms-scroll>section{padding-left:20px;padding-right:20px}
+.ms-scroll>section{padding-left:20px;padding-right:20px}.ms-few>section{padding:12px 0;border:0}.ms-few>section.foot{background:none;border-top:1px solid var(--rule-2);margin-top:8px}
 /* the foot */
 .ms-foot{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 16px calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(rgba(251,250,247,0),rgba(251,250,247,.9) 45%);pointer-events:none}
 .ms-foot>*{pointer-events:auto}
@@ -937,6 +941,7 @@ html.door-out .door{pointer-events:none}
 .gd-r:empty{display:none}
 .gd-c{padding:10px 0;border-top:1px solid var(--rule-2)}.gd-c>span{display:block;margin-bottom:6px;font:600 14px/1.2 var(--sans)}.gd-c>div{display:grid;grid-template-columns:58px 1fr 62px;gap:10px;align-items:center;font:400 14px/1.7 var(--sans)}.gd-c small{font-size:14px;color:var(--ink-2)}.gd-c div i{height:10px;background:var(--rule-2)}.gd-c em{display:block;height:100%;width:var(--w)}.gd-c div b{font-weight:600;font-variant-numeric:tabular-nums}
 .gd-t{list-style:none;margin:6px 0 0;padding:0}.gd-t button{display:flex;gap:12px;align-items:flex-start;width:100%;padding:9px 0;border:0;border-top:1px solid var(--rule-2);background:none;color:var(--ink);text-align:start;cursor:pointer}.gd-t i,.gd-ring{font:700 12px/20px var(--sans);font-style:normal;text-align:center}.gd-t i{flex:none;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff}.gd-t b{display:block;font:600 14px/1.4 var(--sans)}.gd-t small{display:block;font:400 14px/1.4 var(--sans);color:var(--ink-2)}
+.gd-3{margin:0 0 12px}.gd-3 button{display:grid;grid-template-columns:1fr 84px 40px;gap:12px;align-items:center;width:100%;min-height:52px;padding:6px 10px;border:0;border-top:1px solid var(--rule-2);background:none;color:var(--ink);text-align:start;cursor:pointer}.gd-3 button:hover{background:#f7f5ef}.gd-3 button.on{background:#f2efe6;box-shadow:inset -3px 0 0 var(--ink)}.gd-3 b{display:block;font:700 16px/1.25 var(--sans)}.gd-3 small{display:block;font:400 13px/1.35 var(--sans);color:var(--ink-2)}.gd-3 i{height:7px;background:var(--rule-2)}.gd-3 em{display:block;height:100%;width:var(--w);background:#0d6e5e}.gd-3 strong{font:700 16px/1 var(--sans);text-align:end}
 .gd-q{display:flex;flex-wrap:wrap;gap:8px}.gd-q button{min-height:40px;padding:0 14px;border:1px solid var(--ink);background:#fff;color:var(--ink);font:600 14px/1 var(--sans);cursor:pointer}.gd-q button:hover{background:var(--ink);color:#fff}.gd-q button small{font-weight:400;color:inherit;opacity:.75}.vs-bar{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--ink);color:#fff;font:400 14px/1.35 var(--sans)}.vs-bar[hidden]{display:none}.vs-bar p{margin:0;flex:1}.vs-bar .x{background:none;border-color:rgba(255,255,255,.5);color:#fff}.vs-o .gd-on{flex-wrap:nowrap}.ms-cover:has(.vs-o) .ms-hero{display:none}.ms-cover:has(.vs-o) .ms-body{padding-top:76px}.ms .vs-ask{margin-top:24px}
 .gd-ring{position:fixed;z-index:60;box-sizing:border-box;border:2px solid var(--ink);border-radius:10px;pointer-events:none;color:#fff}.gd-ring.pl{border-color:transparent}.gd-ring:not(.pl)::before{content:attr(data-n);position:absolute;top:-11px;inset-inline-start:-11px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font:700 12px/22px var(--sans);text-align:center}
 .panel section.guide.dock{border:1px solid var(--ink)}.guide.dock{inset:20px calc(100% + 20px) auto auto;width:360px;max-height:calc(100% - 40px);box-shadow:0 12px 40px rgba(18,18,18,.18);border-radius:0}
@@ -950,7 +955,7 @@ html.tour-dock .legend{display:none!important}@media (max-width:980px){html.tour
 .guide.dock{inset:auto 8px calc(100% + 10px) 8px;width:auto;max-height:57vh}.gd-t button{padding:7px 0}.gd-t small{line-height:1.3}.gd-l li{padding:7px 0}.gd-c{padding:7px 0}.gd-2{gap:8px}.gd-on{padding:8px 10px}}
 
 /* phone: the city's story button goes under the title, so the title does not break in the middle (night 24.12) */
-@media (max-width:760px){.ctx.hx{flex-wrap:wrap}.ctx.hx>div:first-child{flex:1 1 calc(100% - 52px);min-width:0}.ctx.hx>.ms-cb{order:9;margin-top:6px}
+@media (max-width:760px){.ctx.hx{flex-wrap:wrap}.ctx.hx>div:first-child{flex:1 1 calc(100% - 100px);min-width:0}.ctx.hx>.ms-cb{order:9;margin-top:6px}
   /* the lens's layer chips scroll sideways: the cut edge fades, so the hidden chip reads as more, not as a bug */
   #sublayers{-webkit-mask-image:linear-gradient(to left,#000 82%,transparent);mask-image:linear-gradient(to left,#000 82%,transparent)}}
 </style>

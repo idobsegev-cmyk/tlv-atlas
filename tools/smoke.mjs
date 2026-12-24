@@ -319,9 +319,10 @@ const pr = T.GATES.find(g => g.mode === 'bike' && g.fix.some(id => !/pair/.test(
     const h = T.HOODS.findIndex(q => q.name === 'אזור תעסוקה – צומת חולון'), q = T.ARG.hoodClaims(h).map(c => c.t).join(' | '); if (!/בכתובת אחת/.test(q)) throw new Error('hood: ' + q);
   });
   const broken = /NaN|undefined|Infinity|null|\[object|\*\*|[\u2063\u2064]/, sound = (what, t) => { const m = broken.exec(t); if (m) throw new Error(what + ': ' + m[0] + ' in ' + t.slice(Math.max(0, m.index - 60), m.index + 40)); };
-  await step('the first visit: six steps, a choice, and everything back as it was', async () => {
+  await step('the first visit: seven steps, a choice, and everything back as it was', async () => {
     T.closeCard(); T.setLens('walk'); T.GUIDE.start(); if (!w.document.documentElement.classList.contains('tour')) throw new Error('the tour did not open');
     for (let i = 0; i < T.GUIDE.STEPS.length; i++) { T.GUIDE.go(i); const g = q('#guide'); sound('step ' + i, g.textContent); if (T.GUIDE.STEPS[i].k !== 'tools' && g.textContent.trim().length < 60) throw new Error('step ' + i + ' is empty'); if (T.GUIDE.STEPS[i].k === 'choose') { if (!q('#guide .gd-nx').disabled) throw new Error('the choice can be skipped'); T.GUIDE.choose(1); if (q('#guide .gd-nx').disabled) throw new Error('no way on after the choice'); } }
+    { T.GUIDE.go(T.GUIDE.STEPS.findIndex(x => x.k === 'city')); const b = [...q('#guide').querySelectorAll('.gd-3 button')], v = b.map(x => parseInt(x.querySelector('strong').textContent)); if (b.length !== 4 || !(v[3] < Math.min(v[0], v[1], v[2])) || v.some(x => !(x > 0 && x < 100))) throw new Error('the city step: ' + v); b[3].click(); if (b[3].getAttribute('aria-pressed') !== 'true') throw new Error('a row does not light'); }
     T.GUIDE.end(); if (/tour/.test(w.document.documentElement.className)) throw new Error('the tour left its mark on the page'); if (T.S.lens !== 'walk') throw new Error('the lens did not come back'); T.setLens('walk');
   });
   await step('a street opens with one typical block of it from above', async () => {
@@ -350,6 +351,8 @@ const pr = T.GATES.find(g => g.mode === 'bike' && g.fix.some(id => !/pair/.test(
     let k = 0; for (let s = 0; s < T.SNAMES.length; s += 2) { if (!/[א-ת]/.test(T.SNAMES[s])) continue; const r = T.IDEA.rOf(s); if (!r || !r.edges || !r.edges.length) continue; for (const f of T.FIX.onStreet(r)) if (f.type === 'road_diet' || f.type === 'bus_paint') { k++; if (!T.twoLanes(r)) throw new Error('a lane less in ' + r.name + ', where nobody counted the lanes'); } }
     const one = f => { let w = 0, o = 0; for (const e of f.ed) { w += T.EW[e]; if (T.ETYPE[e] & 8) o += T.EW[e]; } return o / w; };
     for (const f of T.FIXES) { if (f.type === 'contraflow' && one(f) < .5) throw new Error('against the traffic of a two-way street: ' + f.i); if (f.type === 'bike_lane' && one(f) > .5) throw new Error('two lanes in a one-way street: ' + f.i); }
+    /* a light-rail line runs along a street only where the line itself does: not on the street beside it */
+    for (const [n, want] of [['הירקון', null], ['שדרות רוקח', null], ['אלנבי', 'סגול'], ['ארלוזורוב', 'סגול'], ['אבן גבירול', 'ירוק'], ['קרליבך', 'ירוק']]) { const r = T.IDEA.rOf(T.SNAMES.indexOf(n)), l = T.NARR.lineAlong(r), t = T.mlText(T.NARR.lead(T.NARR.facts(r.edges, r))); if ((l && l.l || null) !== want || !want && /שיעבור לאורכו/.test(t)) throw new Error('the line along ' + n + ': ' + JSON.stringify(l) + ' ' + t); }
     /* no street runs in the sea */
     const sea = T.BL.sea.xy.subarray(T.BL.sea.st[0], T.BL.sea.st[1]); for (let e = 0; e < T.M; e++) if (T.EMX[e] < 1500 && T.inRing(sea, T.EMX[e], T.EMY[e])) throw new Error('a street in the sea: ' + T.SNAMES[T.ES[e]]);
     console.log('    lanes taken in half of the streets:', k);

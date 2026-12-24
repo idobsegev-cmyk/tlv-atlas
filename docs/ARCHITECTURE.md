@@ -271,7 +271,7 @@ Tests: `tools/ui-tests/street_walk.py` (`ONLY=story`), smoke step "whole ways to
 ## 5. The visit
 
 **42. The first visit (`GUIDE`).** Whoever comes without a card in the address meets the door (`index.html`, `web/parts/door-*.svg`): two real streets from above and one
-question. The data loads behind it. Then six steps, hand in hand: what the colours say, two streets to choose between, why one works, how the other could change, a street of
+question. The data loads behind it. Then seven steps, hand in hand: what the colours say, two streets to choose between, why one works, how much of the city has it (shade, life and quiet light up on the map one after the other, then all three), how the other street could change, a street of
 one's own, and what else is here. It can be left at any moment, and the "סיור" button brings it back. `localStorage atlas.door` remembers that it was seen.
 
 **47. An address for every card.** `PROTO_ROUTE` (120-boot) writes and reads it:

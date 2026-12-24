@@ -87,6 +87,8 @@ const MOB=(()=>{
       slides.push({el:sl,k:'claim',i,t:(a.querySelector('.ax-h')||{}).textContent||'',d:dur(a.querySelector('.ax-p')),b:bs[i]});});
     /* what is left of the card: fixes, lists, destinations, the strip along the street, sources */
     const used=new Set([head,lead&&lead.closest('section'),sec,R.querySelector('#cdet'),st.plan,st.cred]);const rest=[...R.children].filter(n=>n.nodeType===1&&!used.has(n)&&!n.classList.contains('navb')&&!n.classList.contains('illthumb')&&!n.classList.contains('gsky')&&!n.classList.contains('crs')&&!n.classList.contains('wk-open')&&n.id!=='cdet'&&(n.textContent||'').trim());
+    /* a card with no claims and hardly a word is one screen: its few facts stand under the title, and nothing moves on by itself */
+    if(rest.length&&!sec&&words(body)<30&&!cov.querySelector('.ms-ba')){const w=document.createElement('div');w.className='ms-few';rest.forEach(n=>{const c=take(n);if((c.textContent||'').trim())w.appendChild(c);});body.appendChild(w);slides[0].d=0;rest.length=0;}
     if(rest.length){const m=document.createElement('section');m.className='ms-s ms-more';m.innerHTML='<div class="ms-scroll"><h3></h3></div>';m.querySelector('h3').textContent='עוד על '+title;const sc=m.querySelector('.ms-scroll');rest.forEach(n=>{const c=take(n);c.querySelectorAll('.sx').forEach(x=>{if(sx)x.remove();});if((c.textContent||'').trim())sc.appendChild(c);});slides.push({el:m,k:'more',t:'עוד על '+title,d:0});}
     const back=R.querySelector(':scope>.navb');return{title,slides,back:back?take(back):null};}
   /* the research note under a claim: one line that opens */
@@ -134,7 +136,7 @@ const MOB=(()=>{
       const a=x.el.querySelector('.ax-c');if(a){a.classList.toggle('lv',k===i);if(k===i){a.classList.add('in');if(!now&&prev!==i)GROUND.rush(a,1100);}}
       const sk=x.el.querySelector('.gsky');if(sk)sk.classList.toggle('lv',k===i);const sc=x.el.querySelector('.ms-scene');if(sc)sc.classList.toggle('lv',k===i);});
     const s=st.slides[i];if(st.from==='story'&&s.k==='step'&&STORY.act!==s.sk)STORY.step(s.sk);
-    box.querySelector('.ms-map').hidden=st.from==='story';{const wk=box.querySelector('.ms-walk'),o=st.from==='card'&&st.root.querySelector('.wk-open');wk.hidden=!o;if(o)wk.querySelector('span').textContent=/לרכוב/.test(o.textContent)?'לרכוב ברחוב':'ללכת ברחוב';box.classList.toggle('ms-has-walk',!!o);}box.querySelector('.ms-ti .num').textContent=(i+1)+' מתוך '+st.slides.length;
+    box.querySelector('.ms-map').hidden=st.from==='story';{const wk=box.querySelector('.ms-walk'),o=st.from==='card'&&st.root.querySelector('.wk-open');wk.hidden=!o;if(o)wk.querySelector('span').textContent=/לרכוב/.test(o.textContent)?'לרכוב ברחוב':'ללכת ברחוב';box.classList.toggle('ms-has-walk',!!o);}box.querySelector('.ms-ti .num').textContent=st.slides.length>1?(i+1)+' מתוך '+st.slides.length:'';box.querySelector('.ms-bars').style.visibility=st.slides.length>1?'':'hidden';
     const sc=s.el.querySelector('.ms-scroll,.ms-body');if(sc)sc.scrollTop=0;
     if(st.pk)showOnMap();paint();}
   function paint(){if(!st||!box)return;const B=box.querySelectorAll('.ms-bars i b'),s=st.slides[st.i],run=auto&&s.d>0&&!st.paused;

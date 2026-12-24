@@ -3,7 +3,9 @@
 Until 24.12.2026 the blue began at the municipal boundary, which runs in the water some 400 m off the beach, so the map showed a strip of land where there
 is sea. The coast is now the municipality's own line: tools/gis/coast-2026-12-24.txt, layer 627 of the city's GIS ("חוק החופים", the line "קו החוף"),
 checked against the city's aerial photograph of 2023 at Jaffa, the marina, Tel Baruch and the Tzuk beach. North of the city's coast and south of it the old
-coarse line stays: those shores belong to Herzliya and Bat Yam, and only their outline is drawn.
+coarse line stays: those shores belong to Herzliya and Bat Yam, and only their outline is drawn. Beyond the outlines, 13 km away and more, the line goes on
+straight in the direction of the shore to the limits of the format (int16), so that a map zoomed out never shows an edge of the sea. Nothing is said about
+those places.
 
 Run from the root of the repo: python3 pipeline/coast_v51.py
 """
@@ -12,9 +14,9 @@ import numpy as np
 from pyproj import Transformer
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FAR = [(-13023, 13818), (2910, 13818), (2551, 12727), (2390, 12352), (2356, 12335), (2202, 12382), (2143, 12260), (1471, 9521), (1448, 9499)]   # north, to Herzliya
+FAR = [(-32000, 32000), (7750, 32000), (2910, 13818), (2551, 12727), (2390, 12352), (2356, 12335), (2202, 12382), (2143, 12260), (1471, 9521), (1448, 9499)]   # north, to Herzliya
 SOUTH = [(-4123, -7018), (-4094, -7089), (-4262, -7805), (-4232, -7817), (-4223, -7844), (-4316, -8191), (-4348, -8211), (-4462, -8599), (-4444, -8638),
-         (-5450, -11763), (-5802, -12636), (-5968, -13188), (-13023, -13188)]                                                                        # Bat Yam and on
+         (-5450, -11763), (-5802, -12636), (-5968, -13188), (-13870, -32000), (-32000, -32000)]                                                                        # Bat Yam and on
 
 
 def simplify(p, tol):
