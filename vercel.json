@@ -1,5 +1,5 @@
 {
-  "buildCommand": "node tools/build.mjs",
+  "buildCommand": "node tools/build.mjs --public",
   "outputDirectory": "dist",
   "installCommand": "echo no install needed",
   "framework": null,

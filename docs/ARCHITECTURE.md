@@ -22,7 +22,8 @@ dist/            flat: index.html, app.js, street3d.js, fonts.css, icon.svg, og.
 What the build does besides copying: joins `web/src/*.js` in the order of their numbers; sets `web/parts/x` where the page says `<!--part:x-->`; writes
 the size of every data file into the page (for the real progress bar) and its content mark (a public copy asks for `lens.json?v=<mark>`, so a browser
 may keep a file for good and never mixes two versions); and leaves out of the data the parts that only the pipeline reads (`v17_…` and the like: half of
-`lens.json`). A part that the code names is never left out.
+`lens.json`). A part that the code names is never left out. `--public` (what Vercel runs)
+adds `web/public/`: a page for a wrong address, icons for a home screen, robots.txt.
 
 Rule: data is computed ahead of time and the page only reads it. A visual fix never reruns the pipeline.
 

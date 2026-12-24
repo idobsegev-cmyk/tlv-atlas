@@ -3,6 +3,7 @@
 //   web/index.html the page; <!--part:x--> takes web/parts/x, and the loader gets the size of every data file, for its progress bar
 //   web/*          the fonts and the 3D street, copied as they are
 //   data/*.json    precomputed by pipeline/, without the parts that only the pipeline reads
+//   --public       adds web/public/ (a page for a wrong address, icons, robots.txt): for a site of its own, not for the artifact
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,7 +17,7 @@ mkdirSync(dist);
 const mods = readdirSync(src).filter(f => f.endsWith('.js')).sort();
 const app = mods.map(f => readFileSync(join(src, f), 'utf8')).join('');
 writeFileSync(join(dist, 'app.js'), app);
-for (const f of readdirSync(join(root, 'web')).filter(f => !['src', 'parts', 'index.html'].includes(f))) cpSync(join(root, 'web', f), join(dist, f), { recursive: true });
+for (const f of readdirSync(join(root, 'web')).filter(f => !['src', 'parts', 'public', 'index.html'].includes(f))) cpSync(join(root, 'web', f), join(dist, f), { recursive: true });
 const data = readdirSync(join(root, 'data')).filter(f => f.endsWith('.json'));
 // data/ also keeps what every pipeline step replaced (v17_…, v43), so that a step can be run again. The page never reads those: half of lens.json
 const named = k => new RegExp('[.\'"\\[]' + k + '\\b').test(app);   // a part that the page names is never dropped
@@ -31,9 +32,12 @@ for (const f of data) {
 const sizes = Object.fromEntries(data.map(f => [f.slice(0, -5), statSync(join(dist, f)).size]));
 // a public copy asks for each data file by its own content (?v=…), so a browser can keep it for good and never mixes two versions
 const marks = Object.fromEntries(data.map(f => [f.slice(0, -5), createHash('sha256').update(readFileSync(join(dist, f))).digest('hex').slice(0, 8)]));
-const page = readFileSync(join(root, 'web', 'index.html'), 'utf8')
-  .replace(/<!--part:([\w.-]+)-->/g, (m, f) => readFileSync(join(root, 'web', 'parts', f), 'utf8').trim())
+const parts = t => t.replace(/<!--part:([\w.-]+)-->/g, (m, f) => readFileSync(join(root, 'web', 'parts', f), 'utf8').trim());
+const open = process.argv.includes('--public');   // the public site also has what only a site of its own needs: a page for a wrong address, icons for a home screen
+const page = parts(readFileSync(join(root, 'web', 'index.html'), 'utf8'))
+  .replace('</head>', m => open ? '<link rel="manifest" href="site.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">\n' + m : m)
   .replace('/*sizes*/{}', () => JSON.stringify(sizes))
   .replace('/*marks*/{}', () => JSON.stringify(marks));
 writeFileSync(join(dist, 'index.html'), page);
+if (open) for (const f of readdirSync(join(root, 'web', 'public'))) f.endsWith('.html') ? writeFileSync(join(dist, f), parts(readFileSync(join(root, 'web', 'public', f), 'utf8'))) : cpSync(join(root, 'web', 'public', f), join(dist, f));
 console.log('dist/ ready:', readdirSync(dist).length, 'files,', mods.length, 'modules');
