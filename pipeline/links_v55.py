@@ -13,13 +13,10 @@ table that shortens a walk by a whole minute, and moves only what those distance
   walk, transit, f_transit, score, f_score   moved by what the components above add, with each lens's own weights and rules
 Park HaMesila (section 44) keeps its own score. Run last. Keeps what it replaced under v54, and can be run again on its own output.
 usage: python3 pipeline/links_v55.py [--lens A --out B] [--undo] [--report docs/links-score-v55.md]
-Needs numpy and scipy.
+Needs numpy.
 """
-import argparse, base64, json, os, sys
+import argparse, base64, heapq, json, os, sys
 import numpy as np
-from scipy.sparse import coo_matrix
-from scipy.sparse.csgraph import dijkstra
-from scipy.spatial import cKDTree
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lens_v18 import ROOT, load, dec, u8, enc_u8, wmean, lin, W_WALK_OLD, W_XING, W_LOT, PED_FLOOR, WEAK_XING, W_TRANSIT, W_TRANSIT_BUSY, BUSY_BPH, RAPID_M
 from width_v22 import stretches, R, CAP
@@ -34,11 +31,13 @@ enc = lambda a: base64.b64encode(a.tobytes()).decode('ascii')
 
 def links(C, conn, N):
     out = [(int(j[0]), int(j[1]), float(j[2]), 'join') for j in conn['join']]
-    W = conn['ways']; cnt = dec(W['cnt'], np.uint16).tolist(); xy = dec(W['xy'], np.int16).reshape(-1, 2).astype(float); T = cKDTree(N); i0 = 0
+    W = conn['ways']; cnt = dec(W['cnt'], np.uint16).tolist(); xy = dec(W['xy'], np.int16).reshape(-1, 2).astype(float); i0 = 0
+    def near(p):
+        d = np.hypot(N[:, 0] - p[0], N[:, 1] - p[1]); i = int(d.argmin()); return float(d[i]), i
     for j, c in enumerate(cnt):
         a = xy[i0:i0 + c]; i0 += c
         if W['k'][j] not in (2, 3) or not any((W['n'][j] or '').startswith(b) for b in BRIDGES): continue
-        (da, na), (db, nb) = T.query(a[0]), T.query(a[-1])
+        (da, na), (db, nb) = near(a[0]), near(a[-1])
         if da <= 60 and db <= 60 and na != nb: out.append((int(na), int(nb), float(W['len'][j]) + da + db, W['n'][j]))
     return out
 
@@ -59,15 +58,24 @@ def main():
     n, m, speed = len(N), len(ew), float(C['walk'])
     L = links(C, conn, N)
 
-    def graph(extra, src=None, off=None):
-        r = [E[:, 0], E[:, 1], [l[0] for l in extra], [l[1] for l in extra]]; c = [E[:, 1], E[:, 0], [l[1] for l in extra], [l[0] for l in extra]]
-        w = [ew, ew, [l[2] for l in extra], [l[2] for l in extra]]
-        if src is not None: r.append(np.full(len(src), n)); c.append(src); w.append(off + 1e-3)
-        return coo_matrix((np.concatenate(w), (np.concatenate(r).astype(int), np.concatenate(c).astype(int))), shape=(n + 1, n + 1)).tocsr()
-
+    def adjacency(extra):
+        adj = [[] for _ in range(n)]
+        for (u, v), w in zip(E.tolist(), ew.tolist()): adj[u].append((v, w)); adj[v].append((u, w))
+        for u, v, w, _ in extra: adj[u].append((v, w)); adj[v].append((u, w))
+        return adj
+    ADJ = {}
     def reach(extra, src, off, lim):
-        d = dijkstra(graph(extra, src, off), directed=True, indices=n, limit=lim)[:n]
-        return np.minimum(d[E[:, 0]], d[E[:, 1]])
+        adj = ADJ.setdefault(len(extra), adjacency(extra)); dist = np.full(n, np.inf); pq = []
+        for s_, o in zip(src.tolist(), off.tolist()):
+            if 0 <= s_ < n and o + 1e-3 < dist[s_]: dist[s_] = o + 1e-3; pq.append((o + 1e-3, s_))
+        heapq.heapify(pq)
+        while pq:
+            d, u = heapq.heappop(pq)
+            if d > dist[u]: continue
+            for v, w in adj[u]:
+                nd = d + w
+                if nd < dist[v] and nd <= lim: dist[v] = nd; heapq.heappush(pq, (nd, v))
+        return np.minimum(dist[E[:, 0]], dist[E[:, 1]])
 
     # ---- daily needs: the mean of the 7 walks, minutes, on both networks
     def needs(extra):
