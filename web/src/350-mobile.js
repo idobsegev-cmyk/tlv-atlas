@@ -200,17 +200,17 @@ const MOB=(()=>{
   function occ(px){const P=$('#panel');if(!P)return;if(px==null){if(typeof setSheet==='function')setSheet(SHEET);}else P.style.height=Math.round(px)+'px';}
   const NAVH=()=>nv&&!nv.hidden?nv.offsetHeight:0;
   /* the phone's back button: from the map or the street to the words, and only then out of the card */
-  let deep=false,swallow=false;
-  function dive(){if(deep)return;try{history.pushState({mob:1},'',location.href);deep=true;}catch(e){}}
-  function rise(){if(!deep)return;deep=false;swallow=true;try{history.back();}catch(e){swallow=false;}}
-  function peek(v,fromBack){if(!st)return;if(v)dive();else if(fromBack)deep=false;else rise();st.pk=v;box.classList.toggle('pk',v);box.querySelector('.ms-peek').hidden=!v;document.documentElement.classList.toggle('ms-pk',v);nav();if(v){showOnMap();detail();}else{occ(null);undetail();}dirty=true;}
+  let deep=null;
+  function dive(){if(!deep)deep=BACK.open(()=>{deep=null;if(WSTAGE.on)view('text');else if(st&&st.pk)peek(false);},()=>{deep=null;});}
+  function rise(){const h=deep;deep=null;if(h)BACK.shut(h);}
+  function peek(v){if(!st)return;if(v)dive();else rise();st.pk=v;box.classList.toggle('pk',v);box.querySelector('.ms-peek').hidden=!v;document.documentElement.classList.toggle('ms-pk',v);nav();if(v){showOnMap();detail();}else{occ(null);undetail();}dirty=true;}
   /* a criterion opened from the story (the noise along the street, a lens) reads in the bar on the map */
   function detail(){const d=$('#cdet'),h=box.querySelector('.ms-det');h.replaceChildren();if(!d||d.hidden||!d.innerHTML.trim()||!st.root.contains(d)){h.hidden=true;return;}h.hidden=false;h.appendChild(take(d));strips(h);if(st.pk)occ(box.querySelector('.ms-peek').offsetHeight+16+NAVH());}
   function undetail(){if(!box)return;const h=box.querySelector('.ms-det');h.replaceChildren();h.hidden=true;}
   /* the old card, scrolled in the panel */
-  function full(){if(!st)return;dismissed=st.key;deep=false;hide();if(typeof setSheet==='function')setSheet(2);}
+  function full(){if(!st)return;dismissed=st.key;rise();hide();if(typeof setSheet==='function')setSheet(2);}
   function hide(){if(!st)return;if(st.pk){st.pk=false;box.classList.remove('pk');box.querySelector('.ms-peek').hidden=true;document.documentElement.classList.remove('ms-pk');}undetail();giveBack();box.hidden=true;box.querySelector('.ms-track').replaceChildren();const wasMap=box.classList.contains('ms-onmap')||document.documentElement.classList.contains('ms-pk');document.documentElement.classList.remove('ms-on','ms-mst');box.classList.remove('ms-onmap');if(wasMap)occ(null);st=null;nav();}
-  function close(all,anim){if(anim&&box&&!calmUI()&&st){box.classList.add('out');box.style.transform='';box.style.borderRadius='';setTimeout(()=>{box.classList.remove('out');close(all);},240);return;}const s=st;deep=false;back=null;hide();if(!s)return;dismissed=null;if(s.from==='city'){city=false;if(typeof setSheet==='function')setSheet(0);return;}if(!all)return;if(s.from==='story'){STORY.list();if(typeof setSheet==='function')setSheet(1);return;}if(s.from==='card')closeCard();else{const x=$('#hood-x');if(x)x.click();else selectHood(-1);}if(typeof setSheet==='function')setTimeout(()=>{if(!st&&on())setSheet(0);},60);}
+  function close(all,anim){if(anim&&box&&!calmUI()&&st){box.classList.add('out');box.style.transform='';box.style.borderRadius='';setTimeout(()=>{box.classList.remove('out');close(all);},240);return;}const s=st;rise();back=null;hide();if(!s)return;dismissed=null;if(s.from==='city'){city=false;if(typeof setSheet==='function')setSheet(0);return;}if(!all)return;if(s.from==='story'){STORY.list();if(typeof setSheet==='function')setSheet(1);return;}if(s.from==='card')closeCard();else{const x=$('#hood-x');if(x)x.click();else selectHood(-1);}if(typeof setSheet==='function')setTimeout(()=>{if(!st&&on())setSheet(0);},60);}
   /* follow the card: a new one opens a story, a card drawn again (a lens, the year) keeps the slide, none closes it */
   function sync(){deb=0;if(busy)return;if(touring()||WSTAGE.on){if(st)hide();nav();return;}if(!on()){if(st)hide();dismissed=null;nav();return;}const s=src();
     if(!s){if(st)hide();dismissed=null;back=null;cityBtn();nav();return;}if(s.key===dismissed){nav();return;}dismissed=null;
@@ -222,13 +222,12 @@ const MOB=(()=>{
     /* a link in the story's text that lights a place leaves the story on the map; one that opens another card opens its story */
     window.addEventListener('click',e=>{if(!st||!e.target.closest)return;const t=e.target.closest('.ms a.ml');if(!t)return;const k=st.key;setTimeout(()=>{if(st&&st.key===k&&!st.pk)peek(true);else if(st&&st.pk){undetail();detail();}},140);},true);
     new MutationObserver(street).observe(mapEl,{attributes:true,attributeFilter:['class']});
-    addEventListener('popstate',e=>{if(swallow){swallow=false;e.stopImmediatePropagation();return;}if(!deep||!on())return;if(WSTAGE.on){e.stopImmediatePropagation();deep=false;view('text');}else if(st&&st.pk){e.stopImmediatePropagation();peek(false,true);}},true);
     document.addEventListener('keydown',e=>{if(!st||box.hidden)return;if(e.key==='ArrowLeft'){go(st.i+1);e.preventDefault();}else if(e.key==='ArrowRight'){go(st.i-1);e.preventDefault();}},true);
     queue();}
   /* the street from above on a phone: the drawing at its own scale, a finger's width per house, scrolled along the street. The strip on
      top is the whole street with the part on screen framed; a press on it goes there. "ללכת מכאן" goes down to the street at the
      block in the middle of the screen */
-  const ILL=(()=>{let el=null,r=null,W_=0,L=0,R_=14,LW=106;
+  const ILL=(()=>{let el=null,r=null,W_=0,L=0,R_=14,LW=106,lay=null;
     /* the drawing's own ids (clip paths, symbols) get a suffix, because the drawer under the map holds the same ids at its own width */
     let nid=0;const uniq=h=>{const t='-m'+(++nid);const ids=new Set();h.replace(/\bid="([^"]+)"/g,(_,x)=>{ids.add(x);return _;});for(const x of ids){const q=x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');h=h.replace(new RegExp('\\bid="'+q+'"','g'),'id="'+x+t+'"').replace(new RegExp('#'+q+'([")])','g'),'#'+x+t+'$1');}return h;};
     const draw=(r,w)=>{const iw=w-LW-R_-14,X=pos=>w-LW-((pos+25)/Math.max(r.len,50))*iw,BB=roadBusBins(r),HH=illHeight(r);return[uniq('<svg viewBox="0 0 '+w+' '+HH+'" width="'+w+'" height="'+HH+'" style="direction:ltr;display:block" role="img" aria-label="'+esc(r.name)+' מלמעלה">'+illBody(r,w,LW,iw,X,HH,BB)+'</svg>'),iw,HH];};
@@ -237,7 +236,7 @@ const MOB=(()=>{
       el.innerHTML='<div class="mill-top"><div><b></b><small>גוללים לאורך הרחוב · כל פס: 50 מ׳</small></div><button type="button" class="ms-i mill-x" aria-label="סגירה">'+ic('x')+'</button></div>'+
         '<div class="mill-ov" aria-label="הרחוב כולו">'+ov+'<i class="mill-fr"></i></div><div class="mill-sc" dir="rtl"><div class="mill-in" style="width:'+W_+'px">'+sv+'</div></div>'+
         '<div class="mill-foot"><span class="mill-at"></span><button type="button" class="mill-go">'+ic('walk')+'<span>'+(S.lens==='bike'?'לרכוב מכאן':'ללכת מכאן')+'</span></button></div>';
-      el.querySelector('.mill-top b').textContent=r.name+' מלמעלה';el.hidden=false;document.documentElement.classList.add('mill-on');
+      el.querySelector('.mill-top b').textContent=r.name+' מלמעלה';el.hidden=false;if(!lay)lay=BACK.open(()=>{lay=null;close();},()=>{lay=null;close();});document.documentElement.classList.add('mill-on');
       const sc=el.querySelector('.mill-sc'),fr=el.querySelector('.mill-fr'),ovb=el.querySelector('.mill-ov'),at=el.querySelector('.mill-at');
       /* the drawing as large as the screen lets it be, up to 1.8 times its own size */
       const k=clamp((sc.clientHeight-16)/HH,1,1.5),svg=el.querySelector('.mill-in>svg');svg.setAttribute('width',Math.round(W_*k));svg.setAttribute('height',Math.round(HH*k));el.querySelector('.mill-in').style.width=Math.round(W_*k)+'px';
@@ -247,11 +246,10 @@ const MOB=(()=>{
       sc.addEventListener('scroll',()=>requestAnimationFrame(paint),{passive:true});requestAnimationFrame(paint);
       const jump=e=>{const b=ovb.getBoundingClientRect(),f=clamp((b.right-e.clientX)/b.width,0,1);sc.scrollTo({left:-(f*W_*k-sc.clientWidth/2),behavior:'auto'});};
       ovb.addEventListener('pointerdown',e=>{jump(e);ovb.setPointerCapture&&ovb.setPointerCapture(e.pointerId);});ovb.addEventListener('pointermove',e=>{if(e.buttons)jump(e);});
-      el.querySelector('.mill-x').onclick=close;
-      el.querySelector('.mill-go').onclick=()=>{const pos=posAt(),B=SEC.blocks(r);let k=B.findIndex(b=>pos>=b.a&&pos<b.b);if(k<0)k=0;close();WALK.open(r,k);};
+      el.querySelector('.mill-x').onclick=()=>close();
+      el.querySelector('.mill-go').onclick=()=>{const pos=posAt(),B=SEC.blocks(r);let k=B.findIndex(b=>pos>=b.a&&pos<b.b);if(k<0)k=0;close(()=>WALK.open(r,k));};
       if(!calmUI()){el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter');}}
-    function close(){if(!el)return;el.hidden=true;document.documentElement.classList.remove('mill-on');}
-    addEventListener('popstate',e=>{if(el&&!el.hidden){close();}},true);
+    function close(then){if(!el)return;el.hidden=true;document.documentElement.classList.remove('mill-on');const h=lay;lay=null;if(h)BACK.shut(h,then);else if(then)then();}
     return{open,close,get on(){return !!(el&&!el.hidden);}};})();
   /* the home screen on a phone: the map takes the screen; the panel waits low, with its tabs and the search */
   function home(){const set=()=>{const h=on();document.documentElement.classList.toggle('mh',h);if(!h)return;const ms=$('.mast');const top=ms?ms.getBoundingClientRect().height:0;document.documentElement.style.setProperty('--mh-top',Math.round(top)+'px');};
@@ -274,7 +272,7 @@ const MOB=(()=>{
       mk('להסתובב',()=>{b.querySelector('#w3-turn').click();sh.hidden=true;});mk('לצד השני של הרחוב',()=>{b.querySelector('#w3-side').click();sh.hidden=true;});mk('קצב',()=>{b.querySelector('#w3-rate').click();W3.tick(true);});
       mk('מה אמיתי כאן',()=>{const q=b.querySelector('.w3-q');let p=g.querySelector('.m3-tip');if(!p){p=document.createElement('p');p.className='m3-tip';p.textContent=q?q.dataset.tip:'';g.appendChild(p);}else p.remove();});
       mk('הרחוב מלמעלה',()=>{sh.hidden=true;ILL.open();});mk('הבלוק מלמעלה והגרפים',()=>{sh.hidden=true;document.documentElement.classList.toggle('mw3-dr');});
-      b.querySelector('.m3-x').onclick=()=>{back=null;deep=false;setDrawer(false);closeCard();setTimeout(()=>{if(!st&&on())setSheet(0);},60);};
+      b.querySelector('.m3-x').onclick=()=>{back=null;rise();setDrawer(false);closeCard();setTimeout(()=>{if(!st&&on())setSheet(0);},60);};
       b.querySelector('.m3-more').onclick=e=>{e.stopPropagation();sh.hidden=!sh.hidden;};sh.onclick=e=>{if(e.target===sh)sh.hidden=true;};},
     out(){document.documentElement.classList.remove('mw3-dr');const b=$('#w3');if(b){const sh=b.querySelector('.m3-sheet');if(sh)sh.hidden=true;}},
     tick(force){wraf=0;if(!document.documentElement.classList.contains('mw3'))return;const b=$('#w3');if(b&&WSTAGE.r){const r=WSTAGE.r,v=WSTAGE.view,s=v&&v.state?v.state().s:0,n=b.querySelector('.m3-n');

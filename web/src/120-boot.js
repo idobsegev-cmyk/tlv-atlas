@@ -36,6 +36,19 @@ const PROTO_FIX=(()=>{const card=document.getElementById('card');
   new MutationObserver(()=>put()).observe(card,{childList:true});
   return {put};})();
 
+/* The back button closes what lies over the page first, one layer at a time: the map or the street of a story on a phone, the methods page, the large drawing, a step
+   of the tour. open(fn, off): one more step in the history; fn closes the layer when the reader goes back, off tells its owner that a new card was opened over it.
+   shut(h, then): the layer (or a list of them) closed by itself, so its step is taken back, and then goes on. Everything passes through the one listener of
+   PROTO_ROUTE: on the window listeners run in the order they were added, so none of them can stop the ones before it */
+const BACK=(()=>{const L=[];let skip=null,n=0;
+  const open=(fn,off)=>{const h={fn,off,id:Date.now()+'.'+(++n)};try{history.pushState({layer:h.id},'',location.href);}catch(e){return null;}L.push(h);return h;};
+  const shut=(h,then)=>{const T=(Array.isArray(h)?h:[h]).filter(x=>x&&L.includes(x)),top=T[T.length-1];T.forEach(x=>L.splice(L.indexOf(x),1));if(!top||!history.state||history.state.layer!==top.id){if(then)then();return;}
+    const done=()=>{clearTimeout(skip.t);skip=null;if(then)then();};skip={done,t:setTimeout(done,1500)};history.go(-T.length);};
+  /* true: the step belonged to a layer, and the card stays as it is */
+  const pop=e=>{if(skip){skip.done();return true;}const h=L.pop();if(h){h.fn();return true;}if(e&&e.state&&e.state.layer){history.back();return true;}return false;};
+  const clear=()=>{while(L.length){const h=L.pop();if(h.off)h.off();}};
+  return{open,shut,pop,clear,get busy(){return !!skip;}};})();
+
 /* the state lives in the address (spec section 15, and docs/ARCHITECTURE.md section 47): #s=<street>&e=<edge>, #h=<neighbourhood>, #st=<story>,
    #o=<x>,<y> for an address, or #c=<kind>.<index>&n=<title> for any other card, and then l=<lens> and y=2031. Back and Esc go up one level */
 const PROTO_ROUTE=(()=>{let applying=false,last=null,tail='';const TITLE='כל רחוב, כל דקה',inStory=()=>STORY.on&&$('#panel').dataset.tab==='story'?STORY.on.s:null;
@@ -49,9 +62,9 @@ const PROTO_ROUTE=(()=>{let applying=false,last=null,tail='';const TITLE='כל �
   const mark=()=>cur()+'|'+(S.ent&&$('#card').innerHTML?navKey():'');
   const name=T=>{document.title=(T?T+' · ':'')+TITLE+(T?'':' · תל אביב-יפו');if(T)START.seen(cur(),T);};
   const here=()=>{const u=address();return location.pathname+location.search+(u?'#'+u:'');},set=()=>{if(here()!==location.pathname+location.search+location.hash)history.replaceState(history.state,'',here());last=mark();tail=tailNow();name(title());};
-  const write=()=>{if(applying||document.documentElement.classList.contains('tour'))return;const m=mark(),t=tailNow();if(m===last&&t===tail)return;const to=here();
+  const write=()=>{if(applying||BACK.busy||document.documentElement.classList.contains('tour'))return;const m=mark(),t=tailNow();if(m===last&&t===tail)return;const to=here();
     /* a new card is a new step back; the first look at the page, or a change of lens or year, only corrects the address */
-    if(last===null||m===last)history.replaceState(history.state,'',to);else history.pushState(null,'',to);last=m;tail=t;name(title());};
+    if(last===null||m===last)history.replaceState(history.state,'',to);else{BACK.clear();history.pushState(null,'',to);}last=m;tail=t;name(title());};
   const apply=first=>{applying=true;NAV.src='map';try{const q=new URLSearchParams(location.hash.slice(1));
       if(first===true){const l=q.get('l');if(q.get('y')==='2031'&&!S.future)setFuture(true);if(PROTO_LENSES.some(([k])=>k===l)&&S.lens!==l)setLens(l);protoLensSync();}
       if(q.has('st')){const i=STORY.LIB.findIndex(x=>x.id===q.get('st'));if(i>=0){setTab('story');STORY.open(i);}return;}
@@ -62,12 +75,14 @@ const PROTO_ROUTE=(()=>{let applying=false,last=null,tail='';const TITLE='כל �
       else{if(S.origin)clearOrigin();else if(S.ent)closeCard();if(S.selHood>=0)selectHood(-1);}}finally{applying=false;set();}};
   /* one step up: the large drawing, the open detail, the card this one was opened from, the card, the neighbourhood */
   const up=()=>{if(drawerOpen())setDrawer(false);else if(S.cfocus&&S.prof)focusComp(S.prof,S.cfocus.k);else if(navBack());else if(S.origin)clearOrigin();else if(S.ent)closeCard();else if(S.selHood>=0)selectHood(-1);write();};
-  const pop=()=>{const has=/(^#|&)(s|c|o|st)=/.test(location.hash);if(drawerOpen())setDrawer(false);
+  const pop=e=>{if(BACK.pop(e))return;const has=/(^#|&)(s|c|o|st)=/.test(location.hash);if(drawerOpen())setDrawer(false);
     if(inStory()&&!/(^#|&)st=/.test(location.hash)){applying=true;try{STORY.list();}finally{applying=false;set();}return;}
     const tp=NAV.stack[NAV.stack.length-1];if(tp?!(tp.hood!=null&&has):S.ent&&!has&&!/(^#|&)h=/.test(location.hash)){applying=true;try{if(!navBack()){if(S.origin)clearOrigin();else closeCard();}}finally{applying=false;set();}}else apply();};
   new MutationObserver(()=>setTimeout(write,0)).observe(document.getElementById('card'),{childList:true});
   setInterval(write,400);
   addEventListener('popstate',pop);
+  /* on a wide screen the street at eye level is a step as well: back leads from it to the map */
+  let low=null;new MutationObserver(()=>{const R=document.documentElement.classList,w=mapEl.classList.contains('street')&&!R.contains('mh')&&!R.contains('tour');if(w&&!low)low=BACK.open(()=>{low=null;setDrawer(false);},()=>{low=null;});else if(!w&&low){const h=low;low=null;BACK.shut(h);}}).observe(mapEl,{attributes:true,attributeFilter:['class']});
   addEventListener('keydown',ev=>{if(ev.key!=='Escape')return;if(ev.target&&ev.target.id==='q')return;up();});
   if(location.hash.length>1)setTimeout(()=>apply(true),300);else last=null;
   return {apply,up,write,cur,address,title};})();

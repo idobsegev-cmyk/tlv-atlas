@@ -66,6 +66,28 @@ def run(pg, errs, street, mob):
 
 
 
+def phone(pg, errs, street):
+    """On a phone: one bar at the foot for the map, the words and the street, in every state, and the phone's own back button."""
+    tag = street + ' (phone)'
+    at = "((document.querySelector('.mn [data-v][aria-pressed=true]')||{}).dataset||{}).v"
+    head = "(document.querySelector('.ms .ms-s.on h3, .ms .ms-s.on h2')||document.querySelector('.ms')||{}).textContent"
+    press = lambda sel: pg.evaluate(f"document.querySelector({sel!r}).click()")
+    pg.goto(f'http://localhost:{PORT}/index.html?{time.time()}#s=' + urllib.parse.quote(street)); check(tag + ': the card is told with the bar at the foot', waits(pg, f"{at}==='text'", 40000)); pg.wait_for_timeout(900)
+    press('.mn-n'); pg.wait_for_timeout(700); check(tag + ': next goes on', not pg.evaluate("document.querySelector('.mn-p').disabled"))
+    press('.mn [data-v=map]'); check(tag + ': the map, with its key', waits(pg, f"{at}==='map'", 9000) and waits(pg, "!!document.querySelector('.ms-lg')", 9000))
+    press('.mn-n'); pg.wait_for_timeout(700); check(tag + ': next goes on there too', pg.evaluate(at) == 'map')
+    press('.mn [data-v=text]'); check(tag + ': back to the words', waits(pg, f"{at}==='text'", 9000))
+    press('.mn [data-v=street]'); check(tag + ': down to the street', waits(pg, LIVE, 60000) and waits(pg, f"{at}==='street'", 9000))
+    g = pg.evaluate("(()=>{const a=document.querySelector('#w3').getBoundingClientRect(),d=document.querySelector('.mn').getBoundingClientRect();return [a.top,a.bottom,d.top,d.bottom,innerHeight]})()")
+    check(tag + ': the street fills the screen above the bar', g[0] < 2 and abs(g[1] - g[2]) < 3 and abs(g[3] - g[4]) < 2, g)
+    a = pg.evaluate("window.__T.WSTAGE.view.state().s"); pg.wait_for_timeout(5000); b = pg.evaluate("window.__T.WSTAGE.view.state().s"); check(tag + ': one walks', abs(b - a) > 1.5, [a, b])
+    press('#w3 [data-m=ride]'); pg.wait_for_timeout(900); check(tag + ': one rides', pg.evaluate("document.querySelector('#w3 [data-m=ride]').getAttribute('aria-pressed')") == 'true')
+    press('.mn-n'); pg.wait_for_timeout(1500); check(tag + ': next goes on along the street', pg.evaluate(ON))
+    pg.go_back(); check(tag + ": the phone's back button goes up to the words", waits(pg, f"!({ON})&&{at}==='text'", 15000), pg.evaluate(at))
+    press('.mn [data-v=street]'); waits(pg, LIVE, 60000); press('.m3-x'); pg.wait_for_timeout(1500); check(tag + ': × leaves the street and the card', not pg.evaluate(ON))
+    check(tag + ': no errors', not errs, errs[:3]); errs.clear()
+
+
 def story(pg, errs, mob):
     """The story of the walk (STROLL): a sentence for the place, the crossing ahead, going on at the end of a street, and a whole way to its end."""
     tag = 'story' + (' (mobile)' if mob else '')
@@ -75,7 +97,7 @@ def story(pg, errs, mob):
     check(tag + ': it opens with the street and what it is like', waits(pg, f"/^הולכים ברחוב ארלוזורוב/.test({say})", 20000), pg.evaluate(say))
     check(tag + ': the noise is a line, not a figure', pg.evaluate("document.querySelector('.nar-n').width>40&&!/dB/.test(document.querySelector('.w3-nar').textContent)"))
     pg.evaluate("(()=>{const T=window.__T,X=T.EYE.X,j=X.centre(X.r).J.find(j=>j.arms.some(a=>/נמיר/.test(T.SNAMES[T.ES[a.e]])));T.WSTAGE.view.goto(T.WALK.cur.W.sOfP(j.c)-22,true);})()")
-    check(tag + ': a hard crossing says so, with its road drawn', waits(pg, f"/^כאן קשה לחצות. דרך נמיר/.test({say})&&document.querySelector('.w3-nar').classList.contains('xing')", 30000), pg.evaluate(say))
+    check(tag + ': a hard crossing says so, with its road drawn', waits(pg, f"/דרך נמיר: 6 נתיבים/.test({say})&&document.querySelector('.w3-nar').classList.contains('xing')", 30000), pg.evaluate(say))
     pg.evaluate("window.__T.WSTAGE.view.goto(window.__T.WALK.cur.W.len-6,true)")
     check(tag + ': the walk goes on where the street ends', waits(pg, "window.__T.EYE.X.r&&window.__T.EYE.X.r.name!=='ארלוזורוב'&&" + LIVE, 90000), pg.evaluate(say))
     check(tag + ': and says where', waits(pg, f"/^ממשיכים|נגמר/.test({say})", 20000), pg.evaluate(say))
@@ -104,7 +126,7 @@ try:
             pg = b.new_page(viewport={'width': vw, 'height': vh}) if not mob else b.new_context(viewport={'width': vw, 'height': vh}, has_touch=True, is_mobile=True).new_page(); errs = []
             pg.add_init_script("try{localStorage.setItem('atlas.door','1')}catch(e){}")          # the first visit is tested on its own
             pg.on('pageerror', lambda e: errs.append(str(e)[:300])); pg.on('console', lambda m: errs.append(m.text[:300]) if m.type == 'error' and '404' not in m.text else None)
-            for s in ([] if os.environ.get('ONLY') == 'story' else streets): run(pg, errs, s, mob)
+            for s in ([] if os.environ.get('ONLY') == 'story' else streets): phone(pg, errs, s) if mob else run(pg, errs, s, mob)
             story(pg, errs, mob)
         b.close()
 finally:
