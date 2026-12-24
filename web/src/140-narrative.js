@@ -142,6 +142,10 @@ const NARR=(()=>{
     const weak=Array.from(r.edges).filter(e=>CF.xing[e]<0.3&&EPED[e]!==1);if(!A||!B)return null;
     return r._bar={a:A,b:B,ai:HOODS.findIndex(h=>h.name===A),bi:HOODS.findIndex(h=>h.name===B),weak,xing:F.c_xing,veh:F.veh,block:F.block};}
   /* a comparable road nearby that is easy to cross */
+  /* a street close to the loudest place of this one, that runs the same way and is quiet: where to walk instead */
+  function quieter(r){let l=r.edges[0];for(const e of r.edges)if(ENDB[e]>ENDB[l])l=e;const x=EMX[l],y=EMY[l],D=e=>{const a=E[2*e],b=E[2*e+1],dx=NXY[2*b]-NXY[2*a],dy=NXY[2*b+1]-NXY[2*a+1],n=Math.hypot(dx,dy)||1;return[dx/n,dy/n];},[ux,uy]=D(l),own=new Set(r.edges),T=new Map();
+    for(let e=0;e<M;e++){if(own.has(e)||ENDB[e]>61||EPED[e]===3)continue;const dx=EMX[e]-x,dy=EMY[e]-y;if(Math.abs(dx)>300||Math.abs(dy)>300||!goodName(SNAMES[ES[e]])||ES[e]===r.sid)continue;const q=D(e);if(Math.abs(q[0]*ux+q[1]*uy)<.86)continue;const off=Math.abs(dx*uy-dy*ux),al=Math.abs(dx*ux+dy*uy);if(off<45||off>260||al>220)continue;const o=T.get(ES[e])||{sid:ES[e],w:0,db:0,off:0};o.w+=EW[e];o.db+=EW[e]*ENDB[e];o.off+=EW[e]*off;T.set(ES[e],o);}
+    let b=null;for(const o of T.values()){if(o.w<120)continue;o.db/=o.w;o.off/=o.w;if(!b||o.off+o.db*4<b.off+b.db*4)b=o;}return b?{sid:b.sid,name:protoDisp(b.sid),db:Math.round(b.db),d:Math.round(b.off/10)*10}:null;}
   function better(r,F){const[x,y]=cen(r),sid=r.sid!=null?r.sid:ES[r.edges[0]];let best=null,bd=1e9;
     const need=Math.max(0.5,F.c_xing+0.25);for(const o of streets()){if(o.sid===sid||o.len<600||!(o.xing>=need)||o.veh<F.veh*0.6||o.veh>F.veh*1.8)continue;const d=Math.hypot(o.x-x,o.y-y);if(d<4500&&d<bd){bd=d;best=o;}}return best;}
   /* the nearest street that works as a boulevard: a walkable median along most of it */
@@ -271,7 +275,7 @@ const NARR=(()=>{
   
   /* "what would fix it": the place, what is there today, and what changes for whom */
   
-  return {lineAlong,blockFit,le0,be0,sides,barrier,barriersOf,better,stLink,hoodLink,facts,lead,lensLine,where,near,crossings,bikeBit,run};})();
+  return {quieter,lineAlong,blockFit,le0,be0,sides,barrier,barriersOf,better,stLink,hoodLink,facts,lead,lensLine,where,near,crossings,bikeBit,run};})();
 /* the street card and the segment card read the story: the lead replaces the lens-by-lens verdict (kept as its hover), a line under each lens */
 NARR.of=r=>{const k=S.future?'_nf1':'_nf0';return r[k]||(r[k]=NARR.facts(Array.from(r.edges),r));};
 NARR.dress=(card,F)=>{const vp=card.querySelector('p.verdict');if(vp&&!vp.dataset.narr){vp.dataset.tip=vp.textContent;vp.dataset.narr='1';{const q=F.r&&PLACE_S.get(F.r.name);/* a hand-written line that already tells the two ends apart */if(q&&/במערב|במזרח/.test(q[0]))F._noHalf=true;const t=NARR.lead(F),i=t.indexOf('. ');if(q){vp.innerHTML='<b class="k1">'+mlHTML(placeTxt(q[0]))+'</b> '+mlHTML(t);vp.insertAdjacentHTML('afterend',placeSrc(q));}else vp.innerHTML=i>0?'<b class="k1">'+mlHTML(t.slice(0,i+1))+'</b> '+mlHTML(t.slice(i+2)):'<b class="k1">'+mlHTML(t)+'</b>';}}

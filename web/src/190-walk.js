@@ -46,9 +46,9 @@ const WALK=(()=>{let cur=null,lastWheel=0;
      Without WebGL there is no street view, and the drawer keeps the section at eye level */
   let small=false;
   function render(){const c=ensure();if(!c)return;const r=c.r,b=c.B[c.i],M=SEC.model(r,b);const w=Math.max(320,mapEl.clientWidth);const mob=w<700,eye=WSTAGE.ok();
-    const txt=story(r,c.i),n=c.B.length;if(eye){c.W=WSTREET.build(r);WSTAGE.refresh();}drawerEl.classList.toggle('wk-on',eye);drawerEl.classList.toggle('wk-min',eye&&small);
+    const txt=eye&&WSTAGE.fx&&WSTAGE.after?FIX.change(WSTAGE.fx.f):story(r,c.i),n=c.B.length;if(eye){if(WSTAGE.on)WSTAGE.refresh();c.W=WSTAGE.on&&WSTAGE.W?WSTAGE.W:WSTREET.build(r);}drawerEl.classList.toggle('wk-on',eye);drawerEl.classList.toggle('wk-min',eye&&small);
     const mh=mapEl.clientHeight,secW=mob?w-24:eye?Math.min(1040,Math.round(w*0.62)):Math.min(760,Math.round(w*0.58)),secH=eye?(mob?132:clamp(Math.round(mh*0.2),128,200)):(mob?200:236);
-    c.plan=eye&&!small?WPLAN.draw(c.W,c.i,secW,secH):null;const rw=eye?w-24-(mob?104:224):w-24;
+    c.plan=eye&&!small?WPLAN.draw(c.W,Math.max(0,c.W.blocks.findIndex(q=>q.i===c.i&&(!c.at||c.at.s<=q.s1))),secW,secH):null;const rw=eye?w-24-(mob?104:224):w-24;
     const prev='<button type="button" class="go" id="wk-prev"'+(c.i===0?' disabled':'')+' aria-label="הבלוק הקודם">→'+(eye&&mob?'':' הקודם')+'</button>',nxt='<button type="button" class="go" id="wk-next"'+(c.i===n-1?' disabled':'')+' aria-label="הבלוק הבא">'+(eye&&mob?'':'הבא ')+'←</button>';
     const head='<h5>'+esc(b.where)+(b.of>1?' <small>חלק '+b.part+' מתוך '+b.of+'</small>':'')+'</h5>'+(eye&&WSTAGE.on?'<ol class="wk-story" aria-label="הסיפור עד כאן">'+STROLL.html()+'</ol>':'')+'<p class="wk-s">'+mlHTML(txt)+'</p>'+(eye?'':'<p class="wk-f">'+factsLine(M)+'</p>');
     drawerEl.innerHTML='<div class="dh"><div><h3>'+esc(r.name)+'</h3><small>'+(eye?'הבלוק הנוכחי במבט מלמעלה':'הליכה לאורך הרחוב, בלוק אחרי בלוק')+(S.future?' · <b class="futtag">2031</b>':'')+'</small></div><div class="wk-hb">'+(eye&&!WSTAGE.on?'<button type="button" class="go wk-in" id="wk-in">חזרה לרחוב</button>':'')+seg()+(eye?'<button type="button" class="x wk-fold" id="wk-fold" aria-expanded="'+!small+'" aria-label="'+(small?'הצגת הבלוק מלמעלה':'הסתרת הבלוק מלמעלה')+'" data-tip="'+(small?'הצגת הבלוק מלמעלה':'יותר מקום לרחוב')+'"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="'+(small?'M2 8l4-4 4 4':'M2 4l4 4 4-4')+'" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>':'')+'<button class="x" id="d-x" aria-label="סגירת הפרופיל">×</button></div></div>'+
@@ -63,8 +63,9 @@ const WALK=(()=>{let cur=null,lastWheel=0;
   function mark(q){const c=cur;if(!c||!c.W)return;const y=document.getElementById('wk-you');if(y&&c.plan){y.style.display='';y.setAttribute('transform',c.plan.you(q.x,q.y,q.hx,q.hy));}const m=document.getElementById('wk-rx');if(m){m.style.display='';m.setAttribute('transform','translate('+(+m.dataset.w-10-c.W.at(c.W.CH,q.s)*(+m.dataset.w-20)/c.r.len).toFixed(1)+' 0)');}}
   function moved(q){const c=cur;if(!c||!c.W)return;c.at=q;const i=c.W.blockAt(q.s).i;if(i!==c.i){c.i=i;render();}else mark(q);}
   /* p: a turn from another street, the point where it starts and the way it heads */
-  function enter(s,p){const c=ensure();if(!c)return;if(!WSTAGE.ok()){render();return;}c.W=WSTREET.build(c.r);if(S.mlHi)S.mlHi=null;let at=s!=null?s:c.at?c.at.s:c.W.blocks[c.i].s0+6,dir=1;
+  function enter(s,p){const c=ensure();if(!c)return;if(!WSTAGE.ok()){render();return;}const v=p&&p.v;if(v){c.W=v.W;c.i=c.W.blockAt(v.s).i;c.at=null;if(S.mlHi)S.mlHi=null;WSTAGE.open({r:c.r,s:v.s,dir:v.dir,side:v.side,v,enter:!!p.fly,mode:v.f.type==='bikestreet'||p.mode==='ride'?'ride':'walk',onMove:moved});render();return;}c.W=WSTREET.build(c.r);if(S.mlHi)S.mlHi=null;let at=s!=null?s:c.at?c.at.s:c.W.blocks[c.i].s0+6,dir=1;
     if(p){const q=c.W.proj(p.x,p.y,80);if(q)at=clamp(q[0],3,c.W.len-3);const P=c.W.pos(at,0);dir=p.tx!=null?((c.W.proj(p.tx,p.ty,90)||[at])[0]>=at?1:-1):P[2]*p.dx+P[3]*p.dy>=0?1:-1;}
+    if(p&&p.see){if(p.mode==='ride'&&WSTAGE.flow(c.W,at,1)<0&&WSTAGE.flow(c.W,at,-1)>0)dir=-1;at=clamp(at-dir*8,3,c.W.len-3);}
     const md=p&&p.mode?p.mode:S.lens==='bike'||S.mode==='bike'?'ride':'walk';
     /* a ride starts with the traffic: on a street that runs the other way, from the far end of it (or of the block that was picked) */
     if(!p&&md==='ride'&&WSTAGE.flow(c.W,at,1)<0&&WSTAGE.flow(c.W,at,-1)>0){dir=-1;if(s==null&&!c.at){const b=c.W.blocks[c.i+1];at=c.i&&b?b.s0-4:c.W.len-6;}}c.at=null;
@@ -74,7 +75,7 @@ const WALK=(()=>{let cur=null,lastWheel=0;
   function aside(){if(!WSTAGE.on)return;WSTAGE.close();render();}
   function frame(fly){const c=cur;if(!c)return;const b=c.B[c.i];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const e of b.ed){x0=Math.min(x0,EMX[e]);x1=Math.max(x1,EMX[e]);y0=Math.min(y0,EMY[e]);y1=Math.max(y1,EMY[e]);}
     const t=fitBB([x0-140,y0-140,x1+140,y1+140],30);if(fly!==false)flyTo(t.cx,t.cy,clamp(t.s,0.9,2.4),450);}
-  function go(i){const c=ensure();if(!c)return;i=clamp(i,0,c.B.length-1);if(WSTAGE.view){WSTAGE.goto(c.W.blocks[i].s0+(i?3:6));return;}if(i===c.i&&drawerEl.querySelector('.wk'))return;c.i=i;c.at=null;render();frame();}
+  function go(i){const c=ensure();if(!c)return;i=clamp(i,0,c.B.length-1);if(WSTAGE.view){{const k=c.W.blocks.findIndex(q=>q.i===i);WSTAGE.goto(c.W.blocks[Math.max(0,k)].s0+(i?3:6));}return;}if(i===c.i&&drawerEl.querySelector('.wk'))return;c.i=i;c.at=null;render();frame();}
   function open(r,i,p){S.dview='walk';cur={r,B:SEC.blocks(r),i:i||0};/* a low window keeps its height for the street; the plan is one press away */small=isMobile()||mapEl.clientHeight<480;setDrawer(true);frame();if(WSTAGE.ok()){enter(null,p);/* on a phone the street gets the screen: the page scrolls to the map */if(isMobile()&&!p&&mapEl.scrollIntoView)mapEl.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}}
   document.addEventListener('keydown',ev=>{if(S.dview!=='walk'||!drawerOpen()||!cur)return;const t=ev.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))return;
     if(ev.key==='ArrowLeft'){ev.preventDefault();go(cur.i+1);}else if(ev.key==='ArrowRight'){ev.preventDefault();go(cur.i-1);}
@@ -86,7 +87,11 @@ const WALK=(()=>{let cur=null,lastWheel=0;
   /* the street card offers the walk under the illustration */
   new MutationObserver(()=>{const card=document.getElementById('card');if(!(S.ent&&S.ent.t==='road'&&S.prof))return;if(card.querySelector('.wk-open'))return;const th=card.querySelector('.illthumb');if(!th)return;
     const b=document.createElement('button');b.type='button';b.className='wk-open';b.innerHTML=(S.lens==='bike'?'לרכוב לאורך הרחוב':'ללכת לאורך הרחוב')+' <span aria-hidden="true">←</span>';b.dataset.tip='ירידה לרחוב בתלת-ממד, מגובה העיניים. למטה אותו בלוק מלמעלה';b.onclick=()=>open(S.prof);th.after(b);}).observe(document.getElementById('card'),{childList:true});
-  return {open,go,render,leave,aside,get cur(){return cur;},story};})();
+  /* a claim, seen where it is true: the street at that place, with its sentence first */
+  function see(e,o){if(!WSTAGE.ok())return;const r=EROAD[e]>=0?ROADS[EROAD[e]]:streetProfile(ES[e],e),j=r?r.edges.indexOf(e):-1;if(j<0)return;const pos=r.pos[j];if(S.prof!==r)openProfile(r,false);const k=SEC.blocks(r).findIndex(b=>pos>=b.a&&pos<b.b);STROLL.first(o.t);open(r,Math.max(0,k),{x:EMX[e],y:EMY[e],dx:0,dy:0,mode:o.md==='ride'||S.lens==='bike'?'ride':'walk',fly:true,see:1});}
+  /* a proposal, seen from the street itself (FIXV) */
+  function after(v){if(!WSTAGE.ok())return;if(S.prof!==v.r)openProfile(v.r,false);open(v.r,v.W.blockAt(v.s).i,{v,fly:true});}
+  return {open,go,render,leave,aside,after,see,get cur(){return cur;},story};})();
 /* the map while walking: the block you are in, outlined like a chosen segment */
 function walkOverlay(c){if(S.dview!=='walk'||!drawerOpen()||!WALK.cur||WALK.cur.r!==S.prof)return;const b=WALK.cur.B[WALK.cur.i];if(!b)return;
   c.beginPath();for(const e of b.ed){const a=E[2*e],q=E[2*e+1];c.moveTo(sx(NXY[2*a]),sy(NXY[2*a+1]));c.lineTo(sx(NXY[2*q]),sy(NXY[2*q+1]));}

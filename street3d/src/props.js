@@ -90,6 +90,14 @@ export function cafe() { // a table with two chairs under an umbrella
   for (const s of [-1, 1]) { p.push([box(0.38, 0.04, 0.38), '#a98f68', T(s * 0.66, 0.45, 0)]); p.push([box(0.04, 0.42, 0.38), '#a98f68', T(s * 0.84, 0.68, 0)]); for (const a of [-0.16, 0.16]) for (const b of [-0.16, 0.16]) p.push([box(0.025, 0.45, 0.025), '#6d5c42', T(s * 0.66 + a, 0.22, b)]); }
   return merge(p);
 }
+/* what a proposal puts on the street */
+export function planter() { const p = [[box(1.7, 0.56, 0.7), '#8d7257', T(0, 0.28, 0)], [box(1.76, 0.06, 0.76), '#7a6248', T(0, 0.57, 0)]]; for (const [x, z, r, c] of [[-0.52, 0.04, 0.34, '#6f9f57'], [0, -0.06, 0.4, '#7fb064'], [0.5, 0.05, 0.33, '#64924e']]) { const g = new THREE.IcosahedronGeometry(r, 1); g.scale(1, 0.86, 0.92); p.push([g, c, T(x, 0.6 + r * 0.55, z)]); } return merge(p); }
+export function bench() { const p = [[box(1.8, 0.07, 0.44), '#a07c52', T(0, 0.45, 0)], [box(1.8, 0.34, 0.06), '#a07c52', T(0, 0.74, 0.21, -0.16)]]; for (const x of [-0.72, 0.72]) p.push([box(0.08, 0.44, 0.42), '#4b4a46', T(x, 0.22, 0)]); return merge(p); }
+export function rack() { const p = []; for (const x of [-1.5, -0.5, 0.5, 1.5]) { p.push([rod([x, 0, -0.42], [x, 0.78, -0.42], 0.028), '#4b4a46'], [rod([x, 0, 0.42], [x, 0.78, 0.42], 0.028), '#4b4a46'], [rod([x, 0.78, -0.42], [x, 0.78, 0.42], 0.028), '#4b4a46']); } for (const [x, c] of [[-1.38, '#33689c'], [0.62, '#c8553d']]) { const b = bicycle(c); b.applyMatrix4(T(x, 0, 0, 0, Math.PI / 2)); const P = b.attributes.position, C = b.attributes.color, a = new THREE.BufferGeometry(); a.setAttribute('position', P); a.setAttribute('normal', b.attributes.normal); if (b.index) a.setIndex(b.index); p.push([a, c]); } return merge(p); }
+export function barrier() { const p = []; for (let i = 0; i < 6; i++) p.push([box(0.05, 0.26, 0.5), i % 2 ? '#f7f4ec' : '#c5382c', T(0, 0.62, -1.25 + i * 0.5)]); for (const z of [-1.2, 1.2]) p.push([box(0.07, 0.76, 0.07), '#55534d', T(0, 0.38, z)], [box(0.7, 0.07, 0.12), '#3f3e3a', T(0, 0.035, z)]); return merge(p); }
+export function parasol() { return merge([[cyl(0.045, 0.045, 2.9, 8), '#6e6b64', T(0, 1.45, 0)], [cyl(0.32, 0.36, 0.12, 12), '#6e6b64', T(0, 0.06, 0)], [new THREE.ConeGeometry(1.75, 0.62, 10), '#e9c78f', T(0, 2.9, 0)]]); }
+export const bollard = () => merge([[cyl(0.06, 0.07, 0.72, 8), '#4b4a46', T(0, 0.36, 0)], [cyl(0.063, 0.063, 0.1, 8), '#f7f4ec', T(0, 0.58, 0)]]);
+export const curbstone = () => merge([[box(1.7, 0.14, 0.3), '#d8d2c4', T(0, 0.07, 0)]]);
 export const pole = () => merge([[cyl(0.035, 0.04, 3.0, 7), '#55534d', T(0, 1.5, 0)]]);
 export const unitBox = () => { const g = box(1, 1, 1); g.translate(0, 0.5, 0); return merge([[g, '#ffffff']]); };
 export const awning = () => merge([[profile([[0, 0], [0, 0.55], [0.06, 0.55], [1, 0.12], [1, 0], [0.96, 0]], 1, 0), '#ffffff']]);

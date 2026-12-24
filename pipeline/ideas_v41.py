@@ -247,7 +247,8 @@ def corners():
         if len({g['sid'] for g in lg if named(g['sid'])}) < 2: continue
         lg.sort(key=lambda g: -g['veh']); big, small = lg[0], lg[-1]; loc = [g for g in lg if not g['main'] and g['veh'] < 4500 and named(g['sid']) and g['len'] >= 20]
         busy = sum(1 for g in lg if g['act'] >= 8); sh = float(np.mean([g['sh'] for g in lg]))
-        if sig: t = 2 if busy >= 2 and max(g['bus'] for g in lg) < 60 else 3 if sh < 25 and big['veh'] >= 9000 else 4
+        # with a signal: all ways at once between shopping streets; a head start for walkers where they were hurt in two crashes or more; shade; wider corners
+        if sig: t = 2 if busy >= 2 and max(g['bus'] for g in lg) < 60 else 8 if cr >= 2 else 3 if sh < 25 and big['veh'] >= 9000 else 4
         elif loc and (big['main'] or big['veh'] >= max(4500, 1.8 * small['veh'])): t = 5
         elif big['veh'] > 6000: continue   # two busy roads that merge without a signal: nothing here was checked
         elif school or cr > 0 or len(lg) >= 4: t = 6

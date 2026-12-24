@@ -65,11 +65,12 @@ const WSTAGE=(()=>{let view=null,box=null,W=null,r=null,loading=null,onMove=null
       '<div class="seg2" role="group" aria-label="איך מתקדמים"><button type="button" data-m="walk" aria-label="הליכה">'+ic('walk')+'<span>הליכה</span></button><button type="button" data-m="ride" aria-label="רכיבה">'+ic('bike')+'<span>רכיבה</span></button></div>'+
       '<button type="button" id="w3-turn" aria-label="להסתובב" data-tip="להסתובב וללכת לכיוון השני">'+ic('turn')+'</button><button type="button" id="w3-side" aria-label="לצד השני" data-tip="מעבר למדרכה שממול">'+ic('side')+'</button><button type="button" id="w3-rate" aria-pressed="false" data-tip="הקצב: אמיתי, פי שלושה או פי שמונה">×1</button></div>'+
       '<label class="w3-time" data-tip="השעה ביום, ב-21 ביוני: השמש והצל זזים לפיה"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="4"/><path d="M10 1.5v2.4M10 16.1v2.4M1.5 10h2.4M16.1 10h2.4M4 4l1.7 1.7M14.3 14.3 16 16M4 16l1.7-1.7M14.3 5.7 16 4"/></svg><input type="range" id="w3-h" min="6" max="22" step="0.25" aria-label="השעה ביום"><output class="num"></output></label>'+
-      '<button type="button" class="w3-q" data-tip="'+esc(TIP)+'" aria-label="מה אמיתי כאן ומה להמחשה">?</button><p class="w3-cap"><span></span></p>';
+      '<div class="w3-fx" id="w3-fx" hidden></div><button type="button" class="w3-q" data-tip="'+esc(TIP)+'" aria-label="מה אמיתי כאן ומה להמחשה">?</button><p class="w3-cap"><span></span></p>';
     mapEl.insertBefore(box,drawerEl);
     box.querySelector('#w3-back').onclick=()=>setDrawer(false);box.querySelector('#w3-play').onclick=()=>toggle();box.querySelectorAll('.seg2 button').forEach(b=>b.onclick=()=>mode(b.dataset.m));
     box.querySelector('#w3-side').onclick=()=>{st.side=next();view&&view.side(st.side);say();};box.querySelector('#w3-turn').onclick=()=>turnBack();box.querySelector('#w3-rate').onclick=()=>{st.rate={1:3,3:8,8:1}[st.rate]||1;view&&view.rate(st.rate);say();};
     box.querySelector('#w3-h').oninput=e=>{st.hour=+e.target.value;view&&view.hour(st.hour);clock();};clock();
+    box.querySelector('#w3-fx').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a)swap(b.dataset.a==='1');else if(b.dataset.x!=null)swap(false,true);else if(b.dataset.go!=null)look();});
     if(window.ResizeObserver)new ResizeObserver(fit).observe(drawerEl);}
   const st={mode:'walk',side:1,rate:1,play:false,dir:1,hour:17};
   /* what is to happen once the picture of this moment is drawn: a change of street keeps that picture until the next one is ready */
@@ -93,21 +94,30 @@ const WSTAGE=(()=>{let view=null,box=null,W=null,r=null,loading=null,onMove=null
   /* what a rider rides on, while it is not a path: it stays on the screen as long as it is so */
   const RIDE_ON={road:'אין כאן שביל. רוכבים בכביש',other:'השביל כאן הוא רק לכיוון השני. בכיוון הזה רוכבים בכביש',against:'הרחוב חד-סטרי לכיוון השני, ואסור לרכוב נגד התנועה',allowed:'חד-סטרי למכוניות. לאופניים מותר לשני הכיוונים'};
   let capT='',hint=0;function cap(q){const el=box&&box.querySelector('.w3-cap span');if(!el)return;if(q&&!hint)hint=performance.now()+9000;const t=q&&q.ride&&RIDE_ON[q.why]?RIDE_ON[q.why]:q&&performance.now()<hint?'גררו כדי להסתכל סביב':q&&q.el>=2&&q.trod>=60?'בשעה '+hh(st.hour)+', '+Math.round(q.shade/q.trod*100)+'% מהדרך עד כאן בצל':'';if(t!==capT){capT=t;el.textContent=t;el.parentNode.hidden=!t;}}
-  /* o: street, place along it, called with the position on every frame */
-  async function open(o){build();const my=++tk;onMove=o.onMove;st.mode=o.mode||'walk';r=o.r;W=WSTREET.build(r);st.dir=o.dir||1;st.side=W.med?0:st.dir;if(!STROLL.going)st.rate=1;st.play=false;thenF=null;drop();EYE.extAttach(box,r,W,st.mode);STROLL.start(box,r,st.mode);box.classList.add('on');box.classList.toggle('live',!!snapEl);mapEl.classList.add('street');fit();say();cap(null);
+  /* ---------- a proposal on this street: today, or the street after it. The same place, the same walk ---------- */
+  let fxv=null,after=false,offer=null,seen=null;const streetNow=()=>after&&fxv?fxv.W:WSTREET.build(r);
+  function fxBar(){const el=box&&box.querySelector('#w3-fx');if(!el)return;const v=fxv||offer;el.hidden=!v;el.classList.toggle('ask',!fxv);if(!v){el.innerHTML='';return;}const t=esc(FIX_TYPES[v.f.type].label);
+    el.innerHTML=fxv?'<b>'+t+'</b><div class="seg2" role="group" aria-label="הרחוב היום או אחרי השינוי"><button type="button" data-a="0" aria-pressed="'+!after+'">היום</button><button type="button" data-a="1" aria-pressed="'+after+'">אחרי</button></div><button type="button" class="fx-x" data-x aria-label="להמשיך בלי ההצעה">×</button>':'<button type="button" class="fx-go" data-go><small>כאן אפשר אחרת</small><b>'+t+'</b><span>להראות</span></button>';}
+  /* from today to after and back: the picture stays until the other street is drawn */
+  function swap(b,end){if(!fxv&&!b)return;const was=after;if(end){fxv=null;after=false;offer=null;}else after=b;fxBar();if(was===after||!view)return;const q=view.state(),p=q.play;then(()=>{W=streetNow();drop();EYE.extAttach(box,r,W,st.mode);mount(q.s,false);if(!p)toggle(false);if(WALK.cur)WALK.cur.W=W;});if(!end&&fxv)STROLL.tell(after?FIX.change(fxv.f):'כך הרחוב נראה היום.');}
+  function look(){if(!offer)return;fxv=offer;offer=null;after=false;swap(true);}
+  /* while one walks: where a proposal begins, it is offered once */
+  function offers(q){if(fxv||!r)return;if(!seen||seen.r!==r)seen={r,L:FIXV.along(r,W),off:new Set()};const o=seen.L.find(z=>!seen.off.has(z.f.id)&&q.s>=z.s0-8&&q.s<=z.s1);if(o&&(!offer||offer.f!==o.f)){const v=FIXV.of(o.f);seen.off.add(o.f.id);if(v){offer={...v,till:o.s1+12,from:o.s0-20};fxBar();}}else if(offer&&(q.s>offer.till||q.s<offer.from)){offer=null;fxBar();}}
+  /* o: street, place along it, called with the position on every frame; v: a proposal to show there */
+  async function open(o){build();const my=++tk;onMove=o.onMove;st.mode=o.mode||'walk';r=o.r;fxv=o.v||null;after=!!fxv;offer=null;W=streetNow();fxBar();st.dir=o.dir||1;st.side=o.side!=null?o.side:W.med?0:st.dir;if(!STROLL.going)st.rate=1;st.play=false;thenF=null;drop();EYE.extAttach(box,r,W,st.mode);STROLL.start(box,r,st.mode);box.classList.add('on');box.classList.toggle('live',!!snapEl);mapEl.classList.add('street');fit();say();cap(null);
     try{await load();}catch(e){if(my===tk)fail();return;}if(my!==tk)return;
     /* let the drawer settle, so the first picture has its final size */
     await new Promise(q=>setTimeout(q,calm()?0:320));if(my!==tk)return;fit();mount(o.s||0,o.enter!==false&&!calm());}
   function mount(s,enter){const c=document.createElement('canvas');c.tabIndex=0;c.setAttribute('role','img');c.setAttribute('aria-label','הרחוב '+r.name+' בתלת-ממד, מגובה העיניים. גרירה מסתכלת סביב');box.querySelector('.w3-c').replaceChildren(c);
-    fresh=true;try{view=STREET3D.mount(c,W,WSTREET,{s,mode:st.mode,side:st.side,dir:st.dir,enter,hour:st.hour,mobile:isMobile(),calm:calm(),fromH:150,onMove:q=>{if(fresh){fresh=false;box.classList.add('live');unsnap();}cap(q);EYE.extMove(q);STROLL.move(q);onMove&&onMove(q);if(thenF){const f=thenF;thenF=null;const v0=view;snap();f();if(view===v0)unsnap();}},onEnd:()=>{st.play=false;then(()=>{if(!STROLL.end())say();});},onLost:lost});}catch(e){fail();return;}
+    fresh=true;try{view=STREET3D.mount(c,W,WSTREET,{s,mode:st.mode,side:st.side,dir:st.dir,enter,hour:st.hour,mobile:isMobile(),calm:calm(),fromH:150,onMove:q=>{if(fresh){fresh=false;box.classList.add('live');unsnap();}cap(q);offers(q);EYE.extMove(q);STROLL.move(q);onMove&&onMove(q);if(thenF){const f=thenF;thenF=null;const v0=view;snap();f();if(view===v0)unsnap();}},onEnd:()=>{st.play=false;then(()=>{if(!STROLL.end())say();});},onLost:lost});}catch(e){fail();return;}
     view.rate(st.rate);if(!calm()){st.play=true;view.play(true);}say();}
   function lost(){close();if(drawerOpen())WALK.render();}
   /* no engine here: from now on the drawer shows the section at eye level instead */
   function fail(){ok.v=false;lost();}
   function drop(){if(view){view.dispose();view=null;}if(box)box.querySelector('.w3-c').replaceChildren();}
-  function close(){tk++;thenF=null;drop();EYE.extDetach();STROLL.stop();W=r=null;onMove=null;if(box)box.classList.remove('on','live');mapEl.classList.remove('street');dirty=true;}
+  function close(){tk++;thenF=null;fxv=offer=seen=null;after=false;fxBar();drop();EYE.extDetach();STROLL.stop();W=r=null;onMove=null;if(box)box.classList.remove('on','live');mapEl.classList.remove('street');dirty=true;}
   /* the same place after the year or the street record changed */
-  function refresh(){if(!r)return;const n=WSTREET.build(r);if(n===W||!view)return;const s=view.state(),p=s.play;W=n;drop();EYE.extAttach(box,r,W,st.mode);mount(s.s,false);if(!p)toggle(false);}
+  function refresh(){if(!r)return;if(fxv){const v=FIXV.of(fxv.f);if(!v){fxv=null;after=false;}else fxv=v;}const n=streetNow();if(n===W||!view)return;const s=view.state(),p=s.play;W=n;drop();EYE.extAttach(box,r,W,st.mode);mount(s.s,false);if(!p)toggle(false);}
   const goto=s=>{if(view)view.goto(s);};
-  return {open,close,goto,toggle,refresh,ok,then,flow:(W_,s,d)=>WSTREET.rideAt(W_.blockAt(clamp(s,0,W_.len)),d).why==='against'?-1:1,get dir(){return st.dir;},get on(){return !!(box&&box.classList.contains('on'));},get view(){return view;},get r(){return r;},key:k=>view&&view.key(k),get mode(){return st.mode;}};})();
+  return {open,close,goto,toggle,refresh,ok,then,load,swap,get fx(){return fxv;},get after(){return after;},get W(){return W;},flow:(W_,s,d)=>WSTREET.rideAt(W_.blockAt(clamp(s,0,W_.len)),d).why==='against'?-1:1,get dir(){return st.dir;},get on(){return !!(box&&box.classList.contains('on'));},get view(){return view;},get r(){return r;},key:k=>view&&view.key(k),get mode(){return st.mode;}};})();
 /* walk-view: end */

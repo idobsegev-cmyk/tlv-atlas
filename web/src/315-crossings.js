@@ -31,7 +31,11 @@ const XC=(()=>{const cap=(v,a,b)=>Math.max(a,Math.min(b,v)),m=v=>nice(v)+' מ׳'
   const title=k=>'מעבר חצייה '+inS(protoDisp(k.sid)),sub=k=>between(k);
   function story(k){const I=info(k),z=k.sides[I.from],goal=I.T[I.to].filter(q=>!(q.k==='stop'&&I.T[I.from].some(p=>p.k==='stop'))).slice(0,3),b=beside(k);
     const g=(goal.length?goal:I.T[I.to].slice(0,2)).map(q=>'אל '+link(q)+(q.k==='rail_new'?', שתיפתח עד 2031':''));
-    return 'מי שגרים '+FROM[z.at]+' לכביש והולכים '+or(g)+' צריכים קודם ללכת '+TO[I.near.at]+', עד '+endL(I.near)+', לחצות שם ולחזור. מעבר חצייה '+ML('בדיוק כאן',pt(k.x,k.y,14))+(b?', '+b[0]+link(b[1])+',':'')+' יחסוך את הסיבוב.';}
+    return{what:'מוסיפים מעבר חצייה עם רמזור '+ML(between(k)||'כאן',pt(k.x,k.y,14))+(b?', '+b[0]+link(b[1]):'')+'.',why:'היום מי שגרים '+FROM[z.at]+' לכביש והולכים '+or(g)+' הולכים קודם '+TO[I.near.at]+', עד '+endL(I.near)+', חוצים שם וחוזרים.'};}
+  /* what the crossing saves, in one line */
+  const save=k=>'במקום הליכה של '+m(info(k).walk)+' עד הרמזור הקרוב ובחזרה.';
+  WORDS.K.crossing={what:(f,w)=>w.k?story(w.k).what:w.nw?'מוסיפים מעברי חצייה, ומאטים את התנועה בצמתים.':'',why:(f,w)=>w.k?story(w.k).why+' זו הליכה של '+m(info(w.k).walk)+' כדי להגיע למדרכה שממול.':w.nw?nice(w.gain)+' תושבים יגורו קרוב יותר לרחובות שנעים ללכת בהם.':''};
+
   /* sixteen waking hours */
   const every=v=>{const t=57600/v;return t<1.25?'כל שנייה בערך':t<1.75?'כל שנייה וחצי בערך':t<2.5?'כל שתי שניות בערך':'כל '+Math.round(t)+' שניות בערך';};
   const mins=d=>{const t=d/80;return t<1.5?'דקה':t<2.5?'שתי דקות':Math.round(t)+' דקות';};
@@ -105,10 +109,10 @@ const XC=(()=>{const cap=(v,a,b)=>Math.max(a,Math.min(b,v)),m=v=>nice(v)+' מ׳'
   function visual(k){const b=blk(k);if(!b)return '';return '<div class="ax-c in lv fxv">'+FIX.beforeAfter(IDEA.top(b[1],{people:2,cross:0,veh:k.veh,label:'הרחוב מלמעלה, היום: אין איפה לחצות'}),IDEA.top(b[1],{people:2,cross:1,veh:k.veh,label:'הרחוב מלמעלה, אחרי: מעבר חצייה עם רמזור'}))+'</div>';}
   const SRC='רמזורים, רחובות ותחנות: עיריית תל אביב-יפו ומשרד התחבורה. מעברי חצייה: OpenStreetMap ותצלום האוויר העירוני מאוגוסט 2022, שבו נבדקה כל נקודה. תושבים: אומדן עירוני. נפגעים: הלמ״ס. המקום הסופי ייקבע בתכנון מפורט.';
   function card(i){const k=XCAND[i];if(!k)return;S.ent={t:'xcand',i};bump();const w=between(k);
-    showCard(head(title(k),(w?esc(w)+' · ':'')+'הצעה '+(i+1)+' מתוך '+XCAND.length,CAND_COL)+'<section><p class="verdict">'+mlHTML(story(k))+'</p>'+visual(k)+lrtNote(k.ed)+'</section>'+PCL.html('xc'+i,claims(k))+'<section class="foot">'+src(SRC)+'</section>',p=>PCL.bind(p));
+    showCard(head(title(k),(w?esc(w)+' · ':'')+'הצעה '+(i+1)+' מתוך '+XCAND.length,CAND_COL)+FIX.lead('x-'+i)+PCL.html('xc'+i,claims(k))+'<section class="foot">'+src(SRC)+'</section>',p=>PCL.bind(p));
     ARG.show(scene(k));}
   /* the same proposal as a record of the fix list */
-  const fix=(k,i)=>{const I=info(k);return{id:'x-'+i,type:'crossing',scale:2,lens:['walk'],x:k.x,y:k.y,ed:k.ed,lt:new Int32Array(0),visual:'xc',ops:[],conf:'measured',where:between(k),street:protoDisp(k.sid),xc:i,story:story(k),effect:[['כדי להגיע אל המדרכה שממול',m(I.walk)+' הליכה','חוצים במקום']],gain:{v:k.res,unit:'תושבים',label:'גרים עד 250 מ׳ מכאן'},basis:'',src:SRC,legacy:['xcand',i],rk:k.score};};
+  const fix=(k,i)=>{const I=info(k);return{id:'x-'+i,type:'crossing',scale:2,lens:['walk'],x:k.x,y:k.y,ed:k.ed,lt:new Int32Array(0),visual:'xc',ops:[],conf:'measured',where:between(k),street:protoDisp(k.sid),xc:i,w:{k},effect:[['כדי להגיע אל המדרכה שממול',m(I.walk)+' הליכה','חוצים במקום']],gain:{v:k.res,unit:'תושבים',label:'גרים עד 250 מ׳ מכאן'},basis:'',src:SRC,legacy:['xcand',i],rk:k.score};};
   const near=i=>{const k=XCAND[i],I=info(k);return m(I.walk);};
-  return{card,fix,title,sub,between,story,claims,strip,scene,info,visual,near,blk,kerbs};})();
+  return{save,card,fix,title,sub,between,story,claims,strip,scene,info,visual,near,blk,kerbs};})();
 /* crossings: end */

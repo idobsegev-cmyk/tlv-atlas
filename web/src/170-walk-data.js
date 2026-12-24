@@ -40,7 +40,7 @@ const WSTREET=(()=>{
     const A=run(s0),B=run(A.f);if(B.m<12)return null;const path=[B.f];while(path[path.length-1]!==A.f)path.push(B.pr.get(path[path.length-1]));const near=n=>{let v=1e9;all.forEach((e,j)=>{if(E[2*e]===n||E[2*e+1]===n)v=Math.min(v,r.pos[j]);});return v;};if(near(path[0])>near(path[path.length-1]))path.reverse();
     const o=[[NXY[2*path[0]],NXY[2*path[0]+1]]];for(let i=1;i<path.length;i++){const x0=NXY[2*path[i-1]],y0=NXY[2*path[i-1]+1],x1=NXY[2*path[i]],y1=NXY[2*path[i]+1],m=Math.max(1,Math.round(Math.hypot(x1-x0,y1-y0)/5));for(let k=1;k<=m;k++)o.push([x0+(x1-x0)*k/m,y0+(y1-y0)*k/m]);}
     for(let it=0;it<3;it++)for(let i=1;i<o.length-1;i++){o[i][0]=(o[i-1][0]+2*o[i][0]+o[i+1][0])/4;o[i][1]=(o[i-1][1]+2*o[i][1]+o[i+1][1])/4;}return o.map((q,i)=>[q[0],q[1],r.len*i/(o.length-1)]);}
-  /* fx: the street after a proposal. {id, ops, p0, p1: the stretch in metres of chainage, and what else changes: see FIXV}. Same line, same walls: only the
+  /* fx: the street after a proposal. {id, p0, p1: the stretch in metres of chainage, strips(M): its cross-section after, and what else changes: see FIXV}. Same line, same walls: only the
      strips of the stretch, and what stands on them, are others */
   function build(r,fx){const key='_ws'+S.future+(fx?'~'+fx.id:'');if(r[key])return r[key];
     const C0=centre(r);/* arc length, then even samples of 4 m, each with its chainage */
@@ -53,7 +53,7 @@ const WSTREET=(()=>{
       return{i,b,M,rw:car?rw:0,car,st:car?st:[],bk,pedBike:!car&&M.bike?{w:M.bike.two||M.bike.both?3:1.8,old:M.bike.old,two:M.bike.two||M.bike.both}:null,s0,s1,fx:on?fx:null};};
     const F0=fx?clamp(sOfP(fx.p0),0,(n-1)*STEP):0,F1=fx?clamp(sOfP(fx.p1),0,(n-1)*STEP):0,blocks=[];
     B.forEach((b,i)=>{const M=SEC.model(r,b),s0=i?sOfP(b.a):0,s1=i<B.length-1?sOfP(b.b):(n-1)*STEP;if(!fx||F1<=s0+STEP||F0>=s1-STEP||F1-F0<STEP){blocks.push(block(b,i,M,s0,s1));return;}
-      const a=F0>s0+STEP?F0:s0,z=F1<s1-STEP?F1:s1;if(a>s0)blocks.push(block(b,i,M,s0,a));blocks.push(block(b,i,fx.ops&&fx.ops.length?SEC.apply(M,fx.ops):M,a,z,true));if(z<s1)blocks.push(block(b,i,M,z,s1));});
+      const a=F0>s0+STEP?F0:s0,z=F1<s1-STEP?F1:s1;if(a>s0)blocks.push(block(b,i,M,s0,a));blocks.push(block(b,i,fx.strips?fx.strips(M):M,a,z,true));if(z<s1)blocks.push(block(b,i,M,z,s1));});
     const bi=new Uint16Array(n);for(let i=0,k=0;i<n;i++){while(k<blocks.length-1&&i*STEP>=blocks[k].s1)k++;bi[i]=k;}
     /* the walls on both sides; where the drawn carriageway would run into them, the line moves to the middle of the real gap */
     const LIM=45,dl=new Float64Array(n),dr=new Float64Array(n),sh=new Float64Array(n);const cast=()=>{for(let i=0;i<n;i++){const nx=TY[i],ny=-TX[i],q=blocks[bi[i]],sk=!q.car||q.M.blvd?kiosk:null;dr[i]=ray(X[i],Y[i],nx,ny,LIM,sk);dl[i]=ray(X[i],Y[i],-nx,-ny,LIM,sk);}};
@@ -148,7 +148,7 @@ const WSTREET=(()=>{
     const mine=new Set([...W.r.edges,...W.r.link]);for(let e=0;e<M;e++){if(EMX[e]<x0||EMX[e]>x1||EMY[e]<y0||EMY[e]>y1||mine.has(e))continue;if(!own(mid(EMX[e],EMY[e])))continue;const a=E[2*e],b=E[2*e+1];out.roads.push([NXY[2*a],NXY[2*a+1],NXY[2*b],NXY[2*b+1],roadW(e),EVSRC[e]>2||EPED[e]===1?1:0]);}
     const pol=(Q,bb,to)=>{if(!Q)return;for(let i=0;i<Q.n;i++){if(bb[4*i+2]<x0||bb[4*i]>x1||bb[4*i+3]<y0||bb[4*i+1]>y1)continue;to.push({i,xy:Q.xy.subarray(Q.st[i],Q.st[i+1])});}};
     if(!GBB)GBB=polyBB(BL.green);pol(BL.green,GBB,out.green);if(!BL.beach._bb)BL.beach._bb=polyBB(BL.beach);pol(BL.beach,BL.beach._bb,out.sand);if(BL.sea&&!BL.sea._bb)BL.sea._bb=polyBB(BL.sea);pol(BL.sea,BL.sea&&BL.sea._bb,out.sea);if(BL.water&&!BL.water._bb)BL.water._bb=polyBB(BL.water);pol(BL.water,BL.water&&BL.water._bb,out.water);
-    out.trees=treesIn(W,s0<=0?-60:s0,s1>=W.len?W.len+60:s1,Math.min(wide,70));
+    out.trees=treesIn(W,s0<=0?-60:s0,s1>=W.len?W.len+60:s1,Math.min(wide,70));if(W.newTrees)out.trees=out.trees.concat(W.newTrees.filter(t=>t.s>=s0&&t.s<s1));
     out.shops=[];for(let i=0;i<BIZG.length;i++){if(BIZG[i]<1||BIZG[i]>5)continue;const x=BIZXY[2*i],y=BIZXY[2*i+1];if(x<x0||x>x1||y<y0||y>y1)continue;const p=W.proj(x,y,45);if(!p||p[0]<s0||p[0]>=s1)continue;/* a business behind the front row belongs to another street */const wl=W.at(p[1]>=0?W.dr:W.dl,clamp(p[0],0,W.len));if(Math.abs(p[1])>wl+12)continue;out.shops.push({x,y,s:p[0],u:p[1],g:BIZG[i]});}
     return out;}
   /* tall buildings on the skyline, by floors */

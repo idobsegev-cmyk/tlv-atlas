@@ -79,7 +79,8 @@ let hintT=null;
 /* ================= legend: one small fixed key ================= */
 function updateLegend(){const L=$('#legend'),k=streetKind();let h='';
   /* while a claim is on the map the key explains the claim, or steps aside */
-  if(S.arg){const g=S.arg.leg;L.style.display=g?'':'none';L.classList.remove('more');L.innerHTML=g?'<div class="lg-a">'+g.map(([q,l])=>q==='h'?'<b>'+esc(l)+'</b>':q==='ramp'?'<div class="lg-bar" style="background:linear-gradient(to left,'+[0,.2,.4,.55,.7,.85,1].map(colRG).join(',')+')"></div><div class="lg-t"><span>'+l[0]+'</span><span>'+l[1]+'</span></div>':'<span><i style="background:'+q+'"></i>'+esc(l)+'</span>').join('')+'</div>':'';return;}L.style.display='';
+  const fxl=!S.arg&&S.ent&&S.ent.t==='fix'&&!S.story&&FIXES[S.ent.i]&&!FIXES[S.ent.i].proof?FIX.leg(FIXES[S.ent.i]):null;
+  if(S.arg||fxl){const g=fxl||S.arg.leg;L.style.display=g?'':'none';L.classList.remove('more');L.innerHTML=g?'<div class="lg-a">'+g.map(([q,l])=>q==='h'?'<b>'+esc(l)+'</b>':q==='ramp'?'<div class="lg-bar" style="background:linear-gradient(to left,'+[0,.2,.4,.55,.7,.85,1].map(colRG).join(',')+')"></div><div class="lg-t"><span>'+l[0]+'</span><span>'+l[1]+'</span></div>':'<span><i '+(q==='ring'?'class="rg"':'style="background:'+q+'"')+'></i>'+esc(l)+'</span>').join('')+'</div>':'';return;}L.style.display='';
   const grad=f=>'<div class="lg-bar" style="background:linear-gradient(to left,'+[0,.2,.4,.55,.7,.85,1].map(f).join(',')+')"></div>';
   const RGk=(a,b,c)=>grad(colRG)+'<div class="lg-t"><span>'+a+'</span><span>'+b+'</span><span>'+c+'</span></div>';
   const MINk=(t)=>'<b>'+t+'</b>'+grad(t=>colMin(t*20))+'<div class="lg-t"><span>0 דק׳</span><span>10</span><span>20+</span></div>';

@@ -102,6 +102,8 @@ const STROLL=(()=>{let box=null,nar=null,mood=null,pill=null,on=false,q0=null,B=
   function tick(){if(!on)return;raf=requestAnimationFrame(tick);const n=performance.now(),dt=Math.min(.08,(n-(tick.t||n))/1000);tick.t=n;drawNoise(dt);if(X)drawCross(X,dt);}
   function start(b,r,md){build(b);on=true;B=null;q0=null;X=null;cur=null;nar.classList.remove('xing');if(!hold)nar.querySelector('.nar-t').textContent='';said='';cancelAnimationFrame(raf);tick.t=0;raf=requestAnimationFrame(tick);
     if(!trip&&!hold){been=[];LOG=[];}hold=false;been.push(r);if(been.length>8)been.shift();pilled();}
+  /* a line from outside the walk: what a proposal changed here */
+  const tell=t=>say(t,'sys',5);
   let hold=false;
   function stop(){on=false;cancelAnimationFrame(raf);X=null;q0=null;B=null;if(!hold){trip=null;been=[];if(pill)pill.hidden=true;}}
   function say(t,k,pr){if(!t||t===said)return;said=t;const p=nar.querySelector('.nar-t');p.classList.remove('in');void p.offsetWidth;p.textContent=t;p.classList.add('in');last=performance.now();cur={k,pr:pr||1};if(k!=='x'&&k!=='sys')LOG.unshift(t);else if(k==='sys')LOG.unshift(t);if(LOG.length>40)LOG.length=40;paint();}
@@ -120,11 +122,11 @@ const STROLL=(()=>{let box=null,nar=null,mood=null,pill=null,on=false,q0=null,B=
     const z=crossing(q);if(z){if(!X||X.key!==z.key){X=z;nar.classList.add('xing');nar.style.setProperty('--cr',colRG(z.g));nar.classList.toggle('low',box.clientHeight<480);say(crossText(z,q.ride),'x',4);if(z.g<.45)LOG.unshift('קשה לחצות את '+z.a.name+'.');paint();}}else if(X){X=null;nar.classList.remove('xing');}
     /* the beats one passes; a stronger one may cut in, the rest wait their turn */
     if(!z){let b=null;for(const o of B.L){if(fired.has(o))continue;const rel=(o.c-c)*dw;if(rel>(q.ride?14:7))break;if(rel<-(q.ride?40:18)){fired.add(o);continue;}if(!b||o.pr>b.pr)b=o;}
-      if(b&&(idle>4200||cur&&b.pr>cur.pr+1&&idle>1500||cur&&cur.k==='x')){fired.add(b);say(b.t,b.k,b.pr);}}
+      if(b&&(idle>Math.max(4200,said.length*62)||cur&&b.pr>cur.pr+1&&idle>1500||cur&&cur.k==='x')){fired.add(b);say(b.t,b.k,b.pr);}}
     if(trip)along(q);}
 
   /* ---------- going on: at the end of a street ---------- */
-  let cont='';
+  let cont='';/* what the walk opens with, when it is opened from a claim */const first=t=>{cont=t||'';};
   function onward(){const r=EYE.X.r;if(!r)return false;const W_=WALK.cur&&WALK.cur.W,q=WSTAGE.view&&WSTAGE.view.state();if(!W_||!q)return false;const dir=q.dir||1,E_=W_.pos(dir>0?W_.len:0,0),hx=E_[2]*dir,hy=E_[3]*dir,md=q.ride?'bike':'walk';
     const own=new Set(r.edges),nd=new Set();let seed=-1,bd=60;for(const e of r.edges)for(const v of [E[2*e],E[2*e+1]]){const d=Math.hypot(NXY[2*v]-E_[0],NXY[2*v+1]-E_[1]);if(d<bd){bd=d;seed=v;}}if(seed<0)return false;
     /* the junction may be a few nodes wide */
@@ -169,5 +171,5 @@ const STROLL=(()=>{let box=null,nar=null,mood=null,pill=null,on=false,q0=null,B=
     pill.innerHTML='<span class="tr-t"><b>'+esc(trip.t)+'</b><small>'+(trip.off?'יצאת מהמסלול':(d/1000).toFixed(1)+' מתוך '+(trip.len/1000).toFixed(1)+' ק״מ')+'</small></span>'+(trip.over&&trip.back?'<button type="button" data-t="list">חזרה למסלול</button>':trip.off?'<button type="button" data-t="back">חזרה למסלול</button>':'')+'<button type="button" class="tr-x" data-t="x" aria-label="לא לעקוב אחרי המסלול" data-tip="להמשיך ללכת בלי המסלול">×</button><i style="width:'+(100*d/trip.len).toFixed(1)+'%"></i>';}
   /* the arm of a junction that the trip takes */
   const next=()=>{if(!trip||trip.off||trip.over)return null;const n=trip.L[trip.i+1],l=trip.L[trip.i];return n&&l&&WALK.cur&&WALK.cur.r===l.r&&l.s1!=null&&Math.abs(l.s1-(WSTAGE.view?WSTAGE.view.state().s:0))<130?n.r:null;};
-  return{start,stop,move,end,turned,go,leg,order,legs,beats,prof,crossText,roadOf,html,next,onward,get trip(){return trip;},get log(){return LOG;},get on(){return on;},get going(){return hold;},set hold(v){hold=v;},recOf};})();
+  return{tell,first,start,stop,move,end,turned,go,leg,order,legs,beats,prof,crossText,roadOf,html,next,onward,get trip(){return trip;},get log(){return LOG;},get on(){return on;},get going(){return hold;},set hold(v){hold=v;},recOf};})();
 /* stroll: end */

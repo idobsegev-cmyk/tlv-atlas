@@ -33,9 +33,12 @@ export class Lines {
   /** the line of a walker. side: 1 right, -1 left, 0 the middle of a boulevard. k: 0 the one who looks, 1 and -1 the others, to either side */
   walk(side, k = 0) {
     side = +side; return this.once('w' + side + '/' + k, () => {
+      /* 2 and -2: on the road itself, where a proposal closes it to cars; past that stretch, the sidewalk of the same side */
+      const mid = Math.abs(side) > 1; if (mid) side = Math.sign(side);
       const W = this.W, R = k ? 0.26 : WR, w0 = W.walk[String(side)] || W.walk['1'], far = q => k * clamp((q.hi - q.lo + 2 * R) * 0.27, 0.42, 2.2);
       const f = i => {
         const b = W.blockAt(i), m = !side && b.car && b.st.find(q => q.k === 'median');
+        if (mid && b.shut) { const h = b.rw / 2 - 0.4; return { lo: side > 0 ? 0.2 : -h, hi: side > 0 ? h : -0.2, LO: -h, HI: h, want: side * h * 0.45 + k * 0.6 }; }
         if (m) { const c = (m.u0 + m.u1) / 2, w = m.u1 - m.u0, q = { lo: m.bike ? c - w * 0.22 + 1.3 + R : m.u0 + 0.6 + R, hi: m.u1 - 0.5 - R, LO: m.u0 + R, HI: m.u1 - R }; q.want = W.at(w0, i) + far(q); return q; }
         const q = this.limits(side || 1, i, R); q.want = W.at(side ? w0 : W.walk['1'], i) + far(q); return q;
       };

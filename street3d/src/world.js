@@ -10,14 +10,14 @@ export const CH = 100;                 // chunk length, metres
 const FLOOR = 3.1, UP = 0.14;          // storey height, curb height
 const K = { asph: 0, side: 1, yard: 2, grass: 3, bike: 4, pave: 5, sand: 6, rail: 7, paint: 8, water: 9, bare: 10 };
 const C = { asph: col('#8f8b84'), asph2: col('#9b978f'), park: col('#9a958c'), side: col('#dcd5c6'), yard: col('#d5cfbf'), grass: col('#a9c188'), bike: col('#4fa56c'), bikeOld: col('#a8c9a6'), pave: col('#e6dcc6'), sand: col('#efe3c6'), rail: col('#a39c90'),
-  white: col('#f6f3ea'), yellow: col('#f0c235'), curb: col('#c9c3b6'), water: col('#a9cbd8'), bare: col('#e6e0d2'), median: col('#cfc8b6') };
+  white: col('#f6f3ea'), yellow: col('#f0c235'), busNew: col('#b9a47c'), curb: col('#c9c3b6'), water: col('#a9cbd8'), bare: col('#e6e0d2'), median: col('#cfc8b6') };
 const WALLS = ['#f7f4ec', '#efe9dc', '#faf8f2', '#e8dfce', '#f1ede4', '#dedad0', '#ece2cf', '#e9dccf', '#f4efe2', '#dfe0d6'].map(col), TOWER = ['#dfe3e4', '#e4e2dc', '#d8dddf'].map(col);
 const AWN = ['#a8483c', '#3f6a78', '#e9e2d2', '#5e7a54', '#d2a24b', '#7d4b5c', '#ede6d8', '#44607f'].map(h => new THREE.Color(h));
 
 export class World {
   constructor(W, T, src, mats, scene, opt, U) {
     Object.assign(this, { W, T, src, mats, scene, opt }); this.ox = W.X[0]; this.oy = W.Y[0]; this.chunks = new Map(); this.n = Math.max(1, Math.ceil(W.len / CH));
-    this.geo = { trees: P.trees(), unit: P.unitBox(), awn: P.awning(), hedge: P.hedge(), signal: P.signal(), shelter: P.shelter(), lamp: P.lamp(), cafe: P.cafe(), pole: P.pole(), car: P.car() };
+    this.geo = { trees: P.trees(), unit: P.unitBox(), awn: P.awning(), hedge: P.hedge(), signal: P.signal(), shelter: P.shelter(), lamp: P.lamp(), cafe: P.cafe(), pole: P.pole(), car: P.car() }; for (const q of W.more || []) if (!this.geo[q.k] && P[q.k]) this.geo[q.k] = P[q.k]();
     this.flat = nightLights(new THREE.MeshLambertMaterial({ vertexColors: true }), U);
     const base = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), this.groundFlat(C.bare)); base.rotation.x = -Math.PI / 2; base.position.y = -0.55; base.receiveShadow = true; scene.add(base); this.base = base;
   }
@@ -27,7 +27,7 @@ export class World {
   dir(s) { const p = this.W.pos(s, 0); return [p[2], -p[3]]; }              // forward in (x, z)
   yaw(s) { const p = this.W.pos(s, 0); return Math.atan2(p[3], p[2]); }     // rotation about y that turns +x to the walking direction
   /** the height a foot or a wheel stands on */
-  ground(s, u) { const W = this.W, b = W.blockAt(s); if (!b.car) return UP; const a = Math.abs(u) - b.rw / 2; if (a < 0) { const m = b.st.find(q => q.k === 'median'); return m && u > m.u0 && u < m.u1 ? UP : 0.02; } return this.src.inCut(W, u >= 0 ? 1 : -1, s, 0) ? 0.02 : UP; }
+  ground(s, u) { const W = this.W, b = W.blockAt(s); if (!b.car) return UP; const a = Math.abs(u) - b.rw / 2; if (a < 0) { if (W.raised && W.raised.some(q => s > q.s0 && s < q.s1) || W.bulbs && W.bulbs.some(q => s > q.s0 && s < q.s1 && u > Math.min(q.u0, q.u1) && u < Math.max(q.u0, q.u1))) return UP; const m = b.st.find(q => q.k === 'median'); return m && u > m.u0 && u < m.u1 ? UP : 0.02; } return this.src.inCut(W, u >= 0 ? 1 : -1, s, 0) ? 0.02 : UP; }
 
   ensure(s, ahead, behind, budget) {
     const a = Math.max(0, Math.floor((s - behind) / CH)), b = Math.min(this.n - 1, Math.floor((s + ahead) / CH)); let made = 0;
@@ -36,12 +36,12 @@ export class World {
     for (const [k, g] of this.chunks) if (k < a - 1 || k > b + 1) { this.scene.remove(g); this.drop(g); this.chunks.delete(k); }
     return want.length - made;
   }
-  drop(g) { g.traverse(o => { if (o.isMesh && !o.userData.keep) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.isSprite || o.userData.tex) { o.material.map && o.material.map.dispose(); o.material.dispose(); } }); }
-  dispose() { for (const g of this.chunks.values()) { this.scene.remove(g); this.drop(g); } this.chunks.clear(); }
+  drop(g) { g.traverse(o => { if (o.isMesh && !o.userData.keep) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.userData.mat) o.material.dispose(); if (o.isSprite || o.userData.tex) { o.material.map && o.material.map.dispose(); o.material.dispose(); } }); }
+  dispose() { for (const g of this.chunks.values()) { this.scene.remove(g); this.drop(g); } this.chunks.clear(); this.scene.remove(this.base); this.base.geometry.dispose(); this.base.material.dispose(); this.flat.dispose(); for (const k in this.geo) for (const q of [].concat(this.geo[k])) for (const g of q.isBufferGeometry ? [q] : Object.values(q)) g.dispose(); }
 
   build(k) {
     const W = this.W, s0 = k * CH, s1 = k === this.n - 1 ? W.len : (k + 1) * CH, D = this.src.chunk(W, s0, s1, 110), g = new THREE.Group(); g.userData = { s0, s1 };
-    this.ground_(g, D, s0, s1); this.buildings(g, D, s0, s1); this.trees_(g, D); this.furniture(g, D, s0, s1); this.scene.add(g); return g;
+    this.ground_(g, D, s0, s1); this.sails(g, s0, s1); this.buildings(g, D, s0, s1); this.trees_(g, D); this.furniture(g, D, s0, s1); this.scene.add(g); return g;
   }
 
   /* ---------- ground ---------- */
@@ -83,15 +83,31 @@ export class World {
       L.forEach((q, i) => {
         const p = L[i - 1];
         if (p && p.k === 'lane' && q.k === 'lane') { if (p.dir === q.dir) { if (p.bus !== q.bus) solid(q.u0, 0.15, C.yellow); else dash(q.u0, 0.12, 3, 4.5, C.white); } else if (b.M.lpd > 1) solid(q.u0, 0.14, C.white); else dash(q.u0, 0.12, 3, 4.5, C.white); }
+        if (q.k === 'lane' && q.bus && q.isNew) ribbon(A, Z, q.u0 + 0.08, q.u1 - 0.08, 0.026, K.asph, C.busNew);
         if (q.k === 'park') { ribbon(A, Z, q.u0, q.u1, 0.028, K.asph, C.park); solid(q.side > 0 ? q.u0 : q.u1, 0.1, C.white); }
         if (q.k === 'bike') { ribbon(A, Z, q.u0 + 0.1, q.u1 - 0.1, 0.03, K.bike, C.bike); solid(q.u0 + 0.08, 0.1, C.white); solid(q.u1 - 0.08, 0.1, C.white); }
         if (q.k === 'rail') { ribbon(A, Z, q.u0, q.u1, 0.04, K.rail, C.rail); const m = (q.u0 + q.u1) / 2; for (const t of [m - 1.85, m + 1.85]) for (const r of [-0.72, 0.72]) ribbon(A, Z, t + r - 0.04, t + r + 0.04, 0.055, K.paint, col('#6b665d')); }
         if (q.k === 'median') { const walk = q.walk, m = (q.u0 + q.u1) / 2; ribbon(A, Z, q.u0, q.u1, UP, K.grass, C.grass); if (walk) ribbon(A, Z, m - Math.min(2.6, (q.u1 - q.u0) * 0.3), m + Math.min(2.6, (q.u1 - q.u0) * 0.3), UP + 0.012, K.pave, C.pave); if (q.bike) { const u = m - (q.u1 - q.u0) * 0.22; ribbon(A, Z, u - 1.2, u + 1.2, UP + 0.022, K.bike, C.bike); } curb(A, Z, q.u0, 1); curb(A, Z, q.u1, -1); }
       });
-      for (const z_ of zeb) { if (z_.s < A || z_.s >= Z) continue; const rd = L.filter(q => q.k !== 'median'); const u0 = rd[0].u0 + 0.3, u1 = rd[rd.length - 1].u1 - 0.3; for (let u = u0; u < u1; u += 1) { const m = L.find(q => q.k === 'median'); if (m && u > m.u0 - 0.4 && u < m.u1) continue; ribbon(z_.s - 1.9, z_.s + 1.9, u, u + 0.5, 0.036, K.paint, C.white); }
+      for (const z_ of zeb) { if (z_.s < A || z_.s >= Z) continue; const rd = L.filter(q => q.k !== 'median'); const u0 = rd[0].u0 + 0.3, u1 = rd[rd.length - 1].u1 - 0.3; const zy = (W.raised || []).some(q => z_.s > q.s0 && z_.s < q.s1) ? UP + 0.012 : 0.036; for (let u = u0; u < u1; u += 1) { const m = L.find(q => q.k === 'median'); if (m && u > m.u0 - 0.4 && u < m.u1) continue; ribbon(z_.s - 1.9, z_.s + 1.9, u, u + 0.5, zy, K.paint, C.white); }
         for (const d of [1, -1]) { const ln = L.filter(q => q.k === 'lane' && q.dir === d); if (ln.length) ribbon(z_.s - d * 3.1 - 0.2, z_.s - d * 3.1 + 0.2, ln[0].u0 + 0.15, ln[ln.length - 1].u1 - 0.15, 0.036, K.paint, C.white); } }
     }
+    this.after(G, V, ribbon, curb, s0, s1);
     const mesh = new THREE.Mesh(G.geometry(), this.mats.ground); mesh.receiveShadow = true; g.add(mesh); this.decals(g, s0, s1);
+  }
+  /* what a proposal builds on the ground: a raised crossing or junction, a corner that comes out to the lane, a sidewalk that goes on across a side street */
+  after(G, V, ribbon, curb, s0, s1) {
+    const W = this.W, in_ = s => s >= s0 && s < s1, quad = (a, b, c, d, k, col_) => { const v = [a, b, c, d].map(q => V(q[0], q[1], q[2], k, col_)); G.quad(v[0], v[1], v[2], v[3]); G.quad(v[3], v[2], v[1], v[0]); }, red = col('#d3a488'), pave = col('#ecd9b4');
+    for (const q of W.raised || []) { if (!in_((q.s0 + q.s1) / 2)) continue; const h = W.blockAt((q.s0 + q.s1) / 2).rw / 2; ribbon(q.s0, q.s1, -h, h, UP - 0.004, K.pave, red); for (const [a, b] of [[q.s0 - 1.1, q.s0], [q.s1 + 1.1, q.s1]]) { const n = 6; for (let i = 0; i < n; i++) { const u0 = -h + 2 * h * i / n, u1 = -h + 2 * h * (i + 1) / n; quad([a, u0, 0.03], [a, u1, 0.03], [b, u1, UP - 0.004], [b, u0, UP - 0.004], K.paint, i % 2 ? C.white : red); } } }
+    for (const q of W.bulbs || []) { if (!in_((q.s0 + q.s1) / 2)) continue; const sd = q.u1 > q.u0 ? 1 : -1; ribbon(q.s0, q.s1, Math.min(q.u0, q.u1), Math.max(q.u0, q.u1), UP - 0.004, K.side, pave); curb(q.s0, q.s1, q.u0, sd); for (const s of [q.s0, q.s1]) quad([s, q.u0, 0], [s, q.u1, 0], [s, q.u1, UP], [s, q.u0, UP], K.paint, C.curb); }
+    for (const q of W.flat || []) { if (!in_((q.c0 + q.c1) / 2)) continue; const m = (q.c0 + q.c1) / 2, h = W.blockAt(m).rw / 2, sd = q.side, o = s => W.at(sd > 0 ? W.oR : W.oL, s), n = Math.max(2, Math.ceil((q.c1 - q.c0) / 2)); ribbon(q.c0, q.c1, ...(sd > 0 ? [s => h + 0.75, s => o(s) + 0.4] : [s => -o(s) - 0.4, s => -h - 0.75]), UP + 0.014, K.pave, pave);
+      for (let i = 0; i < n; i++) { const a = q.c0 + (q.c1 - q.c0) * i / n, b = q.c0 + (q.c1 - q.c0) * (i + 1) / n; quad([a, sd * (h - 0.05), 0.03], [b, sd * (h - 0.05), 0.03], [b, sd * (h + 0.78), UP + 0.02], [a, sd * (h + 0.78), UP + 0.02], K.paint, i % 2 ? C.white : red); quad([a, sd * (o(a) + 0.35), UP + 0.014], [b, sd * (o(b) + 0.35), UP + 0.014], [b, sd * (o(b) + 1.7), 0.01], [a, sd * (o(a) + 1.7), 0.01], K.paint, i % 2 ? C.white : red); } }
+  }
+  /* cloth between the fronts of the two sides, over people's heads */
+  sails(g, s0, s1) {
+    const W = this.W; if (!W.sails) return; const A = new Acc({ color: 3 }), CL = ['#f4e7c8', '#e6c08a', '#efd3a6'].map(col), wall = this.src.walls(W);
+    for (const q of W.sails) for (let x = Math.ceil(Math.max(q.s0, s0) / 4.6) * 4.6, i = 0; x < Math.min(q.s1, s1) - 4; x += 4.6, i++) { const m = Math.round(x + 1.8), a = -Math.min(13, wall[-1][m] || 13), b = Math.min(13, wall[1][m] || 13), c = CL[Math.round(x / 4.6) % 3], n = 7; let p = null; for (let k = 0; k <= n; k++) { const t = k / n, u = a + (b - a) * t, y = 5.5 - 0.85 * (1 - (2 * t - 1) ** 2) + 0.18 * Math.sin(i * 2.1), v0 = this.at(x, u, y), v1 = this.at(x + 3.5, u, y + 0.12), l = A.vert(...v0, 0, 1, 0, { color: c }), r = A.vert(...v1, 0, 1, 0, { color: c }); if (p) A.quad(p[0], p[1], r, l); p = [l, r]; } }
+    if (A.empty) return; const mt = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.94 }), m = new THREE.Mesh(A.geometry(), mt); m.castShadow = true; m.userData.mat = true; g.add(m);
   }
   /* painted symbols: bikes on the path, diamonds on the bus lane, arrows */
   decals(g, s0, s1) {
@@ -102,6 +118,7 @@ export class World {
       if (b.pedBike) bikeAt(0, b.pedBike.w, b.pedBike.two, UP + 0.03); if (!b.car) continue;
       for (const sd of [1, -1]) if (b.bk[sd]) bikeAt(sd * (b.rw / 2 + 0.35 + b.bk[sd].w / 2), b.bk[sd].w, b.bk[sd].two, UP + 0.03, sd, sd);
       for (const q of b.st) { const m = (q.u0 + q.u1) / 2; if (q.k === 'bike') bikeAt(m, q.u1 - q.u0, q.two, 0.045, 0, q.side); if (q.k === 'median' && q.bike) bikeAt(m - (q.u1 - q.u0) * 0.22, 2.4, true, UP + 0.035); if (q.k === 'lane' && q.bus) each(14, 4, x => put(x, m, 0.045, 1.5, 2.6, 1, q.dir < 0)); else if (q.k === 'lane') each(90, 40, x => put(x, m, 0.045, 1.1, 3.4, 2, q.dir < 0)); } }
+    for (const q of W.marks || []) if (q.s >= s0 && q.s < s1) put(q.s, q.u, q.y || 0.047, q.w, q.l, q.c, q.back);
     if (A.empty) return; const m = new THREE.Mesh(A.geometry(), this.mats.decal); m.receiveShadow = false; m.renderOrder = 1; g.add(m);
   }
 
@@ -148,7 +165,7 @@ export class World {
   }
 
   trees_(g, D) {
-    const by = [[], [], []]; for (const t of D.trees) by[t.id % 3].push(t);
+    const by = [[], [], []]; for (const t of D.trees) if (!this.T.hid.has(t.id)) by[t.id % 3].push(t);
     by.forEach((list, v) => this.inst(g, this.geo.trees[v], this.mats.leaf, list, (t, m, c) => { const p = this.at(t.s, t.u, this.ground(t.s, t.u) - 0.02), r = rnd(t.id, 1), h = Math.min(13, 3.4 + t.d * 0.78) * (0.92 + r * 0.16); m.compose(new THREE.Vector3(...p), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r * 6.283), new THREE.Vector3(t.d * 1.02, h, t.d * 1.02)); const k = 0.88 + rnd(t.id, 2) * 0.24; c.setRGB(k, k, k * 0.96); }));
   }
 
@@ -157,7 +174,8 @@ export class World {
     const W = this.W, flat = this.flat, V = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), Y = new THREE.Vector3(0, 1, 0), Q = a => new THREE.Quaternion().setFromAxisAngle(Y, a);
     const place = (geo, list) => this.inst(g, geo, flat, list, (q, m) => m.compose(new THREE.Vector3(...this.at(q.s, q.u, q.y == null ? this.ground(q.s, q.u) : q.y)), Q(this.yaw(q.s) + q.a), one));
     const T = this.T, in_ = q => q.s >= s0 && q.s < s1;
-    place(this.geo.signal, T.sig.filter(in_)); place(this.geo.shelter, T.shelters.filter(in_)); place(this.geo.cafe, T.cafes.filter(in_)); place(this.geo.pole, T.poles.filter(in_)); place(this.geo.lamp, T.lamps.filter(in_));
+    place(this.geo.signal, T.sig.filter(in_)); place(this.geo.shelter, T.shelters.filter(in_)); place(this.geo.cafe, T.cafes.filter(in_)); place(this.geo.pole, T.poles.filter(in_)); place(this.geo.lamp, T.lamps.filter(in_)); for (const k of new Set((W.more || []).map(q => q.k))) if (this.geo[k] && k !== 'cafe') place(this.geo[k], W.more.filter(q => q.k === k && in_(q))); else if (k === 'cafe') place(this.geo.cafe, W.more.filter(q => q.k === k && in_(q)));
+    for (const q of W.plates || []) if (in_(q)) { this.sign(g, q.t, this.at(q.s, q.u, q.y || 2.62), this.yaw(q.s) + (q.a || 0), q.st); } 
     for (const q of W.stops.filter(in_)) { if (this.src.inCut(W, q.side, q.s, 3)) continue; this.label(g, q.name, 'stop', this.at(q.s, q.side * (edge(W.blockAt(q.s), q.side) + 0.9), 3.15)); }
     for (const q of T.poles) if (q.name && in_(q)) this.sign(g, q.name, this.at(q.s, q.u, 2.62), this.yaw(q.s));
     for (const q of W.names.filter(in_)) { const wall = q.side > 0 ? W.at(W.dr, q.s) : W.at(W.dl, q.s); this.label(g, q.name, 'place', this.at(q.s, q.side * Math.min(wall - 0.5, Math.abs(q.u)), 6.4)); }
@@ -166,8 +184,8 @@ export class World {
     this.inst(g, this.geo.car.paint, this.mats.paint, pk, setCar); this.inst(g, this.geo.car.rest, flat, pk, (q, m) => setCar(q, m, new THREE.Color()));
   }
   /* a street-name plate, both faces */
-  sign(g, text, p, yaw) {
-    const t = plate(text, { bg: '#1f4fa8', fg: '#ffffff', border: '#ffffff' }), h = 0.36, w = h * t.ar, m = new THREE.MeshLambertMaterial({ map: t.tex, side: THREE.FrontSide }), geo = new THREE.PlaneGeometry(w, h);
+  sign(g, text, p, yaw, st) {
+    const t = st === 30 ? disc(text) : plate(text, st === 'red' ? { bg: '#ffffff', fg: '#121212', border: '#c5382c' } : { bg: '#1f4fa8', fg: '#ffffff', border: '#ffffff' }), h = st === 30 ? 0.62 : st === 'red' ? 0.42 : 0.36, w = h * t.ar, m = new THREE.MeshLambertMaterial({ map: t.tex, side: THREE.FrontSide }), geo = t.round ? new THREE.CircleGeometry(h / 2, 28) : new THREE.PlaneGeometry(w, h);
     for (const [r, z] of [[-Math.PI / 2, 0.03], [Math.PI / 2, -0.03]]) { const q = new THREE.Mesh(geo, m); q.position.set(p[0], p[1], p[2]); q.rotation.y = yaw + r; q.translateZ(Math.abs(z)); q.userData.tex = true; g.add(q); }
   }
   label(g, text, kind, p) {
@@ -177,6 +195,8 @@ export class World {
 }
 export const CARS = ['#f4f3ef', '#f4f3ef', '#eceae4', '#cfd0cf', '#b9bbbc', '#8d9094', '#55585c', '#33363a', '#7a2f2b', '#35506e', '#e6e1d4'];
 
+/* a round sign with a red ring: the speed limit */
+function disc(text) { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 192; x.fillStyle = '#c5382c'; x.beginPath(); x.arc(96, 96, 95, 0, 7); x.fill(); x.fillStyle = '#ffffff'; x.beginPath(); x.arc(96, 96, 72, 0, 7); x.fill(); x.fillStyle = '#121212'; x.font = '800 86px ' + (getComputedStyle(document.body).getPropertyValue('--sans') || 'sans-serif'); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 96, 102); const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; return { tex, ar: 1, round: true }; }
 function plate(text, o) {
   const cv = document.createElement('canvas'), x = cv.getContext('2d'), fs = 60, fam = (getComputedStyle(document.body).getPropertyValue('--sans') || 'sans-serif'); x.font = '700 ' + fs + 'px ' + fam; const w = Math.ceil(x.measureText(text).width) + 52, h = 96; cv.width = w; cv.height = h;
   x.fillStyle = o.bg; x.fillRect(0, 0, w, h); x.strokeStyle = o.border; x.lineWidth = 5; x.strokeRect(6, 6, w - 12, h - 12); x.fillStyle = o.fg; x.font = '700 ' + fs + 'px ' + fam; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl'; x.fillText(text, w / 2, h / 2 + 4);

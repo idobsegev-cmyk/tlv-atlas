@@ -11,7 +11,7 @@ export class Life {
     Object.assign(this, { w: world, W: world.W, C: crowd, T: things, scene });
     const flat = world.flat, car = world.geo.car, pp = P.person();
     const mk = (g, m, n, sh = true) => { const im = new THREE.InstancedMesh(g, m, n); im.count = 0; im.frustumCulled = false; im.castShadow = sh; im.receiveShadow = false; im.setColorAt(0, new THREE.Color(1, 1, 1)); scene.add(im); return im; };
-    this.m = { paint: mk(car.paint, mats.paint, 90), rest: mk(car.rest, flat, 90), bus: mk(P.bus(), flat, 12), tram: mk(P.tram('#c0392f'), flat, 4), leg: mk(pp.leg, flat, 120), arm: mk(pp.arm, flat, 120), torso: mk(pp.torso, flat, 60), head: mk(pp.head, flat, 60), head2: mk(pp.head2, flat, 60), bike: mk(P.bicycle(), flat, 16), rider: mk(P.rider(), flat, 16),
+    this.m = { paint: mk(car.paint, mats.paint, 90), rest: mk(car.rest, flat, 90), bus: mk(P.bus(), flat, 12), tram: mk(P.tram('#c0392f'), flat, 4), leg: mk(pp.leg, flat, 180), arm: mk(pp.arm, flat, 180), torso: mk(pp.torso, flat, 90), head: mk(pp.head, flat, 90), head2: mk(pp.head2, flat, 90), bike: mk(P.bicycle(), flat, 16), rider: mk(P.rider(), flat, 16),
       lamp: mk(new THREE.CircleGeometry(0.1, 14), new THREE.MeshBasicMaterial({ color: '#ffffff', side: THREE.DoubleSide }), 40, false) };
   }
   dispose() { for (const k in this.m) { this.scene.remove(this.m[k]); this.m[k].dispose(); this.m[k].geometry.dispose(); } }
@@ -24,7 +24,7 @@ export class Life {
     let t = 0; for (const c of C.trams) { if (c.u == null || t > 3) continue; base(c.s, c.u, 0.05, c.dir < 0 ? Math.PI : 0); M.tram.setMatrixAt(t++, B); } M.tram.count = t;
     let k = 0, i = 0, h1 = 0, h2 = 0; for (const c of C.bikes) { if (k >= 16) break; base(c.s, c.u, w.ground(c.s, c.u), c.dir < 0 ? Math.PI : 0); M.bike.setMatrixAt(k, B); M.rider.setMatrixAt(k, B); M.rider.setColorAt(k, c3.set(SHIRT[c.c])); k++; } M.bike.count = M.rider.count = k; M.rider.instanceColor.needsUpdate = true;
     for (const p of C.people) {
-      if (i >= 60) break; /* an arm's length away nobody is drawn: they have stepped aside by then */ if (Math.abs(p.s - me.s) < 0.55 && Math.abs(p.u - me.u) < 0.55) continue;
+      if (i >= 90) break; /* an arm's length away nobody is drawn: they have stepped aside by then */ if (Math.abs(p.s - me.s) < 0.55 && Math.abs(p.u - me.u) < 0.55) continue;
       const go = p.x ? -p.x.d * Math.PI / 2 : p.dir < 0 ? Math.PI : 0; p.yaw = p.yaw == null ? go : p.yaw + Math.atan2(Math.sin(go - p.yaw), Math.cos(go - p.yaw)) * 0.16; const st = Math.min(1, (p.w || 0) / 0.8), ph = C.t * p.v0 * 4.4 + p.ph;
       base(p.s, p.u, w.ground(p.s, p.u) + 0.012 * Math.abs(Math.sin(ph)) * st, p.yaw, p.h); const sw = Math.sin(ph) * 0.48 * st;
       const part = (im, n, x, y, z, r, col) => { O.compose(v.set(x, y, z), q.setFromEuler(E.set(0, 0, r)), one); m.multiplyMatrices(B, O); im.setMatrixAt(n, m); im.setColorAt(n, c3.set(col)); };

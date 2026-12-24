@@ -9,7 +9,7 @@ export class Things {
     this.W = W; this.src = src; const built = src.solid(W), inside = (s, u, r) => { for (let j = Math.max(0, Math.floor(s - r)); j <= Math.min(built.length - 1, Math.ceil(s + r)); j++) for (const q of built[j]) if (u + r > q[0] && u - r < q[1]) return true; return false; };
     const cut = (sd, s, m) => src.inCut(W, sd, s, m), at = (A, s) => W.at(A, Math.max(0, Math.min(W.len, s)));
     const sig = this.sig = [], shelters = this.shelters = [], poles = this.poles = [], lamps = this.lamps = [], cafes = this.cafes = [], parked = this.parked = [], more = this.more = W.more || [];
-    this.trees = W.T.concat(W.newTrees || []).filter(t => !inside(t.s, t.u, 0.05));
+    this.hid = new Set(); this.trees = W.T.concat(W.newTrees || []).filter(t => { const q = inside(t.s, t.u, 0.05); if (q) this.hid.add(t.id); return !q; });
     for (const z of W.zebra) { const b = W.blockAt(z.s); if (z.sig === false) continue; sig.push({ s: z.s - 2.6, u: edge(b, 1) + 0.5, a: Math.PI, z }, { s: z.s + 2.6, u: -edge(b, -1) - 0.5, a: 0, z }); }
     for (let i = sig.length - 1; i >= 0; i--) if (inside(sig[i].s, sig[i].u, 0.1)) sig.splice(i, 1);
     for (const q of W.stops) { const b = W.blockAt(q.s), e = edge(b, q.side), room = at(q.side > 0 ? W.oR : W.oL, q.s) - e; if (cut(q.side, q.s, 3) || inside(q.s, q.side * (e + 0.5), 0.2)) continue; if (room > 2.7 && !inside(q.s, q.side * (e + 1.2), 2.4)) shelters.push({ s: q.s, u: q.side * (e + 1.25), a: q.side > 0 ? 0 : Math.PI }); else poles.push({ s: q.s, u: q.side * (e + 0.35), a: 0 }); }

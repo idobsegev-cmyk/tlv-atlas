@@ -15,19 +15,21 @@ const SEE = 330;
 
 function supported() { try { const c = document.createElement('canvas'); return !!(window.WebGL2RenderingContext && c.getContext('webgl2')); } catch (e) { return false; } }
 
-function decalTex() { // four cells: bicycle, bus-lane diamond, arrow, empty. The canvas is drawn with forward to the right
+function decalTex() { // four cells: bicycle, bus-lane diamond, arrow, a square of a children's game. The canvas is drawn with forward to the right
   const c = document.createElement('canvas'); c.width = 256; c.height = 1024; const x = c.getContext('2d'); x.strokeStyle = x.fillStyle = '#fffdf6'; x.lineJoin = x.lineCap = 'round';
   const cell = (i, fn) => { x.save(); x.translate(128, 1024 - (i + 0.5) * 256); fn(); x.restore(); };
   cell(0, () => { x.rotate(-Math.PI / 2); x.lineWidth = 11; for (const p of [-58, 58]) { x.beginPath(); x.arc(p, 34, 36, 0, 7); x.stroke(); } x.beginPath(); x.moveTo(-58, 34); x.lineTo(-20, -30); x.lineTo(40, -30); x.lineTo(0, 34); x.lineTo(-20, -30); x.moveTo(-58, 34); x.lineTo(0, 34); x.moveTo(58, 34); x.lineTo(36, -48); x.lineTo(56, -54); x.moveTo(-34, -42); x.lineTo(-6, -42); x.stroke(); });
   cell(1, () => { x.lineWidth = 14; x.beginPath(); x.moveTo(-112, 0); x.lineTo(0, -70); x.lineTo(112, 0); x.lineTo(0, 70); x.closePath(); x.strokeStyle = '#f0c235'; x.stroke(); });
   cell(2, () => { x.beginPath(); x.moveTo(-116, -9); x.lineTo(30, -9); x.lineTo(30, -44); x.lineTo(118, 0); x.lineTo(30, 44); x.lineTo(30, 9); x.lineTo(-116, 9); x.closePath(); x.fill(); });
+  cell(3, () => { x.lineWidth = 15; x.strokeRect(-104, -104, 208, 208); });
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 
-function mount(canvas, W, src, o) {
+/* what every picture of a street needs: the renderer, the light, the sky and the materials */
+function studio(canvas, rw, o) {
   const R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.toneMapping = THREE.NoToneMapping;
   const scene = new THREE.Scene(); scene.fog = new THREE.Fog('#eae6da', 90, SEE); const cam = new THREE.PerspectiveCamera(55, 1, 0.2, 2600);
-  const U = { uSkyLo: { value: new THREE.Color('#eae6da') }, uSkyHi: { value: new THREE.Color('#8db6d3') }, uTime: { value: 0 }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunC: { value: new THREE.Color('#ffe6bf') }, uNight: { value: 0 }, uRw: { value: W.blocks[0].rw || 9 } };
+  const U = { uSkyLo: { value: new THREE.Color('#eae6da') }, uSkyHi: { value: new THREE.Color('#8db6d3') }, uTime: { value: 0 }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunC: { value: new THREE.Color('#ffe6bf') }, uNight: { value: 0 }, uRw: { value: rw || 9 }, uThin: { value: 1 } };
   const dt_ = decalTex(), mats = { facade: facadeMaterial(U), ground: groundMaterial(U), leaf: leafMaterial(U), paint: new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 70, specular: '#6d747a' }), decal: new THREE.MeshLambertMaterial({ map: dt_, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }) };
   const hemi = new THREE.HemisphereLight('#dfe9f2', '#cfc2ab', 1.95); scene.add(hemi); const sun = new THREE.DirectionalLight('#ffefd2', 2.75); sun.castShadow = true; const sm = 60; Object.assign(sun.shadow.camera, { left: -sm, right: sm, top: sm, bottom: -sm, near: 1, far: 420 }); const SH = o.mobile ? 2048 : 3072; sun.shadow.mapSize.set(SH, SH); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.045; scene.add(sun, sun.target);
   /* sky: a dome from the paper tone at the horizon to a soft blue, with thin clouds */
@@ -36,21 +38,33 @@ function mount(canvas, W, src, o) {
     void main(){vec3 d=normalize(vD);float y=max(d.y,0.);vec3 c=mix(uSkyLo,uSkyHi,smoothstep(.02,.62,y));vec2 p=d.xz/(y+.16)*1.5+uTime*.004;float f=n(p)*.5+n(p*2.1+3.)*.3+n(p*4.3)*.2;c=mix(c,mix(vec3(1.,.985,.955),uSunC*.9+.1,clamp(1.-uSun.y*2.2,0.,1.))*(1.-.86*uNight),smoothstep(.48,.80,f)*.62*smoothstep(.04,.24,y)*(1.-.5*uNight));float s=max(dot(d,normalize(uSun)),0.);c+=uSunC*(pow(s,260.)*.8+pow(s,7.)*.16)*(1.-uNight*.9)*step(-.12,uSun.y);vec2 q=floor(d.xz/(y+.35)*150.);c+=vec3(.85,.9,1.)*step(.9965,h(q))*uNight*smoothstep(.1,.35,y)*.8;gl_FragColor=vec4(c,1.);
     #include <colorspace_fragment>
     }` })); sky.renderOrder = -1; scene.add(sky);
+  const st = { hr: 17, sd: new THREE.Vector3(0, 1, 0), day: 1, el: 45 };
+  /* the hour of the day, from the sun's real path */
+  function hour(h) { st.hr = h; const q = light(h); st.sd.copy(q.dir); st.day = 1 - q.night; U.uSun.value.copy(q.sun); U.uSunC.value.copy(q.col); U.uNight.value = q.night; U.uSkyLo.value.copy(q.hor); U.uSkyHi.value.copy(q.zen); scene.fog.color.copy(q.hor); sun.color.copy(q.col); sun.intensity = q.I; hemi.color.copy(q.hs); hemi.groundColor.copy(q.hg); hemi.intensity = q.hi; st.el = q.el; }
+  /* the sky follows the eye, and the shadows are drawn around what it looks at (hd: the heading) */
+  function follow(hd) { sky.position.copy(cam.position); sky.position.y = 0; const tx = sm * 2 / SH, cx = Math.round((cam.position.x + Math.sin(hd) * 34) / tx) * tx, cz = Math.round((cam.position.z + Math.cos(hd) * 34) / tx) * tx; sun.target.position.set(cx, 0, cz); sun.position.set(cx + st.sd.x * 200, st.sd.y * 200, cz + st.sd.z * 200); }
+  /* hf: the width of the view in degrees */
+  function size(w, h, pr, hf) { R.setPixelRatio(pr); R.setSize(w, h, false); const a = w / h; cam.aspect = a; cam.fov = Math.max(38, Math.min(66, 2 * Math.atan(Math.tan(hf * Math.PI / 360) / a) * 180 / Math.PI)); cam.updateProjectionMatrix(); }
+  function dispose() { dt_.dispose(); for (const k in mats) mats[k].dispose(); scene.traverse(q => { if (q.isMesh && q.geometry) q.geometry.dispose(); }); R.dispose(); R.forceContextLoss(); }
+  return { R, scene, cam, U, mats, sun, st, hour, follow, size, dispose };
+}
+
+function mount(canvas, W, src, o) {
+  const SD = studio(canvas, W.blocks[0].rw, o), { R, scene, cam, U, mats, sun } = SD;
   const T = new Things(W, src), L = new Lines(W, T, src), crowd = new Crowd(W, T, L, src), me = new Walker(W, T, L, crowd, { s: o.s, mode: o.mode, side: o.side, dir: o.dir }), world = new World(W, T, src, mats, scene, o, U), life = new Life(world, crowd, T, mats, scene);
   /* the skyline: tall buildings beyond the street, as pale silhouettes */
   const far = skyline(world, src, W, U); scene.add(far);
   /* the bike under the rider */
   const bars = new THREE.Mesh(handlebar(), world.flat); bars.visible = false; scene.add(bars);
 
-  const st = { yaw: 0, pitch: 0, drag: null, enter: 0, bob: 0, y: null, run: true, dirty: true, raf: 0, last: 0, w: 1, h: 1, pr: Math.min(o.dpr || 2, window.devicePixelRatio || 1), slow: 0, frames: 0, hr: o.hour || 17, hrTo: o.hour || 17, sd: new THREE.Vector3(0, 1, 0), day: 1, shade: 0, trod: 0, inShade: false, sT: 0 };
-  /* the hour of the day, from the sun's real path */
-  function hour(h) { st.hr = h; const q = light(h); st.sd.copy(q.dir); st.day = 1 - q.night; U.uSun.value.copy(q.sun); U.uSunC.value.copy(q.col); U.uNight.value = q.night; U.uSkyLo.value.copy(q.hor); U.uSkyHi.value.copy(q.zen); scene.fog.color.copy(q.hor); sun.color.copy(q.col); sun.intensity = q.I; hemi.color.copy(q.hs); hemi.groundColor.copy(q.hg); hemi.intensity = q.hi; st.el = q.el; if (st.lean) sun.shadow.needsUpdate = true; }
+  const st = { yaw: 0, pitch: 0, drag: null, enter: 0, bob: 0, y: null, run: true, dirty: true, raf: 0, last: 0, w: 1, h: 1, pr: Math.min(o.dpr || 2, window.devicePixelRatio || 1), slow: 0, frames: 0, hrTo: o.hour || 17, sd: SD.st.sd, shade: 0, trod: 0, inShade: false, sT: 0 };
+  function hour(h) { SD.hour(h); st.hr = h; st.el = SD.st.el; if (st.lean) sun.shadow.needsUpdate = true; }
   /* is the walker in the shade? A ray from the chest to the sun, against the buildings and the crowns */
   const ray = new THREE.Raycaster(), ro_ = new THREE.Vector3(); ray.far = 160;
   function inShade() { if (st.el < 2) return true; ro_.set(cam.position.x, st.y + 1.2, cam.position.z); ray.set(ro_, st.sd); for (const g of world.chunks.values()) { if (Math.abs((g.userData.s0 + g.userData.s1) / 2 - me.s) > 190) continue; for (const m of g.children) if (m.isMesh && m.castShadow && ray.intersectObject(m, false).length) return true; } return false; }
   const tmp = new THREE.Vector3(), tgt = new THREE.Vector3();
 
-  function size() { const b = canvas.parentElement.getBoundingClientRect(); st.w = Math.max(2, Math.round(b.width)); st.h = Math.max(2, Math.round(b.height)); R.setPixelRatio(st.pr); R.setSize(st.w, st.h, false); const a = st.w / st.h; cam.aspect = a; const hf = me.ride ? 88 : 80; cam.fov = Math.max(38, Math.min(66, 2 * Math.atan(Math.tan(hf * Math.PI / 360) / a) * 180 / Math.PI)); cam.updateProjectionMatrix(); st.dirty = true; }
+  function size() { const b = canvas.parentElement.getBoundingClientRect(); st.w = Math.max(2, Math.round(b.width)); st.h = Math.max(2, Math.round(b.height)); SD.size(st.w, st.h, st.pr, me.ride ? 88 : 80); st.dirty = true; }
   function pose(dt) {
     const s = me.s, u = me.u, uAt = x => me.at(x), gy = world.ground(s, u); st.y = st.y == null ? gy : st.y + (gy - st.y) * Math.min(1, dt * 7); const spd = Math.min(1, me.v / 1.2);
     const bob = me.ride ? 0.006 * Math.sin(st.bob * 5) * spd : 0.017 * Math.abs(Math.sin(st.bob * 3.3)) * spd, sway = me.ride ? 0.02 * Math.sin(st.bob * 1.7) * spd : 0.012 * Math.sin(st.bob * 3.3) * spd; const eye = me.ride ? 1.62 : 1.64;
@@ -61,11 +75,9 @@ function mount(canvas, W, src, o) {
     if (st.enter > 0) { const k = 1 - st.enter, e = k * k * (3 - 2 * k), H = o.fromH || 150, q1 = cam.quaternion.clone(), top = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, -1)));
       const g = Math.max(0, Math.min(1, (e - 0.74) / 0.26)), z = g * g * (3 - 2 * g), ur = st.over == null ? u : st.over, back = 78 * e * (1 - e) * me.dir, c = world.at(s - back, ur + (u - ur) * z, 0), h = H * Math.pow(1 - Math.min(1, e / 0.86), 2.2) + 1.5 * (1 - z * z);
       cam.position.set(c[0], a[1] + h, c[2]); const r = Math.max(0, Math.min(1, (k - 0.12) / 0.80)), rr = r * r * (3 - 2 * r); cam.quaternion.copy(top).slerp(q1, rr); bars.visible = false; } else bars.visible = me.ride && !me.foot && Math.abs(angle(st.yaw)) < 1.7;
-    sky.position.copy(cam.position); sky.position.y = 0;
-    const tx = sm * 2 / SH, cx = Math.round((cam.position.x + Math.sin(st.hd) * 34) / tx) * tx, cz = Math.round((cam.position.z + Math.cos(st.hd) * 34) / tx) * tx; sun.target.position.set(cx, 0, cz); sun.position.set(cx + st.sd.x * 200, st.sd.y * 200, cz + st.sd.z * 200);
+    SD.follow(st.hd);
     labels(); }
-  /* names near the walker are readable, the rest step back */
-  function labels() { for (const g of world.chunks.values()) for (const m of g.children) { if (!m.userData.label) continue; const d = m.position.distanceTo(cam.position), pl = m.userData.label === 'place', r = pl ? 130 : 60; const k = st.enter > 0.02 ? 0 : Math.max(0, Math.min(1, (r - d) / 25)) * Math.max(0, Math.min(1, (d - 3) / 4)); m.visible = k > 0.02; m.material.opacity = k * 0.94; const z = Math.max(1, d / (pl ? 34 : 22)) * m.userData.h; m.scale.set(z * m.userData.ar, z, 1); } }
+  function labels() { signs(world, cam, st.enter > 0.02); }
   const angle = a => Math.atan2(Math.sin(a), Math.cos(a));
 
   /* the road above which one comes down: the nearest lane, where the crowns leave the sky open */
@@ -114,10 +126,32 @@ const Q = []; function cut(fn) { Q.push(fn); if (Q.length > 1) return; const go 
     still(s, sec) { st.run = false; cancelAnimationFrame(st.raf); st.enter = 0; api.goto(s, 'now'); world.ensure(s, SEE + 20, 110, 99); const n = Math.round((sec || 6) * 10); for (let i = 0; i < n; i++) crowd.step(0.1, me.me(me.dir)); advance(0.001); pose(1); R.render(scene, cam); return { calls: R.info.render.calls, tris: R.info.render.triangles, cars: crowd.cars.length, people: crowd.people.length }; },
     frameAt(k) { st.run = false; cancelAnimationFrame(st.raf); st.enter = k; world.ensure(me.s, SEE + 20, 110, 99); overRoad(); advance(0.0001); st.enter = k; pose(1); R.render(scene, cam); },
     resume() { if (!st.run) { st.run = true; st.last = 0; st.raf = requestAnimationFrame(frame); } }, pause() { st.run = false; cancelAnimationFrame(st.raf); }, get me() { return me; }, crowd,
-    dispose() { st.run = false; cancelAnimationFrame(st.raf); clearTimeout(st.cutT); ro.disconnect(); canvas.removeEventListener('webglcontextlost', lost); life.dispose(); world.dispose(); far.geometry.dispose(); dt_.dispose(); for (const k in mats) mats[k].dispose(); scene.traverse(q => { if (q.isMesh && q.geometry) q.geometry.dispose(); }); R.dispose(); R.forceContextLoss(); }
+    dispose() { st.run = false; cancelAnimationFrame(st.raf); clearTimeout(st.cutT); ro.disconnect(); canvas.removeEventListener('webglcontextlost', lost); life.dispose(); world.dispose(); far.geometry.dispose(); SD.dispose(); }
   };
-  hour(st.hr); size(); world.ensure(me.s, 90, 40, 3); if (o.enter) { st.enter = 1; overRoad(); } st.raf = requestAnimationFrame(frame); return api;
+  hour(st.hrTo); size(); world.ensure(me.s, 90, 40, 3); if (o.enter) { st.enter = 1; overRoad(); } st.raf = requestAnimationFrame(frame); return api;
 }
+
+/* names near the walker are readable, the rest step back */
+function signs(world, cam, off) { for (const g of world.chunks.values()) for (const m of g.children) { if (!m.userData.label) continue; const d = m.position.distanceTo(cam.position), pl = m.userData.label === 'place', r = pl ? 130 : 60; const k = off ? 0 : Math.max(0, Math.min(1, (r - d) / 25)) * Math.max(0, Math.min(1, (d - 3) / 4)); m.visible = k > 0.02; m.material.opacity = k * 0.94; const z = Math.max(1, d / (pl ? 34 : 22)) * m.userData.h; m.scale.set(z * m.userData.ar, z, 1); } }
+
+/* one picture of a place on a street, without a walk: the same street, the same light, a moment of its life. Drawn into the canvas `to`.
+   o: {s, u (metres from the middle of the street, or null: the walking line of `side`), up: the height of the eye, dir, yaw, pitch, hour, w, h} */
+let ST = null, STT = 0;
+function still(to, W, src, o) {
+  if (!ST) { const c = document.createElement('canvas'); ST = studio(c, 9, { mobile: true }); ST.c = c; ST.U.uThin.value = 0; } clearTimeout(STT); STT = setTimeout(rest, 45000);
+  const G = new THREE.Group(); ST.scene.add(G); ST.U.uRw.value = W.blockAt(o.s).rw || 9; const T = new Things(W, src), L = new Lines(W, T, src), C = new Crowd(W, T, L, src), world = new World(W, T, src, ST.mats, G, o, ST.U), life = new Life(world, C, T, ST.mats, G), far = skyline(world, src, W, ST.U); G.add(far);
+  const dir = o.dir || 1, side = o.side || 1, u = o.u == null ? val(L.walk(side, 0), o.s) : o.u, me = { s: o.s, u, v: 0, dir, ride: false, side, at: () => u, cross: null }; ST.hour(o.hour || 16.5); world.ensure(o.s, o.see || 210, 30, 99); for (let i = 0; i < 90; i++) C.step(0.1, me);
+  ST.size(o.w, o.h, 1, o.fov || 74); const y = world.ground(o.s, u) + (o.up || 1.64), p = world.at(o.s, u, y), q = world.at(o.s + dir * 12, u, y), hd = Math.atan2(q[0] - p[0], q[2] - p[2]) + (o.yaw || 0), pt = o.pitch || 0; ST.cam.position.set(...p); ST.cam.lookAt(p[0] + Math.sin(hd) * Math.cos(pt), p[1] + Math.sin(pt), p[2] + Math.cos(hd) * Math.cos(pt)); ST.follow(hd); life.draw(me); signs(world, ST.cam, false);
+  ST.R.render(ST.scene, ST.cam); to.width = o.w; to.height = o.h; to.getContext('2d').drawImage(ST.c, 0, 0, o.w, o.h);
+  life.dispose(); world.dispose(); far.geometry.dispose(); far.material.dispose(); ST.scene.remove(G);
+}
+/* where to stand for a picture of today and of after, so that no pole, trunk or crown fills it in either: metres along the street, near o.s */
+function spot(WS, src, o) {
+  const TS = WS.map(W => new Things(W, src)), dir = o.dir || 1; let best = o.s, bs = 1e9; for (const d of [0, 2, -2, 4, -4, 6, -6, 8, -8, 11, 14]) { const s = o.s + d * dir; if (s < 3 || s > WS[0].len - 3 || o.lo != null && (s < o.lo || s > o.hi)) continue; let v = Math.abs(d) * 0.12; TS.forEach((T, i) => { if (src.inCut(WS[i], o.u > 0 ? 1 : -1, s, 2)) v += 1.2; for (const q of T.O) { if (q.k === 'car') continue; const g = (q.s - s) * dir, l = Math.abs(q.u - o.u); if (g > -0.6 && g < 9 && l < q.hu + 0.35 + g * 0.16) v += (q.k === 'pole' || q.k === 'lamp' ? 1.4 : 3) * (1 - g / 14); } for (const t of T.trees) { const h = Math.min(13, 3.4 + t.d * 0.78) * 0.4; if (h < (o.up || 1.64) + 0.9 && Math.hypot(t.s - s - dir * 1.5, t.u - o.u) < t.d / 2 + 0.6) v += 5; } }); if (v < bs - 1e-6) { bs = v; best = s; } }
+  return best;
+}
+/* the renderer of the stills gives its memory back when nobody asked for a picture for a while */
+function rest() { clearTimeout(STT); if (ST) { ST.dispose(); ST = null; } }
 
 function skyline(world, src, W, U) {
   const c = W.pos(W.len / 2, 0), list = src.skyline(c[0], c[1], W.len / 2 + 1500, 16), p = [], n = [], ix = []; const V = (x, y, z, a, b, d) => { p.push(x, y, z); n.push(a, b, d); return p.length / 3 - 1; };
@@ -137,4 +171,4 @@ function sim(W, src, o) {
     if (o.each) o.each(me, C); }
   out.s1 = me.s; out.end = end; return out;
 }
-window.STREET3D = { mount, supported, sim };
+window.STREET3D = { mount, supported, still, spot, rest, sim };
