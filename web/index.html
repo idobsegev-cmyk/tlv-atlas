@@ -934,7 +934,9 @@ html.tour #hint{display:none!important}html.tour .panel{transition:none!importan
 .guide.dock{inset:auto 8px calc(100% + 10px) 8px;width:auto;max-height:57vh}.gd-t button{padding:7px 0}.gd-t small{line-height:1.3}.gd-l li{padding:7px 0}.gd-c{padding:7px 0}.gd-2{gap:8px}.gd-on{padding:8px 10px}}
 
 /* phone: the city's story button goes under the title, so the title does not break in the middle (night 24.12) */
-@media (max-width:760px){.ctx.hx{flex-wrap:wrap}.ctx.hx>div:first-child{flex:1 1 calc(100% - 52px);min-width:0}.ctx.hx>.ms-cb{order:9;margin-top:6px}}
+@media (max-width:760px){.ctx.hx{flex-wrap:wrap}.ctx.hx>div:first-child{flex:1 1 calc(100% - 52px);min-width:0}.ctx.hx>.ms-cb{order:9;margin-top:6px}
+  /* the lens's layer chips scroll sideways: the cut edge fades, so the hidden chip reads as more, not as a bug */
+  #sublayers{-webkit-mask-image:linear-gradient(to left,#000 82%,transparent);mask-image:linear-gradient(to left,#000 82%,transparent)}}
 </style>
 </head>
 <body>
