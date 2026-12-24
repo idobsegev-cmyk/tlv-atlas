@@ -5,7 +5,7 @@ const CORE=J('d-core'),BASE=J('d-base'),SHADE=J('d-shade'),X=J('d-extra'),MO=J('
 /* ---------- graph ---------- */
 const NXY=dec(CORE.nodes,Float32Array),N=NXY.length/2;
 const E=dec(CORE.edges,Int32Array),EW=dec(CORE.ew,Float32Array),M=EW.length;
-const ES=dec(CORE.e_street,Uint16Array),SNAMES=CORE.snames,SNAMES0=CORE.snames0;/* SNAMES0: the municipal register's order (surname first), for search and old links */
+const ES=dec(CORE.e_street,Uint16Array),SNAMES=CORE.snames.map(n=>/ ד[׳״']ר$/.test(n)?'ד״ר '+n.slice(0,-4):n),/* the register writes the title last */SNAMES0=CORE.snames0;/* SNAMES0: the municipal register's order (surname first), for search and old links */
 /* register slips: one street entered under two ids, and names left surname first or as a clerk's note */
 {const NM=[['שדה יצחק','יצחק שדה'],['קרוא ברוך','ברוך קרוא'],['פוחובסקי (לאון) אריה ד','ד״ר אריה (לאון) פוחובסקי']];
   for(const[a,b] of NM){const i=SNAMES.indexOf(a);if(i<0)continue;const j=SNAMES.indexOf(b);if(j>=0&&j!==i){for(let e=0;e<M;e++)if(ES[e]===j)ES[e]=i;SNAMES[j]='';}SNAMES[i]=b;}
@@ -20,7 +20,7 @@ const HOODS=CORE.hoods.map((h,i)=>{const rings=h.rings.map(r=>Float32Array.from(
   return{i,name,rings,bb:[x0,y0,x1,y1],c:A?[cx/(3*A),cy/(3*A)]:[(x0+x1)/2,(y0+y1)/2],x:X.hoods[i]};});
 /* ---------- POIs ---------- */
 const P={};
-for(const [k,r] of Object.entries(CORE.pois))P[k]={xy:dec(r.xy,Float32Array),node:dec(r.node,Int32Array),off:dec(r.off,Float32Array),n:r.n,a:r.a,l:r.l,g:r.g};
+for(const [k,r] of Object.entries(CORE.pois))P[k]={xy:dec(r.xy,Float32Array),node:dec(r.node,Int32Array),off:dec(r.off,Float32Array),n:/^(school|clinic)$/.test(k)&&r.n?r.n.map(gersh):r.n,a:r.a,l:r.l,g:r.g};
 for(const [k,r] of Object.entries(X.route))P[k]={xy:Float32Array.from(dec(r.xy,Int16Array)),node:dec(r.node,Int32Array),off:dec(r.off,Float32Array),n:r.n,a:r.n.map(()=>''),l:r.n.map(()=>''),g:r.n.map(()=>k==='bigpark'?1:0),h:dec(r.h,Uint8Array)};
 const LYR={};for(const [k,r] of Object.entries(X.layers))LYR[k]={xy:Float32Array.from(dec(r.xy,Int16Array)),n:r.n||null,h:dec(r.h,Uint8Array),sp:r.sp?dec(r.sp,Uint8Array):null,splist:r.splist||null};
 for(const k of Object.keys(P))if(!P[k].h){const p=P[k],h=new Uint8Array(p.n.length);for(let i=0;i<h.length;i++){const hh=hoodAt(p.xy[2*i],p.xy[2*i+1]);h[i]=hh?hh.i:255;}p.h=h;}

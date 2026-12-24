@@ -1012,7 +1012,7 @@ def corridor_fix(g, cs, gates, mode):
         'id': f'gw-pair-{mode}', 'type': 'crossing', 'scale': 3, 'lens': [mode], 'gate': both[0][0],
         'x': float(np.mean(xs)), 'y': float(np.mean(ys)),
         'edges': b64(edges, np.int32), 'lights': b64(lights, np.int32), 'conf': 'estimate', 'visual': 'path',
-        'title': 'לחצות את הרברט סמואל והירקון בבת אחת',
+        'title': 'לחצות את הרברט סמואל והירקון בבת אחת, ' + ('ברגל' if mode == 'walk' else 'באופניים'),
         'story': (f'{len(both)} מתוך {len(ent)} הכניסות מהטיילת לעיר ' + ('ברגל' if mode == 'walk' else 'באופניים')
                   + ' עוברות בשני כבישים סואנים, אחד מיד אחרי השני, ובכל אחד מהם מחכים לירוק מחדש. '
                   + 'רמזורים מתואמים יתנו למי שקיבל ירוק בהרברט סמואל להמשיך ישר גם ברחוב הירקון. '

@@ -232,7 +232,9 @@ const FIX=(()=>{
     setTimeout(step,0);return null;}
   function hoodHTML(fx){if(!fx)return '<p class="pf-none">בודק את הרחובות של השכונה…</p>';if(!fx.length)return '<p class="pf-none">אין ברחובות השכונה הצעה שהנתונים מצביעים עליה.</p>';
     fx=fx.filter(f=>f.type!=='trees').concat(fx.filter(f=>f.type==='trees').slice(0,1));if(S.lens)fx=fx.filter(f=>((FIX_TYPES[f.type]||{}).lens||[]).includes(S.lens));if(!fx.length)return '<p class="pf-none">אין בשכונה הצעה לעדשה הזו שהנתונים מצביעים עליה.</p>';const c={},K=fx.filter(f=>(c[f.type]=(c[f.type]||0)+1)<=(f.type==='trees'?1:2)).slice(0,6);
-    return K.map(f=>row(f,nameOf)).join('')+how((fx.length>K.length?nice(fx.length)+' הצעות ברחובות השכונה; כאן המובילות, עד שתיים מכל סוג. ':'')+'הריבועים: שינוי קטן, בינוני או גדול. הדירוג: מקום, קלות ביצוע וצורך, כמו בחיבורי השכונה, וגם האורך; קטעים קצרים מ-80 מ׳ לא נכנסים. כל רחוב מראה את כל ההצעות שלו בכרטיס שלו.');}
+    /* two of one name are told apart by where along the street each one is */
+    const pl=f=>mlText(nameOf(f)),nm=f=>{const t=nameOf(f);if(!K.some(q=>q!==f&&pl(q)===pl(f)))return t;const w=mlText((f.proof?IDEA.stretch(f):where(f))||'').trim();return w&&!pl(f).includes(w)?mlText(t)+', '+w:t;};
+    return K.map(f=>row(f,nm)).join('')+how((fx.length>K.length?nice(fx.length)+' הצעות ברחובות השכונה; כאן המובילות, עד שתיים מכל סוג. ':'')+'הריבועים: שינוי קטן, בינוני או גדול. הדירוג: מקום, קלות ביצוע וצורך, כמו בחיבורי השכונה, וגם האורך; קטעים קצרים מ-80 מ׳ לא נכנסים. כל רחוב מראה את כל ההצעות שלו בכרטיס שלו.');}
   function hoodSection(mb){const el=mb.querySelector('#hfix');if(!el)return;const h=S.selHood,bind=()=>el.querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>card(+b.dataset.fix));
     const fx=hoodFixes(h,f=>{const x=document.querySelector('#hfix');if(x&&S.selHood===h){x.querySelector('.srank').innerHTML=hoodHTML(f);x.querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>card(+b.dataset.fix));}});
     el.querySelector('.srank').innerHTML=hoodHTML(fx);bind();}

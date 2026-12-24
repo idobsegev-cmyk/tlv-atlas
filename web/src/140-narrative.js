@@ -12,7 +12,7 @@ const NARR=(()=>{
   /* how much of the street, in words */
   const part=f=>f>=0.95?'לכל אורכו':f>=0.8?'כמעט לכל אורכו':f>=0.6?'ברוב הרחוב':f>=0.4?'בכמחצית הרחוב':f>=0.3?'בכשליש מהרחוב':f>=0.2?'בכרבע מהרחוב':'בקטעים קצרים';
   const partF=(F,f)=>F.seg?(f>=0.5?'':'בחלק מהמקטע'):part(f);
-  const times=(a,b)=>{const k=a/b;return k>=3.5?'פי '+Math.round(k):k>=2.75?'פי שלושה':k>=2.25?'פי שניים וחצי':k>=1.75?'פי שניים':k>=1.35?'פי אחד וחצי':'יותר';};
+  const times=(a,b)=>{const k=a/b;return k>=1.35?xW(k):'יותר';};
 
   /* every named street that meets this one, by chainage: the landmarks a walker counts */
   function crossings(r){if(r._xa)return r._xa;const own=new Set();for(const e of r.edges)own.add(ES[e]);const at=new Map();
@@ -172,7 +172,7 @@ const NARR=(()=>{
     const rn=r?(()=>{const s=new Set();for(const e of r.edges){s.add(E[2*e]);s.add(E[2*e+1]);}return [...s];})():[];
     const dTo=(x,y)=>{let d=1e9;for(const n of rn)d=Math.min(d,Math.hypot(NXY[2*n]-x,NXY[2*n+1]-y));return d;};
     const central=r&&(blvd?r.len>=1200&&(F.bus>=30||F.veh>=10000):r.len>=1500&&F.row>=10&&(F.row>=15||F.bus>=30));
-    const word=ped?'רחוב בלי מכוניות':blvd?(central?'אחת השדרות המרכזיות בעיר':'שדרה'):F.veh>=40000?'כביש עמוס מאוד':busy?'כביש עמוס':F.row>=10?(central?'אחד הרחובות המסחריים המרכזיים בעיר':'רחוב מסחרי'):F.veh<3000?'רחוב מגורים שקט':'רחוב עירוני';
+    /* closed all day along most of it, along a part, or only in some of the hours */const cl_=r&&CLOSED.of(r),pf=Math.max(F.ped,cl_?cl_.full/r.len:0),pp=Math.max(F.part,cl_?cl_.part/r.len:0),pw=pf>=.85?'רחוב בלי מכוניות':pf+pp>.5?pf>=pp?'רחוב שרובו בלי מכוניות':'רחוב שנסגר למכוניות בחלק מהיום':'רחוב בלי מכוניות',word=ped?pw:blvd?(central?'אחת השדרות המרכזיות בעיר':'שדרה'):F.veh>=40000?'כביש עמוס מאוד':busy?'כביש עמוס':F.row>=10?(central?'אחד הרחובות המסחריים המרכזיים בעיר':'רחוב מסחרי'):F.veh<3000?'רחוב מגורים שקט':'רחוב עירוני';
     const fem=!ped&&blvd;const bar=r&&!ped?barrier(r,F):null;let s1;
     if(bar){F._used.add('barrier');const pa=PARKY.test(bar.a),pb=PARKY.test(bar.b);
       if(pa!==pb){const park=pa?bar.a:bar.b,other=pa?bar.b:bar.a;s1=word+' ש'+ML(fem?'מנתקת':'מנתק',{ed:bar.weak})+' את '+hoodLink(other)+' מ'+hoodLink(park);}
@@ -181,7 +181,7 @@ const NARR=(()=>{
       const wk=Array.from(r.edges).filter(e=>CF.xing[e]<0.3&&EPED[e]!==1);F._used.add('barrier');
       s1=word+' '+pick(sd,['שעובר באמצע ','שחוצה את '])+and2(F._thru.map(hoodLink))+' ו'+ML(F._thru.length>1?'מפריד בין חלקיהן':'מפריד בין שני חלקיה',{ed:wk});}
     else if(r&&LINEP.has(r.name))s1='פארק צר וארוך, בלי מכוניות'+(shareE(r.edges,e=>EBK[e])>=90?', עם שביל אופניים לכל אורכו. באים לכאן גם לטייל ולשבת, ולא רק לעבור':'');/* section 44 */
-    else if(ped)s1=F.row>=8?'רחוב בלי מכוניות, מלא עסקים פתוחים לרחוב':'רחוב בלי מכוניות';
+    else if(ped)s1=F.row>=8?pw+', מלא עסקים פתוחים לרחוב':pw;
     else if(blvd)s1=(central?'אחת השדרות המרכזיות בעיר, ':'שדרה ')+'עם שביל הליכה באמצע'+(F.row>=6?' וחנויות לאורכה':'');
     else if(F.row>=10)s1=central?pick(sd,['אחד הרחובות המסחריים המרכזיים בעיר, מלא חנויות ובתי קפה','רחוב מסחר מרכזי של העיר, עם חנויות ובתי קפה לאורכו']):pick(sd,['רחוב מסחרי חי','רחוב של חנויות ובתי קפה']);
     else if(F.veh<3000&&F.act<4)s1=F.quiet>=0.5?pick(sd,['רחוב מגורים שקט','רחוב מגורים קטן ושקט']):'רחוב מגורים';
@@ -195,9 +195,14 @@ const NARR=(()=>{
         const la=cx0?ML('מהקצה '+en[0]+' ועד '+cx0[1],{ed:A0}):ML('בחלק '+en[0],{ed:A0}),lb=cx0?ML('מ'+cx0[1]+' '+TO[en[1]],{ed:B0}):ML('בחלק '+en[1],{ed:B0});
         half=la+' '+pr+ka+', ו'+lb+' '+pr+kb+'.';
         F._half=true;}}
-    if(F._half&&!bar&&s1===word)s1='';
+    if(F._half&&!bar&&(s1===word||half.includes(s1)))s1='';
     if(F.etb>=0.5&&F.blvd<0.3&&!ped&&!F._half)s1=pick(sd+1,['שדרה רק בשם: ','רשום כשדרה, אבל בפועל '])+s1;
     
+    /* transit, only where it says something about the street: a main bus axis, or a future line along it */
+    let s4='';if(r&&!ped){const st=P.rail_future,L={},al=lineAlong(r);for(let i=0;i<st.n.length;i++){const l=st.l[i];if(l!=='סגול'&&l!=='ירוק')continue;const n=st.node[i];if(dTo(NXY[2*n],NXY[2*n+1])<=200)L[l]=(L[l]||0)+1;}
+      const fl=al?al.l:Object.keys(L).sort((a,b)=>L[b]-L[a])[0],axis=F.bus>=40,ax_=axis?(fem?'זו':'זה')+' ציר אוטובוסים ראשי, ו':'';
+      if(fl&&F.rail>700&&(F.veh>=6000||F.bus>=10))s4=ax_+(al?al.f>=.5?'הקו ה'+fl+' שיעבור לאורכו צפוי לשנות את התחבורה בו.':'הקו ה'+fl+' יעבור בחלק ממנו.':L[fl]>=2?'תחנות של הקו ה'+fl+' יהיו ממש ליד.':'תחנה של הקו ה'+fl+' תהיה ממש ליד.');
+      else if(axis&&!F.lane)s4=(fem?'זו':'זה')+' ציר אוטובוסים ראשי, ואין בו נת״צ.';}
     /* what it is like: the good and the bad, as things, without figures */
     const good=[],bad=[];
     if(!ped&&(F.block>=F.std*3||F.c_xing<0.3))bad.push({w:3,t:pick(sd+2,['כמעט אין איפה לחצות','אין כמעט מקום בטוח לחצות'])});
@@ -211,9 +216,9 @@ const NARR=(()=>{
     else if(midB.length>=4&&F.act<4)good.push({w:1.6,t:ML('קיוסקים ובתי קפה',{pts:midB.map(([i])=>[BIZXY[2*i],BIZXY[2*i+1],14])})+' במרכז השדרה'});
     else if(!ped&&F.act<1.5&&(busy||F.veh>=6000))bad.push({w:2.2,t:pick(sd+3,['אין לאורכו עסקים שפתוחים לרחוב','אין חנויות או משהו שמזמין לעצור'])});
     else if(F.one&&!ped)bad.push({w:2,t:(F.one.n>=F.one.all*0.9?'כמעט כל העסקים מרוכזים ב':F.one.n>F.one.all/2?'רוב העסקים מרוכזים ב':'חצי מהעסקים מרוכזים ב')+ML('כתובת אחת',{pts:[[F.one.x,F.one.y,18]]})+' ולא לאורך הרחוב'});
-    else if(F.row>=10&&!ped)good.push({w:1.4,t:'הרבה עסקים פתוחים לרחוב'});
+    else if(F.row>=10&&!ped&&!(!half&&/חנויות|מסחרי|מסחר /.test(s1||'')))good.push({w:1.4,t:'הרבה עסקים פתוחים לרחוב'});/* the opening said it already */
     if(F.lot>=0.2)bad.push({w:1.6,t:'חניונים פתוחים במקום חזית'});
-    if(F.db>=66.5&&!ped)bad.push({w:1.4,k:'noise',t:F.bus>=30?pick(sd+4,['הרעש של המכוניות והאוטובוסים מעיק על ההולכים','הרבה רעש ממכוניות ומאוטובוסים']):F.veh<1500?'רעש חזק מהרחובות שמסביב':pick(sd+4,['רעש חזק של תנועה','הרעש מהמכוניות חזק'])});else if(F.db<=57&&!ped)good.push({w:0.8,t:'שקט'});
+    if(F.db>=66.5&&!ped)bad.push({w:1.4,k:'noise',t:F.bus>=30?pick(sd+4,['הרעש של המכוניות והאוטובוסים מעיק על ההולכים','הרבה רעש ממכוניות ומאוטובוסים']):F.veh<1500?'רעש חזק מהרחובות שמסביב':pick(sd+4,['רעש חזק של תנועה','הרעש מהמכוניות חזק'])});else if(F.db<=57&&!ped&&!/שקט/.test(s1||''))good.push({w:0.8,t:'שקט'});
     if(F.shade>=55)good.push({w:1.2,t:pick(sd+5,['צל טוב','מדרכות מוצלות','צל לאורך הדרך'])});else if(F.shade<=15)bad.push({w:1.1,k:'shade',t:pick(sd+5,['כמעט אין צל','המדרכות חשופות לשמש'])});
     /* OSM (Geofabrik 22.12.2026): squares and pedestrian areas that the street reaches, and lanes where they are tagged */
     let place='';if(r&&!ped&&!F._prom&&pdO&&pdO[0]>=150&&pdO[0]<=r.len*0.6&&dTo(pdO[1],pdO[2])<=60){let act=0;for(const n of rn)if(Math.hypot(NXY[2*n]-pdO[1],NXY[2*n+1]-pdO[2])<=150)act=Math.max(act,NACT[n]);
@@ -235,18 +240,13 @@ const NARR=(()=>{
     if(F.bpath>=0.7){const al=F.bpath>=0.95?'לכל אורכו':'כמעט לכל אורכו';if(F.c_path>=0.7)good.push({w:1.1,t:'שביל אופניים טוב '+al});else if(F.old>=0.5)bad.push({w:1,t:'שביל אופניים ישן, על המדרכה'});}else if(busy&&F.bpath<0.3)bad.push({w:1,t:'אין שביל אופניים'});
     if(F.rail<=500){const st=P.rail_future;let best=-1,bd=1e9;for(let i=0;i<st.n.length;i++){if(!S.future&&(st.l[i]==='סגול'||st.l[i]==='ירוק'))continue;const n=st.node[i],d=dTo(NXY[2*n],NXY[2*n+1]);if(d<bd){bd=d;best=i;}}
       good.push({w:1,t:best>=0&&st.l[best]!=='rail'?'תחנת רק״ל קרובה':'תחנת רכבת קרובה'});}
-    if(F.transit>=0.8&&F.bus>=10)good.push({w:0.9,t:'אוטובוסים תכופים'});
+    if(F.transit>=0.8&&F.bus>=10&&!/ציר אוטובוסים/.test(s4))good.push({w:0.9,t:'אוטובוסים תכופים'});
     good.sort((a,b)=>b.w-a.w);bad.sort((a,b)=>b.w-a.w);const G=good.slice(0,r&&r.len>=1500?3:2).map(x=>x.t),B=bad.slice(0,bar?2:3).map(x=>x.t);
     let s2='';if(G.length&&B.length)s2=pick(sd+6,['יש בו '+and2(G)+', אבל '+and2(B)+'.','יש כאן '+and2(G)+'; מנגד, '+and2(B)+'.']);
     else if(B.length)s2=cap1(and2(B))+'.';else if(G.length)s2='יש בו '+and2(G)+'.';
     if(fem)s2=s2.replace('יש בו ','יש בה ').replace('אין לאורכו','אין לאורכה').replace('לכל אורכו','לכל אורכה');
     if(place)s2+=(s2?' ':'')+(fem?place.replace('ברחוב יש','בשדרה יש').replace('הרחוב נפתח','השדרה נפתחת').replace('בקצה הרחוב','בקצה השדרה'):place);
-    /* transit, only where it says something about the street: a main bus axis, or a future line along it */
-    let s4='';if(r&&!ped){const st=P.rail_future,L={},al=lineAlong(r);for(let i=0;i<st.n.length;i++){const l=st.l[i];if(l!=='סגול'&&l!=='ירוק')continue;const n=st.node[i];if(dTo(NXY[2*n],NXY[2*n+1])<=200)L[l]=(L[l]||0)+1;}
-      const fl=al?al.l:Object.keys(L).sort((a,b)=>L[b]-L[a])[0],axis=F.bus>=40,ax_=axis?(fem?'זו':'זה')+' ציר אוטובוסים ראשי, ו':'';
-      if(fl&&F.rail>700&&(F.veh>=6000||F.bus>=10))s4=ax_+(al?al.f>=.5?'הקו ה'+fl+' שיעבור לאורכו צפוי לשנות את התחבורה בו.':'הקו ה'+fl+' יעבור בחלק ממנו.':L[fl]>=2?'תחנות של הקו ה'+fl+' יהיו ממש ליד.':'תחנה של הקו ה'+fl+' תהיה ממש ליד.');
-      else if(axis&&!F.lane)s4=(fem?'זו':'זה')+' ציר אוטובוסים ראשי, ואין בו נת״צ.';}
-    if(s1&&!half&&!s2&&!s4&&r&&!bar){const hc=new Map();for(const e of r.edges){const h=EHOOD[e];if(h<HOODS.length)hc.set(h,(hc.get(h)||0)+EW[e]);}const h=[...hc].sort((p,q)=>q[1]-p[1])[0];if(h)s1+=', '+hoodLink(HOODS[h[0]].name);}
+    if(s1&&!half&&!s2&&!s4&&r&&!bar){const hc=new Map();for(const e of r.edges){const h=EHOOD[e];if(h<HOODS.length)hc.set(h,(hc.get(h)||0)+EW[e]);}const h=[...hc].sort((p,q)=>q[1]-p[1])[0];if(h)s1+=(s1.includes(',')?', ':' ')+be0(HOODS[h[0]].name);}
     return ((s1?cap1(s1)+'. ':'')+(half?half+' ':'')+s2+(s4?' '+s4:'')).replace(/\s+/g,' ').trim();}
   /* the light-rail line that is being built along a street, by the line itself (GIS) and not by its stations: a street beside it does not count.
      f: the share of the street's length that lies on it; less than a fifth, or less than 200 m, is a crossing and not a line along the street */

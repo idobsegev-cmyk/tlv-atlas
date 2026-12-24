@@ -13,6 +13,10 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 /* a count inside a sentence is a word up to ten, as in a newspaper: cnt(2,'פינות') שתי פינות, cnt(5,'מחסומים',1) חמישה מחסומים. One is a phrase of the caller's */
 const NUMF=['','','שתי','שלוש','ארבע','חמש','שש','שבע','שמונה','תשע','עשר'],NUMM=['','','שני','שלושה','ארבעה','חמישה','שישה','שבעה','שמונה','תשעה','עשרה'];
 const cnt=(n,pl,m)=>((m?NUMM:NUMF)[n]||fmt.format(n))+' '+pl;
+/* a name that ends with a letter that counts (בית יעקב ה) takes its geresh */
+const gersh=n=>String(n||'').replace(/ ([א-ת])$/,' $1׳');
+/* how many times, in words, to the nearest half: 3.56 is "פי שלושה וחצי" and not "פי 4" */
+const xW=k=>{const f=Math.floor(k),d=k-f,h=k<10&&d>=.25&&d<.75,n=h?f:Math.round(k);return 'פי '+(n===1?'אחד':n===2?'שניים':NUMM[n]||fmt.format(n))+(h?' וחצי':'');};
 /* "to" before the name of a street: a name that opens with ה does not take the letter (לרחוב הכרמל, never להכרמל) */
 const toSt=n=>(/^ה/.test(n)?'לרחוב ':/^[א-ת]/.test(n)?'ל':'ל-')+n;
 
