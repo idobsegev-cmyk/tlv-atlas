@@ -259,9 +259,13 @@ const ARG=(()=>{
     if(!g&&!(w0&&w0.s>0)){const q=rest.find(o=>o.s>0&&!take.includes(o));if(q){if(take.length>=5)take.pop();take.push(q);}}
     take.sort((a,b)=>b.w-a.w);
     const list=(w0?[w0]:[]).concat(take);
+    for(const o of list)if(!o.see&&SEEK[o.k])o.see=seek(o);
     /* two proposals at most: one right after the claim it answers, and the quiet cell with its own reason */
     for(const o of list)if(o.link){const f=(fixesFor(new Set()),FIXES[FIXID.get(o.link)]),v=f&&FIXV.of(f);if(v){o.f=f;o.v=FIXV.pic(f);o.walk=()=>FIXV.walk(f);}}
     const fx=hoodFix(h,list);if(fx){if(fx.c)list.splice(list.indexOf(fx.c)+1,0,fixClaim(fx.f,{after:1}));else list.push(fixClaim(fx.f));}const cl=S.lens==='transit'?null:IDEA.hoodClaim(h);if(cl)list.push(fixClaim(cl.f,{t:cl.t,more:cl.more}));return list;}
+  /* where in the neighbourhood a claim is truest, on the streets its map shows: that is where one goes down to see it */
+  const SEEK={wall:e=>EVEH[e],cars:e=>EVEH[e],mix:e=>EVEH[e],noise:e=>ENDB[e],shops:e=>LACT[e],sun:e=>-SH[e],shade:(e,g)=>g>0?SH[e]:-SH[e],bike:e=>EBK[e]?1+LS.bike[e]:-EVEH[e],calm:e=>SH[e],lane:e=>EBUSP[e]};
+  function seek(o){let z;try{z=o.m();}catch(e){return null;}const F=(z.flow||[]).map(f=>f.ed),Y=(z.layers||[]).map(l=>l.ed).reverse(),ed=(o.k==='shade'?Y:F.concat(Y)).map(l=>Array.from(l||[]).filter(e=>goodName(SNAMES[ES[e]])&&EW[e]>12)).find(l=>l.length);if(!ed)return null;const f=SEEK[o.k];return{e:ed.reduce((a,b)=>f(b,o.s)>f(a,o.s)?b:a),md:/bike|mix|calm/.test(o.k)?'ride':'walk'};}
   /* the one fix that would help the neighbourhood most, by the catalogue's own rank; a row of trees never leads */
   const FOR={wall:['crossing','stop_move'],cars:['crossing','road_diet'],noise:['road_diet','slow30','noise_src','bus_lane'],lots:['lot_front'],shops:['lot_front','pedestrian'],bike:['bike_link','road_diet','bike_lane','contraflow','path_upgrade'],bus:['bus_lane','bus_paint'],lane:['bus_lane','bus_paint'],speed:['bus_lane','bus_paint'],mix:['road_diet','bike_link','bike_lane','contraflow','path_upgrade'],cross:['crossing','stop_move'],life:['lot_front','pedestrian'],wide:['road_diet','sidewalk']};
   function hoodFix(h,list){let L=[];try{L=fixesFor(new Set(K.ED[h]));}catch(e){}L=L.filter(o=>o.type!=='trees'&&o.type!=='cell'&&K.inH(o.x,o.y)===h&&(!S.lens||((FIX_TYPES[o.type]||{}).lens||[]).includes(S.lens)));for(const c of list){if(c.s>0||!FOR[c.k]||c.link)continue;const f=L.find(o=>FOR[c.k].includes(o.type));if(f)return{f,c};}const o=L.find(f=>!list.some(c=>c.link&&f.type==='bike_link'));return o?{f:o}:null;}

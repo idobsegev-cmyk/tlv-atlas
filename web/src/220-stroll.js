@@ -15,6 +15,8 @@ const STROLL=(()=>{let box=null,nar=null,mood=null,pill=null,on=false,q0=null,B=
     return r[k]=o;}
   const val=(P_,k,c)=>P_[k][clamp(Math.round(c/10),0,P_.n-1)];
   /* cars: a day's count is spread over 06:00-22:00 */
+  /* the first sentence of a ride, where there is no path to ride on */
+  const startOn=(r,c,dw)=>{const q=rideRun(r,dw).filter(z=>(z.c-c)*dw<=6).pop();return q&&/other|against|allowed/.test(q.why)?ON(q,null,0):'';};
   const every=v=>{const s=57600/Math.max(1,v);return s>=90?'כל '+(s>=170?Math.round(s/60)+' דקות':'שתי דקות'):s>=7?'כל '+(s>=20?m5(s):Math.round(s))+' שניות':'';};
   const cars=v=>v<700?'כמעט אין כאן מכוניות':every(v)?'מכונית עוברת כאן '+every(v):'עוברות כאן כ-'+Math.round(v/960)+' מכוניות בדקה';
   const loud=d=>d<=55?'שקט':d<=60?'רחוב רגוע':d<=65?'המיה של תנועה':d<=70?'רועש':'רועש מאוד';
@@ -40,16 +42,23 @@ const STROLL=(()=>{let box=null,nar=null,mood=null,pill=null,on=false,q0=null,B=
       for(const o of EYE.X.passList()){if(o.k==='g')at(o.s,hand(o.side)+' '+nm(/^(גן|גינ|פארק|כיכר|חורש|בוסתן|טיילת)/.test(o.label)?o.label:'גינה '+o.label)+'.','green',3);else if(o.k==='q')at(o.s,o.label+' '+hand(o.side)+'.','green',3);else if(o.k==='p'&&!gov.has(o.label))at(o.s,hand(o.side)+' '+o.label+'.','place',2);}
       for(const o of DEST){const p=near(o.x,o.y,110);if(p)at(p.c,p.d<45?'הגעת אל '+o.n+'.':hand(p.side)+' '+o.n+'.','dest',4);}}
     /* what changes along the way: shade, noise, the bicycle path */
-    {const n=P_.n,st=dw>0?1:-1,i0=dw>0?0:n-1,go=md==='bike'?'רוכבים':'הולכים',V=(A,k)=>A[k%A.length];let inS=null,db=null,pt=null,ls=-99,ld=-99,a_=0,b_=0,c_=0,d_=0;
-      for(let q=0,i=i0;q<n;q++,i+=st){const a=P_.sh[i],d=P_.db[i],pa=P_.path[i]>0.5,v=P_.veh[i];if(inS==null){inS=a>=45;db=d;pt=pa;continue;}
+    {const n=P_.n,st=dw>0?1:-1,i0=dw>0?0:n-1,go=md==='bike'?'רוכבים':'הולכים',V=(A,k)=>A[k%A.length];let inS=null,db=null,ls=-99,ld=-99,a_=0,b_=0,c_=0,d_=0;
+      for(let q=0,i=i0;q<n;q++,i+=st){const a=P_.sh[i],d=P_.db[i];if(inS==null){inS=a>=45;db=d;continue;}
         if(!inS&&a>=52&&q-ls>7){at(i*10,V(['נכנסים לצל. העצים סוגרים מעל המדרכה.','שוב צל, ונעים יותר ללכת.'.replace('ללכת',md==='bike'?'לרכוב':'ללכת'),'עצים גדולים משני צדי הדרך, ורוב המדרכה בצל.'],a_++),'shade',3);inS=true;ls=q;}
         else if(inS&&a<=22&&q-ls>7){at(i*10,V(['הצל נגמר. מכאן '+go+' בשמש.','יוצאים מהצל.','כאן אין עצים שיסתירו את השמש.'],b_++),'sun',3);inS=false;ls=q;}
         if(d-db>=5&&q-ld>12){at(i*10,V(['נהיה רועש יותר','הרעש חוזר','מכאן צריך להרים את הקול'],c_++)+why(r,i*10,P_),'loud',3);db=d;ld=q;}else if(db-d>=5&&q-ld>12){at(i*10,V(d<=60?['הרעש נשאר מאחור.','נהיה שקט. אפשר לדבר בלי להרים את הקול.']:['קצת פחות רועש.','הרעש יורד.'],d_++),'calm',3);db=d;ld=q;}
-        if(md==='bike'&&pa!==pt){let L_=0;for(let k=i;k>=0&&k<n&&(P_.path[k]>.5)===pa;k+=st)L_+=10;if(L_>=60){at(i*10,pa?'מתחיל כאן שביל אופניים.':'השביל נגמר כאן. ממשיכים בין המכוניות'+(v>=8000?', ויש מהן הרבה.':'.'),pa?'path':'nopath',4);pt=pa;}}}}
+}}
+    /* a rider: what one rides on this way, and every place where it changes: a path may serve only the other direction, and then one is brought down to the road */
+    if(md==='bike'){const R_=rideRun(r,dw);let was=null;for(const q of R_){if(was&&q.len>=45&&q.why!==was.why)at(q.c,ON(q,was,val(P_,'veh',q.c)),q.why==='path'?'path':'nopath',5);if(!was||q.len>=45)was=q;}}
     /* stretches with nothing to tell get what is most felt there */
     {const have=out.map(b=>b.c).sort((a,b)=>a-b),used=new Set();const step=95;for(let c=dw>0?45:r.len-45;c>20&&c<r.len-20;c+=dw*step){if(have.some(v=>Math.abs(v-c)<42))continue;const T=feelAt(r,P_,c,md);const t=T.find(z=>!used.has(z[0]));if(!t)continue;used.add(t[0]);if(used.size>5)used.clear();at(c,t[1],'feel',1);}}
     /* one thing at a time: of two that fall together the stronger is told, and small things keep quiet beside big ones */
     out.sort((a,b)=>b.pr-a.pr);const keep=[];for(const b of out)if(!keep.some(o=>Math.abs(o.c-b.c)<(b.pr===1?34:b.k===o.k?30:13)))keep.push(b);return keep.sort((a,b)=>(a.c-b.c)*dw);}
+  /* the way along the street in the direction one faces, as runs of one kind of riding (WSTREET.rideAt), in the order they are met */
+  function rideRun(r,dw){const W=WALK.cur&&WALK.cur.r===r&&WALK.cur.W||WSTAGE.W,o=[];if(!W||!W.sOfP)return o;const n=Math.ceil(r.len/10);for(let q=0;q<=n;q++){const c=dw>0?q*10:r.len-q*10;if(c<0||c>r.len)continue;let k='';try{k=WSTREET.rideAt(W.blockAt(W.sOfP(c)),dw).why;}catch(e){continue;}const l=o[o.length-1];if(l&&l.why===k)l.len+=10;else o.push({why:k,c,len:10});}return o;}
+  /* the sentence at a change; was: what one rode on until here */
+  function ON(q,was,v){const p=was&&was.why==='path';return q.why==='path'?(was&&was.why==='other'?'מכאן השביל הוא גם לכיוון שלכם.':'מתחיל כאן שביל אופניים.'):q.why==='other'?'השביל כאן הוא רק לכיוון השני. בכיוון שלכם '+(p?'יורדים לכביש, ורוכבים עם המכוניות.':'רוכבים בכביש, עם המכוניות.'):q.why==='against'?'מכאן הרחוב חד-סטרי לכיוון השני. אסור לרכוב נגד המכוניות, אז הולכים ליד האופניים על המדרכה.':q.why==='allowed'?'חד-סטרי למכוניות. לאופניים מותר לרכוב גם בכיוון הזה.':
+    (p?'השביל נגמר כאן. ':'')+(v>=8000?'ממשיכים בכביש, ויש בו הרבה מכוניות.':v<1500?'ממשיכים בכביש. כמעט אין בו מכוניות.':'ממשיכים בכביש, בין המכוניות.');}
   /* why it is loud: the cars of this street, or a road close by */
   function why(r,c,P_){const v=val(P_,'veh',c);if(v>=9000)return '. '+cars(v)+'.';const L=EYE.X.centre(r),p=EYE.X.at(L,c);let best=null;for(let e=0;e<M;e++){if(EVEH[e]<150||EPED[e]===1)continue;const d=Math.hypot(EMX[e]-p.x,EMY[e]-p.y);if(d>170||r.edges.includes(e))continue;const w=EVEH[e]/(d+20);if(!best||w>best.w)best={w,e};}
     const n=best&&(EROAD[best.e]>=0?ROADS[EROAD[best.e]].name:goodName(SNAMES[ES[best.e]])?protoDisp(ES[best.e]):'');return n?', בגלל '+st_(n)+'.':'. '+cars(v)+'.';}
@@ -114,7 +123,7 @@ const STROLL=(()=>{let box=null,nar=null,mood=null,pill=null,on=false,q0=null,B=
   /* ---------- every step ---------- */
   function move(q){if(!on||!EYE.X.r)return;const r=EYE.X.r,c=EYE.X.c,dw=EYE.X.dw,md=q.ride?'bike':'walk',P_=prof(r);const key=(r.i>=0?'r'+r.i:'s'+r.sid+'/'+r.edges[0])+dw+md+S.future;
     if(!B||B.key!==key){const first=!B;B={key,L:beats(r,dw,md)};fired=new Set();for(const b of B.L)if((b.c-c)*dw<-3)fired.add(b);lastC=c;
-      if(first){const w=EYE.X.way(r,c,dw);say(cont?cont:trip&&trip.i===0?'יוצאים לדרך, '+trip.t+'. '+(trip.len/1000).toFixed(1)+' ק״מ, כ-'+Math.round(trip.len/(md==='bike'?250:80))+' דקות.':(md==='bike'?'רוכבים ב':'הולכים ב')+st_(r.name)+', '+w+'. '+(feelAt(r,P_,c,md)[0]||['',''])[1],'sys',3);cont='';}}
+      if(first){const w=EYE.X.way(r,c,dw);say(cont?cont:trip&&trip.i===0?'יוצאים לדרך, '+trip.t+'. '+(trip.len/1000).toFixed(1)+' ק״מ, כ-'+Math.round(trip.len/(md==='bike'?250:80))+' דקות.':(md==='bike'?'רוכבים ב':'הולכים ב')+st_(r.name)+', '+w+'. '+((md==='bike'&&startOn(r,c,dw))||(feelAt(r,P_,c,md)[0]||['',''])[1]),'sys',3);cont='';}}
     nzT=val(P_,'db',c);if(!nz)nz=nzT;const lb=nar.querySelector('.nar-z span'),l=loud(nzT);if(lb.textContent!==l)lb.textContent=l;
     const s=val(P_,md,c);mood.style.setProperty('--m',colRG(s));mood.style.opacity=clamp(Math.abs(s-.5)*1.7,0,.8).toFixed(2);mood.classList.toggle('hot',s<.32);
     const now=performance.now(),idle=now-last;

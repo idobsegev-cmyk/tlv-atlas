@@ -98,11 +98,15 @@ const FIXV=(()=>{
   function rest(el,C){try{const w=80,h=50,px=c=>{const k=document.createElement('canvas');k.width=w;k.height=h;const g=k.getContext('2d',{willReadFrequently:true});g.drawImage(c,0,0,w,h);return g.getImageData(0,0,w,h).data;},a=px(C[0]),b=px(C[1]),col=new Float32Array(w);let n=0;
       for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=4*(y*w+x),d=Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2]);if(d>54){/* what is new has a colour of its own: a path, a lane, a table. A car that moved a metre counts for little */const S_=c=>(Math.max(c[i],c[i+1],c[i+2])-Math.min(c[i],c[i+1],c[i+2]))/255,g=1+14*Math.max(0,S_(b)-S_(a));col[x]+=g;n+=g;}}
       if(n<14)return;let s=0,x=0;while(x<w&&s<n*.64)s+=col[x++];const v=Math.round(cap(x/w*100,38,82)),B=el.querySelector('.ba');B.style.setProperty('--rest',v+'%');B.querySelector('input').value=v;}catch(e){}}
+  /* one picture of a street as it is, for the tour: q = {r, s, dir, side} */
+  const SHOTS=new Map();function shot(k,q,label){if(!WSTAGE.ok())return '';SHOTS.set(k,q);return '<div class="fx3 one" data-shot="'+k+'"><canvas class="fx3-c" role="img" aria-label="'+esc(label)+'"></canvas><span class="fx3-w" role="status">מצייר את הרחוב…</span></div>';}
+  function single(el,q){const W=WSTREET.build(q.r),b=W.blockAt(q.s),R=el.getBoundingClientRect(),k=Math.min(2,devicePixelRatio||1),w=Math.max(150,R.width||300),h=Math.max(90,R.height||w*.62),o={s:q.s,side:q.side,dir:q.dir,u:q.side*(b.rw/2+(b.bk[q.side]?b.bk[q.side].w+.35:0)+.9),up:2,yaw:.16*q.side*q.dir,pitch:-.08,hour:16.5,w:Math.round(w*k),h:Math.round(h*k),fov:72};
+    o.s=STREET3D.spot([W],WSTREET,o);STREET3D.still(el.querySelector('canvas'),W,WSTREET,o);el.classList.add('ready');}
   const Q=[],done=new WeakSet(),seen=new WeakSet(),known=new WeakSet();let busy=false;
   const under=el=>document.documentElement.classList.contains('ms-on')&&!el.closest('.ms');
   function draw(el){if(done.has(el))return;done.add(el);Q.push(el);next();}
   function next(){if(busy)return;const el=Q.shift();if(!el)return;if(!el.isConnected||WSTAGE.view||under(el)){done.delete(el);next();return;}busy=true;
-    WSTAGE.load().then(()=>new Promise(r=>setTimeout(r,60))).then(()=>{const f=FIXES[+el.dataset.fx3],v=f&&of(f),C=el.querySelectorAll('canvas');if(!v||C.length<2||!STREET3D.still)throw new Error('fx3');const R=el.getBoundingClientRect(),k=Math.min(2,devicePixelRatio||1),w=Math.max(280,R.width||340),h=Math.max(150,R.height||w*.62),o={...CAMERA(v),w:Math.round(w*k),h:Math.round(h*k),fov:w<460?74:80};if(o.u!=null)o.s=STREET3D.spot([v.W0,v.W],WSTREET,o);
+    WSTAGE.load().then(()=>new Promise(r=>setTimeout(r,60))).then(()=>{if(el.dataset.shot)return single(el,SHOTS.get(el.dataset.shot));const f=FIXES[+el.dataset.fx3],v=f&&of(f),C=el.querySelectorAll('canvas');if(!v||C.length<2||!STREET3D.still)throw new Error('fx3');const R=el.getBoundingClientRect(),k=Math.min(2,devicePixelRatio||1),w=Math.max(280,R.width||340),h=Math.max(150,R.height||w*.62),o={...CAMERA(v),w:Math.round(w*k),h:Math.round(h*k),fov:w<460?74:80};if(o.u!=null)o.s=STREET3D.spot([v.W0,v.W],WSTREET,o);
         const wt=v.fx.spec.want;STREET3D.still(C[0],WSTREET.build(v.r),WSTREET,wt==='bus'?{...o,want:wt}:o);return new Promise(r=>setTimeout(r,16)).then(()=>{if(!el.isConnected)return;STREET3D.still(C[1],v.W,WSTREET,wt?{...o,want:wt}:o);rest(el,C);el.classList.add('ready');});})
       .catch(()=>{el.classList.add('no');const b=el.closest('[data-look]');if(b)look(b,'top');}).then(()=>{busy=false;setTimeout(next,30);});}
   /* two ways to look at one proposal: from the sidewalk, and from above */
@@ -117,5 +121,5 @@ const FIXV=(()=>{
   function walk(f){const v=of(f);if(v)WALK.after(v);}
   /* the proposals one passes on the way along a street: one of each kind, the stronger first, none on top of another */
   function along(r,W){let L=[];try{FIX.onStreet(r);L=fixesFor(new Set(r.edges));}catch(e){}const o=[],kinds=new Set();for(const f of L){if(!KIND[f.type]||kinds.has(f.type)||f.visual==='cell')continue;let s0,s1;if(f.cn!=null||KIND[f.type](f).point){const q=W.proj(f.x,f.y,40);if(!q)continue;s0=q[0]-26;s1=q[0]+4;}else{if(roadOf(f)!==r)continue;const q=span(f,r);if(!q||q[1]-q[0]<40)continue;s0=W.sOfP(q[0]);s1=W.sOfP(q[1]);if(s0>s1)[s0,s1]=[s1,s0];s1=Math.min(s1,s0+160);}if(s1<8||s0>W.len-20||o.some(z=>s0<z.s1+45&&s1>z.s0-45))continue;kinds.add(f.type);o.push({f,s0,s1});}return o;}
-  return{of,dress,pic,looks,walk,along,CAMERA,KIND};})();
+  return{of,dress,pic,shot,looks,walk,along,CAMERA,KIND};})();
 /* after: end */
