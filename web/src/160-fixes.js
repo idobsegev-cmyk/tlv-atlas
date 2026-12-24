@@ -186,7 +186,7 @@ const FIX=(()=>{
     if(f.type==='path_upgrade'&&f.gate!=null)return '<div class="ax-c in lv fxv">'+beforeAfter(IDEA.trail(0),IDEA.trail(1))+'<p class="v-n">שביל מלמעלה, איור. הרוחב כאן לא נמדד.</p></div>';
     return '';}
   /* the key of the map while a proposal is open */
-  const leg=f=>/^nb-/.test(f.id)&&f.type==='contraflow'?[['#121212',WORDS.act(f)],['#6b6862','לכאן נוסעות המכוניות'],['#2e8b57','לכאן אפשר יהיה גם לרכוב']]:f.stop!=null?[['#d4220f','התחנה היום'],['#2e8b57','המקום המוצע'],['#121212','הרמזור']]:[['#121212',WORDS.act(f)]].concat(f.lt&&f.lt.length?[[colRG(.95),'השבילים שמתחברים']]:[]);
+  const leg=f=>/^nb-/.test(f.id)&&f.type==='contraflow'?[['#121212','הקטע שבו מוסיפים נתיב'],['#6b6862','לכאן נוסעות המכוניות'],['#2e8b57','לכאן אפשר יהיה גם לרכוב']]:f.stop!=null?[['#d4220f','התחנה היום'],['#2e8b57','המקום המוצע'],['#121212','הרמזור']]:[['#121212','הקטע שמשתנה']].concat(f.lt&&f.lt.length?[[colRG(.95),'השבילים שמתחברים']]:[]);
   /* a bus stop moved to the signal: the street from above, the stop now and after, the signal and the walk between them */
   function planStop(f){const i=f.stop;const x=BUSSTOPS.xy[2*i],y=BUSSTOPS.xy[2*i+1];let sx_=0,sy_=0,bd=1e9;for(let k=0;k<SIG.length/2;k++){const d=Math.hypot(SIG[2*k]-x,SIG[2*k+1]-y);if(d<bd){bd=d;sx_=SIG[2*k];sy_=SIG[2*k+1];}}
     const W2=340,H2=120,d=Math.max(60,bd),k=(W2-80)/d,y0=58;const xs=40+0,xg=40+bd*k;

@@ -56,10 +56,10 @@ function hitLinkEdge(x,y){const b=bikeLinksOn(),w=crossOn();if(!(b&&(S.showCand|
   if(w&&S.showNwk){const i=NWCAND.findIndex(k=>k.ed.includes(e));if(i>=0)return{t:'nwcand',i};}
   return null;}
 function labelInterventions(t,i){
-  if(t==='bcand'){const k=BCAND[i];return['חוליה חסרה '+(i+1)+': '+linkName(k.n),fmtM(k.len)+' שמחברים '+fmtM(k.gain)+' של שבילים · לחצו לפרטים'];}
-  if(t==='xcand'){const k=XCAND[i];return['מעבר חצייה מוצע '+(i+1)+': '+protoDisp(k.sid),'היום: '+XC.near(i)+' הליכה כדי להגיע אל המדרכה שממול · לחצו לפרטים'];}
-  if(t==='nbcand'){const k=NBCAND[i];return['שביל חסר '+(i+1)+': '+k.n+' · ציון '+k.sc,NB_KIND[k.kind]+' · '+axLine(k)+' · לחצו לפרטים'];}
-  if(t==='nwcand'){const k=NWCAND[i];return['חיבור שכונה להליכה '+(i+1)+': '+k.n+' · ציון '+k.sc,NW_FIX[k.fix]+' · '+axLine(k)+' · לחצו לפרטים'];}
+  if(t==='bcand'){const k=BCAND[i];return['הוספת שביל אופניים בקטע שחסר: '+linkName(k.n),fmtM(k.len)+' שמחברים '+fmtM(k.gain)+' של שבילים · לחצו לפרטים'];}
+  if(t==='xcand'){const k=XCAND[i];return['הוספת מעבר חצייה: '+protoDisp(k.sid),'היום: '+XC.near(i)+' הליכה כדי להגיע אל המדרכה שממול · לחצו לפרטים'];}
+  if(t==='nbcand'){const k=NBCAND[i];return[NB_KIND[k.kind]+': '+k.n,'ציון '+k.sc+' · '+axLine(k)+' · לחצו לפרטים'];}
+  if(t==='nwcand'){const k=NWCAND[i];return[NW_FIX[k.fix]+': '+k.n,'ציון '+k.sc+' · '+axLine(k)+' · לחצו לפרטים'];}
   return null;}
 
 /* candidates whose street touches a set of edges (a network, a route) */
