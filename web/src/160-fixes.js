@@ -19,9 +19,9 @@ const FIX=(()=>{
     bus_lane:{label:'נת״צ',scale:1,lens:['transit'],when:'מקטעים עם 6+ אוטובוסים בשעה, בלי נת״צ, שבהם אוטובוס נוסע בשעת שיא לאט מבמוקדם בבוקר (Open Bus). צביעת נתיב קיים, בלי עבודות.'},
     bike_link:{label:'חוליה בשביל',scale:1,lens:['bike'],when:'מקטע בלי שביל, עד 800 מ׳, שמחבר שני שבילים נפרדים. מדורג לפי השביל שמצטרף לרשת על כל מטר שנסלל.'},
     contraflow:{label:'רכיבה נגד הכיוון',scale:1,lens:['bike'],when:'רחוב חד-סטרי שקט שבו נמדד רוחב פנוי בין החונים (תצלום אוויר 2023), ושמחבר תושבים לרשת השבילים.'},
-    path_upgrade:{label:'הורדת השביל מהמדרכה לכביש',scale:2,lens:['bike','walk'],when:'שביל ישן על המדרכה ברחוב שיש בו חניה או שני נתיבים לכיוון: השביל יורד לכביש, מופרד, והמדרכה חוזרת להולכי רגל.'},
-    road_diet:{label:'נתיב פחות',scale:3,lens:['bike','walk'],when:'שני נתיבים לכל כיוון (לפי כלל האיור) ופחות מ-20,000 כלי רכב ביום, בלי רק״ל: נתיב אחד לכיוון מספיק (מדריך ה-Road Diet של מינהל הכבישים הפדרלי בארה״ב, FHWA 2014). הנתיב שמתפנה הופך לשביל מוגן, או למדרכה ועצים כשיש כבר שביל.'},
-    bus_paint:{label:'נת״צ',scale:1,lens:['transit'],when:'30+ אוטובוסים בשעת שיא לכל כיוון, שני נתיבים לכיוון ואין נת״צ: צביעת הנתיב הימני.'},
+    path_upgrade:{label:'הורדת השביל מהמדרכה לכביש',scale:2,lens:['bike','walk'],when:'שביל ישן על המדרכה ברחוב שיש בו חניה, או שני נתיבים לכל כיוון לפי OpenStreetMap: השביל יורד לכביש, מופרד, והמדרכה חוזרת להולכי רגל.'},
+    road_diet:{label:'נתיב פחות',scale:3,lens:['bike','walk'],when:'שני נתיבים לכל כיוון לפי OpenStreetMap ופחות מ-20,000 כלי רכב ביום, בלי רק״ל: נתיב אחד לכיוון מספיק (מדריך ה-Road Diet של מינהל הכבישים הפדרלי בארה״ב, FHWA 2014). הנתיב שמתפנה הופך לשביל מוגן, או למדרכה ועצים כשיש כבר שביל.'},
+    bus_paint:{label:'נת״צ',scale:1,lens:['transit'],when:'30+ אוטובוסים בשעת שיא לכל כיוון, שני נתיבים לכל כיוון לפי OpenStreetMap ואין נת״צ: צביעת הנתיב הימני.'},
     pedestrian:{label:'רחוב בלי רכב',scale:3,lens:['walk'],when:'12+ עסקים פתוחים לרחוב בכל 100 מ׳ שלא מרוכזים בכתובת אחת, פחות מ-7,000 כלי רכב ביום ופחות מ-6 אוטובוסים בשעה, בלי רק״ל.'},
     trees:{label:'שורת עצים',scale:1,lens:['walk','bike'],when:'פחות מ-20% מהמדרכות בצל עצים. ברחוב עם חניה: עץ בכל שלישי ממקומות החניה; בלי חניה: רק כשהמדרכה המשוערת רחבה מ-3.5 מ׳.'},
     stop_move:{label:'הזזת תחנה',scale:1,lens:['transit','walk'],when:'תחנת אוטובוס בכביש שקשה לחצות, 50–250 מ׳ מהרמזור הקרוב: הזזה לצד הרמזור, כך שמי שיורד יכול לחצות שם.'},
@@ -86,11 +86,13 @@ const FIX=(()=>{
     const seaEnd=(()=>{if(!SEAPTS){SEAPTS=[];for(let e=0;e<M;e++){const nm=SNAMES[ES[e]]||'';if(/טיילת|חוף /.test(nm))SEAPTS.push(EMX[e],EMY[e],150);}for(const g of GARDENS)if(/חוף/.test((g.n||'')+' '+(g.t||'')))SEAPTS.push(g.x,g.y,500);}
       const cnt=new Map();for(const e of r.edges)for(const n of [E[2*e],E[2*e+1]])cnt.set(n,(cnt.get(n)||0)+1);let best=-1,bd=1;
       r.edges.forEach((e,j)=>{for(const n of [E[2*e],E[2*e+1]]){if(cnt.get(n)!==1)continue;const x=NXY[2*n],y=NXY[2*n+1];for(let k=0;k<SEAPTS.length;k+=3){const d=Math.hypot(SEAPTS[k]-x,SEAPTS[k+1]-y)/SEAPTS[k+2];if(d<bd){bd=d;best=r.pos[j]<r.len/2?0:1;}}}});return best;})();
-    B.forEach((b,bi)=>{const Mo=SEC.model(r,b),F=Mo.F;const isMain=F.main>0.5||F.blvd>0.5;const sw=Mo.st.filter(q=>q.k==='sw'&&!q.flex);const swW=sw.length?Math.min(...sw.map(q=>q.w)):0;
-      if(Mo.lpd>=2&&!Mo.ow&&Mo.bus>=30&&!Mo.lane&&!b.ed.some(e=>candE.has(e)))push('bus_paint',bi);
-      if(Mo.lpd>=2&&!Mo.ow&&!Mo.rail&&F.veh>0&&F.veh<20000&&!(Mo.bus>=30))push('road_diet',bi);
+    /* a lane is taken only where OSM counts two of them in each direction, and the street has the room for four */
+    const two_=twoLanes(r);
+    B.forEach((b,bi)=>{const Mo=SEC.model(r,b),F=Mo.F,two=two_&&Math.max(Mo.corr,Mo.rowW)>=18;const isMain=F.main>0.5||F.blvd>0.5;const sw=Mo.st.filter(q=>q.k==='sw'&&!q.flex);const swW=sw.length?Math.min(...sw.map(q=>q.w)):0;
+      if(two&&Mo.lpd>=2&&!Mo.ow&&Mo.bus>=30&&!Mo.lane&&!b.ed.some(e=>candE.has(e)))push('bus_paint',bi);
+      if(two&&Mo.lpd>=2&&!Mo.ow&&!Mo.rail&&F.veh>0&&F.veh<20000&&!(Mo.bus>=30))push('road_diet',bi);
       if(F.act>=12&&F.veh<7000&&Mo.bus<6&&!Mo.rail&&!Mo.ped&&!inBuilding(b.ed))push('pedestrian',bi);
-      if(Mo.bike&&!Mo.bike.road&&(Mo.park>=1||Mo.lpd>=2)&&!Mo.blvd)push('path_upgrade',bi);
+      if(Mo.bike&&!Mo.bike.road&&(Mo.park>=1||two&&Mo.lpd>=2)&&!Mo.blvd&&F.veh>0)push('path_upgrade',bi);
       if(F.shade<20&&!Mo.ped&&(Mo.park>=1||swW>=3.5))push('trees',bi);
       if(!isMain&&F.veh>=2500&&F.veh<=10000&&F.db>=63&&F.act<8)push(SPD&&SPD.of(r.sid).share<0.5?'calm30':'slow30',bi);
       if(Mo.ow&&Mo.park===2&&swW<2.2)push('sidewalk',bi);
@@ -101,17 +103,18 @@ const FIX=(()=>{
     const fx=out.filter(Boolean);fixAdd(fx);return r[key]=fx.map(f=>FIXES[FIXID.get(f.id)]);}
   /* one record for a run of neighbouring blocks with the same trigger */
   function build(r,B,type,q){const bs=q.list.map(i=>B[i]),ed=[].concat(...bs.map(b=>b.ed)),M0=SEC.model(r,bs[0]),F=NARR.facts(ed,null);
-    const a=bs[0].a,b=bs[bs.length-1].b,where=NARR.where(r,a,b)||NARR.near(r,(a+b)/2),len=Math.round(b-a);const T=FIX_TYPES[type];const res=resNear(ed,300);
+    const a=bs[0].a,b=bs[bs.length-1].b,where=NARR.where(r,a,b)||NARR.near(r,(a+b)/2),len=Math.round(b-a);if((type==='road_diet'||type==='bus_paint')&&len<150)return null;/* a lane that ends after one block helps nobody */const T=FIX_TYPES[type];const res=resNear(ed,300);
     const id='cat-'+type+'-'+r.sid+'-'+Math.round(a);const base={id,type,scale:T.scale,lens:T.lens,ed:Int32Array.from(ed),lt:new Int32Array(0),visual:'xsec',where,blk:bs[0],r,conf:'estimate',res};
+    const LANESRC='לפי OpenStreetMap יש ברחוב שני נתיבים לכל כיוון ב-'+Math.round((osmLanes(r)||{two:0}).two*100)+'% מהאורך שמופו בו נתיבים.';
     const lanes=M0.lpd*2,sw=M0.st.filter(q=>q.k==='sw'&&!q.flex);const swNow=sw.reduce((s,q)=>s+q.w,0);let o;
     if(type==='bus_paint')o={ops:[{op:'convert',strip:'lane',side:-1,to:'bus'},{op:'convert',strip:'lane',side:1,to:'bus'}],
       story:Math.round(F.bus)+' אוטובוסים בכל כיוון בשעת שיא נוסעים כאן באותו נתיב עם כ-'+nice(F.veh)+' כלי רכב ביום. צביעת הנתיב הימני בכל כיוון לנת״צ, לאורך '+m(len)+', לא דורשת עבודות.',
       effect:[['נתיבים לאוטובוס','0','2'],['נתיבים לרכב פרטי',String(lanes),String(lanes-2)]],gain:{v:Math.round(F.bus)*2,unit:'אוטובוסים',label:'בשעת שיא, בשני הכיוונים'},
-      basis:'מספר הנתיבים משוער לפי כלל האיור (30+ אוטובוסים בשעה או 32 מ׳ ומעלה בין הבניינים = שני נתיבים לכיוון).',src:'GTFS משרד התחבורה; GIS עיריית תל אביב-יפו: נת״צים'};
+      basis:LANESRC,src:'GTFS משרד התחבורה; GIS עיריית תל אביב-יפו: נת״צים; OpenStreetMap: נתיבים'};
     else if(type==='road_diet'){const toBike=!M0.bike;o={ops:toBike?[{op:'convert',strip:'lane',side:-1,to:'bike',w:LANEW,two:false},{op:'convert',strip:'lane',side:1,to:'bike',w:LANEW}]:[{op:'remove',strip:'lane',side:-1},{op:'remove',strip:'lane',side:1},{op:'add',strip:'trees'}],
       story:'כ-'+nice(F.veh)+' כלי רכב ביום, '+(F.veh<15000?'הרבה ':'')+'פחות ממה שנתיב אחד לכל כיוון נושא. '+(toBike?'הנתיב השני בכל כיוון הופך לשביל מוגן, לאורך '+m(len)+', והרחוב מקבל שביל שאין בו היום.':'הנתיב השני בכל כיוון הופך למדרכה רחבה ולשורת עצים, לאורך '+m(len)+'.'),
       effect:toBike?[['נתיבי רכב',String(lanes),String(lanes-2)],['שביל מוגן','אין','בשני הכיוונים']]:[['נתיבי רכב',String(lanes),String(lanes-2)],['רוחב המדרכות יחד','כ-'+Math.round(swNow)+' מ׳','כ-'+Math.round(swNow+2*LANEW)+' מ׳']],
-      gain:{v:res,unit:'תושבים',label:'גרים עד 300 מ׳'},basis:'נתיב אחד לכיוון נושא עד כ-20,000 כלי רכב ביום (FHWA, Road Diet Informational Guide, 2014). מספר הנתיבים היום משוער: אין שכבה פתוחה של נתיבים.',src:'ספירות תנועה, משרד התחבורה; כלל האיור'};}
+      gain:{v:res,unit:'תושבים',label:'גרים עד 300 מ׳'},basis:'נתיב אחד לכיוון נושא עד כ-20,000 כלי רכב ביום (FHWA, Road Diet Informational Guide, 2014). '+LANESRC,src:'ספירות תנועה, משרד התחבורה; OpenStreetMap: נתיבים'};}
     else if(type==='pedestrian')o={ops:[{op:'convert',strip:'lane',side:1,to:'paving'}],
       story:Math.round(F.act)+' עסקים פתוחים לרחוב בכל 100 מ׳, וכ-'+nice(F.veh)+' כלי רכב ביום בלבד. אם סוגרים את '+m(len)+' לרכב פרטי, כל הרוחב, '+Math.round(M0.tot)+' מ׳ מחזית לחזית, עובר להולכי רגל, עם פריקה וטעינה בשעות קבועות.',
       effect:[['מקום להולכי רגל','כ-'+Math.round(swNow)+' מ׳',Math.round(M0.tot)+' מ׳'],['כלי רכב ביום','כ-'+nice(F.veh),'פריקה וחירום בלבד']],gain:{v:Math.round(F.act*len/100),unit:'עסקים',label:'לאורך הקטע'},

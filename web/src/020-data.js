@@ -180,4 +180,10 @@ const snapCache={};function snapXY(key,xy){if(snapCache[key])return snapCache[ke
 function bikeAt(x,y,maxd){let best=-1,bd=maxd||15;const gx=Math.floor(x/40),gy=Math.floor(y/40);for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const a=BGRID.get((gx+dx)+','+(gy+dy));if(!a)continue;for(let k=0;k<a.length;k+=3){const d=Math.hypot(a[k]-x,a[k+1]-y);if(d<bd){bd=d;best=a[k+2];}}}return best;}
 /* distance from a point to street edge e (metres) */
 const segD=(px,py,e)=>{const a=E[2*e],b=E[2*e+1];return segDistW(px,py,NXY[2*a],NXY[2*a+1],NXY[2*b],NXY[2*b+1]);};
-
+/* lanes in each direction as OpenStreetMap tags them: n the mean, two the share of the tagged length with two or more. Null where less than 40% of the street is
+   tagged: there nobody knows, a drawing may guess (laneGuess) and a proposal that takes a lane away may not be made at all */
+const osmLanes=r=>{const O=r&&LB.osm&&LB.osm.lanes&&LB.osm.lanes[r.name];return O&&O[0]>=r.len*.4?{n:O[1],two:O[3]}:null;};
+const twoLanes=r=>{const o=osmLanes(r);return!!o&&o.two>=.6;};
+/* the drawing's rule: two lanes a direction where OSM says so, or, in a street nobody tagged, where 30+ buses an hour pass at peak, or 8,000+ vehicles a day in a street of
+   32 m and more between its buildings. The width alone says nothing: it takes in front gardens, squares and parking */
+const laneGuess=(r,pk,corr,veh,blvd)=>{const o=osmLanes(r);if(o)return o.two>=.5?2:1;if(blvd)return pk>=30?2:1;return pk>=30||corr>=32&&veh>=8000?2:1;};

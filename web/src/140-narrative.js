@@ -81,7 +81,7 @@ const NARR=(()=>{
     if(F.row>=8&&!said.has('act')){const best=r?run(r,b=>b[3]>=6):null;out.push({k:'front',s:+1,w:Math.min(1.4,F.act/12),t:Math.round(F.act)+' עסקים פתוחים לרחוב בכל 100 מ׳'+(best&&best[1]-best[0]>=150?', והרצף הצפוף ביותר '+where(r,best[0],best[1]):'')});}
     else if(F.main>0.5&&F.act<2){const dead=r?run(r,b=>b[3]===0):null;out.push({k:'front',s:-1,w:0.9,t:dead&&dead[1]-dead[0]>=200?where(r,dead[0],dead[1])+', '+m(dead[1]-dead[0])+', אין עסק אחד שפתוח לרחוב':'כמעט אין עסקים שפתוחים לרחוב: קירות, גדרות וחניות'});}
     /* daily needs */
-    if(F.dest>=11&&F.needs){const far=F.needs[0];out.push({k:'dest',s:-1,w:(F.dest-8)/6,t:'הצרכים היומיים רחוקים: '+CAT[far[0]].label+' '+fmtMin(far[1])+' הליכה'+(F.needs[1]&&F.needs[1][1]>=12?', '+CAT[F.needs[1][0]].label+' '+fmtMin(F.needs[1][1]):'')});}
+    if(F.dest>=11&&F.needs){const far=F.needs[0];out.push({k:'dest',s:-1,w:(F.dest-8)/6,t:'הצרכים היומיים רחוקים'+(BORDER.over(F.ed,far[1]*80)?', לפחות בתוך העיר':'')+': '+CAT[far[0]].label+' '+fmtMin(far[1])+' הליכה'+(F.needs[1]&&F.needs[1][1]>=12?', '+CAT[F.needs[1][0]].label+' '+fmtMin(F.needs[1][1]):'')});}
     else if(F.needs){const far=F.needs[0][1],n5=F.needs.filter(x=>x[1]<=5).length;if(far<=7)out.push({k:'dest',s:+1,w:0.6,t:pick(sd+7,['כל שבעת הצרכים היומיים, ממכולת ועד גן ילדים, עד '+fmtMin(far)+' הליכה','מכולת, מרפאה, בית ספר וגן ילדים: הכול עד '+fmtMin(far)+' ברגל','אפשר לחיות כאן בלי רכב: כל הצרכים היומיים עד '+fmtMin(far)+' הליכה'])});else if(n5>=5)out.push({k:'dest',s:+1,w:0.4,t:n5+' משבעת הצרכים היומיים עד 5 דק׳ הליכה'});}
     /* open-air parking */
     if(F.lot>=0.2){out.push({k:'lot',s:-1,w:F.lot*1.5,t:'חניון פתוח לצד '+Math.round(F.lot*100)+'% מהרחוב'});}
@@ -104,8 +104,9 @@ const NARR=(()=>{
     else if(b>=6)parts.push(b+' אוטובוסים בשעת שיא לכל כיוון');
     else if(F.c_freq>=0.9)parts.push('אוטובוס כל כמה דקות בתחנה סמוכה');
     else{parts.push('מעט אוטובוסים');s=-1;}
-    const fr=railM(F.ed,FRAILM);
+    const fr=railM(F.ed,FRAILM),ot=S.future?null:BORDER.of(F.ed,rail);
     if(rail<=500){more.push((S.future?'ב-2031 ':'')+'תחנת רכבת או רק״ל '+(rail<=150?'ממש כאן':'עד '+m(rail)+' הליכה'));s=Math.max(s,0)+1;}
+    else if(ot&&(ot.d<=2500||fr<=500))more.push('תחנת '+ot.n+', מעבר לגבול העיר, נמצאת כ-'+m(Math.round(ot.d/50)*50)+' מכאן בקו אוויר'+(fr<=500?'; עם הקו הסגול והירוק תהיה תחנה '+(fr<=150?'ממש כאן':'במרחק כ-'+m(Math.round(fr/10)*10)):''));
     else if(!S.future&&fr<=500&&rail>5000)more.push('היום אין תחנת רכבת או רק״ל בטווח הליכה; עם הקו הסגול והירוק תהיה תחנה '+(fr<=150?'ממש כאן':'במרחק כ-'+m(Math.round(fr/10)*10)));
     else if(!S.future&&fr<=500&&rail-fr>=300){const sd=hash(F.r?F.r.name:'');more.push(pick(sd,['התחנה הקרובה של רכבת או רק״ל רחוקה היום כ-'+m(Math.round(rail/100)*100)+' הליכה; עם הקו הסגול והירוק היא תהיה '+(fr<=150?'ממש כאן':'כ-'+m(Math.round(fr/10)*10)),'הרק״ל תשנה כאן הרבה: מכ-'+m(Math.round(rail/100)*100)+' הליכה לתחנה היום ל'+(fr<=150?'תחנה ממש כאן':'כ-'+m(Math.round(fr/10)*10))+' עם הקו הסגול והירוק']));}
     else if(rail>=1200)more.push('הרכבת או הרק״ל הקרובה '+(rail>=2000?'רחוקה, יותר מ-2 ק״מ הליכה':'כ-'+m(rail)+' הליכה'));

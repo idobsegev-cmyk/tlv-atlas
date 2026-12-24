@@ -22,9 +22,9 @@ const VS=(()=>{const K=1e4,box=()=>$('#pbody');let from=null;
       say:(A,B,a,b,f,fb)=>['קשה יותר לחצות את '+B.name,'החצייה נמדדת לפי רוחב הכביש, כמות הרכב והמרחק בין הרמזורים.'+(fb.block>=fb.std*1.5?' '+inn(B)+' יש **'+nice(fb.block)+' מ׳** בלי '+(fb.std===200?'רמזור או מעבר חצייה':'צומת')+'.':'')]},
     {k:'bus',v:F=>F.bus,hi:1,one:16,c:v=>v/40,f:v=>String(Math.round(v)),by:e=>EBUSP[e]/80,leg:['בלי אוטובוסים','40+ בשעה'],
       say:(A,B,a,b)=>['יותר אוטובוסים '+inn(A),'**'+Math.round(a)+' אוטובוסים בשעת שיא** לכל כיוון '+inn(A)+', ו'+(b<1?'אף אחד '+inn(B):'-'+Math.round(b)+' '+inn(B)).replace(/^-/,'-')+'.']},
-    {k:'rail',v:F=>Math.min(5000,F.rail),hi:0,one:500,c:v=>1-Math.min(1,v/2000),f:v=>v>=5000?'5+ ק״מ':fmtM(v),by:e=>1-Math.min(1,(S.future?FRAILM:LRAILM)[e]/2000),leg:['2 ק״מ+','ליד תחנה'],
+    {k:'rail',v:F=>BORDER.of(F.ed,F.rail)?NaN:Math.min(5000,F.rail),hi:0,one:500,c:v=>1-Math.min(1,v/2000),f:v=>v>=5000?'5+ ק״מ':fmtM(v),by:e=>1-Math.min(1,(S.future?FRAILM:LRAILM)[e]/2000),leg:['2 ק״מ+','ליד תחנה'],
       say:(A,B,a,b,f)=>['קרוב יותר לרכבת '+inn(A),'עד תחנת הרכבת או הרק״ל הקרובה הולכים **'+f(a)+'** '+inn(A)+', ו-'+f(b)+' '+inn(B)+(S.future?', ב-2031':'')+'.']},
-    {k:'needs',v:F=>F.dest,hi:0,one:2.2,c:v=>1-Math.min(1,Math.max(0,(v-3)/12)),f:mins,by:e=>1-Math.min(1,Math.max(0,(LDEST[e]/10-3)/12)),leg:['15 דק׳','3 דק׳'],
+    {k:'needs',v:F=>BORDER.over(F.ed,F.dest*80)?NaN:F.dest,hi:0,one:2.2,c:v=>1-Math.min(1,Math.max(0,(v-3)/12)),f:mins,by:e=>1-Math.min(1,Math.max(0,(LDEST[e]/10-3)/12)),leg:['15 דק׳','3 דק׳'],
       say:(A,B,a,b)=>['הכול קרוב יותר '+inn(A),'ממכולת ועד קופת חולים: שבעת הצרכים היומיים נמצאים בממוצע במרחק **'+mins(a)+' הליכה** '+inn(A)+', ו-'+mins(b)+' '+inn(B)+'.']}];
   const mid=r=>r.edges[r.edges.length>>1],bbOf=(a,b)=>{const q=[1e9,1e9,-1e9,-1e9];for(const e of[...a.edges,...b.edges]){q[0]=Math.min(q[0],EMX[e]-160);q[1]=Math.min(q[1],EMY[e]-160);q[2]=Math.max(q[2],EMX[e]+160);q[3]=Math.max(q[3],EMY[e]+160);}return q;};
   const scene=(a,b,by,leg)=>({leg:[['ramp',leg]],layers:[{ed:Array.from(a.edges).concat(Array.from(b.edges)),by:e=>colRG(Math.max(0,Math.min(1,by(e)))),w:1.7}],labels:[a,b].map(r=>({x:EMX[mid(r)],y:EMY[mid(r)],t:r.name,dy:18})),bb:bbOf(a,b),wash:.45});

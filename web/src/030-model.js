@@ -99,7 +99,7 @@ function xingMore(e){let t='';
   const a=XANY?XANY[e]:NaN;if(a===a)t+=a>=0.67?' · אפשר לחצות גם בלי מעבר':a<0.2?' · חוצים רק במעבר':'';
   return t;}
   if(k==='lot')return LLOT[e]?LLOT[e]+'% מהבלוק לצד חניון לא מקורה':'אין חניון פתוח לצד הבלוק';
-  if(k==='rapid'){const d=(S.future?FRAILM:LRAILM)[e];return d>=65000?'אין תחנת רכבת או רק״ל בטווח הליכה':d<=40?'תחנת רכבת או רק״ל ממש כאן':nice(d)+' מ׳ הליכה לתחנת רכבת או רק״ל';}
+  if(k==='rapid'){const d=(S.future?FRAILM:LRAILM)[e],ot=d>500?BORDER.nearer(EMX[e],EMY[e],d):null;if(ot)return(d>=65000?'אין תחנה בתוך העיר בטווח הליכה':nice(d)+' מ׳ הליכה לתחנה הקרובה בתוך העיר')+'. תחנת '+ot.n+', מעבר לגבול: כ-'+nice(ot.d)+' מ׳ בקו אוויר';return d>=65000?'אין תחנת רכבת או רק״ל בטווח הליכה':d<=40?'תחנת רכבת או רק״ל ממש כאן':nice(d)+' מ׳ הליכה לתחנת רכבת או רק״ל';}
   return '';}
 const colScore=v=>colRG(scoreT(v));
 

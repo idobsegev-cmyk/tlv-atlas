@@ -30,7 +30,7 @@ const SEC=(()=>{
     const bkSide=(()=>{const c={};for(const d of dd)if(d.bike!=null)c[d.bike]=(c[d.bike]||0)+1;let b=null,bn=0;for(const k in c)if(c[k]>bn){bn=c[k];b=+k;}return b;})();
     const pk=Math.max(0,...kb.map(k=>BB.peak[k]||0)),lane=kb.some(k=>BB.lane[k]);
     const corr=F.corr||0,blvd=F.blvd>0.5,ow=F.ow>0.5&&!blvd&&!rail,ped=F.ped>0.5,part=F.part>0.5;
-    const lpd=ped||part?0:rail?1:blvd?(pk>=30?2:1):(pk>=30||corr>=32?2:1);
+    const lpd=ped||part?0:rail?1:laneGuess(r,pk,corr,F.veh||0,blvd);
     const bike=F.bpath>0.4?{side:bkSide==null?1:bkSide,two:F.two>=F.bpath*0.6,road:F.road>=0.5,old:F.old>=0.5}:null;
     const pv=maj(ed,e=>PARK?PARK[e]:255),psrc=maj(ed,e=>PSRC?PSRC[e]:0);const park=ped||part||rail?0:pv===2?2:pv===1||pv===3?1:0;
     const st=[];const add=(k,w,o)=>st.push(Object.assign({k,w},o||{}));

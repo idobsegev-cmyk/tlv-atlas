@@ -10,6 +10,9 @@ function inSt(t){if(!HE_ST||!/[בל](\u2063\d+\u2064)?ה/.test(t))return t;
   return t.replace(/(^|[\s"״(,:>*])(ו?[בל])(\u2063\d+\u2064)?(?=ה)/g,(m,a,p,ml,off,all)=>{const w=/^[^\u2063<.,:;()*·]*/.exec(all.slice(off+m.length))[0].split(' ');for(let n=Math.min(4,w.length);n>0;n--)if(HE_ST.has(w.slice(0,n).join(' ')))return a+p+'רחוב '+(ml||'');return m;});}
 function esc(s){return inSt(String(s)).replace(/\u2063\d+\u2064([^\u2063]*)\u2063/g,'$1').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+/* a count inside a sentence is a word up to ten, as in a newspaper: cnt(2,'פינות') שתי פינות, cnt(5,'מחסומים',1) חמישה מחסומים. One is a phrase of the caller's */
+const NUMF=['','','שתי','שלוש','ארבע','חמש','שש','שבע','שמונה','תשע','עשר'],NUMM=['','','שני','שלושה','ארבעה','חמישה','שישה','שבעה','שמונה','תשעה','עשרה'];
+const cnt=(n,pl,m)=>((m?NUMM:NUMF)[n]||fmt.format(n))+' '+pl;
 
 const LRI=t=>'\u2066'+t+'\u2069';
 const nice=v=>{if(!isFinite(v))return '—';v=Math.round(v);const a=Math.abs(v),r=a<100?1:a<1000?10:a<10000?100:1000;return fmt.format(Math.round(v/r)*r);};

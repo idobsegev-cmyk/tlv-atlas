@@ -94,7 +94,7 @@ const HP=(()=>{
     const st=nearSt(h);
     add('rail10',pct('rail10',s.rail10),
       ()=>{const nm=[...new Set(st.slice(0,3).map(o=>o.n.split(' · ').pop()))].slice(0,2);return pc(s.rail10)+' מהתושבים עד 10 דקות הליכה מ'+(nm.length?L((nm.length>1?'תחנות ':'תחנת ')+and(nm),{pts:st.slice(0,2).map(o=>[o.x,o.y,14])}):'תחנת רכבת או רק״ל')+'.';},
-      ()=>{const f=futRail(h),fs=nearSt(h,true).filter(o=>o.fut);return 'הרכבת רחוקה: רק '+pc(s.rail10)+' מהתושבים עד 10 דקות הליכה מתחנה'+(!S.future&&f-s.rail10>=10?', ו'+L('הקו הסגול והירוק',{pts:fs.map(o=>[o.x,o.y,14])})+' יקרבו אותה ל-'+pc(f)+' ב-2031':'')+'.';},
+      ()=>{const f=futRail(h),fs=nearSt(h,true).filter(o=>o.fut);return 'הרכבת רחוקה: רק '+pc(s.rail10)+' מהתושבים עד 10 דקות הליכה מתחנה'+(BORDER.hood(h)?' בתוך העיר':'')+(!S.future&&f-s.rail10>=10?', ו'+L('הקו הסגול והירוק',{pts:fs.map(o=>[o.x,o.y,14])})+' יקרבו אותה ל-'+pc(f)+' ב-2031':'')+'.';},
       ()=>busFix(h));
     const bus=top(sr(h,e=>EVSRC[e]<3?EVEH[e]:0,300),o=>o.v),xg=xcandIn(h)[0];
     add('xing',pct('xing',s.xing),
@@ -116,7 +116,7 @@ const HP=(()=>{
       bad:()=>L('המעבר '+gateName(gw),gw.ed.length?{ed:gw.ed}:{pts:[[gw.mx,gw.my,1]]})+' '+GATE_HOW[gw.mode]+' שובר את הרצף: '+((gw.story.split(':').slice(1).join(':')||gw.story).split('.')[0].trim())+'.',
       fix:()=>{const f=(gw.fix||[]).map(id=>GFIX_BY.get(id)).filter(Boolean)[0];return{t:'gate',i:gw.i,title:f?f.title:'המעבר '+gateName(gw),why:'המעבר עולה מ-'+gw.score+(f&&f.effect&&f.effect[0]?' ל-'+f.effect[0][2]:'')};}});
     if(s.lot>=2000)out.push({k:'lot',v:1-pct('lot',s.lot),good:()=>'',
-      bad:()=>{const f=s.lot/7140;return L((s.lotN>1?s.lotN+' חניונים פתוחים':'חניון פתוח'),circ(P_.lots[h]))+(s.lotN>1?' תופסים ':' תופס ')+nice(s.lot)+' מ״ר'+(f>=1.5?', כמו '+Math.round(f)+' מגרשי כדורגל':f>=0.6?', כמעט מגרש כדורגל':'')+', בלי חזית לרחוב.';},fix:()=>nwFix(h,['lot'])});
+      bad:()=>{const f=s.lot/7140;return L((s.lotN>1?cnt(s.lotN,'חניונים פתוחים',1):'חניון פתוח'),circ(P_.lots[h]))+(s.lotN>1?' תופסים ':' תופס ')+nice(s.lot)+' מ״ר'+(f>=1.5?', כמו '+cnt(Math.round(f),'מגרשי כדורגל',1):f>=0.6?', כמעט מגרש כדורגל':'')+', בלי חזית לרחוב.';},fix:()=>nwFix(h,['lot'])});
     add('inter',pct('inter',s.inter),
       ()=>'הבלוקים קצרים, '+Math.round(s.inter)+' צמתים לקמ״ר, וקל לקצר בהם.',
       ()=>'הבלוקים גדולים, '+Math.round(s.inter)+' צמתים לקמ״ר, והדרך ברגל ארוכה מהקו הישר.',()=>null);

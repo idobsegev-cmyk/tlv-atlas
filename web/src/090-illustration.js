@@ -54,13 +54,14 @@ function illBody(r,w,LW,iw,X,H2,BB){const D=illData(r),bins=r.bins,k1=iw/Math.ma
   
   const{side:cSide,road:cRoad,green:cGreen,bike:cBike,bus:cBus,yel:cYel}=TOK.ill;
   let walk='',bkp='',ow='';let s=ILL_DEFS+'<defs><clipPath id="ilc"><rect x="'+(w-LW-iw-1)+'" y="0" width="'+(iw+2)+'" height="'+H2+'"/></clipPath></defs><g clip-path="url(#ilc)">',sw='',rd='',gr='',bk='',bkd='',bkI='',dash='',med='',yel='',dia='',tr='',bus='',stp='',zb='',tl='';
-  // the carriageway, bin by bin. There is no open layer of lanes: two lanes a direction only where the data shows a busy road (30+ buses
-  // an hour at peak, or a corridor of 32 m+ between buildings off a boulevard), otherwise one; a one-way street gets its lanes in one band;
+  // the carriageway, bin by bin. Lanes a direction: by OpenStreetMap where the street is tagged, otherwise the rule of laneGuess (020-data);
+  // a one-way street gets its lanes in one band;
   // light rail on the street takes the middle and leaves one lane a side; a street closed to cars is paving, a partial closure paving with
   // a shared lane. The room the road does not take is sidewalk.
   const RL=binRail(r);
   // lanes a direction from the evidence, then the majority of the five pieces around, so the road does not jump every 50 m
-  const raw=bins.map((b,k)=>{const d=D[k];if(!b||!d)return 0;const pk=BB.peak[k]||0;return d.blvd?(pk>=30?2:1):(pk>=30||d.corr>=32?2:1);});
+  const VEH_=meanE(r.edges.filter(e=>EPED[e]!==1),e=>EVEH[e]*100)||0;
+  const raw=bins.map((b,k)=>{const d=D[k];if(!b||!d)return 0;const pk=BB.peak[k]||0;return laneGuess(r,pk,d.corr,VEH_,d.blvd);});
   const LPD=raw.map((v,k)=>{if(!v)return 0;let a=0,c=0;for(let j=k-2;j<=k+2;j++)if(raw[j]){c++;if(raw[j]===2)a++;}return a*2>c?2:1;});
   const G=bins.map((b,k)=>{const d=D[k];if(!b||!d)return null;const rl=RL[k],rail=!!(rl&&rl.surf);
     if(d.ped)return{kind:'ped',rail};if(d.part)return{kind:'part',rail};
@@ -188,7 +189,7 @@ function scoreStrip(o){const T=o.tot,n=v=>v===v?Math.round(v*100):'—';
     LENSES.map(l=>{const v=o.val(l.k),c=o.ref?o.ref(l.k):NaN,on=S.lens===l.k;return '<button type="button" class="sx-l'+(on?' on':'')+'" data-lens="'+l.k+'" aria-pressed="'+on+'" data-lx="'+l.k+'" data-tip="'+esc(l.tip+(c===c?' ממוצע העיר: '+n(c)+'.':'')+' '+(on?'לחצו לסגירה':'לחצו לצבוע לפיה את המפה ולראות ממה היא מורכבת'))+'">'+LENSICO[l.k]+'<span>'+l.short+'</span><b class="num">'+n(v)+(o.val0?dlt(v,o.val0(l.k)):'')+'</b><i class="sx-b"><i style="width:'+(v===v?Math.max(3,v*100):0).toFixed(0)+'%;background:'+colRG(v)+'"></i>'+(c===c?'<u style="right:'+(c*100).toFixed(1)+'%"></u>':'')+'</i></button>';}).join('')+'</div>'+(o.park?'<p class="note">זה פארק, לא רחוב: הציון הוא ממוצע ההליכה והרכיבה. התחבורה הציבורית לידו מוצגת, ולא נספרת.</p>':'');}
 function compRow(c,v,txt,click,v0){return '<div class="cr sub'+(click?' click':'')+'"'+(click?' role="button" tabindex="0" data-ck="'+c.k+'"':'')+' data-tip="'+esc(c.tip)+(click?' · לחצו לפירוט לאורך הרחוב ולסימון במפה':'')+'"><span class="cn">'+c.label+(c.w?' <small class="w">'+c.w+'</small>':'')+(v0!=null?dlt(v,v0):'')+'</span><span class="cb"><i style="width:'+(v===v?Math.max(3,v*100):0).toFixed(0)+'%;background:'+(v===v?colRG(v):'#d8d3c8')+'"></i></span><span class="cv">'+txt+'</span></div>';}
 function crashLine(ed){let p=0,s=0;for(const e of ed){p+=CRPED[e];s+=CRSEV[e];}if(!p)return '';
-  return '<p class="note" data-tip="תאונות דרכים עם נפגעים שבהן נפגע הולך או הולכת רגל, לפי קובצי הלמ״ס '+CRYRS[0]+'–'+CRYRS[1]+'. לא נכנס לציון: תאונה תלויה גם בכמות ההולכים, ואין נתון עליה.">'+p+' תאונות עם נפגעי רגל ב-'+LRI(CRYRS[0]+'\u2060–\u2060'+CRYRS[1])+(s?', '+(s===1?'אחת מהן קשה או קטלנית':'מהן '+s+' קשות או קטלניות'):'')+'. סימון בלבד, לא חלק מהציון.</p>';}
+  return '<p class="note" data-tip="תאונות דרכים עם נפגעים שבהן נפגע הולך או הולכת רגל, לפי קובצי הלמ״ס '+CRYRS[0]+'–'+CRYRS[1]+'. לא נכנס לציון: תאונה תלויה גם בכמות ההולכים, ואין נתון עליה.">'+(p===1?'תאונה אחת':p+' תאונות')+' עם נפגעי רגל ב-'+LRI(CRYRS[0]+'\u2060–\u2060'+CRYRS[1])+(s?', '+(p===1?'קשה או קטלנית':s===p?'כולן קשות או קטלניות':s===1?'אחת מהן קשה או קטלנית':'מהן '+s+' קשות או קטלניות'):'')+'. סימון בלבד, לא חלק מהציון.</p>';}
 function bindRows(p,r){p.querySelectorAll('.cr.click[data-ck]').forEach(el=>{const go=()=>focusComp(r,el.dataset.ck);el.onclick=go;el.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go();}};});
   p.querySelectorAll('.sx-l').forEach(el=>el.onclick=()=>{setLens(el.dataset.lens);cardLens();if($('#panel').dataset.tab==='area')renderPanel();});}
 /* ---------- one card for every street (main axis or not): the open lens along it, the three lenses, 3 numbers ---------- */
@@ -279,7 +280,8 @@ function focusComp(r,k){const el=$('#cdet');if(!el)return;const same=S.cfocus&&S
   else if(k==='rapid'){const A=S.future?FRAILM:LRAILM,St=P.rail_future;val=e=>Math.min(A[e],5000);col=v=>colRG(clamp((1000-v)/500,0,1));
     const mid_=E[2*ed[ed.length>>1]],dist=WAYTO.dist(mid_,0,2400),sw=stationsWithin(dist,30,null).filter(q=>S.future||!FST.has(q.i)).slice(0,4);
     T=[[F.rail>5000?'—':fmtMin(F.rail/80),'הליכה בממוצע לתחנה',S.future?'כולל הקו הסגול והירוק':'רכבת ורק״ל שפועלות היום'],[pct(e=>A[e]<=500),'מהרחוב עד 500 מ׳']];
-    if(sw.length)more=lbl(S.future?'תחנות קרובות':'תחנות שפועלות היום','לחצו לראות את הדרך, מאמצע הרחוב')+'<div class="xfer">'+sw.map(q=>'<button data-st="'+q.i+'" style="--c:'+(LINECOL[St.l[q.i]]||'#121212')+'"><i></i>'+esc(St.n[q.i])+'<em>'+fmtMin(q.t)+'</em></button>').join('')+'</div>';O.stations=sw.map(q=>q.i);}
+    if(sw.length)more=lbl(S.future?'תחנות קרובות':'תחנות שפועלות היום','לחצו לראות את הדרך, מאמצע הרחוב')+'<div class="xfer">'+sw.map(q=>'<button data-st="'+q.i+'" style="--c:'+(LINECOL[St.l[q.i]]||'#121212')+'"><i></i>'+esc(St.n[q.i])+'<em>'+fmtMin(q.t)+'</em></button>').join('')+'</div>';O.stations=sw.map(q=>q.i);
+    {const ot=BORDER.of(ed,F.rail);if(ot)more+='<p class="note">מעבר לגבול העיר: תחנת '+esc(ot.n)+', כ-'+m_(ot.d)+' בקו אוויר. תחנות מחוץ לעיר לא נספרות בציון.</p>';}}
   else if(k==='noise'){const dist=new Float32Array(7);for(const e of ed)dist[ENOISE[e]]+=EW[e];const NC=['#e7e3da'].concat([1,0.8,0.55,0.3,0.1,0].map(colRG)),tot=dist.reduce((a,b)=>a+b,0)||1;val=e=>ENOISE[e]||NaN;col=x=>NC[Math.round(x)]||'#e7e3da';
     more=lbl('אורך הרחוב לפי עוצמת הרעש')+'<div class="bars">'+[1,2,3,4,5,6].map(q=>'<div class="br"><span>'+NOISE_DB[q]+'</span><span class="bb"><i style="width:'+(dist[q]/tot*100).toFixed(0)+'%;background:'+NC[q]+'"></i></span><b class="num">'+Math.round(dist[q]/tot*100)+'%</b></div>').join('')+'</div><p class="note">חישוב, לא מדידה במיקרופון. טעות אופיינית: כ-1 dB ליד ספירה, ועד 3 dB ברחוב קטן בלי ספירה.</p>';}
   const v=vals(),any=v.some(x=>x===x),bin=new Map();r.edges.forEach((e,j)=>bin.set(e,roadBin(r,j)));O.edge=e=>{const q=v[bin.get(e)];return q===q?col(q):'#d6d1c6';};
