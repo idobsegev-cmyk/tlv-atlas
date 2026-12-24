@@ -41,16 +41,17 @@ const WAYS=(()=>{const D_=J('d-conn').ways;if(!D_)return null;const L=polys(D_),
     DEST.forEach((o,j)=>{const d=Math.hypot(o.x-x,o.y-y);if(d<130)t(d*.6,{n:o.n,go:()=>destCard(j)});});
     GARDENS.forEach((g,j)=>{const d=Math.max(0,Math.hypot(g.x-x,g.y-y)-Math.sqrt(g.a||0)*.55);if(d<30&&g.n&&g.n!=='סימטת')t(24+d,{n:(/^(גן|גינת|פארק|חורשת|שדרת|כיכר)/.test(g.n)?'':g.t&&/פארק/.test(g.t)?'פארק ':'גן ')+g.n,in:1,go:()=>gardenCard(j)});});
     const e=nearestEdgeAt(x,y,60);if(e>=0&&goodName(SNAMES[ES[e]])&&!/רגלי בלבד/.test(SNAMES[ES[e]]))t(30+Math.hypot(EMX[e]-x,EMY[e]-y)*.5,{n:roadN(ES[e]),sid:ES[e],go:()=>openStreetAt(e)});return b;}
-  const roadN=sid=>{const n=protoDisp(sid).replace(/ \([^)]*\)$/,'');return(/^(שדרות|דרך|כיכר|ככר|סמטת|סמטה|שביל|הטיילת|גשר|נתיב|מעלה|משעול)/.test(n)?'':'רחוב ')+n;};
+  const roadN=sid=>{const n=protoDisp(sid).replace(/ \([^)]*\)$/,'');return(/^(שדרות|דרך|כיכר|ככר|סמטת|סמטה|שביל|הטיילת|גשר|נתיב|מעלה|משעול|פארק)/.test(n)?'':'רחוב ')+n;};
   /* the busiest street the way passes over or under, and the river */
   function crosses(i){let v=0,s=-1;for(let k=L.st[i];k<L.st[i+1]-2;k+=2){const ax=L.xy[k],ay=L.xy[k+1],bx=L.xy[k+2],by=L.xy[k+3],x0=Math.min(ax,bx)-40,x1=Math.max(ax,bx)+40,y0=Math.min(ay,by)-40,y1=Math.max(ay,by)+40;
-      for(let e=0;e<M;e++){if(EMX[e]<x0||EMX[e]>x1||EMY[e]<y0||EMY[e]>y1||EPED[e]===1||!goodName(SNAMES[ES[e]]))continue;const a=E[2*e],b=E[2*e+1],cx=NXY[2*a],cy=NXY[2*a+1],dx=NXY[2*b],dy=NXY[2*b+1],o=(px,py,qx,qy,rx,ry)=>(qx-px)*(ry-py)-(qy-py)*(rx-px);
-        if(o(ax,ay,bx,by,cx,cy)*o(ax,ay,bx,by,dx,dy)<0&&o(cx,cy,dx,dy,ax,ay)*o(cx,cy,dx,dy,bx,by)<0&&EVEH[e]>v){v=EVEH[e];s=ES[e];}}}
+      for(let e=0;e<M;e++){if(EMX[e]<x0||EMX[e]>x1||EMY[e]<y0||EMY[e]>y1||EPED[e]===1&&!LINEP.has(SNAMES[ES[e]])||!goodName(SNAMES[ES[e]]))continue;const a=E[2*e],b=E[2*e+1],cx=NXY[2*a],cy=NXY[2*a+1],dx=NXY[2*b],dy=NXY[2*b+1],o=(px,py,qx,qy,rx,ry)=>(qx-px)*(ry-py)-(qy-py)*(rx-px);
+        if(o(ax,ay,bx,by,cx,cy)*o(ax,ay,bx,by,dx,dy)<0&&o(cx,cy,dx,dy,ax,ay)*o(cx,cy,dx,dy,bx,by)<0&&(EVEH[e]>v||s<0)){v=EVEH[e];s=ES[e];}}}
     const m=mid(i),wet=BL.water&&(()=>{for(let k=0;k<BL.water.n;k++)if(inRing(BL.water.xy.subarray(BL.water.st[k],BL.water.st[k+1]),m[0],m[1]))return true;return false;})();return{sid:s,river:wet&&m[1]>900&&m[0]<4500};}
+  const overPark=i=>{const c=crosses(i);return c.sid>=0&&LINEP.has(SNAMES[c.sid]);};
   /* what the way is, in a sentence or two: what it joins and what it passes. It serves whoever goes through, so nothing about who lives by it */
-  function about(i){const k=D_.k[i],[p,q]=ends(i),a=endOf(p),b=endOf(q),c=bridge(k)||under(k)?crosses(i):{sid:-1},lk=o=>ML(o.n,{go:o.go});if(D_.n[i]==='גשר עזריאלי – תחנת השלום'){const st=[a,b].find(o=>o&&/^תחנת/.test(o.n));return mlHTML('גשר בין מגדלי עזריאלי ל'+(st?ML('תחנת רכבת השלום',{go:st.go}):'תחנת רכבת השלום')+'.');}
+  function about(i){const k=D_.k[i],[p,q]=ends(i),c=bridge(k)||under(k)?crosses(i):{sid:-1},ln_=c.sid>=0&&LINEP.has(SNAMES[c.sid]),a=ln_?null:endOf(p),b=ln_?null:endOf(q),lk=o=>ML(o.n,{go:o.go});if(D_.n[i]==='גשר עזריאלי – תחנת השלום'){const st=[a,b].find(o=>o&&/^תחנת/.test(o.n));return mlHTML('גשר בין מגדלי עזריאלי ל'+(st?ML('תחנת רכבת השלום',{go:st.go}):'תחנת רכבת השלום')+'.');}
     const two=a&&b&&a.n!==b.n&&a.n.replace(/^(גן|פארק|רחוב) /,'')!==b.n.replace(/^(גן|פארק|רחוב) /,''),one=a||b,over=c.river?'מעל הירקון':c.sid>=0&&![a,b].some(o=>o&&o.sid===c.sid)?(under(k)?'מתחת ל':'מעל ')+ML(roadN(c.sid),{ed:streetEdges(c.sid)}):'';
-    return mlHTML((two?(under(k)?'מעבר מתחת לאדמה':bridge(k)?'גשר':'שביל')+' בין '+lk(a)+' ל'+lk(b):NM[k]+(one?(one.in?' ב':' ליד ')+lk(one):''))+(over?', '+over:'')+'.');}
+    return mlHTML((two?(under(k)?'מעבר מתחת לאדמה':bridge(k)?'גשר':'שביל')+' בין '+lk(a)+' ל'+lk(b):NM[k]+(one?(one.in?' ב':' ליד ')+lk(one):''))+(over?(ln_?' ':', ')+over:'')+'.');}
   function card(i){const p=mid(i),x=p[0],y=p[1],E_=ends(i),sd=E_.map(e=>nearestNode(e[0],e[1],400)).filter(Boolean),sv=saves(i),k=D_.k[i];S.ent={t:'way',i};bump();
     const T_=[[nice(D_.len[i])+' מ׳','אורך']];if(sv)T_.push([sv.net===Infinity?'4 ק״מ ומעלה':nice(sv.net)+' מ׳','אותה הליכה ברחובות, בלי '+(under(k)?'המעבר':'הגשר')]);if(D_.w[i])T_.push([D_.w[i]/10+' מ׳','רוחב השביל']);if(D_.y[i])T_.push([String(D_.y[i]),'שנת הבנייה']);
     const foot_='<section class="foot">'+svLink(x,y)+src(osm(i)?'מקור: OpenStreetMap, מפה שהגולשים בה מעדכנים, 23.12.2026. לעירייה אין שכבה של שבילי הליכה בפארקים. לשביל אין ציון, והדרכים שהאתר מציע לתחנות ולמקומות לא עוברות בו, כי המפה לא אומרת אם יש בקצה שלו גדר או שער.':'מקור: '+CSRC+'. '+(rides(k)?'':'השכבות לא אומרות אם מותר לרכוב כאן. ')+'לדרכים שאינן רחובות אין ציון באטלס. הדרכים וזמני ההליכה בכרטיסי התחנות והמקומות עוברים גם בהן, ונתוני השכונות והציונים עוד לא.')+'</section>',hd=head(name(i),D_.n[i]?NM[k]:'דרך שאינה רחוב');
@@ -63,7 +64,7 @@ const WAYS=(()=>{const D_=J('d-conn').ways;if(!D_)return null;const L=polys(D_),
     return '<div class="lg-k lg-w2" data-tip="'+esc('דרכים שאינן רחובות: שבילי אופניים בפארקים, בטיילת ועל גשרים, גשרים ומעברים להולכי רגל. אין להם ציון, ולכן הם לא בצבעי הציון. מקור: '+CSRC+'. שבילי ההליכה בפארקים ובטיילת: OpenStreetMap, מפה שהגולשים בה מעדכנים.')+'">'+(lanes()?'':row('','שביל אופניים, לא לאורך רחוב'))+row(' dot','גשר או שביל להולכי רגל',r==='bike'?'#8b8f7f':null)+(r==='bike'&&S.mode==='score'&&V.s>=0.42?'<span><i class="ln wb"></i>רחוב עם שביל אופניים</span>':'')+'</div>';}
   /* cycling lens, close up: a street that has a bicycle path carries it as a white dashed line */
   function onStreets(c,lw){if(role()!=='bike'||S.mode!=='score'||V.s<0.42)return;c.save();c.lineCap='butt';c.setLineDash([5,4]);strokeEdges(c,e=>EBK[e]>0,'rgba(255,255,255,.95)',Math.max(1.1,lw*0.32));c.restore();}
-  return{osm,CSRC,draw,labels,useCtx,hit,label,card,about,bridge,under,mark,legend,onStreets,mid,ends,saves,name,L,D:D_,level,role};})();
+  return{n,osm,overPark,CSRC,draw,labels,useCtx,hit,label,card,about,bridge,under,mark,legend,onStreets,mid,ends,saves,name,L,D:D_,level,role};})();
 /* ways: end */
 /* ---------- water and parks the green layer misses (scripts/water_parks.py, conn.json) ----------
    water: the municipal streams layer (504) — the Yarkon, the Yarkon and Ayalon channel, the Yarkon lake — in the sea's colour.
