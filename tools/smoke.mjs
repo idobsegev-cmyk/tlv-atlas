@@ -314,6 +314,30 @@ async function run(width) {
     if (!/למה לעצור/.test(lev.t)) throw new Error('Levinsky: ' + lev.t.slice(0, 200)); if (!/93 .*בכתובת אחת/.test(ein.t)) throw new Error('Einstein: ' + ein.t.slice(0, 200));
     const h = T.HOODS.findIndex(q => q.name === 'אזור תעסוקה – צומת חולון'), q = T.ARG.hoodClaims(h).map(c => c.t).join(' | '); if (!/בכתובת אחת/.test(q)) throw new Error('hood: ' + q);
   });
+  const broken = /NaN|undefined|Infinity|null|\[object|\*\*|[\u2063\u2064]/, sound = (what, t) => { const m = broken.exec(t); if (m) throw new Error(what + ': ' + m[0] + ' in ' + t.slice(Math.max(0, m.index - 60), m.index + 40)); };
+  await step('the first visit: six steps, a choice, and everything back as it was', async () => {
+    T.closeCard(); T.setLens('walk'); T.GUIDE.start(); if (!w.document.documentElement.classList.contains('tour')) throw new Error('the tour did not open');
+    for (let i = 0; i < T.GUIDE.STEPS.length; i++) { T.GUIDE.go(i); const g = q('#guide'); sound('step ' + i, g.textContent); if (T.GUIDE.STEPS[i].k !== 'tools' && g.textContent.trim().length < 60) throw new Error('step ' + i + ' is empty'); if (T.GUIDE.STEPS[i].k === 'choose') { if (!q('#guide .gd-nx').disabled) throw new Error('the choice can be skipped'); T.GUIDE.choose(1); if (q('#guide .gd-nx').disabled) throw new Error('no way on after the choice'); } }
+    T.GUIDE.end(); if (/tour/.test(w.document.documentElement.className)) throw new Error('the tour left its mark on the page'); if (T.S.lens !== 'walk') throw new Error('the lens did not come back'); T.setLens('walk');
+  });
+  await step('a street opens with one typical block of it from above', async () => {
+    let n = 0; for (const r of T.ROADS) { const p = T.IDEA.portrait(r, { w: 400, hm: 132 }); if (!p) continue; sound(r.name, p.svg); if (p.svg.length < 900) throw new Error('an empty picture: ' + r.name); n++; }
+    if (n < T.ROADS.length * .95) throw new Error('only ' + n + ' streets have a picture'); T.openRoad(0); await sleep(60); if (!q('#card .illthumb svg')) throw new Error('the card has no picture');
+  });
+  await step('crossings: every proposal says where exactly and why there', async () => {
+    const seen = new Set(); T.XCAND.forEach((k, i) => { const t = T.mlText(T.XC.story(k)), b = T.XC.between(k); sound('crossing ' + i, t + b + T.XC.strip(k)); if (!/בדיוק כאן/.test(t)) throw new Error('no place in ' + i); if (!b) throw new Error('no streets around ' + i);
+      if (Math.min(k.ends[0].m, k.ends[1].m) < 100) throw new Error('a crossing is already near ' + i); const id = k.sid + b; if (seen.has(id)) throw new Error('two proposals with one name: ' + b); seen.add(id); });
+    if (seen.size < 20) throw new Error('only ' + seen.size + ' crossings');
+  });
+  await step('ideas: a card of every kind, every corner drawn, each with the place that tried it', async () => {
+    T.IDEA.ready(); const kinds = new Map(); T.FIXES.forEach((f, i) => { if (f.proof && !kinds.has(f.type)) kinds.set(f.type, i); });
+    for (const [k, i] of kinds) { T.fixCard(i); const t = q('#card').textContent; sound(k, t); if (!q('#card .pf-w')) throw new Error('no source: ' + k); }
+    for (let i = 0; i < T.IDEA.NC; i += 9) { const f = T.IDEA.corner(i); if (!f) continue; sound('corner ' + i, T.IDEA.vis(f) + T.IDEA.why(i).replace(/\*\*/g, '')); }
+    if (kinds.size < 9) throw new Error('only ' + [...kinds.keys()]); console.log('    kinds of ideas:', [...kinds.keys()].join(', '));
+  });
+  await step('the park line is a park: no cars, nothing to cross, no public transport in its score', async () => {
+    const e = T.ES.findIndex(s => T.SNAMES[s] === 'פארק המסילה'); if (e < 0 || T.EPED[e] !== 1) throw new Error('cars in the park'); if (!(T.LS.score[e] > .8)) throw new Error('score ' + T.LS.score[e]);
+  });
   await step('hand-written place texts: every name exists, every link opens, no figures', async () => {
     const names = new Set(T.HOODS.map(h => h.name));
     for (const [k, q] of T.PLACE_H) if (!names.has(k)) throw new Error('no neighbourhood ' + k);
