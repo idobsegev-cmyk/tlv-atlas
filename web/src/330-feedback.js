@@ -6,26 +6,33 @@
    Records go to the artifact's database (collection "feedback"); without it they wait in this browser and are sent
    on the next visit that has it. Nothing here touches the renderers: targets are found in the DOM they produce. */
 const FB=(()=>{try{
-  /* on a public copy of the site there is no place to send to, so the buttons do not appear at all: the notes are kept only where the artifact's database is (and on a developer's own machine) */
-  if(!(window.claude&&window.claude.use)&&!/^(localhost|127\.|\[::1\]|atlas\.local$|$)|claude/.test(location.hostname))return null;
+  /* where to send: the artifact's database on the Claude page; on a copy of the site on its own https domain, the site's
+     own endpoint (api/feedback.js, a Vercel function that keeps each note in the project's Blob store); on a developer's
+     own machine, this browser only */
+  const HTTP=!(window.claude&&window.claude.use)&&location.protocol==='https:'&&!/claude/.test(location.hostname);
   const KEY='atlas-fb-v1',SCOPES=[['#card','card'],['#mbody','area'],['#stbody','story'],['#drawer','walk']];
   const T=s=>String(s==null?'':s).replace(/\s+/g,' ').trim();
   const cut=(s,n)=>{s=T(s);return s.length>n?s.slice(0,n-1)+'…':s;};
   const ls={get(){try{return JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){return {};}},set(o){try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}};
-  let mem=ls.get();mem.q=mem.q||[];mem.d=mem.d||{};
+  let mem=ls.get();mem.q=mem.q||[];mem.d=mem.d||{};mem.s=mem.s||[];
   const save=()=>{ls.set(mem);try{const h=window.claude&&window.claude.hot;if(h&&h.snapshot)h.snapshot(()=>({fb:{q:mem.q,d:mem.d}}));}catch(e){}};
   try{const h=window.claude&&window.claude.hot;if(h&&h.ready)h.ready(d=>{if(d&&d.fb){mem.q=d.fb.q||mem.q;mem.d=Object.assign({},d.fb.d||{},mem.d);ls.set(mem);}});}catch(e){}
 
   /* ---------- the database, when this view has one ---------- */
   let DB=null,dbTried=false;
   function db(){if(dbTried)return Promise.resolve(DB);dbTried=true;
+    if(HTTP){DB={http:1};flush();return Promise.resolve(DB);}
     const c=window.claude;if(!c||!c.use)return Promise.resolve(null);
     return Promise.race([c.use('db').catch(()=>null),new Promise(r=>setTimeout(()=>r(null),20000))]).then(d=>{DB=d||null;if(DB)flush();return DB;});}
   async function put(rec){const d=await db();if(!d)throw {code:'no_db'};
+    if(d.http){const r=await fetch('/api/feedback',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(rec)});if(!r.ok)throw {code:'http_'+r.status};
+      /* a copy of what was sent, so "my notes" can list it: the site's endpoint lets no one read the notes back */
+      mem.s=[rec].concat(mem.s.filter(x=>x.id!==rec.id)).slice(0,150);save();return;}
     try{await d.doc('feedback/'+rec.id).set(rec);}catch(e){if(e&&e.code==='unavailable'){await new Promise(r=>setTimeout(r,800+Math.random()*800));await d.doc('feedback/'+rec.id).set(rec);}else throw e;}}
   let flushing=false;async function flush(){if(flushing||!DB||!mem.q.length)return;flushing=true;
     try{while(mem.q.length){await put(mem.q[0]);mem.q.shift();save();}}catch(e){}flushing=false;hdr();}
   async function list(){const d=await db();const local=mem.q.map(r=>({...r,_local:1}));if(!d)return {rows:local,db:false};
+    if(d.http)return {rows:local.concat(mem.s.filter(r=>r.cat!=='like')),db:true,own:true};
     try{const s=await Promise.race([d.collection('feedback').orderBy('at','desc').limit(300).get(),new Promise((_,j)=>setTimeout(()=>j({code:'timeout'}),10000))]);
       return {rows:local.concat(s.docs.map(x=>({...x.data(),id:x.id}))),db:true};}catch(e){return {rows:local,db:false,err:e&&e.code};}}
 
@@ -123,11 +130,16 @@ const FB=(()=>{try{
       {id:'why',t:'many',l:'למה?',o:['תובנה שלא ידעתי','קונקרטי ומקומי','משנה איך אני רואה את השכונה','ברור מאליו','יבש, רק מספרים','כללי מדי','לא מדויק','ניסוח מאולץ'],opt:1}]},
     idea:{l:'רעיון או תוספת',h:'מה עוד היה עוזר כאן',free:'הרעיון',q:[
       {id:'for',t:'many',l:'מה זה ישפר?',o:['הליכה','אופניים','תחבורה ציבורית','הבנת הכרטיס','המפה'],opt:1}]}};
+  /* the corner button: about the site as a whole, or something that does not work */
+  CATS.general={l:'משוב כללי',h:'על האתר, על הרעיון, או מה חסר בו',free:'מה תרצו לומר?',need:3,q:[
+    {id:'about',t:'one',l:'על מה בעיקר?',o:['האתר כולו','המפה','הציונים','הטקסטים','ההצעות לשיפור','ההליכה ברחוב','הסיפורים','בנייד'],opt:1}]};
+  CATS.bug={l:'משהו לא עובד',h:'תקלה, משהו שבור, נתקע או לא נטען',free:'מה ניסיתם לעשות, ומה קרה?',need:3,q:[
+    {id:'what',t:'many',l:'מה קרה?',o:['משהו לא נטען','כפתור לא מגיב','המפה נתקעת','נראה שבור בנייד','טקסט או מספר שגוי','אחר'],opt:1}]};
   const IMP={id:'weight',t:'one',l:'עד כמה זה משנה?',o:['פרט קטן','משנה את המסקנה','מטעה, חשוב לתקן'],opt:1};
   const ORDER={score:['score','data','fact','text','idea'],lens:['score','data','fact','text','idea'],fix:['fix','fact','data','map','text','idea'],
     drawing:['map','data','fact','idea'],data:['data','fact','map','text','idea'],item:['fact','data','map','text','idea'],note:['fact','data','text','idea'],
-    text:['fact','data','text','score','idea','map'],box:['fact','data','score','text','idea'],story:['fact','data','text','map','idea'],card:['score','fact','data','fix','text','map','idea']};
-  function catsFor(kind,root){let o=(ORDER[kind]||ORDER.text).slice();const hood=st&&st.scope==='area'&&S.selHood>=0;
+    site:['general','bug','idea'],text:['fact','data','text','score','idea','map'],box:['fact','data','score','text','idea'],story:['fact','data','text','map','idea'],card:['score','fact','data','fix','text','map','idea']};
+  function catsFor(kind,root){if(kind==='site')return ORDER.site.slice();let o=(ORDER[kind]||ORDER.text).slice();const hood=st&&st.scope==='area'&&S.selHood>=0;
     const t=st&&st.items[st.sel];if(hood&&t&&t.sel==='.hp-txt p')o=['rate'].concat(o);else if(kind==='text'||kind==='story')o=o.concat(['rate']);
     o=o.filter((k,i)=>o.indexOf(k)===i);if(kind!=='text'&&kind!=='story')o=o.filter(k=>k!=='rate');if(kind==='card'){if(!root||!root.querySelector('.cr.lens'))o=o.filter(k=>k!=='score');if(!root||!root.querySelector('.fx-it,.pf-it,.srank button,.st-fix')&&curEnt().t!=='fix')o=o.filter(k=>k!=='fix');}
     for(const k of Object.keys(CATS))if(!o.includes(k)&&(k!=='rate'||kind==='text'||kind==='story'))o.push(k);return o;}
@@ -156,6 +168,14 @@ const FB=(()=>{try{
     document.documentElement.classList.add('fb-open');render();place();mark();
     if(!N)list().then(r=>{N=r.rows;patch();});
     setTimeout(()=>{if(box&&!box.hidden)box.querySelector('.fb-sheet').focus({preventScroll:true});},30);}
+  /* the corner button: a note about the whole site, with where the person was when they wrote it */
+  function openSite(){const c=context(null,'site');const on=$('#card')&&$('#card').innerHTML?$('#card'):$('#stbody')&&$('#stbody').innerHTML&&!$('#stbody').closest('[hidden]')?$('#stbody'):null;
+    const h=on&&on.querySelector('h3,h4');c.title='האתר כולו';c.sub=h?'נכתב כשהיה פתוח: '+cut(h.textContent,120):'';c.state.ua=cut(navigator.userAgent,200);
+    st={root:null,scope:'site',c,items:[{el:null,kind:'site',label:'האתר כולו',text:h?'כשהיה פתוח: '+cut(h.textContent,120):''}],sel:0,pick:false,cat:null,a:{},free:'',sent:null,view:'form'};
+    const k=tkey(c,st.items[0]);const d=mem.d[k];if(d){st.cat=d.cat;st.a=d.a||{};st.free=d.free||'';}
+    el();box.hidden=false;box.querySelector('.fb-ctx').textContent='משוב על האתר';document.documentElement.classList.add('fb-open');render();place();mark();
+    if(!N)list().then(r=>{N=r.rows;patch();});
+    setTimeout(()=>{if(box&&!box.hidden)box.querySelector('.fb-sheet').focus({preventScroll:true});},30);}
   function close(){if(!box||box.hidden)return;box.hidden=true;document.documentElement.classList.remove('fb-open');mark(true);st=null;pin.hide(true);}
   function mark(off){for(const x of document.querySelectorAll('.fb-on'))x.classList.remove('fb-on');if(off||!st)return;const t=st.items[st.sel];if(t&&t.el)t.el.classList.add('fb-on');}
   const chip=(v,on,attrs)=>'<button type="button" class="fb-c'+(on?' on':'')+'" aria-pressed="'+(on?'true':'false')+'" '+attrs+'>'+esc(v)+'</button>';
@@ -164,10 +184,10 @@ const FB=(()=>{try{
     else h+='<input id="fb-'+q.id+'" data-a="'+q.id+'" '+(q.t==='num'?'type="number" inputmode="numeric" min="0" max="100" step="1"':q.t==='url'?'type="url" inputmode="url" placeholder="https://…" dir="ltr"':'type="text"'+(q.ph?' placeholder="'+esc(q.ph)+'"':''))+' value="'+esc(v==null?'':v)+'">';
     return h+'</div>';}
   function render(){const b=box.querySelector('.fb-body');if(st.view==='list'){b.innerHTML='<p class="fb-wait">טוען…</p>';showList(b);return;}
-    if(st.sent){b.innerHTML='<div class="fb-done"><b>'+(st.sent==='local'?'המשוב נשמר בדפדפן הזה':'המשוב נשמר')+'</b><p>'+(st.sent==='local'?'החיבור למאגר של הדף לא זמין כרגע. הוא יישלח בפעם הבאה שהדף ייפתח עם חיבור.':'אעבור עליו, ואם משהו ישתנה בעקבותיו, התשובה תופיע כאן ברשימה.')+'</p><div class="fb-row"><button type="button" class="go" data-act="again">משוב נוסף על הכרטיס</button><button type="button" class="backnw" data-act="list">המשובים שלי</button></div></div>';return;}
+    if(st.sent){b.innerHTML='<div class="fb-done"><b>'+(st.sent==='local'?'המשוב נשמר בדפדפן הזה':'המשוב נשמר')+'</b><p>'+(st.sent==='local'?'החיבור למאגר של הדף לא זמין כרגע. הוא יישלח בפעם הבאה שהדף ייפתח עם חיבור.':'אעבור עליו, ואם משהו ישתנה בעקבותיו, התשובה תופיע כאן ברשימה.')+'</p><div class="fb-row"><button type="button" class="go" data-act="again">'+(st.scope==='site'?'משוב נוסף':'משוב נוסף על הכרטיס')+'</button><button type="button" class="backnw" data-act="list">המשובים שלי</button></div></div>';return;}
     const t=st.items[st.sel];let h='';
     h+='<div class="fb-q"><label>על מה?</label>';
-    if(!st.pick)h+='<div class="fb-tg"><div><b>'+esc(t.label)+'</b>'+(t.text?'<span>'+esc(cut(t.text,140))+'</span>':'')+'</div><button type="button" class="backnw" data-act="pick">שינוי</button></div>';
+    if(!st.pick)h+='<div class="fb-tg"><div><b>'+esc(t.label)+'</b>'+(t.text?'<span>'+esc(cut(t.text,140))+'</span>':'')+'</div>'+(st.scope==='site'?'':'<button type="button" class="backnw" data-act="pick">שינוי</button>')+'</div>';
     else h+='<div class="fb-list" role="radiogroup">'+st.items.map((x,i)=>'<button type="button" role="radio" aria-checked="'+(i===st.sel)+'" class="fb-it'+(i===st.sel?' on':'')+'" data-i="'+i+'"><b>'+esc(x.label)+'</b>'+(x.text&&x.kind!=='score'&&x.kind!=='lens'?'<span>'+esc(cut(x.text,90))+'</span>':'')+'</button>').join('')+'</div>';
     h+='</div>';
     const prev=prior();if(prev)h+='<p class="fb-prev">'+esc(prev)+'</p>';
@@ -187,7 +207,7 @@ const FB=(()=>{try{
     return 'כבר כתבת על זה ב-'+new Date(r.at).toLocaleDateString('he-IL')+' ('+(STAT[r.status]||'חדש')+')'+(r.reply?': '+cut(r.reply,120):'.');}
   const STAT={new:'חדש',seen:'בבדיקה',fixed:'תוקן',wontfix:'לא ישונה',question:'יש לי שאלה אליך'};
   async function showList(b){const r=await list();N=r.rows;if(!st||st.view!=='list')return;
-    let h='<div class="fb-row fb-top"><button type="button" class="backnw" data-act="form">→ חזרה לטופס</button><small>'+(N.length===1?'משוב אחד':N.length+' משובים')+(r.db?'':' · רק מהדפדפן הזה')+'</small></div>';
+    let h='<div class="fb-row fb-top"><button type="button" class="backnw" data-act="form">→ חזרה לטופס</button><small>'+(N.length===1?'משוב אחד':N.length+' משובים')+(r.own?' · ששלחת מהדפדפן הזה':r.db?'':' · רק מהדפדפן הזה')+'</small></div>';
     if(!N.length)h+='<p class="fb-wait">עוד אין משובים.</p>';
     if(!r.db&&N.length)h+='<p class="fb-prev">בדף הזה אין חיבור למאגר משובים, אז המשובים נשמרים רק בדפדפן הזה. אפשר להעתיק אותם ולהדביק לי בצ׳אט.</p><div class="fb-row"><button type="button" class="go" data-act="copy">העתקת המשובים כטקסט</button></div>';
     h+='<ol class="fb-ol">'+N.map(x=>'<li class="s-'+esc(x.status||'new')+'"><div class="fb-lh"><b>'+esc(x.card&&x.card.title||'')+'</b><span class="fb-st">'+esc(x._local?'ממתין לשליחה':STAT[x.status]||'חדש')+'</span></div><small>'+esc(new Date(x.at).toLocaleDateString('he-IL'))+' · '+esc((CATS[x.cat]||{}).l||'')+' · '+esc(x.target&&x.target.label||'')+'</small>'+(x.free?'<p>'+esc(cut(x.free,240))+'</p>':'')+(x.reply?'<p class="fb-rep">'+esc(x.reply)+'</p>':'')+'</li>').join('')+'</ol>';
@@ -203,7 +223,7 @@ const FB=(()=>{try{
     if(a==='cats'){st.cat=null;render();return;}
     if(a==='list'){st.view='list';render();return;}
     if(a==='form'){st.view='form';render();return;}
-    if(a==='again'){const{root,scope}=st;open(root,scope,null);return;}
+    if(a==='again'){const{root,scope}=st;if(scope==='site')openSite();else open(root,scope,null);return;}
     if(a==='copy'){const txt=JSON.stringify((N||[]).filter(x=>x._local).map(x=>{const o={...x};delete o._local;return o;}),null,1);
       const ok=()=>{b.textContent='הועתק';},bad=()=>{const t=document.createElement('textarea');t.value=txt;t.rows=8;t.readOnly=true;t.style.width='100%';b.parentElement.after(t);t.select();b.textContent='סמנו והעתיקו מהתיבה';};
       try{navigator.clipboard.writeText(txt).then(ok,bad);}catch(e){bad();}return;}
@@ -216,7 +236,7 @@ const FB=(()=>{try{
   async function send(){const err=valid();const e=box.querySelector('.fb-err');if(err){e.textContent=err;return;}e.textContent='';
     const btn=box.querySelector('.fb-send');btn.disabled=true;btn.textContent='שומר…';
     const t=st.items[st.sel],c=st.c,ans={};for(const k in st.a){const v=st.a[k];if(v!=null&&v!==''&&(!Array.isArray(v)||v.length))ans[k]=k==='expect'?+v:v;}
-    const now=new Date(),id='fb-'+now.getTime().toString(36)+'-'+Math.random().toString(36).slice(2,7);
+    const now=new Date(),id=(st.scope==='site'?'gn-':'fb-')+now.getTime().toString(36)+'-'+Math.random().toString(36).slice(2,7);
     const rec={v:1,id,at:now.toISOString(),local:now.toLocaleString('he-IL',{timeZone:'Asia/Jerusalem'}),build:await build(),
       cat:st.cat,catLabel:CATS[st.cat].l,answers:ans,free:T(st.free).slice(0,4000),
       card:{scope:c.scope,title:c.title,sub:c.sub,ent:c.ent||null,fix:c.fix||null,gate:c.gate||null,street:c.street||null,hood:c.hood||null,profile:c.profile||null,story:c.story||null,block:c.block||null},
@@ -253,7 +273,7 @@ const FB=(()=>{try{
       const b=document.createElement('button');b.type='button';b.className='x fb-hb';b.setAttribute('aria-label','משוב על הכרטיס');b.dataset.tip='משוב: על הכרטיס, הציון, פסקה, הצעה או נתון';b.innerHTML=ICON+'<span>משוב</span>';
       const x=h.querySelector(':scope>.x,:scope>div>.x');if(x&&x.parentElement)x.parentElement.insertBefore(b,x);else h.appendChild(b);}
     const q=mem.q.length;for(const b of document.querySelectorAll('.fb-hb'))b.classList.toggle('fb-pend',q>0);}
-  let hT=0;const mo=new MutationObserver(()=>{if(hT)return;hT=requestAnimationFrame(()=>{hT=0;hdr();likeRows();if(st&&!document.contains(st.root))close();});});
+  let hT=0;const mo=new MutationObserver(()=>{if(hT)return;hT=requestAnimationFrame(()=>{hT=0;hdr();likeRows();if(st&&st.root&&!document.contains(st.root))close();});});
   for(const s of ['#pbody','#drawer']){const r=$(s);if(r)mo.observe(r,{childList:true,subtree:true});}
   document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('.fb-hb');if(!b)return;ev.preventDefault();ev.stopPropagation();const[root,scope]=scopeOf(b);open(root,scope,null);},true);
 
@@ -269,7 +289,10 @@ const FB=(()=>{try{
     p.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();const t=cur;if(!t)return;const[root,scope]=scopeOf(t);hide(true);open(root,scope,t);});
     return {hide};})();
 
-  hdr();likeRows();setInterval(()=>{try{hdr();likeRows();}catch(e){}},2500);setTimeout(()=>{db();build();},4000);window.__FB={open,close,targets,list,get state(){return st;}};
-  return {open,close,targets,list,flush,get state(){return st;},get queue(){return mem.q;},get db(){return dbTried?(DB?'on':'off'):'wait';},CATS};
+  /* a feedback button in the corner of the map, for the site as a whole */
+  {const m=$('#map');if(m&&!m.querySelector('.fb-gen')){const g=document.createElement('button');g.type='button';g.className='fb-gen';g.setAttribute('aria-label','משוב על האתר');g.dataset.tip='משוב כללי על האתר, או משהו שלא עובד';g.innerHTML=ICON+'<span>משוב</span>';
+    g.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();if(st&&st.scope==='site'){close();return;}if(st)close();openSite();});m.appendChild(g);}}
+  hdr();likeRows();setInterval(()=>{try{hdr();likeRows();}catch(e){}},2500);setTimeout(()=>{db();build();},4000);window.__FB={open,openSite,close,targets,list,get state(){return st;}};
+  return {open,openSite,close,targets,list,flush,get state(){return st;},get queue(){return mem.q;},get db(){return dbTried?(DB?'on':'off'):'wait';},CATS};
   }catch(e){console.error(e);return null;}})();
 /* feedback: end */
