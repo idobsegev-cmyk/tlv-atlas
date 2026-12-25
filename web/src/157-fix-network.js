@@ -25,6 +25,18 @@ const NETX=(()=>{
   function meets(f,r,test){const own=new Set(r.edges),cnt=new Map();for(const e of f.ed)for(const n of [E[2*e],E[2*e+1]])cnt.set(n,(cnt.get(n)||0)+1);const ends=[...cnt].filter(x=>x[1]===1).map(x=>x[0]);
     const out=new Map();for(const n of ends)for(let q=off[n];q<off[n+1];q++){const e=ade[q];if(own.has(e)||!test(e))continue;const sid=ES[e];if(!goodName(SNAMES[sid]))continue;const nm=protoDisp(sid);
       if(!out.has(nm)){/* the lane on that street near the meeting point, so the link shows it */const ed=[];for(const e2 of streetEdges(sid))if(test(e2)&&Math.hypot(EMX[e2]-NXY[2*n],EMY[e2]-NXY[2*n+1])<400)ed.push(e2);out.set(nm,ed);}}return out;}
+  /* who a bus lane serves and where it takes them (Ido, 25.12, Haim Levanon: "too general"): the residential neighbourhoods within
+     300 m of the stretch, by population, and the busiest bus street it meets at either end, by buses a weekday */
+  function serves(f,r){const smp=f.ed.filter((e,i)=>i%Math.max(1,Math.floor(f.ed.length/24))===0),H=new Map();
+    for(let e=0;e<M;e++){const h=EHOOD[e];if(h>=HOODS.length||HPOP[h]<2000||H.has(h))continue;for(const q of smp)if(Math.abs(EMX[e]-EMX[q])<300&&Math.abs(EMY[e]-EMY[q])<300&&Math.hypot(EMX[e]-EMX[q],EMY[e]-EMY[q])<300){H.set(h,HPOP[h]);break;}}
+    const hs=[...H].sort((a,b)=>b[1]-a[1]).slice(0,2).map(q=>HOODS[q[0]].name).filter(n=>!/^(פארק|גן )/.test(n));
+    let tr=null;if(EDAY){const own=new Set(r.edges);let mine=0;for(const e of f.ed)mine=Math.max(mine,EDAY[e]);
+      const nodes=new Set();for(const e of r.edges){nodes.add(E[2*e]);nodes.add(E[2*e+1]);}const sid0=ES[f.ed[0]];for(const n of nodes){for(let q=off[n];q<off[n+1];q++){const e=ade[q];if(own.has(e)||ES[e]===sid0||!goodName(SNAMES[ES[e]]))continue;const d=EDAY[e];if(d>=300&&d>=mine*0.6&&(!tr||d>tr.d))tr={d,sid:ES[e],n};}}}
+    if(!hs.length&&!tr)return '';const lk=n=>NARR.hoodLink(n,1);
+    const sb=/^(bus_lane|bus_paint)$/.test(f.type)?'הנת״צ':'ההצעה';let t=hs.length?sb+' משרת'+(sb==='ההצעה'?'ת':'')+' בעיקר את מי שגרים ב'+lk(hs[0])+(hs[1]?' וב'+lk(hs[1]):''):'';
+    if(tr){const ed=[];for(const e2 of streetEdges(tr.sid))if(Math.hypot(EMX[e2]-NXY[2*tr.n],EMY[e2]-NXY[2*tr.n+1])<500)ed.push(e2);
+      t+=(t?(sb==='ההצעה'?', ומובילה אותם אל ':', ומוביל אותם אל '):sb+(sb==='ההצעה'?' מובילה':' מוביל')+' את האוטובוסים אל ')+ML(protoDisp(tr.sid),{ed})+', ציר שעוברים בו כ-'+nice(Math.round(tr.d/50)*50)+' אוטובוסים ביום';}
+    return t+'.';}
   const len=m=>m>=950?(m/1000).toFixed(1)+' ק״מ':nice(Math.round(m/10)*10)+' מ׳';
   /* the sentences, for a bus lane or a bike path */
   function text(f){if(!f||!f.ed||!f.ed.length||f.cn!=null)return '';const bus=BUSK.test(f.type),bike=BIKEK.test(f.type)||f.type==='road_diet'&&f.w&&f.w.bike;if(!bus&&!bike)return '';
@@ -37,5 +49,7 @@ const NETX=(()=>{
     if(!out.length)out.push('ברחוב עצמו אין היום '+what+' שממשיך אותה, ולכן '+it+' הזה יעמוד לבד עד שיתווסף לו המשך.');
     if(bus&&EDAY){let d=0;for(const e of f.ed)d=Math.max(d,EDAY[e]);if(d>=20)out.unshift('ביום חול עוברים כאן כ-'+nice(Math.round(d/10)*10)+' אוטובוסים, בשני הכיוונים.');}
     return ' '+out.join(' ');}
-  return{part,text};})();
+  /* the sentence for the opening of a bus proposal: who it serves and where it takes them */
+  function who(f){if(!f||!f.ed||!f.ed.length||f.cn!=null||!BUSK.test(f.type))return '';const r=road(f);if(!r)return '';try{return serves(f,r);}catch(e){console.error(e);return '';}}
+  return{part,text,who};})();
 /* fix-network: end */

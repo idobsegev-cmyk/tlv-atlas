@@ -53,7 +53,7 @@ const WORDS=(()=>{const m=v=>nice(v)+' מ׳',h=id=>{let x=7;for(const c of Strin
     coast_walk:(f,w)=>w.two?'הורדת נתיב והרחבת המדרכה בדרך לחוף':'',crossing:(f,w)=>w.nw?'הוספת מעברי חצייה':''};
   const act=f=>/^gw-pair/.test(f.id)?'תיאום שני הרמזורים':(NAME[f.type]&&f.w&&NAME[f.type](f,f.w))||(FIX_TYPES[f.type]?FIX_TYPES[f.type].label:'הצעה');
   /* a record gets its words when it is read: what, why, and the two together as its story */
-  function dress(f){const k=K[f.type];if(!k||!f.w||f.w.skip)return f;let a=null,b=null;const what=()=>a==null?a=k.what(f,f.w):a,why=()=>b==null?b=k.why(f,f.w)+(f.w.more||'')+(typeof NETX!=='undefined'?NETX.text(f):''):b;
+  function dress(f){const k=K[f.type];if(!k||!f.w||f.w.skip)return f;let a=null,b=null;const what=()=>{if(a==null){a=k.what(f,f.w);const w_=typeof NETX!=='undefined'?NETX.who(f):'';if(w_)a+=' '+w_;}return a;},why=()=>b==null?b=k.why(f,f.w)+(f.w.more||'')+(typeof NETX!=='undefined'?NETX.text(f):''):b;
     for(const[n,g] of [['what',what],['why',why],['brief',()=>BRIEF[f.type]?BRIEF[f.type](f,f.w):''],['story',()=>(what()+' '+why()).trim()]])Object.defineProperty(f,n,{configurable:true,enumerable:true,get:g});return f;}
   /* the records of the chains and gateways come ready from the pipeline, with a sentence of their own: their figures are read back from it */
   function gate(o){if(!/^gw-/.test(o.id||'')||o.w)return;const n=/(\d[\d,]*) מ׳/.exec(o.story||''),len=n?+n[1].replace(',',''):0;if(o.type==='bike_link'){const e=o.effect&&o.effect[0],q=/מחבר ([\d.,]+ (?:ק״מ|מ׳)) של/.exec(o.story||'');o.w=e?{gw:1,len,from:e[1],to:e[2]}:{gw:1,len,run:q?q[1]:''};}else if(o.type==='path_upgrade')o.w={gw:1,len};

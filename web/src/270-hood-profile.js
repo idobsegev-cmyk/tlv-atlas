@@ -226,13 +226,34 @@ const HP=(()=>{
       P0.push((ip>=0.6?'רשת צפופה של רחובות קצרים':ip<=0.35?'בלוקים גדולים, בלי רשת רחובות של ממש':'רשת רחובות רגילה')+(ap>=0.65&&comm0.length?', עם רחובות מסחר חיים כמו '+and(comm.map(o=>Ls(h,o))):ap<=0.35?', וכמעט בלי חזיתות מסחר':comm0.length?', והמסחר מתרכז ב'+and(comm.map(o=>Ls(h,o))):'')+'.');}
     if(s.pop<500){const b=(X.hoods[h]||{}).biz||[],off=b[6]||0,tot=b.reduce((a,c)=>a+c,0)||1;P0.push('כמעט לא גרים כאן אנשים'+(off/tot>0.3?': זה אזור של משרדים ותעסוקה':s.shade>35?', ורובו ירוק':'')+'.');}
     return P0;}
+  /* how people move here other than on foot (Ido, 24.12: "תפרט גם על אופניים ותחבצ"): the bike paths and the streets that carry them,
+     rail or light rail within walking distance today and in 2031, and the street that carries the most buses (GTFS, buses a weekday).
+     One or two sentences, each fact a link that lights it on the map */
+  const BUSDAY=(typeof GT!=='undefined'&&GT.edge_day)?dec(GT.edge_day,Uint16Array):null;
+  function moveLine(h){const s=stats()[h];if(!isRes(s))return '';const ed=ED[h],nm=HOODS[h].name,v=Math.abs([...nm].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7))%2;
+    const bk=new Map();for(const e of ed)if(EBK[e]&&goodName(SNAMES[ES[e]]))bk.set(ES[e],(bk.get(ES[e])||0)+EW[e]);
+    const bTop=[...bk].filter(q=>q[1]>=150).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([sid])=>L(protoDisp(sid),{ed:stEd(h,sid)}));
+    const bp=s.bikep,out=[];
+    if(bp===bp){if(bp>=35&&bTop.length)out.push((v?'שבילי אופניים יש לאורך ':'באופניים יש כאן שבילים לאורך ')+Math.round(bp)+'% מהרחובות, בעיקר ב'+and(bTop)+'.');
+      else if(bp>=12&&bTop.length)out.push((v?'שבילי אופניים יש רק ב':'באופניים יש כאן מעט: שבילים ב')+and(bTop)+', '+Math.round(bp)+'% מאורך הרחובות'+(v?'.':', ובשאר רוכבים בכביש.'));
+      else out.push(v?'שבילי אופניים כמעט אין כאן, ורוכבים בכביש.':'באופניים רוכבים כאן בכביש: כמעט אין שבילים.');}
+    const now=nearSt(h,true).filter(o=>!o.fut&&o.d<=600).slice(0,1),fut=nearSt(h,true).filter(o=>o.fut&&o.d<=600).slice(0,1);
+    const st=o=>L('תחנת '+o.n.split(' · ').pop().replace(/^תחנת /,''),{pts:[[o.x,o.y,14]]});
+    let bus='';if(BUSDAY){const m=new Map();for(const e of ed){const b=BUSDAY[e];if(b&&goodName(SNAMES[ES[e]])&&b>(m.get(ES[e])||0))m.set(ES[e],b);}const top=[...m].sort((a,b)=>b[1]-a[1])[0];
+      if(top&&top[1]>=150)bus=L(protoDisp(top[0]),{ed:stEd(h,top[0])})+' (כ-'+nice(Math.round(top[1]/50)*50)+' אוטובוסים ביום)';}
+    let t='';if(now.length)t=st(now[0])+' במרחק הליכה'+(bus?', והאוטובוסים העמוסים ביותר עוברים ב'+bus:'');
+    else if(bus)t=(v?'אין כאן רכבת או רק״ל במרחק הליכה, והתחבורה הציבורית היא האוטובוסים, בעיקר ב':'בלי רכבת קרובה, התחבורה הציבורית כאן היא האוטובוסים, ובעיקר אלה שעוברים ב')+bus;
+    else t='אין כאן רכבת או רק״ל במרחק הליכה, וגם מעט אוטובוסים';
+    if(fut.length&&!now.length)t+='. ב-2031 תהיה '+st(fut[0])+' קרובה';
+    out.push(t+'.');return out.join(' ');}
   /* after a hand-written opening: what cuts the place off today, in one short sentence */
   function cutLine(h){const c=cutsOf(h).slice(0,2);if(!c.length)return '';const to=c.map(o=>NARR.hoodLink(o.other)),two=c.length>1,one=two&&c[0].other===c[1].other,rd=c[0].road+(two?' ו'+c[1].road:'');
     return h%2?rd+(two?' מנתקים':' מנתק')+' אותה היום מ'+to[0]+(two&&!one?' ומ'+to[1]:'')+'.':'ברגל, '+rd+(two?' מפרידים':' מפריד')+' בינה לבין '+to[0]+(two&&!one?' ו'+to[1]:'')+'.';}
   /* the opening: the first sentence stands out, the rest explains */
   function text(h){const P0=lead(h),q=PLACE_H.get(HOODS[h].name);if(q){const T=placeTxt(q[0]),i=T.indexOf('. '),a=i>0?T.slice(0,i+1):T,b=i>0?T.slice(i+2):'';const cut=/סוגרות|משני צידי|מתנקזת|חוצות/.test(q[0])?'':cutLine(h);
-      return '<div class="hp-lead"><p><b class="k1">'+mlHTML(a)+'</b> '+mlHTML(b)+(cut?' '+mlHTML(cut):'')+'</p>'+placeSrc(q)+'</div>';}
-    return '<div class="hp-lead"><p><b class="k1">'+mlHTML(P0[0]||'')+'</b> '+mlHTML(P0.slice(1).join(' '))+'</p></div>';}
+      const mv=moveLine(h);
+      return '<div class="hp-lead"><p><b class="k1">'+mlHTML(a)+'</b> '+mlHTML(b)+(cut?' '+mlHTML(cut):'')+'</p>'+(mv?'<p>'+mlHTML(mv)+'</p>':'')+placeSrc(q)+'</div>';}
+    const mv=moveLine(h);return '<div class="hp-lead"><p><b class="k1">'+mlHTML(P0[0]||'')+'</b> '+mlHTML(P0.slice(1).join(' '))+'</p>'+(mv?'<p>'+mlHTML(mv)+'</p>':'')+'</div>';}
   function html(h){return h<0||h>=NH?'':'<section class="hp"><div class="hp-txt">'+text(h)+'</div></section>';}
   /* a park scored as a park (Ido, 23.12): the residential-street score says nothing about a park. Five parts, each 0..1, each with
      the ways, roads or points that make it good or bad, so the panel can light them on the map:
