@@ -64,7 +64,7 @@ const MOB=(()=>{
     cov.querySelector('.ms-k').textContent=kick;cov.querySelector('h2').textContent=title;cov.querySelector('.ms-sub').textContent=sub;if(!kick)cov.querySelector('.ms-k').remove();
     const body=cov.querySelector('.ms-body'),lead=R.querySelector('p.verdict,.hp-lead,p.pl-lead');if(lead)body.appendChild(take(lead));
     const hs=R.querySelector('.hp-src');if(hs&&lead&&!lead.contains(hs)&&hs.closest('section')===lead.closest('section'))body.appendChild(take(hs));
-    const sx=R.querySelector('.sx');if(sx)body.appendChild(take(sx));
+    let sx=R.querySelector('.sx');if(sx&&sx.closest('section[hidden]'))sx=null;/* a park's residential score is hidden on desktop: not on the cover either */if(sx)body.appendChild(take(sx));
     /* the rest of the opening's own section: a before/after drawing goes to the top, anything else stays under the scores */
     const ls=lead&&lead.closest('section');if(ls&&ls.parentNode===R)[...ls.children].forEach(n=>{if(n===lead||n===hs||n===sx||(lead&&n.contains(lead))||n.classList.contains('crs')||!(n.textContent||'').trim()&&!n.querySelector('svg,input'))return;
       /* a drawing of today and after inside a figure of its own: it is the picture, and its caption stays under the text */
@@ -87,7 +87,7 @@ const MOB=(()=>{
       const ca=take(a);cs.appendChild(ca);sl.appendChild(cs);const r_=ca.querySelector('.ax-r');if(r_)fold(r_);
       slides.push({el:sl,k:'claim',i,t:(a.querySelector('.ax-h')||{}).textContent||'',b:bs[i],see:a.querySelector('.ax-see')});});
     /* what is left of the card: fixes, lists, destinations, the strip along the street, sources */
-    const used=new Set([head,lead&&lead.closest('section'),sec,R.querySelector('#cdet'),st.plan,st.cred]);const rest=[...R.children].filter(n=>n.nodeType===1&&!used.has(n)&&!n.classList.contains('navb')&&!n.classList.contains('illthumb')&&!n.classList.contains('gsky')&&!n.classList.contains('crs')&&!n.classList.contains('wk-open')&&n.id!=='cdet'&&(n.textContent||'').trim());
+    const used=new Set([head,lead&&lead.closest('section'),sec,R.querySelector('#cdet'),st.plan,st.cred]);const rest=[...R.children].filter(n=>n.nodeType===1&&!used.has(n)&&!n.hidden&&!n.classList.contains('navb')&&!n.classList.contains('illthumb')&&!n.classList.contains('gsky')&&!n.classList.contains('crs')&&!n.classList.contains('wk-open')&&n.id!=='cdet'&&(n.textContent||'').trim());
     /* a card with no claims and hardly a word is one screen: its few facts stand under the title, and nothing moves on by itself */
     if(rest.length&&!sec&&words(body)<30&&!cov.querySelector('.ms-ba')){const w=document.createElement('div');w.className='ms-few';rest.forEach(n=>{const c=take(n);if((c.textContent||'').trim())w.appendChild(c);});body.appendChild(w);rest.length=0;}
     /* sources alone are no slide: they close the last one */

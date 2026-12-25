@@ -246,6 +246,8 @@ const HP=(()=>{
        business   kiosks, cafés, shops and places to go out inside the park (business registry): half for how many there are against
                   the length of its ways (one for every 700 m = full), half for the share that stands within 60 m of a way */
   const PARKW={paths:0.3,quiet:0.2,shade:0.15,entr:0.2,biz:0.15};
+  /* Ido, 25.12: the park score is hidden until it is reworked (next week); the card keeps what was measured, without numbers */
+  const PARK_HIDE=true;
   const PKC={};
   function park(h){if(!isPark(h))return null;if(PKC[h])return PKC[h];const cl=v=>Math.max(0,Math.min(1,v));const ed=ED[h];
     /* the ways: the separate way layer (a way counts when most of its points are in the park) and the car-free edges */
@@ -286,15 +288,17 @@ const HP=(()=>{
     T.paths=pc(p.cover)+' מהפארק נמצא עד 100 מ׳ מ'+ML('שביל בלי מכוניות',{lines:p.lines})+'. '+(bike&&ft?'יש בו '+km(ft)+' של שבילי הליכה ו-'+km(bike)+' של שבילי אופניים':bike?'יש בו '+km(bike)+' של שבילי אופניים':(ft?'יש בו '+km(ft)+' של שבילי הליכה, ו':'')+'אין בו שביל אופניים')+(br&&un?', וגם גשרים להולכי רגל ומעברים תת-קרקעיים':br?', וגם גשרים להולכי רגל':un?', וגם מעברים תת-קרקעיים':'')+'. שבילי ההליכה לפי OpenStreetMap, ושבילי האופניים לפי העירייה.';
     const q0=p.ql?p.qtl/p.ql:0,lb=p.loudBy[0];
     T.quiet=(q0<0.05?'כמעט אף שביל כאן לא שקט (עד 57 dB)':pc(q0)+' מאורך השבילים שקט, עד 57 dB')+(p.nl>=100?', ו-'+ML(km(p.nl)+' מהם רועשים',{lines:seg(p.noisyP)})+(lb?' בגלל '+ML(lb.name,{ed:Array.from(ED[h]).filter(e=>ES[e]===lb.sid)}):''):'')+'. זו הערכה לפי הרעש שנמדד במדרכות של הכבישים הקרובים, פחות 3 dB על כל הכפלה של המרחק.';
-    T.shade='לא נמדד. סקר החופות של העירייה מודד רק מדרכות של רחובות, ולא שבילים בפארקים, ולכן החלק הזה לא נכנס לציון.';
-    T.entr=p.roads.length?p.roads.map(r=>ML(r.name,{ed:r.ed})+': '+(r.n?(r.n===1?'מעבר אחד':r.n+' מעברים')+' לאורך '+km(r.km*1000):'אין מעבר לאורך '+km(r.km*1000))).join('; ')+'. מעבר כל 250 מ׳ או פחות מקבל את מלוא הציון.':'אין כביש עמוס לאורך הגבולות של הפארק, ואפשר להגיע אליו מהרחובות שמסביב בלי לחצות כביש כזה.';
+    T.shade='לא נמדד. סקר החופות של העירייה מודד רק מדרכות של רחובות, ולא שבילים בפארקים'+(PARK_HIDE?'.':', ולכן החלק הזה לא נכנס לציון.');
+    T.entr=p.roads.length?p.roads.map(r=>ML(r.name,{ed:r.ed})+': '+(r.n?(r.n===1?'מעבר אחד':r.n+' מעברים')+' לאורך '+km(r.km*1000):'אין מעבר לאורך '+km(r.km*1000))).join('; ')+(PARK_HIDE?'.':'. מעבר כל 250 מ׳ או פחות מקבל את מלוא הציון.'):'אין כביש עמוס לאורך הגבולות של הפארק, ואפשר להגיע אליו מהרחובות שמסביב בלי לחצות כביש כזה.';
     const B=p.biz.length;
     T.biz=B?ML(B===1?'עסק אחד':B+' עסקים',{pts:p.biz.map(b=>[b[0],b[1],8])})+(B===1?' רשום':' רשומים')+' בתוך הפארק'+(()=>{const c={};for(const b of p.biz)c[b[3]]=(c[b[3]]||0)+1;const G=(X&&X.grp)||[];const a=Object.entries(c).sort((x,y)=>y[1]-x[1]).map(([g,k])=>k+' '+(G[g]||'').replace(/^קפה ומסעדות$/,'בתי קפה ומסעדות').replace(/^מזון$/,'חנויות מזון').replace(/^קמעונאות$/,'חנויות').replace(/^שירותים$/,'עסקי שירותים').replace(/^בילוי ותרבות$/,'מקומות בילוי ותרבות'));return a.length>1?': '+a.slice(0,-1).join(', ')+' ו-'+a[a.length-1]:'';})()+'. '+(B===1?(p.near?'הוא נמצא':'הוא לא נמצא'):p.near===B?'כולם נמצאים':p.near===1?'רק אחד מהם נמצא':p.near?p.near+' מהם נמצאים':'אף אחד מהם לא נמצא')+' עד 60 מ׳ משביל.':'אין בפארק עסקים רשומים: לא קיוסק ולא בית קפה.';
     const RW=[['paths','שבילים'],['quiet','שקט'],['shade','צל'],['entr','כניסות מהעיר'],['biz','עסקים בפארק']];
+    if(PARK_HIDE)return '<section class="pk pk-off"><div class="pk-h"><p class="note">ציון לפארקים עוד בעבודה. בינתיים כאן מה שנמדד בפארק: השבילים, השקט, הכניסות מהעיר והעסקים שבתוכו.</p></div>'+
+      '<div class="crs">'+RW.filter(([k])=>k!=='shade').map(([k,lb_])=>'<p class="pk-t"><b>'+lb_+':</b> '+mlHTML(T[k])+'</p>').join('')+'</div></section>';
     return '<section class="pk"><div class="pk-h"><div class="sx-t" style="'+onCol(colRG(p.tot))+'" data-tip="'+esc('ציון של פארק, מתוך 100: שבילים 30, שקט 20, צל 15, כניסות מהעיר 20, עסקים 15. חלק שלא נמדד לא נספר, והמשקל שלו מתחלק בין האחרים.')+'"><b class="num">'+n(p.tot)+'</b><span>ציון הפארק</span></div>'+
       '<p class="note">לפארק יש ציון משלו, כי ציון השכונות מודד רחובות של מגורים. כאן נספרים השבילים, השקט, הכניסות מהעיר והעסקים שבתוך הפארק.</p></div>'+
       '<div class="crs">'+RW.map(([k,lb_])=>{const v=p.parts[k];return '<div class="cr sub n3"><span class="cn">'+lb_+' <small class="w">'+Math.round(PARKW[k]*100)+'</small></span>'+bar(v)+'<span class="cv num">'+n(v)+'</span></div><p class="pk-t">'+mlHTML(T[k])+'</p>';}).join('')+'</div></section>';}
 
-  return{html,lead,park,parkHTML,isPark,stats,facts,peers,pct,med,barriers,kit:{ED,ADJ,RES,pre,inH,nearSt,futRail,nwFix,bikeFix,busFix,xcandIn,OPEN,gap,sideMed}};})();
+  return{html,lead,park,parkHTML,isPark,parkHide:PARK_HIDE,stats,facts,peers,pct,med,barriers,kit:{ED,ADJ,RES,pre,inH,nearSt,futRail,nwFix,bikeFix,busFix,xcandIn,OPEN,gap,sideMed}};})();
 function hoodProfileHTML(h){try{return HP.html(h);}catch(e){console.error(e);return '';}}
 /* hood-profile: end */

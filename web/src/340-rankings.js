@@ -18,7 +18,7 @@ const RANKS=(()=>{
   function streets(sc){const key=(sc?sc.key:'city')+S.future;if(TC.has(key))return TC.get(key);const by=new Map();for(const e of sc?sc.ed:CITY.all){const s=ES[e];if(!goodName(SNAMES[s]))continue;let l=by.get(s);if(!l)by.set(s,l=[]);l.push(e);}
     const mL=sc?sc.mL:500,out=[];for(const[s,ed] of by){let L=0,b=ed[0];for(const e of ed){L+=EW[e];if(EW[e]>EW[b])b=e;}if(L<mL)continue;const o=agg(ed);o.s=s;o.e=b;o.n=protoDisp(s);const one=oneAddress(s);if(one)o.row=Math.min(o.act,(one.all-one.n)/Math.max(100,SLEN[s])*100);o.biz=biz(o);out.push(o);}
     if(TC.size>8)TC.clear();TC.set(key,out);return out;}
-  function hoods(){const key='hoods'+S.future;if(TC.has(key))return TC.get(key);const by=HOODS.map(()=>[]);for(let e=0;e<M;e++)if(EHOOD[e]<HOODS.length)by[EHOOD[e]].push(e);const out=[];by.forEach((ed,h)=>{const o=agg(ed);if(o.len<3000)return;o.h=h;o.n=HOODS[h].name;o.res=HPOP[h];o.biz=biz(o);out.push(o);});TC.set(key,out);return out;}
+  function hoods(){const key='hoods'+S.future;if(TC.has(key))return TC.get(key);const by=HOODS.map(()=>[]);for(let e=0;e<M;e++)if(EHOOD[e]<HOODS.length)by[EHOOD[e]].push(e);const out=[];by.forEach((ed,h)=>{if(HP.parkHide&&HP.isPark(h))return;/* parks: no score for now (Ido, 25.12) */const o=agg(ed);if(o.len<3000)return;o.h=h;o.n=HOODS[h].name;o.res=HPOP[h];o.biz=biz(o);out.push(o);});TC.set(key,out);return out;}
 
   /* ---------- ways between the city's destinations. A way prefers a good street to a bad one: 100 m at a score of 0 weigh like 150 m at 100 ---------- */
   const RT={};
