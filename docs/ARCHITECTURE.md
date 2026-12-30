@@ -53,6 +53,8 @@ number. Add a module with a free number; the build picks it up.
 
 `data/lens.json` holds, per street edge (44,142 edges, 0–100, 255 = not measured): the combined `score`, the three lenses `walk` `bike` `transit`, every
 component (`w_*`, `b_*`, `t_*`) and the 2031 versions (`f_*`). `030-model.js` maps each entry of `COMP` to its array through `CK`; `LSF`/`CFF` swap in 2031.
+The combined `score` is street^(1/3) x surroundings^(2/3) per edge (`urban_v58.py`; keys `u_*`), not the mean of the lenses; `URB` in 030-model mirrors its
+weights and thresholds (only the 2031 transit part of the surroundings is derived in the page, from the stored `t_freq` and `t_rapid`).
 The page never recomputes a lens: weights in `COMP` are labels for the card and the methods page. **A weight change is a data change**: it happens in the
 pipeline and is mirrored in `COMP` (weight and tip).
 
@@ -387,7 +389,7 @@ All geometry is in a local projection in metres: `x=(lon-lon0)·kx`, `y=(lat-lat
 | fut.json, shade.json | 2031, and what the city has announced; canopy per edge and neighbourhood |
 | ideas.json | Section 41 |
 
-**Order of the index:** lens_v18 → bike_v19 → streets_v20 → width_v22 → stale_v23 → noise_v24 → noise_v27 → frontage_v30 → sidewalk_v31 → crossing_v39 → crosswalks_v40 → parkline_v44 → links_v55 → noise_v57.
+**Order of the index:** lens_v18 → bike_v19 → streets_v20 → width_v22 → stale_v23 → noise_v24 → noise_v27 → frontage_v30 → sidewalk_v31 → crossing_v39 → crosswalks_v40 → parkline_v44 → links_v55 → noise_v57 → urban_v58.
 CI reruns it from noise_v27 on and compares `lens.json` byte for byte. After it: crossings_v43, flows_v29, ideas_v41.
 To rerun the crossing data: `noise_v57.py --undo` → `links_v55.py --undo` → `parkline_v44.py --undo` → `tools/osm/match_crosswalks.py` → `crosswalks_v40.py` → `parkline_v44.py` → `links_v55.py` → `noise_v57.py` → `crossings_v43.py` → `flows_v29.py` → `ideas_v41.py`,
 and before anything ships a before/after table (`compare_lens.py`).

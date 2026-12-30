@@ -66,7 +66,7 @@ const MOB=(()=>{
     const hs=R.querySelector('.hp-src');if(hs&&lead&&!lead.contains(hs)&&hs.closest('section')===lead.closest('section'))body.appendChild(take(hs));
     let sx=R.querySelector('.sx');if(sx&&sx.closest('section[hidden]'))sx=null;/* a park's residential score is hidden on desktop: not on the cover either */if(sx)body.appendChild(take(sx));
     /* the rest of the opening's own section: a before/after drawing goes to the top, anything else stays under the scores */
-    const ls=lead&&lead.closest('section');if(ls&&ls.parentNode===R)[...ls.children].forEach(n=>{if(n===lead||n===hs||n===sx||(lead&&n.contains(lead))||n.classList.contains('crs')||!(n.textContent||'').trim()&&!n.querySelector('svg,input'))return;
+    const ls=lead&&lead.closest('section');if(ls&&ls.parentNode===R)[...ls.children].forEach(n=>{if(n===lead||n===hs||n===sx||(lead&&n.contains(lead))||n.classList.contains('crs')&&!n.querySelector(':scope>.urb')||!(n.textContent||'').trim()&&!n.querySelector('svg,input'))return;
       /* a drawing of today and after inside a figure of its own: it is the picture, and its caption stays under the text */
       const fb=n.classList.contains('fxv')&&n.querySelector(':scope>.ba,:scope>.tflex');if(fb){let h=cov.querySelector('.ms-hero');if(!h){h=document.createElement('div');h.className='ms-hero';cov.prepend(h);}h.replaceChildren(take(fb));h.classList.add('ms-ba');[...n.children].forEach(q=>{if(q!==fb)body.appendChild(take(q));});return;}
       /* a proposal: its picture from the sidewalk is the picture of the slide, with the switch to the view from above under it */

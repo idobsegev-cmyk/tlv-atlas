@@ -128,8 +128,8 @@ canvas.mini{width:100%;height:220px;display:block;border:1px solid var(--rule-2)
 .crs{margin-top:12px}
 .cr.lens .cn{font-weight:700;white-space:nowrap}
 .cr.lens,.cr.n3{grid-template-columns:146px 1fr 32px;padding-block:7px}
-.cr.lens .cn::after{content:'◂';font-size:12px;color:var(--ink-3,#8a857c);margin-inline-start:6px;display:inline-block}
-.cr.lens.on .cn::after{content:'▾'}
+.cr.lens .cn::after,.urb>summary .cn::after{content:'◂';font-size:12px;color:var(--ink-3,#8a857c);margin-inline-start:6px;display:inline-block}
+.cr.lens.on .cn::after,.urb[open]>summary .cn::after{content:'▾'}
 .cr.lens .cv{grid-column:3;grid-row:1;font-size:16px;font-weight:700;color:var(--ink);text-align:left}
 .cr.lens .cv em{display:none}
 .cr.sub{grid-template-columns:138px 1fr 32px;padding-inline-start:8px;border-top:none;background:linear-gradient(to left,var(--rule-2) 0,var(--rule-2) 2px,transparent 2px)}

@@ -382,10 +382,12 @@ const pr = T.GATES.find(g => g.mode === 'bike' && g.fix.some(id => !/pair/.test(
     console.log('    streets with something closed:', n);
   });
   await step('how it is calculated: the score first, every component with its weight, its goal and its source', async () => {
-    const M = q('#method'), parts = [...M.querySelectorAll(':scope>div>details>summary')].map(x => x.textContent.trim()), rows = [...M.querySelectorAll('.cw')];
+    const M = q('#method'), parts = [...M.querySelectorAll(':scope>div>details>summary')].map(x => x.textContent.trim()), rows = [...M.querySelectorAll('.cw:not(.cw-s)')], surr = [...M.querySelectorAll('.cw-s')];
     if (parts.length < 14 || !/^ציון הרחוב/.test(parts[0]) || new Set(parts).size !== parts.length) throw new Error('the parts: ' + parts.join(' | '));
     if (rows.length !== T.COMP.filter(c => c.lens !== 'street').length || rows.some(d => d.querySelector('p').textContent.trim().length < 20)) throw new Error('rows: ' + rows.length);
     for (const l of ['walk', 'bike', 'transit']) { const s = T.COMP.filter(c => c.lens === l).reduce((a, c) => a + c.w, 0); if (Math.abs(s - 100) > 1) throw new Error('the weights of ' + l + ' make ' + s); }
+    const sw = surr.reduce((a, d) => a + +d.querySelector('summary b').textContent, 0);
+    if (surr.length !== 8 || sw !== 100 || surr.some(d => d.querySelector('p').textContent.trim().length < 20)) throw new Error('the surroundings: ' + surr.length + ' parts, weights ' + sw);
     if (/undefined|NaN/.test(M.textContent)) throw new Error('a broken word on the methods page');
   });
   await step('the table of all streets: a full row for each, and no number out of its range', async () => {

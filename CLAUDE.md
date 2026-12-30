@@ -66,9 +66,9 @@ Sections 13, 16 and 18 hold the approved index (thresholds, weights, sources); 6
   statement may only use what is defined in a lower number.
 - **Before any change, map what can break** (which modules read the arrays or state you touch) and
   handle it up front. Write complete code: no TODOs, no stubs, nothing left for Ido to finish.
-- After the change: `npm run check` (build + parity + smoke) and
-  `python3 pipeline/lens_v18.py --out /tmp/lens.json` must equal `data/lens.json` unless you meant to
-  change the index. Then look in a browser at default, a neighbourhood, a street, a station, a
+- After the change: `npm run check` (build + parity + smoke), and the pipeline commands of the step
+  "Pipeline reproduces data/lens.json" in `.github/workflows/check.yml` must pass unless you meant to
+  change the index (`lens_v18.py` alone stops on today's `data/lens.json`). Then look in a browser at default, a neighbourhood, a street, a station, a
   destination and mobile. Smoke mocks the canvas, so it catches crashes, not visual regressions.
 - Parity on `main` must pass: `dist/` is byte-identical to the live artifact
   (`tools/live-manifest.txt`). On a branch, parity lists exactly the files you meant to change.
