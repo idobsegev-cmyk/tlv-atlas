@@ -118,7 +118,7 @@ const lineChip=l=>{const m={'אדום':['#d1253a','הקו האדום · פועל
 function around(dist){const ed=[];for(let e=0;e<M;e++)if((dist[E[2*e]]+dist[E[2*e+1]])/2<=400)ed.push(e);
   const tot=meanN(ed,e=>LS.score[e]);if(tot!==tot)return '';
   const crs=S.lens?lensComps(S.lens).map(c=>compRow(c,meanN(ed,e=>CF[c.k][e]),streetVal(c.k,ed),false,S.future?meanN(ed,e=>CFT[c.k][e]):null)).join(''):'';
-  return '<section class="around">'+lbl('ציון הסביבה','עד 5 דק׳ הליכה')+scoreStrip({sur:true,tot,tot0:S.future?meanN(ed,e=>LST.score[e]):null,val:k=>meanN(ed,e=>LS[k][e]),val0:S.future?k=>meanN(ed,e=>LST[k][e]):null,ref:k=>CITY.lens[k],city:CITY.lens.score})+
+  return '<section class="around">'+lbl('ציון הרחובות שמסביב','עד 5 דק׳ הליכה')+scoreStrip({sur:true,tot,tot0:S.future?meanN(ed,e=>LST.score[e]):null,val:k=>meanN(ed,e=>LS[k][e]),val0:S.future?k=>meanN(ed,e=>LST[k][e]):null,ref:k=>CITY.lens[k],city:CITY.lens.score})+
     '<div class="crs">'+crs+'</div><p class="note">ממוצע ציוני הרחובות שמסביב, לפי אורכם. זה לא ציון של המקום עצמו.</p></section>';}
 const bindAround=p=>p.querySelectorAll('.around .sx-l').forEach(el=>el.onclick=()=>{setLens(el.dataset.lens);cardLens();});
 function stationCard(i){const st=P.rail_future,l=st.l[i],nm=st.n[i],x=st.xy[2*i],y=st.xy[2*i+1];const op=l==='אדום'||l==='rail';
