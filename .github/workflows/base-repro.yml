@@ -1,0 +1,83 @@
+# Reruns the first pipeline (pipeline/base) from raw/ on a clean runner and compares every result with raw/out/ and data/.
+# Runs by hand, and on pushes that touch raw/ or pipeline/base/. No secrets, no deploy, writes nothing back to the repo.
+# The runner can reach the municipal GIS (for the tree canopy, which git does not hold). The GTFS of 18.12.2026 can no longer be
+# downloaded, so unless a copy is given the two GTFS steps use their saved results from raw/out/ (pipeline/base/README.md).
+name: base-repro
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ['raw/**', 'pipeline/base/**', '.github/workflows/base-repro.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: base-repro-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  repro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0            # served.py reads data/lens.json of 175313d and c1d3baa from git
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+
+      - name: Install
+        run: python -m pip install -r pipeline/base/requirements.txt
+
+      - name: Fetch what git does not hold (canopy; the GTFS is reported, not fetched)
+        run: |
+          python -u raw/fetch_all.py || echo "fetch_all ended with an error (the GTFS host may be unreachable)"
+          test -f raw/canopy.geojson
+          python -u raw/fetch_all.py --verify || true
+
+      - name: Base run (raw/ -> out_*.json) and comparison
+        run: |
+          set -o pipefail
+          python -u pipeline/base/run_all.py | tee base.txt
+
+      - name: The steps of 22.12 on top, and comparison with data/
+        run: |
+          set -o pipefail
+          python -u pipeline/base/served.py | tee served.txt
+
+      - name: What differs from raw/out (lens, int, net)
+        if: always()
+        run: |
+          python -c "import pyproj, numpy, scipy, shapely; print('pyproj', pyproj.__version__, 'PROJ', pyproj.proj_version_str, 'numpy', numpy.__version__, 'scipy', scipy.__version__, 'shapely', shapely.__version__)"
+          for f in lens int net; do echo "== $f"; python tools/ci/keydiff.py raw/out/out_$f.json build/base/out_$f.json || true; done
+
+      - name: Later steps that read only data/ (ideas; gate needs the elevation models)
+        if: always()
+        run: |
+          python -m pip install tifffile==2025.12.12 imagecodecs pillow > /dev/null || python -m pip install tifffile imagecodecs pillow > /dev/null
+          python pipeline/ideas_v41.py --out "$RUNNER_TEMP/ideas.json" > /dev/null && cmp data/ideas.json "$RUNNER_TEMP/ideas.json" && echo 'ideas.json: byte for byte'
+          python pipeline/flows_v29.py --out "$RUNNER_TEMP/gate.json" > /dev/null && { cmp data/gate.json "$RUNNER_TEMP/gate.json" && echo 'gate.json: byte for byte' || python tools/ci/keydiff.py data/gate.json "$RUNNER_TEMP/gate.json"; }
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo '### Base pipeline from raw/'
+            echo '```'; cat base.txt 2>/dev/null; echo '```'
+            echo '### After the steps of 22.12, against data/'
+            echo '```'; cat served.txt 2>/dev/null; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: base-repro
+          path: |
+            build/base/*.log
+            base.txt
+            served.txt
+          retention-days: 14
