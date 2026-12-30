@@ -47,6 +47,7 @@ number. Add a module with a free number; the build picks it up.
 | 300-arguments, 310-place-cards, 315-crossings, 320-line | `ARG`, the claims of every card; claims of stations, gardens, gateways, networks (`PCL`); exact places for a crossing (`XC`); a station's line |
 | 330-feedback, 340-rankings | Feedback on any text (only inside claude.ai, where it can be sent); the lists (`RANKS`) |
 | 350-mobile, 360-guide, 365-versus, 370-share, 374-table, 375-how | The phone (`MOB`); the first visit (`GUIDE`); two streets side by side (`VS`); the address of a card and the button that passes it on; all streets as a CSV (`TABLE`); the methods page from anywhere |
+| 385-scenario, 386-scenario-card | The state "עם כל ההצעות" (`SCN`): loads `scenario.json`, swaps the arrays, the ink on the map; its card, filters, and its lists in the panel, a neighbourhood and a street (`docs/scenario-v60.md`) |
 | 900-end | `window.__T`, what the tests may touch |
 
 ### How the index reaches the screen
@@ -346,7 +347,7 @@ one's own; and what else is here. Without WebGL the walk is skipped and the draw
 | `#o=<x>,<y>&n=<name>` | an address (metres from the centre of the projection) |
 | `#st=<story>` | a story |
 | `#c=<kind>.<index>&n=<title>` | any other card; if the lists were rebuilt and the title no longer fits, nothing opens |
-| `&l=walk` `bike` `transit`, `&y=2031` | the lens and the year, on top of any of these |
+| `&l=walk` `bike` `transit`, `&y=2031` or `&y=all` | the lens, and the year or the state with every proposal, on top of any of these |
 
 A new card is a new step back; a change of lens or year only corrects the address, and so does going back. The title of the page follows the card. `SHARE` puts a button in
 the head of every card on a public copy (the phone's share sheet, or the clipboard); inside claude.ai the page's address is not the card's, so there is no button.
@@ -417,7 +418,7 @@ All geometry is in a local projection in metres: `x=(lon-lon0)·kx`, `y=(lat-lat
 | conn.json | Ways that are not streets, short cuts, joins, whole lines of the light rail |
 | fut.json, shade.json | 2031, and what the city has announced; canopy per edge and neighbourhood |
 | ideas.json | Section 41 |
-| scenario.json | Section 60: an estimate of the city with every proposal carried out (`scenario_v60.py`, contract in `docs/scenario-v60.md`). Copied to `dist/` but not preloaded |
+| scenario.json | Section 60: an estimate of the city with every proposal carried out (`scenario_v60.py`, contract in `docs/scenario-v60.md`). Copied to `dist/` but not preloaded; fetched when its state is first entered |
 
 **Order of the index:** lens_v18 → bike_v19 → streets_v20 → width_v22 → stale_v23 → noise_v24 → noise_v27 → frontage_v30 → sidewalk_v31 → crossing_v39 → crosswalks_v40 → parkline_v44 → links_v55 → noise_v57 → urban_v58.
 CI reruns it from noise_v27 on and compares `lens.json` byte for byte. After it: crossings_v43, flows_v29, ideas_v41.

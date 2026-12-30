@@ -55,7 +55,7 @@
     const pl=t.closest('[data-plan]');if(pl){const p=CITYP.L[+pl.dataset.plan];NAV.src='card';fitEdges(p.ed,200);openStreetAt(p.ed[p.ed.length>>1]);return;}
     if(t.closest('[data-to2031]')){setFuture(true);return;}
     if(t.closest('[data-scn-all]')){NAV.src='card';card();return;}
-    const q=t.closest('[data-sct]');if(q){const box=q.closest('.sct'),k=q.dataset.sct;box.querySelectorAll('[data-sct]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sct===k)));box.querySelectorAll('[data-scv]').forEach(v=>v.hidden=v.dataset.scv!==k);return;}
+    const q=t.closest('[data-sct]');if(q){const k=q.dataset.sct;/* the card's switch and, on a phone, the copy of it in the story turn together */document.querySelectorAll('.sct').forEach(box=>{box.querySelectorAll('[data-sct]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sct===k)));box.querySelectorAll('[data-scv]').forEach(v=>v.hidden=v.dataset.scv!==k);});return;}
     if(t.closest('[data-sill]'))setDrawer(!drawerOpen());});
   /* a row pointed at is lit on the map */
   document.addEventListener('pointerover',ev=>{if(!S.scen||ev.pointerType!=='mouse'||!ev.target.closest)return;const b=ev.target.closest('.sc-it[data-sc]');if(!b)return;const c=SCN.byId(b.dataset.sc);if(c&&c.ea.length){S.mlHi={t:{ed:c.ea},ent:S.ent};dirty=true;}});

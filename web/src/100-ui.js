@@ -143,7 +143,7 @@ function bindStreetRows(root){root.querySelectorAll('.srank button[data-s]').for
 
 /* ================= panel: three tabs (area · selected · layers) ================= */
 /* the first two tabs say what is in them: the city, the area on screen or the neighbourhood; and the street, station or place that was chosen. With nothing chosen the second one is not there */
-const ENT_TAB={vs:'השוואה',road:'הרחוב',seg:'הרחוב',station:'התחנה',stop:'התחנה',lot:'החניון',ahz:'החניון',fix:'ההצעה',cand:'ההצעה',bcand:'ההצעה',xcand:'ההצעה',nbcand:'ההצעה',nwcand:'ההצעה',gate:'המעבר',gchain:'הרצף',way:'הדרך',constr:'הבנייה',permits:'הבנייה',taba:'התוכנית'};
+const ENT_TAB={vs:'השוואה',road:'הרחוב',seg:'הרחוב',station:'התחנה',stop:'התחנה',lot:'החניון',ahz:'החניון',fix:'ההצעה',cand:'ההצעה',bcand:'ההצעה',xcand:'ההצעה',nbcand:'ההצעה',nwcand:'ההצעה',gate:'המעבר',gchain:'הרצף',way:'הדרך',scn:'ההצעות',constr:'הבנייה',permits:'הבנייה',taba:'התוכנית'};
 function tabNames(){const a=$('#ptabs [data-tab="area"]'),s=$('#ptabs [data-tab="sel"]'),has=!!$('#card').firstElementChild,ta=S.selHood>=0?'השכונה':macro()?'העיר':'באזור',ts=S.ent&&ENT_TAB[S.ent.t]||'המקום';if(a.textContent!==ta)a.textContent=ta;if(s.textContent!==ts)s.textContent=ts;s.hidden=!has;}
 /* the folded head of the open card: its name, one sentence about the place and the ×. It takes over when the full head scrolls away.
    pinTop is the height of all that stays at the top of the panel; on a phone the search scrolls away to leave room for it */
