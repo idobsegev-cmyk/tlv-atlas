@@ -78,12 +78,22 @@ def main():
         return np.minimum(dist[E[:, 0]], dist[E[:, 1]])
 
     # ---- daily needs: the mean of the 7 walks, minutes, on both networks
-    def needs(extra):
-        t = [reach(extra, dec(C['pois'][k]['node'], np.int32), dec(C['pois'][k]['off'], np.float32).astype(float), 8000) / speed for k in NEEDS]
+    with open(os.path.join(ROOT, 'pipeline', 'data', 'pois_removed.json'), encoding='utf-8') as q_: gone = json.load(q_)   # section 61
+
+    def needs(extra, more={}):
+        t = []
+        for k in NEEDS:
+            src = dec(C['pois'][k]['node'], np.int32); off = dec(C['pois'][k]['off'], np.float32).astype(float)
+            x = more.get(k, [])
+            src = np.concatenate([src, np.array([o['node'] for o in x], np.int32)]); off = np.concatenate([off, [o['off'] for o in x]])
+            t.append(reach(extra, src, off, 8000) / speed)
         return np.mean(t, axis=0)
     m0, m1 = needs([]), needs(L)
     gain = np.where(np.isfinite(m0) & np.isfinite(m1), np.minimum(0, m1 - m0), 0)
-    dm0 = dec(Z['dest_min'], np.uint16).astype(float) / 10; dm1 = np.maximum(0, dm0 + gain)
+    # section 61: the stored mean was measured with places that are not daily needs; taking them out can only lengthen the walk
+    was = needs([], gone); lost = np.where(np.isfinite(m0) & np.isfinite(was), np.maximum(0, m0 - was), 0)
+    stored = dec(Z['dest_min'], np.uint16).astype(float) / 10
+    dm0 = stored; dm1 = np.maximum(0, dm0 + lost + gain)
     wd0 = u8(Z['w_dest']); wd1 = np.where(np.isnan(wd0), wd0, np.clip(wd0 + lin(dm1, 5, 20) - lin(dm0, 5, 20), 0, 1))
 
     # ---- rail: as lens_v18 (no offsets, nearer end, up to 3 km)
@@ -134,8 +144,9 @@ def main():
     fsc1 = np.clip(fsc0 + np.nan_to_num(comb(walk1, fbike, ftr1) - comb(walk0, fbike, ftr0)), 0, 1)
 
     keep = lambda new, old: np.where(moved, new, old)
-    Z['dest_min'] = enc(np.where(gain < 0, np.round(dm1 * 10), np.round(dm0 * 10)).astype(np.uint16))
-    Z['w_dest'] = enc_u8(np.where(gain < 0, wd1, wd0))
+    changed = (gain < 0) | (lost > 0)
+    Z['dest_min'] = enc(np.where(changed, np.round(dm1 * 10), np.round(dm0 * 10)).astype(np.uint16))
+    Z['w_dest'] = enc_u8(np.where(changed, wd1, wd0))
     Z['rail_m'], Z['f_rail_m'] = enc(r1), enc(f1)
     Z['t_rapid'], Z['f_t_rapid'] = enc_u8(rap1), enc_u8(frap1)
     for k, new, old in (('walk', walk1, walk0), ('transit', tr1, tr0), ('f_transit', ftr1, ftr0), ('score', sc1, sc0), ('f_score', fsc1, fsc0)):

@@ -23,10 +23,10 @@ The score is computed by the pipeline's own rules on the changed attributes, and
 | City, length-weighted | today | all proposals |
 |---|---|---|
 | Combined | 55.0 | 56.3 |
-| Walking | 71.8 | 73.9 |
+| Walking | 71.7 | 73.9 |
 | Cycling | 46.9 | 51.1 |
 | Public transport | 70.5 | 71.4 |
-| Street length scoring 0-30 / 30-50 / 50-70 / 70+ (%) | 9.7 / 28.7 / 37.7 / 23.9 | 8.3 / 27.1 / 38.6 / 26.0 |
+| Street length scoring 0-30 / 30-50 / 50-70 / 70+ (%) | 9.8 / 28.7 / 37.7 / 23.9 | 8.3 / 27.1 / 38.6 / 26.0 |
 
 Length whose combined score changes by at least half a point: 256 km. Length with a physical change that the index sees: 321 km.
 

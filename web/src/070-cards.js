@@ -224,6 +224,8 @@ function tabaCard(i){const t=TABA[i];S.ent={t:'taba',i};bump();
 function affCard(i){const o=AFF[i];showCard(head(o.n,esc(o.a))+'<section>'+tiles([[o.u,'יח״ד בהישג יד'],[esc(o.st),'סטטוס']])+'</section><section class="foot">'+src('מקור: שכבת פרויקטי דיור בהישג יד, עיריית תל אביב-יפו.')+'</section>');}
 
 /* ---------- destination card: every mode, parking as space ---------- */
+/* destinations that cannot be visited now, each with its source (checked 30.12.2026) */
+const DSHUT={'היכל העצמאות':['הבניין סגור: עבודות השיקום נעצרו, ואין מועד לפתיחה.','מעריב, 23.11.2025','https://www.maariv.co.il/economy/realestate/article-1254609']};
 function destCard(i){const o=DEST[i];S.dest=i;S.ent={t:'dest',i};bump();const nn=nearestNode(o.x,o.y,400);if(!nn)return;
   const dist=WAYTO.dist(nn.n,nn.d,4000);const cat=catchment(dist);let b15=0;for(let j=0;j<NA;j++){if((dist[ANODE[j]]+AOFF[j])<=3750)b15+=APOP[j];}
   const bus=stopsWithin(dist,500),rail=WAYTO.withOwn(o.x,o.y,stationsWithin(dist,10,null));const n=nn.n;
@@ -231,7 +233,7 @@ function destCard(i){const o=DEST[i];S.dest=i;S.ent={t:'dest',i};bump();const nn
   for(const q of AHZ){if(Math.hypot(q.x-o.x,q.y-o.y)<=400){ah+=q.v||0;ahN++;}}
   const hd=hoodAt(o.x,o.y);
   const openL=LOTS.filter(q=>q.k===0&&Math.hypot(q.x-o.x,q.y-o.y)<=400);
-  showCard(head(o.n,kindOf(DCAT[i],o.n)+(hd?' · '+esc(hd.name):''))+around(dist)+placeLead({kind:'place',lbl:kindOf(DCAT[i],o.n),a:0,n:o.n},o.x,o.y,cat,rail)+(()=>{const a=artNear(o.x,o.y,180);return a?'<section class="artn"><h4>פסלים ואנדרטאות במקום</h4><p>'+a+'</p></section>':'';})()+'<section>'+sitePlan(o.x,o.y,o.n,'#57534e')+'</section>'+
+  showCard(head(o.n,kindOf(DCAT[i],o.n)+(hd?' · '+esc(hd.name):''))+(DSHUT[o.n]?'<section><p><b>'+esc(DSHUT[o.n][0])+'</b> <a class="note" href="'+esc(DSHUT[o.n][2])+'" target="_blank" rel="noopener">'+esc(DSHUT[o.n][1])+'</a></p></section>':'')+around(dist)+placeLead({kind:'place',lbl:kindOf(DCAT[i],o.n),a:0,n:o.n},o.x,o.y,cat,rail)+(()=>{const a=artNear(o.x,o.y,180);return a?'<section class="artn"><h4>פסלים ואנדרטאות במקום</h4><p>'+a+'</p></section>':'';})()+'<section>'+sitePlan(o.x,o.y,o.n,'#57534e')+'</section>'+
     PCL.html('dst'+i+':'+S.future,PCL.dest(o,{dist,cat,b15:Math.round(b15/1000)*1000,bus,rail,openA,openL,spaces:ah+sp}))+
     '<section class="foot">'+svLink(o.x,o.y)+src('מקורות: שמות מקומות וחניונים: GIS עיריית תל אביב-יפו; תחבורה: GTFS משרד התחבורה; תושבים: אומדן לפי אזורים סטטיסטיים 2022.')+'</section>',
     p=>{bindAround(p);PCL.bind(p);});

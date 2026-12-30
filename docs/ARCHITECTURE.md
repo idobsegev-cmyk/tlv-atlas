@@ -95,6 +95,9 @@ The chain the repo can run is one command, on its own output:
     python3 pipeline/rebuild_lens.py         # noise_v27 -> frontage_v30 -> sidewalk_v31 -> crossing_v39 -> crosswalks_v40
                                              # -> parkline_v44 -> links_v55 -> noise_v57 -> urban_v58
 
+`links_v55.py` reads `pipeline/data/pois_removed.json`, written by `pois_v61.py` (places in `core.json` that were not daily needs; run it after
+any rebuild of `core.json`, then `rebuild_lens.py`).
+
 and after it, in this order: `proposals_v27.py`, `flows_v29.py`, `tools/station_walks.py`, `ideas_v41.py`, `scenario_v60.py`.
 `flows_v29.py` needs `tifffile`, `imagecodecs` and `pillow`, and downloads two elevation models on its first run.
 `urban_v58.py` applies the weak-link ceiling only when the old score is below the lens mean by more than 0.015: scores are stored in steps of
