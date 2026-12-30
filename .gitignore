@@ -4,3 +4,7 @@ __pycache__/
 *.pyc
 .DS_Store
 pipeline/cache/
+build/
+# too large for git: raw/fetch_all.py brings them (raw/MANIFEST.tsv)
+raw/canopy.geojson
+raw/gtfs/
