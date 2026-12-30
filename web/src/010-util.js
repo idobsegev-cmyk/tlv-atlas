@@ -25,8 +25,10 @@ const nice=v=>{if(!isFinite(v))return '—';v=Math.round(v);const a=Math.abs(v),
 function fmtMin(t){if(!isFinite(t))return '—';if(t<1)return 'פחות מדקה';return Math.round(t)===1?'דקה':Math.round(t)+' דק׳';}
 function segDistW(px,py,x0,y0,x1,y1){const dx=x1-x0,dy=y1-y0,L=dx*dx+dy*dy||1;let t=((px-x0)*dx+(py-y0)*dy)/L;t=clamp(t,0,1);return Math.hypot(px-x0-t*dx,py-y0-t*dy);}
 const goodName=nm=>!!nm&&/[א-תA-Za-z]/.test(nm)&&!/\d{2,}|^\d+$|,|בלי שם|^הולכי רגל$|^(כניסה|גישה)[ -]/.test(nm);/* not a name: register numbers, ramp and car-park notes */
+/* which state the arrays hold: 0 today, 1 2031, 2 the city with every proposal. Every cache of something computed from them is keyed by it */
+const YK=()=>S.scen?2:S.future?1:0;
 /* change against today, shown only in the 2031 view: ▲3 / ▼2. lowerBetter flips the colour (noise, walking minutes) */
-const dlt=(v1,v0,k=100,unit='',dec=0,lowerBetter=false)=>{if(!S.future||v1!==v1||v0!==v0||v1==null||v0==null)return '';const d=+((v1-v0)*k).toFixed(dec);if(Math.abs(d)<(dec?Math.pow(10,-dec):1))return '<span class="dl eq" data-tip="כמו היום">=</span>';const good=lowerBetter?d<0:d>0;return '<span class="dl '+(good?'up':'dn')+'" data-tip="השינוי לעומת היום">'+(d>0?'▲':'▼')+LRI((Math.abs(d)>=100?nice(Math.abs(d)):Math.abs(d).toLocaleString('he-IL'))+unit)+'</span>';};
+const dlt=(v1,v0,k=100,unit='',dec=0,lowerBetter=false)=>{if(!(S.future||S.scen)||v1!==v1||v0!==v0||v1==null||v0==null)return '';const d=+((v1-v0)*k).toFixed(dec);if(Math.abs(d)<(dec?Math.pow(10,-dec):1))return '<span class="dl eq" data-tip="כמו היום">=</span>';const good=lowerBetter?d<0:d>0;return '<span class="dl '+(good?'up':'dn')+'" data-tip="השינוי לעומת היום">'+(d>0?'▲':'▼')+LRI((Math.abs(d)>=100?nice(Math.abs(d)):Math.abs(d).toLocaleString('he-IL'))+unit)+'</span>';};
 const meanN=(ed,fn)=>{let s=0,w=0;for(const e of ed){const v=fn(e);if(v!==v)continue;s+=v*EW[e];w+=EW[e];}return w?s/w:NaN;};
 const meanE=(ed,fn)=>{let s=0,w=0;for(const e of ed){s+=fn(e)*EW[e];w+=EW[e];}return w?s/w:NaN;};
 const shareE=(ed,fn)=>{let s=0,w=0;for(const e of ed){if(fn(e))s+=EW[e];w+=EW[e];}return w?s/w*100:NaN;};

@@ -21,7 +21,7 @@ const MOB=(()=>{
   /* what the story is told from: the open card, or the chosen neighbourhood in the area panel */
   function src(){const tab=$('#panel').dataset.tab;
     if(tab==='story'&&STORY.on){const b=$('#stbody');const a=b&&b.querySelector('article.st');if(a)return{root:a,from:'story',key:'s:'+STORY.LIB.indexOf(STORY.on.s)};}
-    const c=$('#card');if(tab==='sel'&&c&&c.innerHTML.trim())return{root:c,from:'card',key:'c:'+navKey()};
+    const c=$('#card');/* the card of the scenario is a list with filters, not a story: it stays in the sheet */if(tab==='sel'&&S.ent&&S.ent.t==='scn')return null;if(tab==='sel'&&c&&c.innerHTML.trim())return{root:c,from:'card',key:'c:'+navKey()};
     const m=$('#mbody');if(tab==='area'&&m&&S.selHood>=0&&m.querySelector('.ctx'))return{root:m,from:'hood',key:'h:'+S.selHood};
     if(tab==='area'&&city&&m&&S.selHood<0&&m.querySelector('.ctx')&&m.querySelector('section.ax[data-ax]'))return{root:m,from:'city',key:'city'};return null;}
   /* the city's own story opens on a press, from the head of the area panel */
@@ -110,7 +110,7 @@ const MOB=(()=>{
     box.innerHTML='<div class="ms-top"><div class="ms-bars"></div><div class="ms-row"><div class="ms-ti"><b></b><span class="num"></span></div><span class="ms-bk"></span><button type="button" class="ms-i ms-m" aria-label="עוד אפשרויות">'+ic('more')+'</button><button type="button" class="ms-i ms-x" aria-label="סגירה, ובחזרה לכל העיר">'+ic('x')+'</button></div></div>'+
       '<div class="ms-track"></div>'+
       '<div class="ms-peek" hidden><div class="ms-pk"><button type="button" class="ms-pb"><b></b></button><button type="button" class="ms-i ms-px" aria-label="סגירה, ובחזרה לכל העיר">'+ic('x')+'</button></div><div class="ms-lg"></div><div class="ms-det"></div></div>'+
-      '<div class="ms-menu" hidden><div class="ms-ln" role="group" aria-label="עדשה"></div><div class="ms-yr" role="group" aria-label="מתי"><button type="button" data-y="0">היום</button><button type="button" data-y="1">2031</button></div><button type="button" data-a="share">לשתף</button><button type="button" data-a="full">הכרטיס המלא, בגלילה</button><button type="button" data-a="fb">משוב על הכרטיס</button></div>';
+      '<div class="ms-menu" hidden><div class="ms-ln" role="group" aria-label="עדשה"></div><div class="ms-yr" role="group" aria-label="מתי"><button type="button" data-y="0">היום</button><button type="button" data-y="1">2031</button><button type="button" data-y="2">עם כל ההצעות</button></div><button type="button" data-a="share">לשתף</button><button type="button" data-a="full">הכרטיס המלא, בגלילה</button><button type="button" data-a="fb">משוב על הכרטיס</button></div>';
     document.body.appendChild(box);
     box.querySelector('.ms-x').onclick=box.querySelector('.ms-px').onclick=()=>close(true);box.querySelector('.ms-m').onclick=e=>{e.stopPropagation();menu();};
     box.querySelector('.ms-pb').onclick=()=>peek(false);
@@ -128,7 +128,7 @@ const MOB=(()=>{
       if(t.closest('.ax-f.plain,.v3,.pf-chip'))setTimeout(()=>{if(st&&!st.pk)peek(true);else if(st&&st.pk)detail();},160);},true);
     gestures(box.querySelector('.ms-track'));}
   function menuSync(){if(!box)return;const m=box.querySelector('.ms-menu'),ln=m.querySelector('.ms-ln');if(!ln.children.length)ln.innerHTML=PROTO_LENSES.map(([k,l])=>'<button type="button" data-ml="'+(k||'')+'">'+esc(l)+'</button>').join('');
-    ln.querySelectorAll('[data-ml]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.ml||null)===(S.lens||null))));m.querySelectorAll('.ms-yr [data-y]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.y==='1'===!!S.future)));}
+    ln.querySelectorAll('[data-ml]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.ml||null)===(S.lens||null))));m.querySelectorAll('.ms-yr [data-y]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.y===YK())));}
   function menu(){const m=box.querySelector('.ms-menu');m.hidden=!m.hidden;menuSync();m.querySelector('[data-a="share"]').hidden=!SHARE.on;m.querySelector('[data-a="fb"]').hidden=!(st&&st.root.querySelector('.fb-hb'));}
   function open(s){if(!box)shell();st={key:s.key,root:s.root,from:s.from,slides:[],title:'',i:0,pk:false};const b=build(s);if(!b||!b.slides.length){giveBack();st=null;return;}
     st.slides=b.slides;st.title=b.title;st.b=b;}

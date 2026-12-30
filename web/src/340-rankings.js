@@ -15,10 +15,10 @@ const RANKS=(()=>{
   const F_={score:e=>LS.score[e],walk:e=>LS.walk[e],bike:e=>LS.bike[e],transit:e=>LS.transit[e],db:e=>ENDB[e],shade:e=>SH[e],act:e=>LACT[e]/10,xing:e=>EPED[e]===1?NaN:CF.xing[e],cross:e=>CF.cross[e],dest:e=>LDEST[e]/10,veh:e=>EPED[e]===1?0:EVEH[e]*100,main:e=>PROTO_MAIN[e],ped:e=>EPED[e]===1?1:0,pop:e=>P3[e],whole:e=>ARG.whole(e)?1:0,path:e=>EBK[e]?1:0,fut:e=>LSF.score[e]-LST.score[e]};
   function agg(ed){pop300();const o={ed,len:0};for(const e of ed)o.len+=EW[e];for(const k in F_){let s=0,w=0;for(const e of ed){const v=F_[k](e);if(v!==v)continue;s+=v*EW[e];w+=EW[e];}o[k]=w?s/w:NaN;}o.row=o.act;return o;}
   const TC=new Map();
-  function streets(sc){const key=(sc?sc.key:'city')+S.future;if(TC.has(key))return TC.get(key);const by=new Map();for(const e of sc?sc.ed:CITY.all){const s=ES[e];if(!goodName(SNAMES[s]))continue;let l=by.get(s);if(!l)by.set(s,l=[]);l.push(e);}
+  function streets(sc){const key=(sc?sc.key:'city')+':'+YK();if(TC.has(key))return TC.get(key);const by=new Map();for(const e of sc?sc.ed:CITY.all){const s=ES[e];if(!goodName(SNAMES[s]))continue;let l=by.get(s);if(!l)by.set(s,l=[]);l.push(e);}
     const mL=sc?sc.mL:500,out=[];for(const[s,ed] of by){let L=0,b=ed[0];for(const e of ed){L+=EW[e];if(EW[e]>EW[b])b=e;}if(L<mL)continue;const o=agg(ed);o.s=s;o.e=b;o.n=protoDisp(s);const one=oneAddress(s);if(one)o.row=Math.min(o.act,(one.all-one.n)/Math.max(100,SLEN[s])*100);o.biz=biz(o);out.push(o);}
     if(TC.size>8)TC.clear();TC.set(key,out);return out;}
-  function hoods(){const key='hoods'+S.future;if(TC.has(key))return TC.get(key);const by=HOODS.map(()=>[]);for(let e=0;e<M;e++)if(EHOOD[e]<HOODS.length)by[EHOOD[e]].push(e);const out=[];by.forEach((ed,h)=>{if(HP.parkHide&&HP.isPark(h))return;/* parks: no score for now (Ido, 25.12) */const o=agg(ed);if(o.len<3000)return;o.h=h;o.n=HOODS[h].name;o.res=HPOP[h];o.biz=biz(o);out.push(o);});TC.set(key,out);return out;}
+  function hoods(){const key='hoods'+YK();if(TC.has(key))return TC.get(key);const by=HOODS.map(()=>[]);for(let e=0;e<M;e++)if(EHOOD[e]<HOODS.length)by[EHOOD[e]].push(e);const out=[];by.forEach((ed,h)=>{if(HP.parkHide&&HP.isPark(h))return;/* parks: no score for now (Ido, 25.12) */const o=agg(ed);if(o.len<3000)return;o.h=h;o.n=HOODS[h].name;o.res=HPOP[h];o.biz=biz(o);out.push(o);});TC.set(key,out);return out;}
 
   /* ---------- ways between the city's destinations. A way prefers a good street to a bad one: 100 m at a score of 0 weigh like 150 m at 100 ---------- */
   const RT={};
@@ -43,7 +43,7 @@ const RANKS=(()=>{
       for(let q=off[n];q<off[n+1];q++){const e=ade[q];if(!bike||rideOut(e,rev?adj[q]:n)||open&&open.has(e))go(n,adj[q],e,d+W_[e]);}
       if(G){const a=G.link.get(n);if(a)for(const[q,w]of a)go(n,N+q,-1,d+w);}}
     return {pe,pn,D:D_};}
-  function routes(k){const key=k+S.future;if(RT[key])return RT[key];const lim=k==='walk'?[1000,3500]:[2500,8000],P_=DEST.map((d,i)=>({d,i,q:nearestNode(d.x,d.y,400)})).filter(o=>o.q),out=[];
+  function routes(k){const key=k+YK();if(RT[key])return RT[key];const lim=k==='walk'?[1000,3500]:[2500,8000],P_=DEST.map((d,i)=>({d,i,q:nearestNode(d.x,d.y,400)})).filter(o=>o.q),out=[];
     const W_=new Float32Array(M);for(let e=0;e<M;e++){const v=LS[k][e];W_[e]=EW[e]*(1.5-0.5*(v===v?v:0));}
     const short=n=>n.replace(/^אנו – /,'');
     for(let a=0;a<P_.length;a++){const src_=P_[a].q.n,bk=k==='bike',{pe,pn,D:DN}=ways(src_,W_,lim[1]*1.5,bk),G=offPaths(bk),O_=ways(src_,W_,lim[1]*1.5,bk,G),xy=n=>n<N?[NXY[2*n],NXY[2*n+1]]:[G.X[n-N],G.Y[n-N]];for(let b=k==='bike'?0:a+1;b<P_.length;b++){if(b===a)continue;let v=P_[b].q.n;const ed=[];let L=0,g=0;while(v!==src_&&pe[v]>=0&&g++<5000){const e=pe[v];ed.push(e);L+=EW[e];v=pn[v];}if(v!==src_||ed.length<5||L<lim[0]||L>lim[1])continue;
@@ -86,7 +86,7 @@ const RANKS=(()=>{
 
   let st=null,from=null,rows=[],box=null;
   /* every station with the residents around it: worked out a few at a time, and the list fills when they are all there */
-  const SN=new Map();function stations(sync){const k=S.future?1:0;let o=SN.get(k);if(!o)SN.set(k,o={L:[],i:0,on:0});const R_=P.rail_future,step=()=>{const t0=performance.now();while(o.i<R_.n.length&&(sync||performance.now()-t0<24)){const i=o.i++,A=WAYTO.access(i,'walk');if(A.pop>=500)o.L.push({n:R_.n[i].split(' · ').pop(),l:LINE.K[R_.l[i]]||'רכבת ישראל',stn:i,x_:R_.xy[2*i],y_:R_.xy[2*i+1],v:A.bad/A.pop,len:A.pop,x:A.X[0]?A.X[0].n:'',ed:A.tree.map(q=>q[0]),s:-1,e:-1});}
+  const SN=new Map();function stations(sync){const k=YK();let o=SN.get(k);if(!o)SN.set(k,o={L:[],i:0,on:0});const R_=P.rail_future,step=()=>{const t0=performance.now();while(o.i<R_.n.length&&(sync||performance.now()-t0<24)){const i=o.i++,A=WAYTO.access(i,'walk');if(A.pop>=500)o.L.push({n:R_.n[i].split(' · ').pop(),l:LINE.K[R_.l[i]]||'רכבת ישראל',stn:i,x_:R_.xy[2*i],y_:R_.xy[2*i+1],v:A.bad/A.pop,len:A.pop,x:A.X[0]?A.X[0].n:'',ed:A.tree.map(q=>q[0]),s:-1,e:-1});}
       if(o.i<R_.n.length)setTimeout(step,0);else if(o.on){o.on=0;if(st&&st.id==='stn'&&$('#panel').dataset.tab==='lists')list(true,1);}};
     if(o.i<R_.n.length&&(sync||!o.on)){if(!sync)o.on=1;step();}return o.i<R_.n.length?null:o.L;}
   function get(id,end,lvl,sc,n){const t=ID[id],E_=t.ends[end];let L=t.fx?t.fx().slice():t.sn?(stations(n==='all')||[]).slice():t.rt?routes(t.rt).slice():lvl==='hd'?hoods().slice():streets(sc).slice();L=L.filter(o=>{const v=t.v(o);return v===v&&(!E_[2]||E_[2](o));}).sort((a,b)=>E_[1]*(t.v(a)-t.v(b))||b.len-a.len);return t.rt?differ(L,n||12):L;}

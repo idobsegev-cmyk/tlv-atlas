@@ -79,7 +79,7 @@ const FIX=(()=>{
   /* ---------- the catalogue on a street, block by block ---------- */
   const busyStop=(r,blk)=>{const out=[];const set=new Set(blk.ed);for(let i=0;i<NSTOP;i++){const x=BUSSTOPS.xy[2*i],y=BUSSTOPS.xy[2*i+1];let bd=1e9,be=-1;for(const e of blk.ed){if(Math.abs(EMX[e]-x)>60||Math.abs(EMY[e]-y)>60)continue;const d=segD(x,y,e);if(d<bd){bd=d;be=e;}}
       if(be<0||bd>25)continue;if(out.some(o=>BUSSTOPS.n[o.i]===BUSSTOPS.n[i]&&Math.hypot(BUSSTOPS.xy[2*o.i]-x,BUSSTOPS.xy[2*o.i+1]-y)<150))continue;let sd=1e9,sk=-1;for(let k=0;k<SIG.length/2;k++){const d=Math.hypot(SIG[2*k]-x,SIG[2*k+1]-y);if(d<sd){sd=d;sk=k;}}out.push({i,e:be,sd,sk});}return out;};
-  function onStreet(r){const key='_fix'+S.future;if(r[key])return r[key];const B=SEC.blocks(r),out=[];
+  function onStreet(r){if(S.scen)return SCN.today(()=>onStreet(r));const key='_fix'+S.future;if(r[key])return r[key];const B=SEC.blocks(r),out=[];
     const runs={};const push=(type,bi)=>{const q=runs[type];if(q&&q.b1===bi-1){q.b1=bi;q.list.push(bi);}else{if(q)out.push(build(r,B,type,q));runs[type]={b0:bi,b1:bi,list:[bi]};}};
     const have=new Set();for(const f of fixesFor(new Set(r.edges)))have.add(f.type+':'+f.ed[0]);const legacyEd=t=>{const s=new Set();for(const f of fixesFor(new Set(r.edges)))if(f.type===t)for(const e of f.ed)s.add(e);return s;};
     const candE=legacyEd('bus_lane'),xE=legacyEd('crossing');
@@ -170,9 +170,11 @@ const FIX=(()=>{
   /* one drawing with a line to drag across it: today on its right, the street after the fix on its left */
   const beforeAfter=(a,b)=>'<div class="ba"><div class="ba-a">'+a+'</div><div class="ba-b">'+b+'</div><i class="ba-l" aria-hidden="true"></i><span class="ba-t">היום</span><span class="ba-t to">אחרי</span><input type="range" min="0" max="100" value="50" dir="ltr" aria-label="הזזה בין היום לבין אחרי התיקון" oninput="this.parentNode.classList.add(\'held\');this.parentNode.style.setProperty(\'--x\',this.value+\'%\')"></div>';
   /* the street from above, today and after the change, in the same drawing as everywhere else on the site */
-  function fromAbove(f){const[r,b]=blockOf(f);if(!r||!b)return '';const has=k=>(f.ops||[]).some(o=>o.strip===k||o.to===k),M0=SEC.model(r,b),M1=SEC.apply(M0,f.ops),n=Math.max(2,Math.min(6,Math.round(1+(M0.F.act||0)/4))),cr=has('crossing');
+  function fromAbove(f){const p=pair(f);return p?'<div class="ax-c in lv fxv">'+beforeAfter(p.today,p.after)+'<p class="v-n">'+esc(p.where)+', מלמעלה. הרוחב בין הבניינים, החניה והשביל לפי המדידה; מספר הנתיבים משוער.</p></div>':'';}
+  /* the two drawings of a proposal from above, today and after, and where the block is */
+  function pair(f){const[r,b]=blockOf(f);if(!r||!b)return null;const has=k=>(f.ops||[]).some(o=>o.strip===k||o.to===k),M0=SEC.model(r,b),M1=SEC.apply(M0,f.ops),n=Math.max(2,Math.min(6,Math.round(1+(M0.F.act||0)/4))),cr=has('crossing');
     if(has('trees'))M1.shade=Math.min(85,Math.max(45,(M0.shade||0)+30));const slim=M=>{const st=M.st.map(q=>q.k==='sw'&&!q.flex&&q.w>7+(q.bike?q.bike.w:0)?{...q,w:7+(q.bike?q.bike.w:0)}:q);return{...M,st,tot:st.reduce((s,q)=>s+q.w,0)};};
-    return '<div class="ax-c in lv fxv">'+beforeAfter(IDEA.top(slim(M0),{people:n,cross:cr?0:null,sun:has('trees')&&(M0.shade||0)<15?1:0,label:'הרחוב מלמעלה, היום'}),IDEA.top(slim(M1),{people:has('paving')?n+3:has('trees')||has('sidewalk')?n+2:n,slow:has('slow')?1:0,slow30:has('slow')?1:0,cross:cr?1:null,label:'הרחוב מלמעלה, אחרי'}))+'<p class="v-n">'+esc(mlText(b.where))+', מלמעלה. הרוחב בין הבניינים, החניה והשביל לפי המדידה; מספר הנתיבים משוער.</p></div>';}
+    return{today:IDEA.top(slim(M0),{people:n,cross:cr?0:null,sun:has('trees')&&(M0.shade||0)<15?1:0,label:'הרחוב מלמעלה, היום'}),after:IDEA.top(slim(M1),{people:has('paving')?n+3:has('trees')||has('sidewalk')?n+2:n,slow:has('slow')?1:0,slow30:has('slow')?1:0,cross:cr?1:null,label:'הרחוב מלמעלה, אחרי'}),where:mlText(b.where)};}
   /* the head of a card of a proposal that has a card of its own: the sentence, the two pictures, and a line that is being built there */
   function lead(id){fixesFor(new Set());const f=FIXES[FIXID.get(id)];return f?'<section>'+says(f)+lrtNote(f.ed)+'</section>':'';}
   /* what is done, the picture of it, and why here: the same order on every card of a proposal */
@@ -228,7 +230,7 @@ const FIX=(()=>{
   /* the neighbourhood's own ranked list: every named street that runs through it, run through onStreet in small slices
      so the panel never freezes, cached per neighbourhood and year */
   const HC={};
-  function hoodFixes(h,done){const key=h+':'+S.future;const c=HC[key];if(c){if(c.fx)return c.fx;c.cb=done;return null;}
+  function hoodFixes(h,done){const key=h+':'+YK();const c=HC[key];if(c){if(c.fx)return c.fx;c.cb=done;return null;}
     const sids=new Set();for(let e=0;e<M;e++)if(EHOOD[e]===h&&ES[e]>=0)sids.add(ES[e]);const q=[...sids],got=new Map();HC[key]={cb:done};
     const inHood=f=>{let n=0;for(const e of f.ed)if(EHOOD[e]===h)n++;return n*2>=f.ed.length;};
     const step=()=>{const t=performance.now();while(q.length&&performance.now()-t<30){const sid=q.pop();let r=null;try{r=streetProfile(sid);}catch(e){r=null;}if(!r)continue;
@@ -241,15 +243,16 @@ const FIX=(()=>{
     /* two of one name are told apart by where along the street each one is */
     const pl=f=>mlText(nameOf(f)),nm=f=>{const t=nameOf(f);if(!K.some(q=>q!==f&&pl(q)===pl(f)))return t;const w=mlText((f.proof?IDEA.stretch(f):where(f))||'').trim();return w&&!pl(f).includes(w)?mlText(t)+', '+w:t;};
     return K.map(f=>row(f,nm)).join('')+how((fx.length>K.length?nice(fx.length)+' הצעות ברחובות השכונה; כאן המובילות, עד שתיים מכל סוג. ':'')+'הריבועים: שינוי קטן, בינוני או גדול. הדירוג: מקום, קלות ביצוע וצורך, כמו בחיבורי השכונה, וגם האורך; קטעים קצרים מ-80 מ׳ לא נכנסים. כל רחוב מראה את כל ההצעות שלו בכרטיס שלו.');}
-  function hoodSection(mb){const el=mb.querySelector('#hfix');if(!el)return;const h=S.selHood,bind=()=>el.querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>card(+b.dataset.fix));
+  function hoodSection(mb){const el=mb.querySelector('#hfix');if(!el)return;if(S.scen){SCN.hoodSection(el,S.selHood);return;}const h=S.selHood,bind=()=>el.querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>card(+b.dataset.fix));
     const fx=hoodFixes(h,f=>{const x=document.querySelector('#hfix');if(x&&S.selHood===h){x.querySelector('.srank').innerHTML=hoodHTML(f);x.querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>card(+b.dataset.fix));}});
     el.querySelector('.srank').innerHTML=hoodHTML(fx);bind();}
   /* a stop that moves: where it is, the signal, and the place beside the signal */
   const stopAt=f=>{const x=BUSSTOPS.xy[2*f.stop],y=BUSSTOPS.xy[2*f.stop+1];if(!f.sig)return{x,y};const[a,b]=f.sig,d=Math.hypot(x-a,y-b)||1;return{x,y,sx:a,sy:b,nx:a+(x-a)/d*18,ny:b+(y-b)/d*18};};
   /* the change itself, in one sentence */
   const change=f=>WORDS.act(f)+'. '+mlText(f.what||String(f.story||'').split('. ')[0]+'.').replace(/\*\*/g,'');
-  return {stopAt,lead,fromLists,onStreet,card,list,titleOf,nameOf,hoodSection,beforeAfter,change,roadBlock:blockOf,visual,leg,says};})();
-function fixCard(i){FIX.card(i);}
+  return {pair,stopAt,lead,fromLists,onStreet,card,list,titleOf,nameOf,hoodSection,beforeAfter,change,roadBlock:blockOf,visual,leg,says};})();
+/* a proposal's card and its pictures are of today and of that proposal alone, in the scenario too */
+function fixCard(i){if(!S.scen){FIX.card(i);return;}SCN.today(()=>FIX.card(i));recolor();updateLegend();}
 /* the map: the open fix bold, and what it connects lit in the strong end of the scale */
 /* the proposal whose card is open: a record of its own, or one of the ranked lists (links, neighbourhood streets, bus lanes), which have a card of their own */
 const FIX_OF={nbcand:'nb-',nwcand:'nw-',bcand:'k-',cand:'b-'};

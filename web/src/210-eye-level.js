@@ -320,7 +320,7 @@ const EYE=(()=>{
 
   /* ---------- one frame ---------- */
   function render(){if(!on||!cx||Wc<10||Hc<10)return;const bi=place();
-    const key=r.sid+'|'+Math.round(c/40)+'|'+S.future+'|'+dw;if(key!==gKey){gKey=key;const P=at(centre(r),clamp(c+dw*FAR*0.4,0,r.len));G=ground(r,c-FAR-40,c+FAR+40,P.x,P.y,FAR*0.95);}
+    const key=r.sid+'|'+Math.round(c/40)+'|'+YK()+'|'+dw;if(key!==gKey){gKey=key;const P=at(centre(r),clamp(c+dw*FAR*0.4,0,r.len));G=ground(r,c-FAR-40,c+FAR+40,P.x,P.y,FAR*0.95);}
     cx.setTransform(DPR,0,0,DPR,0,0);const hr=cam.hor;{const sk=cx.createLinearGradient(0,0,0,hr);sk.addColorStop(0,'rgb(214,224,230)');sk.addColorStop(0.7,'rgb(236,238,236)');sk.addColorStop(1,'rgb('+HAZE.join(',')+')');cx.fillStyle=sk;}cx.fillRect(0,0,Wc,hr+1);cx.fillStyle='rgb('+GRND.join(',')+')';cx.fillRect(0,hr,Wc,Hc-hr);
     for(const g of G.polys){const d=Math.hypot(g.mx-cam.x,g.my-cam.y);if(d>FAR*1.4&&g.layer>1)continue;const P=[];for(let i=0;i<g.pts.length;i+=2)P.push(toC(g.pts[i],g.pts[i+1],0));const C=clipNear(P);if(!path(C))continue;
       cx.globalAlpha=g.a;cx.fillStyle=mix(g.col,g.layer===1?Math.max(60,d*0.5):d);cx.fill();}cx.globalAlpha=1;

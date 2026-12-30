@@ -42,7 +42,7 @@ const WSTREET=(()=>{
     for(let it=0;it<3;it++)for(let i=1;i<o.length-1;i++){o[i][0]=(o[i-1][0]+2*o[i][0]+o[i+1][0])/4;o[i][1]=(o[i-1][1]+2*o[i][1]+o[i+1][1])/4;}return o.map((q,i)=>[q[0],q[1],r.len*i/(o.length-1)]);}
   /* fx: the street after a proposal. {id, p0, p1: the stretch in metres of chainage, strips(M): its cross-section after, and what else changes: see FIXV}. Same line, same walls: only the
      strips of the stretch, and what stands on them, are others */
-  function build(r,fx){const key='_ws'+S.future+(fx?'~'+fx.id:'');if(r[key])return r[key];
+  function build(r,fx){const key='_ws'+YK()+(fx?'~'+fx.id:'');if(r[key])return r[key];
     const C0=centre(r);/* arc length, then even samples of 4 m, each with its chainage */
     const cum=new Float64Array(C0.n);for(let i=1;i<C0.n;i++)cum[i]=cum[i-1]+Math.hypot(C0.X[i]-C0.X[i-1],C0.Y[i]-C0.Y[i-1]);const len=cum[C0.n-1],n=Math.max(3,Math.floor(len/STEP)+1);
     let X=new Float64Array(n),Y=new Float64Array(n);const CH=new Float64Array(n);for(let i=0,k=0;i<n;i++){const s=Math.min(len,i*STEP);while(k<C0.n-2&&cum[k+1]<s)k++;const f=cum[k+1]>cum[k]?(s-cum[k])/(cum[k+1]-cum[k]):0;X[i]=C0.X[k]+(C0.X[k+1]-C0.X[k])*f;Y[i]=C0.Y[k]+(C0.Y[k+1]-C0.Y[k])*f;CH[i]=C0.P[k]+(C0.P[k+1]-C0.P[k])*f;}
