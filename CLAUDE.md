@@ -12,7 +12,9 @@ would fix it → share.
 
 **Order of authority:** the spec Doc
 (https://claude.ai/artifact/KyqjWcRT2RtufCXK5k4Bgt, "אפיון: האטלס העירוני של תל אביב-יפו") >
-this file > `.claude/skills/`. Judge every change against the spec, not against the last message.
+this file > `.claude/skills/`. The urban index (section 58) has its own Doc:
+https://claude.ai/artifact/C5DryE66oy9rCsozWP88xJ. Both open only for Ido's claude.ai account; if you
+cannot read them, ask him to paste the section you need rather than guessing. Judge every change against the spec, not against the last message.
 Sections 13, 16 and 18 hold the approved index (thresholds, weights, sources); 6א is the 2031 mode.
 
 ## Product rules (spec sections 7, 8, 10, 15)
@@ -76,6 +78,74 @@ Sections 13, 16 and 18 hold the approved index (thresholds, weights, sources); 6
 - Index changes: give Ido a before/after table (`pipeline/compare_lens.py`) before anything ships.
 - Never publish to the live artifact, deploy, or merge to `main` without Ido's go-ahead.
 - Batch feedback: collect remarks and send them in one round, not one at a time.
+
+## Deploy and publishing
+
+- `main` is live. Vercel builds every push to `main` (`node tools/build.mjs --public`, `vercel.json`) and
+  serves https://tlv-atlas.vercel.app. There is no staging: a merge is a release.
+- The Claude page (https://claude.ai/artifact/LonxTEQAhgUnMQFBtg6WUm) is published separately from
+  `dist/`, then `tools/live-manifest.txt` is refreshed in a commit of its own ("Manifest: live …").
+  Parity on `main` compares against that manifest.
+- Feedback: `api/feedback.js` (Vercel function) keeps notes in the project's Blob store.
+  `GET /api/feedback?key=…` reads them; the key is the encrypted `FEEDBACK_KEY` env var in the Vercel
+  project. Never print or commit it. Older notes live in the Claude page's own database.
+- Work on a branch, open a draft PR, attach before/after screenshots at 1440 and 390 px. **Ask Ido
+  before every merge to `main` and every publish of the Claude page**, unless he has said otherwise
+  for that round. A one-off "publish it all tonight" ends the next time he writes.
+- One writer at a time. Several Claude sessions have pushed to this repo; before merging, fetch and
+  rebase on `main`, and never force-push `main`.
+
+## Ido's decisions (keep unless he changes them)
+
+- Weak-link cap: crossing + 15. Crossing threshold 30. Begin south stays as it is (21.12).
+- OSM is approved as a community source, always labelled "community" (21.12). No official curb-parking
+  layer exists in TLV open data.
+- Noise model: weight 0.3 in walk and bike comfort, full weight in crossing. Quiet-street bike cap +15,
+  to 80, including measured contraflow one-ways.
+- Neighbourhood connections: three axes, space / ease / need, need weighted double; shown as an added
+  layer inside "חוליות חסרות", not merged into the existing ranking.
+- Urban index (section 58, 25.12): score = street^(1/3) × surroundings^(2/3), capped at surroundings
+  + 15; surroundings = 5 to 10 minutes on foot; offices count half. A quiet street is good only if the
+  streets around it meet people's needs; a purposeless area or a dead end into a hard road caps it.
+  25 to 30 for Tochnit Lamed / Tzukei Aviv is right.
+- Proposals: set in their network, never argued from car capacity, numbers with meaning and a map
+  mark, a neighbourhood's lead fix answers its biggest problem.
+- Park score is hidden (`PARK_HIDE` in `web/src/270-hood-profile.js`, 25.12) until it is reworked;
+  splitting Park HaYarkon into parts goes with that rework.
+- The site is open to anyone with the URL (22.12). Supabase for feedback is parked. No daily
+  feedback-check routine.
+- No photos in the card head, the scroll icon or the phone story: illustrations (23.12). The
+  sculptures layer stays; sculptures are not redrawn as icons (copyrighted works).
+- Terms: "חוליה" only for a connecting piece; "מקטע" for a short street piece, "מקטע שביל" for a
+  disconnected path. For someone not driving, a path is a street, only quieter and greener.
+
+## Writing on the site (his rules, 22 to 23.12)
+
+- Write freely from the data. His examples and structures are illustrations, not templates.
+- A phrase that names a specific change, problem or advantage is a link that shows it on the map.
+- Any feature may hide anything on the map that adds load; nothing has to be always on.
+- A card opens with a short overview that makes people want to read on, not dry numbers. Numbers go
+  lower, one short paragraph per topic: what the number means and what could move it.
+- Fixes: a wide range, from a fence, a piece of bike path or a moved bus stop to a lane removal,
+  a bus lane, a reroute or a speed limit, each drawn persuasively, only where the data supports it.
+  Fences, bus reroutes and speeds need a source.
+- Far fewer tree suggestions: shade may be named in the main paragraph, never single trees.
+- Parks, gardens and tourist sites: a few words on what the place is, where, and how it ties to the
+  streets around it; only what is unique, good or bad.
+- Short, sectioned, pleasant texts, with illustrations in headings. Neighbourhood texts too.
+- Gender-neutral where possible (הולכי רגל, not הולך רגל); where gender can't be avoided, alternate.
+
+## What is not in the repo yet
+
+The first pipeline (`lenses.py`, `networks.py`, `build3.py`, the `fetch*`, `process*`, `gtfs*`,
+`openbus_fetch`, `crashes_fetch`, `shade`, `edge_types`, `labels_prep`, `basemap`, `context` scripts),
+the 73 raw layers (municipal GIS, CBS crash files 2020 to 2024, Open Bus 14 to 17.12), the MOT GTFS
+(1.1 GB unpacked, 155 MB zipped) and the `out_*.json` intermediates were made in the claude.ai chat
+where the atlas was first built, and exist only there. Until they are brought in, `data/*.json` is
+the source of truth and index work is a step on top of it (`pipeline/`, in the order of
+`docs/ARCHITECTURE.md`). When they arrive: scripts go to `pipeline/base/`, raw layers to `raw/`
+(files under 50 MB in git, larger ones listed in `raw/MANIFEST.tsv` with source URL and sha256 and
+fetched by a script), and the step "rerun from raw" goes into CI only once it reproduces `data/`.
 
 ## Layout
 
