@@ -1002,6 +1002,24 @@ html.tour-dock .legend{display:none!important}@media (max-width:980px){html.tour
 .fb-v{min-width:44px;min-height:44px;margin:-8px 0}
 .ax-nav button::after{inset:-18px -2px}
 }
+/* ux: begin (376-ux.js) */
+/* loading: a real bar, and a skeleton in place of the panel that cannot answer yet */
+.loading .pulse{width:200px;height:3px}.loading .pulse::after{width:calc(var(--ld,0)*100%);animation:none;transition:width .25s linear}
+html:not(.ready) #ptabs{visibility:hidden}html:not(.ready) .panel .srch{opacity:.4;pointer-events:none}
+html:not(.ready) #pbody::after{content:'';display:block;margin:20px 16px;height:238px;background:repeating-linear-gradient(var(--rule-2) 0,var(--rule-2) 14px,transparent 14px,transparent 34px)}
+/* a long card: the first three claims, and the rest under one press (300-arguments) */
+#pbody .ax:not(.open) .fold,#pbody .ax.open .ax-more{display:none}
+#pbody .ax-z+.ax-more{margin:0 16px 14px;width:calc(100% - 32px)}#pbody .ax-cs>.ax-more{margin:0;padding-block:16px;width:100%}
+/* the thumbs of a paragraph, by touch: with the paragraph that was tapped */
+@media (hover:none){.fb-lk:not(:has(.on)){display:none}.fb-open>.fb-lk{display:inline-flex!important}}
+/* what cannot be seen does not move: slides beside the one on screen, the page under a story, and the drawings while the map is dragged */
+.ms-s:not(.on):not(.peer) *,.ms-s:not(.on):not(.peer) *::after,html.ms-on:not(.ms-mst) #pbody *,html.ms-on:not(.ms-mst) #strt *,html.panning #pbody *,html.panning #strt *{animation-play-state:paused!important}
+/* the map by keyboard: a ring marks what Enter will open */
+.kbx{display:none;position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px;border:2px solid var(--ink);border-radius:50%;box-shadow:0 0 0 2px #fff;pointer-events:none;z-index:2}
+#cv:focus-visible~.kbx{display:block}
+/* the phone's bar: the card's own tab has a mark like the others, and not a black square */
+html.mh #ptabs button[data-tab="sel"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h9l4 4v14H6z M9 11h7M9 15h7'/%3E%3C/svg%3E")}
+/* ux: end */
 </style>
 </head>
 <body>
