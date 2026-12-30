@@ -1,0 +1,6 @@
+# What pipeline/base needs (run_all.py and served.py). lenses.py and networks.py also need pyproj (ITM -> WGS84).
+# The noise scripts (not in run_all) also need pandas, scikit-learn and a C compiler.
+numpy==2.5.5
+scipy==1.18.1
+shapely==2.2.0
+pyproj==3.8.0

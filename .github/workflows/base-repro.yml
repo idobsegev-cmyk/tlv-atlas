@@ -31,7 +31,7 @@ jobs:
           python-version: '3.13'
 
       - name: Install
-        run: python -m pip install numpy==2.5.5 scipy==1.18.1 shapely==2.2.0
+        run: python -m pip install -r pipeline/base/requirements.txt
 
       - name: Fetch what git does not hold (canopy; the GTFS is reported, not fetched)
         run: |
@@ -40,10 +40,14 @@ jobs:
           python -u raw/fetch_all.py --verify || true
 
       - name: Base run (raw/ -> out_*.json) and comparison
-        run: python -u pipeline/base/run_all.py | tee base.txt
+        run: |
+          set -o pipefail
+          python -u pipeline/base/run_all.py | tee base.txt
 
       - name: The steps of 22.12 on top, and comparison with data/
-        run: python -u pipeline/base/served.py | tee served.txt
+        run: |
+          set -o pipefail
+          python -u pipeline/base/served.py | tee served.txt
 
       - name: Summary
         if: always()

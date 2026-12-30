@@ -9,7 +9,7 @@ python3 pipeline/base/run_all.py      raw/ -> build/base/out_*.json, about 2 min
 python3 pipeline/base/served.py       the three steps of 22.12 on top, and a comparison with data/
 ```
 
-Needs numpy, scipy, shapely (run here on Python 3.13, numpy 2.5.3, scipy 1.18.1, shapely 2.2.0). The noise scripts also need pandas, pyproj, scikit-learn and a C compiler.
+Needs numpy, scipy, shapely and pyproj: `python3 -m pip install -r pipeline/base/requirements.txt` (run here on Python 3.13, numpy 2.5.3, scipy 1.18.1, shapely 2.2.0). The noise scripts also need pandas, pyproj, scikit-learn and a C compiler.
 
 ## Order, and what each step reads and writes
 
