@@ -1,0 +1,783 @@
+{
+ "n_addr": 52208,
+ "network_km": 727.2,
+ "counts": {
+  "food": 1311,
+  "pharmacy": 122,
+  "clinic": 63,
+  "kinder": 551,
+  "school": 111,
+  "park": 6810,
+  "cafe": 1823,
+  "rail_now": 17,
+  "rail_future": 69,
+  "shelter": 383
+ },
+ "basket_median": 8.3,
+ "basket_le15": 93.2,
+ "basket_le10": 68.9,
+ "basket_le5": 8.5,
+ "cat_le5": {
+  "food": 85.0,
+  "pharmacy": 45.5,
+  "clinic": 28.2,
+  "kinder": 57.0,
+  "school": 41.0,
+  "park": 93.6,
+  "cafe": 75.1,
+  "rail_now": 6.4,
+  "rail_future": 24.8,
+  "shelter": 75.9
+ },
+ "cat_le10": {
+  "food": 98.3,
+  "pharmacy": 88.5,
+  "clinic": 75.1,
+  "kinder": 96.4,
+  "school": 91.7,
+  "park": 99.9,
+  "cafe": 95.6,
+  "rail_now": 23.9,
+  "rail_future": 63.4,
+  "shelter": 94.0
+ },
+ "cat_median": {
+  "food": 2.5,
+  "pharmacy": 5.3,
+  "clinic": 7.0,
+  "kinder": 4.6,
+  "school": 5.6,
+  "park": 2.3,
+  "cafe": 2.7,
+  "rail_now": 17.0,
+  "rail_future": 8.0,
+  "shelter": 3.4
+ },
+ "bottleneck": {
+  "clinic": 39.3,
+  "school": 24.5,
+  "pharmacy": 16.2,
+  "kinder": 11.1,
+  "cafe": 6.1,
+  "food": 1.5,
+  "park": 1.3
+ },
+ "rail_now_le10": 23.9,
+ "rail_future_le10": 63.4,
+ "rail_now_le5": 6.4,
+ "rail_future_le5": 24.8,
+ "shelter_le2": 21.6,
+ "shelter_le5": 75.9,
+ "hoods": [
+  {
+   "i": 26,
+   "name": "הצפון החדש - החלק הצפוני",
+   "n": 1023,
+   "basket_med": 5.3,
+   "le15": 100.0,
+   "rail_now": 0.0,
+   "rail_future": 54.9,
+   "worst": "school"
+  },
+  {
+   "i": 34,
+   "name": "גני שרונה",
+   "n": 446,
+   "basket_med": 5.4,
+   "le15": 100.0,
+   "rail_now": 64.6,
+   "rail_future": 96.2,
+   "worst": "school"
+  },
+  {
+   "i": 36,
+   "name": "צפון יפו",
+   "n": 1242,
+   "basket_med": 6.2,
+   "le15": 100.0,
+   "rail_now": 99.9,
+   "rail_future": 99.9,
+   "worst": "kinder"
+  },
+  {
+   "i": 23,
+   "name": "הצפון הישן - החלק הצפוני",
+   "n": 2778,
+   "basket_med": 6.3,
+   "le15": 98.6,
+   "rail_now": 0.0,
+   "rail_future": 85.6,
+   "worst": "clinic"
+  },
+  {
+   "i": 58,
+   "name": "התקוה",
+   "n": 3357,
+   "basket_med": 6.3,
+   "le15": 100.0,
+   "rail_now": 29.7,
+   "rail_future": 90.2,
+   "worst": "kinder"
+  },
+  {
+   "i": 53,
+   "name": "ביצרון ורמת ישראל",
+   "n": 1183,
+   "basket_med": 6.5,
+   "le15": 100.0,
+   "rail_now": 13.5,
+   "rail_future": 13.5,
+   "worst": "pharmacy"
+  },
+  {
+   "i": 57,
+   "name": "יד אליהו",
+   "n": 1765,
+   "basket_med": 6.6,
+   "le15": 100.0,
+   "rail_now": 27.9,
+   "rail_future": 72.4,
+   "worst": "cafe"
+  },
+  {
+   "i": 47,
+   "name": "פלורנטין",
+   "n": 1475,
+   "basket_med": 6.7,
+   "le15": 100.0,
+   "rail_now": 70.8,
+   "rail_future": 97.4,
+   "worst": "kinder"
+  },
+  {
+   "i": 25,
+   "name": "בבלי",
+   "n": 401,
+   "basket_med": 6.8,
+   "le15": 99.3,
+   "rail_now": 0.0,
+   "rail_future": 0.0,
+   "worst": "clinic"
+  },
+  {
+   "i": 28,
+   "name": "הצפון החדש-החלק הדרומי",
+   "n": 922,
+   "basket_med": 6.9,
+   "le15": 100.0,
+   "rail_now": 27.1,
+   "rail_future": 99.5,
+   "worst": "school"
+  },
+  {
+   "i": 49,
+   "name": "שפירא",
+   "n": 1717,
+   "basket_med": 7.0,
+   "le15": 99.9,
+   "rail_now": 14.9,
+   "rail_future": 87.1,
+   "worst": "school"
+  },
+  {
+   "i": 24,
+   "name": "הצפון הישן-החלק הדרומי",
+   "n": 2373,
+   "basket_med": 7.2,
+   "le15": 100.0,
+   "rail_now": 0.2,
+   "rail_future": 95.8,
+   "worst": "school"
+  },
+  {
+   "i": 30,
+   "name": "לב תל-אביב",
+   "n": 3489,
+   "basket_med": 7.2,
+   "le15": 99.8,
+   "rail_now": 44.1,
+   "rail_future": 99.3,
+   "worst": "clinic"
+  },
+  {
+   "i": 37,
+   "name": "גבעת הרצל, אזור המלאכה-יפו",
+   "n": 822,
+   "basket_med": 7.7,
+   "le15": 100.0,
+   "rail_now": 6.8,
+   "rail_future": 80.2,
+   "worst": "clinic"
+  },
+  {
+   "i": 52,
+   "name": "נחלת יצחק",
+   "n": 536,
+   "basket_med": 7.7,
+   "le15": 100.0,
+   "rail_now": 73.1,
+   "rail_future": 73.1,
+   "worst": "school"
+  },
+  {
+   "i": 1,
+   "name": "רמת-אביב",
+   "n": 622,
+   "basket_med": 8.0,
+   "le15": 98.9,
+   "rail_now": 0.0,
+   "rail_future": 71.9,
+   "worst": "food"
+  },
+  {
+   "i": 27,
+   "name": "הצפון החדש-סביבת ככר המדינה",
+   "n": 998,
+   "basket_med": 8.0,
+   "le15": 99.6,
+   "rail_now": 16.1,
+   "rail_future": 82.2,
+   "worst": "clinic"
+  },
+  {
+   "i": 32,
+   "name": "נוה צדק",
+   "n": 1628,
+   "basket_med": 8.1,
+   "le15": 97.7,
+   "rail_now": 28.8,
+   "rail_future": 63.4,
+   "worst": "school"
+  },
+  {
+   "i": 16,
+   "name": "נוה שרת",
+   "n": 321,
+   "basket_med": 8.3,
+   "le15": 92.8,
+   "rail_now": 0.0,
+   "rail_future": 43.9,
+   "worst": "clinic"
+  },
+  {
+   "i": 31,
+   "name": "כרם התימנים",
+   "n": 1183,
+   "basket_med": 8.3,
+   "le15": 99.9,
+   "rail_now": 0.0,
+   "rail_future": 97.0,
+   "worst": "clinic"
+  },
+  {
+   "i": 48,
+   "name": "נוה שאנן",
+   "n": 1406,
+   "basket_med": 8.3,
+   "le15": 100.0,
+   "rail_now": 61.3,
+   "rail_future": 100.0,
+   "worst": "school"
+  },
+  {
+   "i": 19,
+   "name": "רמת החייל",
+   "n": 767,
+   "basket_med": 8.6,
+   "le15": 98.2,
+   "rail_now": 0.0,
+   "rail_future": 83.6,
+   "worst": "clinic"
+  },
+  {
+   "i": 40,
+   "name": "צהלון ושיכוני חסכון",
+   "n": 1146,
+   "basket_med": 8.6,
+   "le15": 100.0,
+   "rail_now": 99.3,
+   "rail_future": 99.3,
+   "worst": "clinic"
+  },
+  {
+   "i": 63,
+   "name": "נוה ברבור, כפר שלם מערב",
+   "n": 357,
+   "basket_med": 8.8,
+   "le15": 100.0,
+   "rail_now": 0.0,
+   "rail_future": 44.8,
+   "worst": "pharmacy"
+  },
+  {
+   "i": 70,
+   "name": "נוה אביבים וסביבתה",
+   "n": 472,
+   "basket_med": 8.8,
+   "le15": 100.0,
+   "rail_now": 0.0,
+   "rail_future": 46.8,
+   "worst": "school"
+  },
+  {
+   "i": 44,
+   "name": "'תכנית ל",
+   "n": 368,
+   "basket_med": 9.1,
+   "le15": 80.4,
+   "rail_now": 0.0,
+   "rail_future": 55.4,
+   "worst": "clinic"
+  },
+  {
+   "i": 51,
+   "name": "קרית שלום",
+   "n": 1019,
+   "basket_med": 9.3,
+   "le15": 96.6,
+   "rail_now": 0.0,
+   "rail_future": 65.1,
+   "worst": "cafe"
+  },
+  {
+   "i": 55,
+   "name": "רמת הטייסים",
+   "n": 143,
+   "basket_med": 9.3,
+   "le15": 100.0,
+   "rail_now": 0.0,
+   "rail_future": 100.0,
+   "worst": "food"
+  },
+  {
+   "i": 56,
+   "name": "אורות",
+   "n": 87,
+   "basket_med": 9.4,
+   "le15": 100.0,
+   "rail_now": 0.0,
+   "rail_future": 94.3,
+   "worst": "pharmacy"
+  },
+  {
+   "i": 62,
+   "name": "כפיר",
+   "n": 380,
+   "basket_med": 9.4,
+   "le15": 100.0,
+   "rail_now": 0.0,
+   "rail_future": 12.9,
+   "worst": "pharmacy"
+  },
+  {
+   "i": 6,
+   "name": "תל ברוך",
+   "n": 985,
+   "basket_med": 9.6,
+   "le15": 100.0,
+   "rail_now": 0.0,
+   "rail_future": 0.0,
+   "worst": "cafe"
+  },
+  {
+   "i": 11,
+   "name": "צוקי אביב",
+   "n": 134,
+   "basket_med": 9.6,
+   "le15": 83.6,
+   "rail_now": 0.0,
+   "rail_future": 29.1,
+   "worst": "clinic"
+  },
+  {
+   "i": 38,
+   "name": "יפו העתיקה,נמל יפו",
+   "n": 321,
+   "basket_med": 9.8,
+   "le15": 100.0,
+   "rail_now": 38.9,
+   "rail_future": 38.9,
+   "worst": "clinic"
+  },
+  {
+   "i": 45,
+   "name": "נוה עופר",
+   "n": 810,
+   "basket_med": 9.9,
+   "le15": 98.8,
+   "rail_now": 29.1,
+   "rail_future": 45.9,
+   "worst": "clinic"
+  },
+  {
+   "i": 20,
+   "name": "עתידים",
+   "n": 145,
+   "basket_med": 10.1,
+   "le15": 95.2,
+   "rail_now": 0.0,
+   "rail_future": 99.3,
+   "worst": "school"
+  },
+  {
+   "i": 10,
+   "name": "הדר-יוסף",
+   "n": 676,
+   "basket_med": 10.2,
+   "le15": 97.5,
+   "rail_now": 0.0,
+   "rail_future": 29.4,
+   "worst": "clinic"
+  },
+  {
+   "i": 35,
+   "name": "מונטיפיורי",
+   "n": 995,
+   "basket_med": 10.2,
+   "le15": 100.0,
+   "rail_now": 94.8,
+   "rail_future": 98.6,
+   "worst": "clinic"
+  },
+  {
+   "i": 9,
+   "name": "'נאות אפקה א",
+   "n": 300,
+   "basket_med": 10.3,
+   "le15": 100.0,
+   "rail_now": 0.0,
+   "rail_future": 0.0,
+   "worst": "school"
+  },
+  {
+   "i": 39,
+   "name": "עג'מי וגבעת עליה",
+   "n": 2220,
+   "basket_med": 10.4,
+   "le15": 98.5,
+   "rail_now": 20.8,
+   "rail_future": 20.8,
+   "worst": "clinic"
+  },
+  {
+   "i": 41,
+   "name": "יפו ג' ונוה גולן",
+   "n": 416,
+   "basket_med": 10.4,
+   "le15": 97.6,
+   "rail_now": 69.0,
+   "rail_future": 69.0,
+   "worst": "pharmacy"
+  },
+  {
+   "i": 59,
+   "name": "עזרא והארגזים",
+   "n": 971,
+   "basket_med": 10.4,
+   "le15": 99.8,
+   "rail_now": 0.0,
+   "rail_future": 0.0,
+   "worst": "clinic"
+  },
+  {
+   "i": 65,
+   "name": "'רמת אביב ג",
+   "n": 482,
+   "basket_med": 10.4,
+   "le15": 74.7,
+   "rail_now": 0.0,
+   "rail_future": 0.6,
+   "worst": "school"
+  },
+  {
+   "i": 8,
+   "name": "'נאות אפקה ב",
+   "n": 391,
+   "basket_med": 10.8,
+   "le15": 99.2,
+   "rail_now": 0.0,
+   "rail_future": 0.0,
+   "worst": "clinic"
+  },
+  {
+   "i": 66,
+   "name": "נוה חן",
+   "n": 349,
+   "basket_med": 10.8,
+   "le15": 97.7,
+   "rail_now": 0.0,
+   "rail_future": 15.2,
+   "worst": "clinic"
+  },
+  {
+   "i": 21,
+   "name": "נמל תל-אביב",
+   "n": 96,
+   "basket_med": 10.9,
+   "le15": 100.0,
+   "rail_now": 0.0,
+   "rail_future": 0.0,
+   "worst": "school"
+  },
+  {
+   "i": 54,
+   "name": "תל-חיים",
+   "n": 365,
+   "basket_med": 10.9,
+   "le15": 100.0,
+   "rail_now": 0.0,
+   "rail_future": 15.6,
+   "worst": "clinic"
+  },
+  {
+   "i": 50,
+   "name": "פארק החורשות",
+   "n": 78,
+   "basket_med": 11.2,
+   "le15": 97.4,
+   "rail_now": 0.0,
+   "rail_future": 71.8,
+   "worst": "clinic"
+  },
+  {
+   "i": 5,
+   "name": "תל ברוך צפון",
+   "n": 141,
+   "basket_med": 11.5,
+   "le15": 94.3,
+   "rail_now": 0.0,
+   "rail_future": 0.0,
+   "worst": "clinic"
+  },
+  {
+   "i": 46,
+   "name": "אזור תעסוקה-צומת חולון",
+   "n": 67,
+   "basket_med": 11.5,
+   "le15": 80.6,
+   "rail_now": 0.0,
+   "rail_future": 71.6,
+   "worst": "pharmacy"
+  },
+  {
+   "i": 18,
+   "name": "נוה דן",
+   "n": 535,
+   "basket_med": 11.6,
+   "le15": 97.9,
+   "rail_now": 0.0,
+   "rail_future": 49.3,
+   "worst": "school"
+  },
+  {
+   "i": 43,
+   "name": "(יפו ד' (גבעת התמרים",
+   "n": 305,
+   "basket_med": 11.6,
+   "le15": 98.7,
+   "rail_now": 98.4,
+   "rail_future": 98.4,
+   "worst": "cafe"
+  },
+  {
+   "i": 60,
+   "name": "לבנה,ידידיה",
+   "n": 538,
+   "basket_med": 11.9,
+   "le15": 83.1,
+   "rail_now": 0.0,
+   "rail_future": 0.0,
+   "worst": "school"
+  },
+  {
+   "i": 42,
+   "name": "מכללת יפו תל אביב ודקר",
+   "n": 706,
+   "basket_med": 12.1,
+   "le15": 79.6,
+   "rail_now": 97.7,
+   "rail_future": 97.7,
+   "worst": "clinic"
+  },
+  {
+   "i": 64,
+   "name": "נוה אליעזר וכפר שלם מזרח",
+   "n": 567,
+   "basket_med": 12.3,
+   "le15": 91.7,
+   "rail_now": 0.0,
+   "rail_future": 19.8,
+   "worst": "clinic"
+  },
+  {
+   "i": 2,
+   "name": "אוניברסיטת ת\"א",
+   "n": 183,
+   "basket_med": 12.8,
+   "le15": 63.4,
+   "rail_now": 13.1,
+   "rail_future": 63.9,
+   "worst": "pharmacy"
+  },
+  {
+   "i": 17,
+   "name": "רביבים",
+   "n": 490,
+   "basket_med": 12.8,
+   "le15": 95.1,
+   "rail_now": 0.0,
+   "rail_future": 0.0,
+   "worst": "clinic"
+  },
+  {
+   "i": 67,
+   "name": "ניר אביב",
+   "n": 220,
+   "basket_med": 12.8,
+   "le15": 86.4,
+   "rail_now": 0.0,
+   "rail_future": 0.0,
+   "worst": "clinic"
+  },
+  {
+   "i": 15,
+   "name": "צהלה",
+   "n": 618,
+   "basket_med": 13.6,
+   "le15": 73.3,
+   "rail_now": 0.0,
+   "rail_future": 0.5,
+   "worst": "clinic"
+  },
+  {
+   "i": 29,
+   "name": "צמרות איילון",
+   "n": 88,
+   "basket_med": 13.6,
+   "le15": 77.3,
+   "rail_now": 48.9,
+   "rail_future": 48.9,
+   "worst": "clinic"
+  },
+  {
+   "i": 68,
+   "name": "אפקה",
+   "n": 674,
+   "basket_med": 13.8,
+   "le15": 64.4,
+   "rail_now": 0.0,
+   "rail_future": 0.0,
+   "worst": "school"
+  },
+  {
+   "i": 7,
+   "name": "מעוז אביב",
+   "n": 122,
+   "basket_med": 14.5,
+   "le15": 57.4,
+   "rail_now": 0.0,
+   "rail_future": 9.8,
+   "worst": "clinic"
+  },
+  {
+   "i": 33,
+   "name": "נופי ים",
+   "n": 450,
+   "basket_med": 14.8,
+   "le15": 53.1,
+   "rail_now": 0.0,
+   "rail_future": 82.7,
+   "worst": "clinic"
+  },
+  {
+   "i": 61,
+   "name": "פארק דרום",
+   "n": 327,
+   "basket_med": 16.0,
+   "le15": 30.9,
+   "rail_now": 0.0,
+   "rail_future": 0.0,
+   "worst": "pharmacy"
+  },
+  {
+   "i": 12,
+   "name": "קרית שאול",
+   "n": 134,
+   "basket_med": 16.6,
+   "le15": 17.9,
+   "rail_now": 0.0,
+   "rail_future": 0.0,
+   "worst": "clinic"
+  },
+  {
+   "i": 4,
+   "name": "פארק הירקון",
+   "n": 115,
+   "basket_med": 17.6,
+   "le15": 39.1,
+   "rail_now": 1.7,
+   "rail_future": 73.9,
+   "worst": "pharmacy"
+  },
+  {
+   "i": 14,
+   "name": "גני צהלה, רמות צהלה",
+   "n": 936,
+   "basket_med": 17.6,
+   "le15": 9.1,
+   "rail_now": 0.0,
+   "rail_future": 0.0,
+   "worst": "clinic"
+  },
+  {
+   "i": 69,
+   "name": "כוכב הצפון",
+   "n": 216,
+   "basket_med": 17.7,
+   "le15": 16.2,
+   "rail_now": 0.0,
+   "rail_future": 8.8,
+   "worst": "clinic"
+  },
+  {
+   "i": 22,
+   "name": "אזור שדה דב",
+   "n": 136,
+   "basket_med": 18.7,
+   "le15": 18.4,
+   "rail_now": 0.0,
+   "rail_future": 71.3,
+   "worst": "clinic"
+  },
+  {
+   "i": 13,
+   "name": "המשתלה",
+   "n": 266,
+   "basket_med": 24.0,
+   "le15": 0.0,
+   "rail_now": 0.0,
+   "rail_future": 0.0,
+   "worst": "clinic"
+  },
+  {
+   "i": 3,
+   "name": "מרכז הירידים",
+   "n": 48,
+   "basket_med": 25.8,
+   "le15": 0.0,
+   "rail_now": 2.1,
+   "rail_future": 56.2,
+   "worst": "clinic"
+  },
+  {
+   "i": 0,
+   "name": "גלילות",
+   "n": 83,
+   "basket_med": 44.2,
+   "le15": 0.0,
+   "rail_now": 0.0,
+   "rail_future": 90.4,
+   "worst": "clinic"
+  }
+ ]
+}

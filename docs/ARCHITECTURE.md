@@ -8,7 +8,7 @@ in comments in the code and in the names of the pipeline scripts.
 One static page. No server, and no request to anyone else while it runs: the only outside addresses are links that the reader presses.
 
 ```
-city GIS, MOT GTFS, Open Bus, OSM, canopy survey      <- raw/ is not in the repo (see README)
+city GIS, MOT GTFS, Open Bus, OSM, canopy survey      <- raw/ (sources in raw/MANIFEST.tsv); first scripts in pipeline/base/
    │  pipeline/*.py  (numpy, scipy, shapely)
    ▼
 data/*.json      17 files: base64 typed arrays. The only thing the page reads
@@ -406,7 +406,7 @@ and before anything ships a before/after table (`compare_lens.py`).
 
 ## 8. Known gaps
 
-- `raw/` is not in the repo, so the steps before `noise_v27` and the OSM-lanes step cannot be rerun from it.
+- `raw/` and the first scripts are in the repo since 30.12.2026 (`pipeline/base/README.md`), without the GTFS. The OSM-lanes step of 23.12 is still not in it.
 - No open data on: car speeds, the pavement's surface, ramps and stairs, street parking places, signal timing, the entrances of stations. The page says so under "מה לא נכלל".
 - Width is estimated from building fronts (`corr_m`); lanes are known only where OSM has them. Shade of buildings is not measured.
 - The aerial photo is of August 2022: a crossing painted since then, and not yet in OSM, is missing.
