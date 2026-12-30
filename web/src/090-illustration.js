@@ -13,6 +13,7 @@ function bikeOffset(cx,cy,dx,dy){if(!BBB)BBB=polyBB(BL.bike);const L=BL.bike;let
       if(d<bd){bd=d;const cr=dx*(py-cy)-dy*(px-cx);side=Math.abs(cr)<2.5?0:(cr<0?1:-1);}}}return side;}
 function illData(r){if(r._ill)return r._ill;const nb=r.bins.length,cx=new Float64Array(nb),cy=new Float64Array(nb),cn=new Uint16Array(nb),wl=new Float32Array(nb),ped=new Float32Array(nb),part=new Float32Array(nb),blv=new Float32Array(nb),bla=new Float32Array(nb),cor=Array.from({length:nb},()=>[]);
   r.edges.forEach((e,j)=>{const k=roadBin(r,j);cx[k]+=EMX[e];cy[k]+=EMY[e];cn[k]++;wl[k]+=EW[e];if(EPED[e]===1)ped[k]+=EW[e];else if(EPED[e]===2)part[k]+=EW[e];if(EWBLVD[e])blv[k]+=EW[e];if(ETYPE[e]&1)bla[k]+=EW[e];if(LCORR[e])cor[k].push(LCORR[e]);});
+  const bed=Array.from({length:nb},()=>[]);r.edges.forEach((e,j)=>bed[roadBin(r,j)].push(e));
   const ok=[];for(let k=0;k<nb;k++)if(cn[k]){cx[k]/=cn[k];cy[k]/=cn[k];ok.push(k);}
   const out=new Array(nb).fill(null);const C_=CAN.cell;
   ok.forEach((k,q)=>{const p=ok[Math.max(0,q-2)],n=ok[Math.min(ok.length-1,q+2)];let dx=cx[n]-cx[p],dy=cy[n]-cy[p];
@@ -28,7 +29,7 @@ function illData(r){if(r._ill)return r._ill;const nb=r.bins.length,cx=new Float6
     const stops=[];for(let i=0;i<NSTOP;i++){const ux=BUSSTOPS.xy[2*i]-X0,uy=BUSSTOPS.xy[2*i+1]-Y0;if(Math.abs(ux)>40||Math.abs(uy)>40)continue;const al=ux*dx+uy*dy,pp=dx*uy-dy*ux;if(Math.abs(al)<=25&&Math.abs(pp)<=30)stops.push([al,pp<0?1:-1]);}
     const sig=[];for(let i=0;i<SIG.length/2;i++){const ux=SIG[2*i]-X0,uy=SIG[2*i+1]-Y0;if(Math.abs(ux)>45||Math.abs(uy)>45)continue;const al=ux*dx+uy*dy,pp=dx*uy-dy*ux;if(Math.abs(al)<=25&&Math.abs(pp)<=30)sig.push(al);}
     const AG=binAgg(r)[k];const bike=AG&&AG.bike?bikeOffset(X0,Y0,dx,dy):null;
-    out[k]={cx:X0,cy:Y0,dx,dy,trees,gT:g(1),gB:g(-1),bike,bq:AG?AG.q:0,ow:AG?AG.ow:false,ped:ped[k]/wl[k]>0.5,part:part[k]/wl[k]>0.5,corr:cs.length?cs[cs.length>>1]:0,blvd:wb,stops,sig};});
+    out[k]={cx:X0,cy:Y0,dx,dy,trees,gT:g(1),gB:g(-1),bike,bq:AG?AG.q:0,ow:AG?AG.ow:false,ped:ped[k]/wl[k]>0.5,part:part[k]/wl[k]>0.5,corr:cs.length?cs[cs.length>>1]:0,blvd:wb,stops,sig,flow:flowDir(bed[k],dx,dy),paths:bike!=null?SEC.pathsOf(bed[k],{dx,dy}):null};});
   // destinations and named places beside the street: drawn in its frontage, on their side
   const dests=[];const addD=(x,y,n,kind)=>{let bk=-1,bd=70;ok.forEach(k=>{const d=out[k];const dd=Math.hypot(x-d.cx,y-d.cy);if(dd<bd){bd=dd;bk=k;}});if(bk<0)return;const d=out[bk];const al=(x-d.cx)*d.dx+(y-d.cy)*d.dy,pp=d.dx*(y-d.cy)-d.dy*(x-d.cx);if(Math.abs(pp)<8)return;dests.push({k:bk,al,side:pp<0?1:-1,n,kind});};
   DEST.forEach(o=>addD(o.x,o.y,o.n,1));PLACES.forEach(o=>{if(!dests.some(q=>q.n===o.n))addD(o.x,o.y,o.n,0);});out.dests=dests;
@@ -66,9 +67,19 @@ function illBody(r,w,LW,iw,X,H2,BB){const D=illData(r),bins=r.bins,k1=iw/Math.ma
   const G=bins.map((b,k)=>{const d=D[k];if(!b||!d)return null;const rl=RL[k],rail=!!(rl&&rl.surf);
     if(d.ped)return{kind:'ped',rail};if(d.part)return{kind:'part',rail};
     let lpd=LPD[k]||1;if(rail)lpd=1;
-    if(d.ow&&!d.blvd&&!rail){const lh=14;return{kind:'road',ow:true,lpd,lh,mH:0,yT:Y.mid-lpd*lh/2,yB:Y.mid+lpd*lh/2,rail};}
-    const mH=rail||d.blvd?22:0,lh=Math.min(14,(28-mH/2)/lpd);return{kind:'road',lpd,lh,mH,yT:Y.mid-mH/2-lpd*lh,yB:Y.mid+mH/2+lpd*lh,rail};});
-  let pav='',shr='',shd='';
+    /* lanes from the top of the drawing down. The chainage runs leftwards, so traffic with it keeps to the top (right-hand traffic); dir 1 with the
+       chainage, -1 against it, null not known. The same placing of bus lanes as in the section (150) */
+    const F=d.flow,hasBus=BB.lane[k]||F.lane.f||F.lane.b;
+    if(d.ow&&!d.blvd&&!rail){const lh=14,td=F.car===-1?-1:1,known=F.car===1||F.car===-1,opp=td>0?'b':'f',same=td>0?'f':'b',contra=known&&(F.lane[opp]||F.bus[opp]),withBus=hasBus&&(!contra||F.lane[same]);
+      const L=[];for(let i=0;i<lpd;i++)L.push({dir:known?td:null,bus:withBus&&i===(td>0?0:lpd-1)});
+      if(contra){const c={dir:-td,bus:true},j=td>0?L.length-1:0;if(L.length>1&&!L[j].bus)L[j]=c;else if(td>0)L.push(c);else L.unshift(c);}
+      const n=L.length,yT=Y.mid-n*lh/2;L.forEach((q,i)=>q.y=yT+(i+.5)*lh);return{kind:'road',ow:true,known,lpd:n,lh,mH:0,yT,yB:yT+n*lh,L,rail};}
+    const mH=rail||d.blvd?22:0,lh=Math.min(14,(28-mH/2)/lpd),yT=Y.mid-mH/2-lpd*lh,yB=Y.mid+mH/2+lpd*lh,known=F.car===2,sideKnown=F.lane.f||F.lane.b;
+    const busT=hasBus&&F.lane.f&&!(F.lane.b&&lpd<2),busB=hasBus&&(F.lane.b||!sideKnown),L=[];
+    for(let i=0;i<lpd;i++){const bs=busT&&i===0;L.push({y:yT+(i+.5)*lh,dir:known&&!(bs&&!sideKnown)?1:null,bus:bs});}
+    for(let i=0;i<lpd;i++){const bs=busB&&i===lpd-1;L.push({y:Y.mid+mH/2+(i+.5)*lh,dir:known&&!(bs&&!sideKnown)?-1:null,bus:bs});}
+    return{kind:'road',known,lpd,lh,mH,yT,yB,L,rail};});
+  let pav='',shr='',shd='',arw='',hov='';
   bins.forEach((b,k)=>{const d=D[k],g=G[k];if(!b||!d)return;const xc=X(b[0]),x=xc-bw/2,ww=bw+0.6;
     sw+='<rect x="'+x+'" y="'+Y.sT+'" width="'+ww+'" height="'+(Y.road-Y.sT)+'"/><rect x="'+x+'" y="'+Y.bB+'" width="'+ww+'" height="'+(Y.gB-Y.bB)+'"/>';
     if(d.gT)gr+='<rect x="'+x+'" y="'+Y.gT+'" width="'+ww+'" height="'+(Y.sT-Y.gT)+'"/>';if(d.gB)gr+='<rect x="'+x+'" y="'+Y.gB+'" width="'+ww+'" height="'+(Y.end-Y.gB)+'"/>';
@@ -77,11 +88,19 @@ function illBody(r,w,LW,iw,X,H2,BB){const D=illData(r),bins=r.bins,k1=iw/Math.ma
     else{sw+='<rect x="'+x+'" y="'+Y.road+'" width="'+ww+'" height="'+(Y.roadB-Y.road)+'"/>';rd+='<rect x="'+x+'" y="'+g.yT.toFixed(1)+'" width="'+ww+'" height="'+(g.yB-g.yT).toFixed(1)+'"/>';
       if(d.blvd&&!g.rail){med+='<rect x="'+x+'" y="'+(Y.mid-11)+'" width="'+ww+'" height="22"/>';const mb=d.bike===0;walk+='<rect x="'+x+'" y="'+(mb?Y.mid-10:Y.mid-5)+'" width="'+ww+'" height="'+(mb?9:10)+'"/>';}
       const ln=y=>'M'+(x+ww)+' '+y.toFixed(1)+'H'+x;
-      if(g.ow){for(let i=1;i<g.lpd;i++)dash+=ln(g.yT+i*g.lh);}
-      else{if(!g.mH)dash+=ln(Y.mid);for(let i=1;i<g.lpd;i++){dash+=ln(g.yT+i*g.lh);if(!(BB.lane[k]&&i===g.lpd-1))dash+=ln(g.yB-i*g.lh);}}
-      if(BB.lane[k])yel+=ln(g.yB-g.lh);}
+      /* between lanes: dashes, and a yellow line on the inner edge of a bus lane */
+      const edge=q=>q.y+(q.y<Y.mid?1:-1)*g.lh/2;
+      for(let i=1;i<g.L.length;i++){const a=g.L[i-1],z=g.L[i];if(z.y-a.y>g.lh+1)continue;const y=(a.y+z.y)/2;if(!g.L.some(q=>q.bus&&Math.abs(edge(q)-y)<.5))dash+=ln(y);}
+      for(const q of g.L)if(q.bus)yel+=ln(g.L.length>1?edge(q):q.y-g.lh/2);
+      /* one arrow a lane every 100 px, and the words on hover */
+      for(let m=Math.ceil((x-50)/100)*100+50;m<x+bw;m+=100)for(const q of g.L)if(q.dir!=null)arw+=svgArrow(m,q.y,Math.min(15,g.lh*1.5),q.dir>0?180:0,'#fff',.92);
+      const t=g.ow?(g.known?'חד-סטרי':'חד-סטרי, הכיוון לא ידוע'):g.known?'דו-סטרי':'כיוון התנועה לא ידוע';
+      hov+='<rect x="'+x+'" y="'+g.yT.toFixed(1)+'" width="'+ww+'" height="'+(g.yB-g.yT).toFixed(1)+'" fill="transparent"><title>'+t+(g.L.some(q=>q.bus)?' · נת״צ':'')+'</title></rect>';}
     if(d.bike!=null&&d.bike===0&&d.blvd&&!d.ped&&!(G[k]&&G[k].rail)){bk+='<rect x="'+x+'" y="'+(Y.mid+1)+'" width="'+ww+'" height="9"/>';bkd+='M'+(x+ww)+' '+(Y.mid+1.6)+'H'+x+'M'+(x+ww)+' '+(Y.mid+9.4)+'H'+x;}
     else if(d.bike!=null){const y0=d.bike<0?Y.bB:Y.bT;if(d.bq<7)bkp+='<rect x="'+x+'" y="'+y0+'" width="'+ww+'" height="10"/>';else bk+='<rect x="'+x+'" y="'+y0+'" width="'+ww+'" height="10"/>';bkd+='M'+(x+ww)+' '+(y0+.6)+'H'+x+'M'+(x+ww)+' '+(y0+9.4)+'H'+x;}
+    /* a bicycle path: a pair of arrows where it serves both ways, one where it serves one, none where that is not said */
+    if(d.bike!=null&&d.paths&&g.kind!=='ped'){const p=d.paths[d.bike]||d.paths[d.bike<0?-1:1]||d.paths[0];if(p&&(p.two||p.one&&d.bike!==0)){const yc=d.bike===0&&d.blvd?Y.mid+5.5:d.bike<0?Y.bB+5:Y.bT+5;
+      for(let m=Math.ceil((x-110)/120)*120+110;m<x+bw;m+=120){if(p.two)arw+=svgArrow(m-7,yc-2.4,9,180,'#fff')+svgArrow(m+7,yc+2.4,9,0,'#fff');else arw+=svgArrow(m,yc,11,d.bike<0?0:180,'#fff');}}}
     const cap=bw>=34?2:1,cnt={};for(const[al,sd,pp,dm,t] of d.trees){const key=d.blvd&&pp<6?0:sd;cnt[key]=(cnt[key]||0)+1;if(cnt[key]>cap||dm<2.5)continue;const cxp=xc-al*k1,rr=clamp(dm*0.42,5,10);let yy;
       if(d.blvd&&pp<6){if(G[k]&&G[k].rail)continue;yy=Y.mid+(t%2?-11:11);}else yy=sd>0?Y.road-6:Y.roadB+6;tr+=treeUse(cxp,yy,rr,t);}
     for(const[al,sd] of d.stops){const xs=xc-al*k1;stp+='<use href="#stp" x="'+(xs-5).toFixed(1)+'" y="'+(sd>0?Y.sT+5:Y.sB+6)+'" width="10" height="8"/>';}});
@@ -90,13 +109,15 @@ function illBody(r,w,LW,iw,X,H2,BB){const D=illData(r),bins=r.bins,k1=iw/Math.ma
     run(k=>D[k].bike===0&&D[k].blvd&&!D[k].ped,(a,e)=>{const x0=X(bins[a][0])+bw/2,x1=X(bins[e][0])-bw/2;for(let x=x0-24;x>x1+10;x-=120)bkI+='<use href="#bk" x="'+(x-8).toFixed(1)+'" y="'+(Y.mid+1.5)+'" width="16" height="8"/>';});
     run(k=>D[k].bike!=null&&D[k].bike>=0&&!(D[k].bike===0&&D[k].blvd),(a,e)=>{const x0=X(bins[a][0])+bw/2,x1=X(bins[e][0])-bw/2;for(let x=x0-24;x>x1+10;x-=120)bkI+='<use href="#bk" x="'+(x-8).toFixed(1)+'" y="'+(Y.bT+1)+'" width="16" height="8"/>';});
     run(k=>D[k].bike!=null&&D[k].bike<0,(a,e)=>{const x0=X(bins[a][0])+bw/2,x1=X(bins[e][0])-bw/2;for(let x=x0-24;x>x1+10;x-=120)bkI+='<use href="#bk" x="'+(x-8).toFixed(1)+'" y="'+(Y.bB+1)+'" width="16" height="8"/>';});
-    run(k=>G[k]&&G[k].kind==='road'&&G[k].ow,(a,e)=>{const x0=X(bins[a][0])+bw/2,x1=X(bins[e][0])-bw/2;if(x0-x1<70)return;const g=G[a];for(let x=x0-40;x>x1+30;x-=260)ow+='<text x="'+x.toFixed(1)+'" y="'+(g.yT+g.lh/2+3.5).toFixed(1)+'" font-size="10" fill="#fff" font-weight="700" text-anchor="middle">חד-סטרי</text>';});
-    run(k=>BB.lane[k]&&G[k]&&G[k].kind==='road',(a,e)=>{const x0=X(bins[a][0])+bw/2,x1=X(bins[e][0])-bw/2;const g=G[a];for(let x=x0-18;x>x1+6;x-=56){const yc=g.yB-g.lh/2;dia+='<path d="M'+x.toFixed(1)+' '+(yc-4).toFixed(1)+'l6 4-6 4-6-4z"/>';}});
+    run(k=>G[k]&&G[k].kind==='road'&&G[k].ow&&!G[k].known,(a,e)=>{const x0=X(bins[a][0])+bw/2,x1=X(bins[e][0])-bw/2;if(x0-x1<70)return;const g=G[a];for(let x=x0-40;x>x1+30;x-=260)ow+='<text x="'+x.toFixed(1)+'" y="'+(g.yT+g.lh/2+3.5).toFixed(1)+'" font-size="10" fill="#fff" font-weight="700" text-anchor="middle">חד-סטרי, כיוון לא ידוע</text>';});
+    run(k=>G[k]&&G[k].kind==='road'&&G[k].L.some(q=>q.bus),(a,e)=>{const x0=X(bins[a][0])+bw/2,x1=X(bins[e][0])-bw/2;for(const q of G[a].L)if(q.bus)for(let x=x0-18;x>x1+6;x-=56)dia+='<path d="M'+x.toFixed(1)+' '+(q.y-4).toFixed(1)+'l6 4-6 4-6-4z"/>';});
     run(k=>G[k]&&G[k].kind!=='road',(a,e)=>{const x0=X(bins[a][0])+bw/2,x1=X(bins[e][0])-bw/2;if(x0-x1<80)return;const part=G[a].kind==='part',rail=G[a].rail;
       for(let x=x0-50;x>x1+40;x-=300)ow+='<text x="'+x.toFixed(1)+'" y="'+(rail?Y.road+11:part?Y.mid-11:Y.mid+4)+'" font-size="10.5" fill="#6b5e45" font-weight="700" text-anchor="middle">'+(part?'סגירה חלקית לרכב':'ללא רכב')+'</text>';});}
   // buses: density follows buses per hour at peak; outer lanes, or the bus lane where there is one
   {let acc=0.5,alt=0;bins.forEach((b,k)=>{const d=D[k],g=G[k];if(!b||!d||!g||g.kind!=='road')return;const pk=BB.peak[k];if(pk<1)return;acc+=bw/clamp(1500/pk,20,400);
-    while(acc>=1){acc-=1;const xb=X(b[0])+bw/2-acc*bw-9;const lane=g.ow?0:BB.lane[k]?(alt++%3<2?1:0):(alt++%2);const yb=(lane===1?g.yB-g.lh/2-4:g.yT+g.lh/2-4).toFixed(1);bus+='<use href="#bus" x="'+xb.toFixed(1)+'" y="'+yb+'" width="18" height="8"/>';}});}
+    /* for each way the buses go: its bus lane, else its outer lane */
+    const ways=[];for(const dir of [...new Set(g.L.map(q=>q.dir))]){const same=g.L.filter(q=>q.dir===dir);ways.push(same.find(q=>q.bus)||(dir===-1?same[same.length-1]:same[0]));}
+    while(acc>=1){acc-=1;let xb=X(b[0])+bw/2-acc*bw-9;const am=Math.round((xb+9-50)/100)*100+50;/* a bus never covers a lane's arrow */if(Math.abs(xb+9-am)<19)xb=am+(xb+9<am?-28:10);const q=ways[alt++%ways.length],left=(q.dir!=null?q.dir:q.y<Y.mid?1:-1)>0;bus+='<use href="#bus" x="'+(left?-xb-18:xb).toFixed(1)+'" y="'+(q.y-4).toFixed(1)+'" width="18" height="8"'+(left?' transform="scale(-1 1)"':'')+'/>';}});}
   // junctions: the side street across the strip, crosswalks over the main road, traffic lights where the municipal layer has a signal
   const jx=[];const sigAt=p=>{for(let k=Math.max(0,Math.floor(p/50)-1);k<=Math.min(bins.length-1,Math.floor(p/50)+1);k++){const d=D[k];if(!d||!bins[k])continue;for(const al of d.sig)if(Math.abs(bins[k][0]+25+al-p)<=35)return true;}return false;};
   const gAt=x=>{let bk=-1,bd=1e9;bins.forEach((b,k)=>{if(!b)return;const dd=Math.abs(X(b[0])-x);if(dd<bd){bd=dd;bk=k;}});return bk>=0?G[bk]:null;};
@@ -107,7 +128,7 @@ function illBody(r,w,LW,iw,X,H2,BB){const D=illData(r),bins=r.bins,k1=iw/Math.ma
   bins.forEach((b,k)=>{const d=D[k];if(!b||!d)return;for(const al of d.sig){const x=X(b[0])-al*k1;if(jx.some(q=>Math.abs(q-x)<26))continue;jx.push(x);zb+=zebra(x);tl+='<use href="#tl" x="'+(x+8)+'" y="'+(Y.sT+2)+'" width="6" height="13"/>';}});
   s+='<g fill="'+cGreen+'">'+gr+'</g><g fill="'+cSide+'">'+sw+'</g><g fill="'+TOK.ill.walkway+'">'+pav+'</g><g fill="#c9c3b6">'+shr+'</g><path d="'+shd+'" stroke="#fff" stroke-width="1.2" stroke-dasharray="5 4" fill="none"/><g fill="'+cRoad+'">'+rd+'</g><g fill="'+cGreen+'" stroke="#a9c79b" stroke-width=".8">'+med+'</g><g fill="'+TOK.ill.walkway+'">'+walk+'</g>'+
      '<path d="'+dash+'" stroke="#fff" stroke-width="1.4" stroke-dasharray="7 7" fill="none"/><path d="'+yel+'" stroke="'+cYel+'" stroke-width="2" fill="none"/><g fill="none" stroke="'+cYel+'" stroke-width="1.6">'+dia+'</g>'+
-     '<g fill="'+cBike+'">'+bk+'</g><g fill="#eee2dc" stroke="'+cBike+'" stroke-width="1.2" stroke-dasharray="3 2">'+bkp+'</g><path d="'+bkd+'" stroke="#fff" stroke-width="1" stroke-dasharray="4 3" fill="none"/><g>'+bkI+'</g>'+xsRects.join('')+'<g fill="#fff" opacity=".95">'+zb+'</g><g>'+bus+'</g>'+ow+'<g>'+tr+'</g><g>'+stp+'</g><g>'+tl+'</g>';
+     '<g fill="'+cBike+'">'+bk+'</g><g fill="#eee2dc" stroke="'+cBike+'" stroke-width="1.2" stroke-dasharray="3 2">'+bkp+'</g><path d="'+bkd+'" stroke="#fff" stroke-width="1" stroke-dasharray="4 3" fill="none"/><g>'+bkI+'</g>'+arw+xsRects.join('')+'<g fill="#fff" opacity=".95">'+zb+'</g><g>'+bus+'</g>'+ow+hov+'<g>'+tr+'</g><g>'+stp+'</g><g>'+tl+'</g>';
   s+='</g>';
   // cross-street names
   const blk=SQ.filter(q=>q.on).map(q=>{const tw=q.name.length*7+12;return[q.x-Math.max(tw/2,q.d/2),q.x+Math.max(tw/2,q.d/2)];});
@@ -153,9 +174,9 @@ function illKey(){const{green:cGreen,bike:cBike,road:cRoad,yel:cYel}=TOK.ill;
     ['שביל אופניים',sw(20,14,'<rect y="1.5" width="20" height="11" fill="'+cBike+'"/><use href="#bk" x="2" y="3" width="16" height="8"/>')],
     ['שביל ישן על המדרכה',sw(20,14,'<rect x=".5" y="2" width="19" height="10" fill="#eee2dc" stroke="'+cBike+'" stroke-dasharray="3 2"/>')],
     ['נת״צ',sw(18,14,'<rect y="1.5" width="18" height="11" fill="'+cRoad+'"/><path d="M9 3.5l5 3.5-5 3.5-5-3.5z" fill="none" stroke="'+cYel+'" stroke-width="1.6"/>')],
-    ['אוטובוסים, לפי התדירות בשיא',sw(18,14,'<use href="#bus" x="0" y="3" width="18" height="8"/>')],['תחנת אוטובוס',sw(10,14,'<use href="#stp" x="0" y="3" width="10" height="8"/>')],
+    ['אוטובוסים, לפי התדירות בשיא',sw(18,14,'<use href="#bus" x="0" y="3" width="18" height="8"/>')],['כיוון הנסיעה בנתיב',sw(18,14,'<rect y="1.5" width="18" height="11" fill="'+cRoad+'"/>'+svgArrow(9,7,14,180,'#fff'))],['תחנת אוטובוס',sw(10,14,'<use href="#stp" x="0" y="3" width="10" height="8"/>')],
     ['רמזור',sw(8,14,'<use href="#tl" x="1" y=".5" width="6" height="13"/>')]];
-  return '<div class="ill-key"><ul>'+K.map(([n,i])=>'<li>'+i+'<span>'+n+'</span></li>').join('')+'</ul><p class="src">'+'איור סכמטי. אין שכבה פתוחה של נתיבים: שניים לכל כיוון רק כשיש 30+ אוטובוסים בשעה או רחוב רחב, אחרת אחד; רכבת קלה ברחוב, רחוב סגור לרכב וסגירה חלקית לפי השכבות העירוניות. עצים, ירוק, שבילים, רמזורים, תחנות וכיכרות במקומם.'+'</p></div>';}
+  return '<div class="ill-key"><ul>'+K.map(([n,i])=>'<li>'+i+'<span>'+n+'</span></li>').join('')+'</ul><p class="src">'+'איור סכמטי. בלי חץ: כיוון התנועה או הצד לא ידועים. אין שכבה פתוחה של נתיבים: שניים לכל כיוון רק כשיש 30+ אוטובוסים בשעה או רחוב רחב, אחרת אחד; רכבת קלה ברחוב, רחוב סגור לרכב וסגירה חלקית לפי השכבות העירוניות. עצים, ירוק, שבילים, רמזורים, תחנות וכיכרות במקומם.'+'</p></div>';}
 function sqScale(q,k1){return q.on?Math.min(Math.max(k1,50/q.Rr),1.6,75/(q.Rr+12)):Math.min(1.1,104/(2*q.R));}
 function illHeight(r){const D=illData(r);let t=0,b=0;for(const q of D.squares){if(q.on)continue;const ks=sqScale(q,0),d=2*q.R*ks;if(q.side>0)t=Math.max(t,d+22);else b=Math.max(b,d+22);}return 250+t+b;}
 /* a plan of the real place around (cx,cy): green, buildings, streets, bike paths, trees, stops, signals — T maps metres to the drawing */
