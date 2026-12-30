@@ -49,6 +49,19 @@ jobs:
           set -o pipefail
           python -u pipeline/base/served.py | tee served.txt
 
+      - name: What differs from raw/out (lens, int, net)
+        if: always()
+        run: |
+          python -c "import pyproj, numpy, scipy, shapely; print('pyproj', pyproj.__version__, 'PROJ', pyproj.proj_version_str, 'numpy', numpy.__version__, 'scipy', scipy.__version__, 'shapely', shapely.__version__)"
+          for f in lens int net; do echo "== $f"; python tools/ci/keydiff.py raw/out/out_$f.json build/base/out_$f.json || true; done
+
+      - name: Later steps that read only data/ (ideas; gate needs the elevation models)
+        if: always()
+        run: |
+          python -m pip install tifffile==2025.12.12 imagecodecs pillow > /dev/null || python -m pip install tifffile imagecodecs pillow > /dev/null
+          python pipeline/ideas_v41.py --out "$RUNNER_TEMP/ideas.json" > /dev/null && cmp data/ideas.json "$RUNNER_TEMP/ideas.json" && echo 'ideas.json: byte for byte'
+          python pipeline/flows_v29.py --out "$RUNNER_TEMP/gate.json" > /dev/null && { cmp data/gate.json "$RUNNER_TEMP/gate.json" && echo 'gate.json: byte for byte' || python tools/ci/keydiff.py data/gate.json "$RUNNER_TEMP/gate.json"; }
+
       - name: Summary
         if: always()
         run: |
