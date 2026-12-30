@@ -47,6 +47,7 @@ number. Add a module with a free number; the build picks it up.
 | 300-arguments, 310-place-cards, 315-crossings, 320-line | `ARG`, the claims of every card; claims of stations, gardens, gateways, networks (`PCL`); exact places for a crossing (`XC`); a station's line |
 | 330-feedback, 340-rankings | Feedback on any text (only inside claude.ai, where it can be sent); the lists (`RANKS`) |
 | 350-mobile, 360-guide, 365-versus, 370-share, 374-table, 375-how | The phone (`MOB`); the first visit (`GUIDE`); two streets side by side (`VS`); the address of a card and the button that passes it on; all streets as a CSV (`TABLE`); the methods page from anywhere |
+| 376-ux | The loading state (`html.ready`), the map by keyboard, the reading place when tabs are switched, thumbs by tap on touch, drawings held still while the map moves |
 | 385-scenario, 386-scenario-card | The state "עם כל ההצעות" (`SCN`): loads `scenario.json`, swaps the arrays, the ink on the map; its card, filters, and its lists in the panel, a neighbourhood and a street (`docs/scenario-v60.md`) |
 | 900-end | `window.__T`, what the tests may touch |
 
@@ -184,7 +185,7 @@ Type sizes are 12, 14, 16 and 24, 40; `onCol()` picks dark or light text on a ra
 ### Claims, places and motion (night of 23.12.2026)
 
 Every card is told as claims: a short list of headlines drawn as a zebra crossing, and under it one chapter per headline with a
-drawing, a short paragraph and, where there is one, a fix. A press on a headline shows the claim on the map and scrolls to its chapter;
+drawing, a short paragraph and, where there is one, a fix. In the panel a card with more than four claims opens with three; the rest are folded under "עוד N ממצאים" (`FOLD` in `ARG`). A press on a headline shows the claim on the map and scrolls to its chapter;
 scrolling to a chapter lights its headline. One component does this for every card, `ARG`; do not add another card layout.
 
 | Part | What it does |

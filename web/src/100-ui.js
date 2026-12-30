@@ -3,9 +3,14 @@
 const tipEl=$('#tip'),uit=$('#uitip');
 function showTip(px,py,html,dark){tipEl.innerHTML=html;tipEl.className='tip'+(dark?' dark':'');tipEl.style.display='block';const tw=tipEl.offsetWidth;tipEl.style.left=clamp(px,tw/2+6,W-tw/2-6)+'px';tipEl.style.top=Math.max(py,tipEl.offsetHeight+18)+'px';}
 function hideTip(){tipEl.style.display='none';cv.style.cursor='';}
-let uitT=null;
-document.addEventListener('pointerover',e=>{if(e.pointerType&&e.pointerType!=='mouse')return;const t=e.target.closest&&e.target.closest('[data-tip]');if(!t){uit.style.display='none';return;}
-  clearTimeout(uitT);uitT=setTimeout(()=>{uit.textContent=t.dataset.tip;uit.style.display='block';const r=t.getBoundingClientRect(),w=uit.offsetWidth,h=uit.offsetHeight;let x=r.left+r.width/2-w/2;x=clamp(x,8,window.innerWidth-w-8);let y=r.bottom+8;if(y+h>window.innerHeight-6)y=r.top-h-8;uit.style.left=x+'px';uit.style.top=y+'px';},260);});
+let uitT=null,uitAt=null;
+function tipAt(t){clearTimeout(uitT);uitT=setTimeout(()=>{if(!t.isConnected)return;uit.textContent=t.dataset.tip;uit.style.display='block';const r=t.getBoundingClientRect(),w=uit.offsetWidth,h=uit.offsetHeight;let x=r.left+r.width/2-w/2;x=clamp(x,8,window.innerWidth-w-8);let y=r.bottom+8;if(y+h>window.innerHeight-6)y=r.top-h-8;uit.style.left=x+'px';uit.style.top=y+'px';},260);}
+/* a press closes the explanation, and it stays closed until the mouse moves on: it would cover what the press has just opened */
+document.addEventListener('pointerdown',e=>{clearTimeout(uitT);uit.style.display='none';uitAt={x:e.clientX,y:e.clientY};},true);
+document.addEventListener('pointerover',e=>{if(e.pointerType&&e.pointerType!=='mouse')return;if(uitAt){if(Math.hypot(e.clientX-uitAt.x,e.clientY-uitAt.y)<6)return;uitAt=null;}const t=e.target.closest&&e.target.closest('[data-tip]');if(!t){clearTimeout(uitT);uit.style.display='none';return;}tipAt(t);});
+/* by keyboard the focus does what the mouse does */
+document.addEventListener('focusin',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');let kb=false;try{kb=e.target.matches(':focus-visible');}catch(x){}if(t&&kb)tipAt(t);});
+document.addEventListener('focusout',()=>{clearTimeout(uitT);uit.style.display='none';});
 document.addEventListener('pointerout',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(t&&!t.contains(e.relatedTarget)){clearTimeout(uitT);uit.style.display='none';}});
 document.addEventListener('scroll',()=>{uit.style.display='none';},true);
 
