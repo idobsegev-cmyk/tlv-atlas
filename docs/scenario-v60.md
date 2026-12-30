@@ -144,3 +144,17 @@ filters (no traffic model), squares, stops, signal coordination, shared "bike st
 - The site's catalogue decides where to propose from name-level lane data (`lbl.json` `osm.lanes`); the index reads the per-edge lanes of
   section 59. Where the two disagree a proposal can be made for a street whose index does not see that many lanes.
 - 3,085 of the 5,288 proposals are corners and have no effect, so "all the proposals" moves the score far less than their number suggests.
+
+## In the app (385-scenario, 386-scenario-card)
+
+A third state of the top switch, `היום / 2031 / עם כל ההצעות` (`S.scen`, address `&y=all`). It is separate from 2031 and never combined with it:
+entering it turns 2031 off, a press on 2031 or "היום" leaves it, and the stories and the site tour leave it too. Back and Esc leave it as they
+leave any other step (Esc: card, then neighbourhood, then the state).
+
+- `scenario.json` is fetched when the state is first entered. `SCN.on` swaps its arrays into `LS`, `CF` and their siblings; `LST` and `CFT` stay
+  today's, so the arrows of 2031 show the change. `YK()` (0 today, 1 2031, 2 scenario) keys every cache of a computed thing.
+- The catalogue of proposals and every "today / after" drawing are computed inside `SCN.today`, on today's data: ids stay those of today, and a
+  drawing shows one proposal. The large drawing under the map is of today's street. A proposal's card is drawn the same way.
+- No "מה הפתרון" and no claim button in this state: what they would offer is already in the numbers. No direction arrows on a street that the
+  state closes to cars.
+- Filters change the map's ink, the list and the counts. Scores always include all changes; none is computed for a subset.

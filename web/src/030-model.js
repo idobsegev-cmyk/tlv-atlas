@@ -8,7 +8,7 @@ const CATS=[
  {k:'bigpark',label:'פארק גדול',one:'פארק גדול'},{k:'shelter',label:'מקלט ציבורי',one:'מקלט ציבורי'}];
 const CAT=Object.fromEntries(CATS.map(c=>[c.k,c]));
 /* ---------- state ---------- */
-const S={mode:'score',future:0,svc:'basket',inspect:false,tilt:0,pois:new Set(),selHood:-1,origin:null,odist:null,nearest:null,road:-1,cursor:null,hover:null,ent:null,dest:-1,
+const S={mode:'score',future:0,scen:0,svc:'basket',inspect:false,tilt:0,pois:new Set(),selHood:-1,origin:null,odist:null,nearest:null,road:-1,cursor:null,hover:null,ent:null,dest:-1,
   hoodLines:false,access:false,railIso:false,carView:'traffic',selRoutes:null,routeFocus:-1,weekend:false,build:new Set(['constr','permits','taba']),lens:null,urb:false,bnet:false,wnet:false,bscore:true,showNbr:true,showNwk:true};
 
 /* ---------- street score: three lenses (walk · bike · transit) against fixed standards, precomputed by scripts/lenses.py ---------- */
@@ -86,10 +86,10 @@ const LST={...LS},CFT={...CF},LSF={score:u8f(LZ.f_score),walk:LS.walk,bike:u8f(L
   CFF={path:u8f(LZ.f_b_path),street:u8f(LZ.f_b_street),net:u8f(LZ.f_b_net),freq:u8f(LZ.f_t_freq),acc:u8f(LZ.f_t_acc),rapid:u8f(LZ.f_t_rapid)};
 /* one threshold for "this street improves by 2031", used by the map, legend, toggle, tiles and ranking */
 const DIMP=3;
-function setFuture(on){wipe();S.future=on?1:0;for(const k in LSF)LS[k]=on?LSF[k]:LST[k];if(typeof STRT!=='undefined')STRT.sync();for(const k in CFF)CF[k]=on?CFF[k]:CFT[k];if(!on)S.showDelta=false;
+function setFuture(on){/* the view with every proposal is a state of its own: a press on the year leaves it */if(S.scen)SCN.off(true);wipe();S.future=on?1:0;for(const k in LSF)LS[k]=on?LSF[k]:LST[k];if(typeof STRT!=='undefined')STRT.sync();for(const k in CFF)CF[k]=on?CFF[k]:CFT[k];if(!on)S.showDelta=false;
   if(S.ent&&(S.ent.t==='bnet'||S.ent.t==='bnw'))closeCard(true);
   EBK=on?EBIKE_F:EBIKE;BQK=on?LBQ_F:LBQ;BDK=on?LBDIRS_F:LBDIRS;for(const r of [...ROADS,S.prof])if(r){delete r._pl;delete r._pl0;delete r._agg;delete r._ill;delete r._rail;}if(S.prof&&drawerOpen())renderDrawer();
-  computeScore();cityRef();recolor();updateLegend();$$('#yr button').forEach(b=>b.setAttribute('aria-pressed',(+b.dataset.y)===S.future));
+  computeScore();cityRef();recolor();updateLegend();$$('#yr button').forEach(b=>b.setAttribute('aria-pressed',(+b.dataset.y)===YK()));
   if($('#panel').dataset.tab==='area')renderPanel();if(S.ent&&S.ent.t==='road'&&S.prof)profileCard(S.prof);else if(S.ent&&S.ent.t==='seg')segmentCard(S.ent.e);else if(S.ent&&(S.ent.t==='station'||S.ent.t==='garden'||S.ent.t==='place'||S.ent.t==='point'))cardLens();updateHint();}
 const SCORE=new Float32Array(M);
 /* noise points on a lens (pipeline/noise_v27.py): 50 dB +10, 55-60 dB 0, 75 dB -30; cycling takes 0.75 of it */

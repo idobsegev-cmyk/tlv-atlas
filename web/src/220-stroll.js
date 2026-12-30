@@ -9,7 +9,7 @@ const STROLL=(()=>{let box=null,nar=null,mood=null,pill=null,on=false,q0=null,B=
   /* a street in a sentence: with the word street, unless its name has a word of its own */
   const st_=n=>!n?'רחוב בלי שם':/^(דרך|שדרות|שד׳|כיכר|ככר|כביש|נתיבי|מעלה|סמטת|סמטה|ה?טיילת|רחבת|מדרחוב|רחוב|משעול|מבוא|גשר)/.test(n)?n:'רחוב '+n;
   /* ---------- the street as a run of 10 m bins: noise, shade, lens scores, cars, path ---------- */
-  function prof(r){const k='_strl'+S.future;if(r[k])return r[k];const n=Math.ceil(r.len/10)+1,o={n,db:new Float32Array(n),sh:new Float32Array(n),walk:new Float32Array(n),bike:new Float32Array(n),veh:new Float32Array(n),path:new Float32Array(n)},w=new Float32Array(n);
+  function prof(r){const k='_strl'+YK();if(r[k])return r[k];const n=Math.ceil(r.len/10)+1,o={n,db:new Float32Array(n),sh:new Float32Array(n),walk:new Float32Array(n),bike:new Float32Array(n),veh:new Float32Array(n),path:new Float32Array(n)},w=new Float32Array(n);
     r.edges.forEach((e,j)=>{const a=Math.max(0,Math.floor((r.pos[j]-26)/10)),b=Math.min(n-1,Math.ceil((r.pos[j]+26)/10));for(let i=a;i<=b;i++){const g=EW[e]*Math.exp(-0.5*((i*10-r.pos[j])/11)**2);w[i]+=g;o.db[i]+=g*ENDB[e];o.sh[i]+=g*SH[e];const s=LS.walk[e],t=LS.bike[e];o.walk[i]+=g*(s===s?s:.5);o.bike[i]+=g*(t===t?t:.5);o.veh[i]+=g*(EPED[e]===1?0:EVEH[e]*100);o.path[i]+=g*(EBK[e]?1:0);}});
     for(let i=0;i<n;i++){let j=i;if(!w[j]){let d=1;while(d<n&&!w[Math.max(0,i-d)]&&!w[Math.min(n-1,i+d)])d++;j=w[Math.max(0,i-d)]?Math.max(0,i-d):Math.min(n-1,i+d);}if(j!==i&&w[j]>0)for(const a of [o.db,o.sh,o.walk,o.bike,o.veh,o.path])a[i]=j<i?a[j]:a[j]/w[j];else if(w[i])for(const a of [o.db,o.sh,o.walk,o.bike,o.veh,o.path])a[i]/=w[i];}
     return r[k]=o;}
@@ -75,7 +75,7 @@ const STROLL=(()=>{let box=null,nar=null,mood=null,pill=null,on=false,q0=null,B=
   /* does a street carry traffic both ways: two-way edges, or two carriageways that run against each other */
   function bothWays(r){if(r._2w!=null)return r._2w;let one=0,all=0,f=0,b=0;const L=EYE.X.centre(r);r.edges.forEach((e,j)=>{if(EPED[e]===1)return;all+=EW[e];if(!(ETYPE[e]&8))return;one+=EW[e];if(EDIR[e]!==1&&EDIR[e]!==2)return;const p=EYE.X.at(L,r.pos[j]),a=E[2*e],c=E[2*e+1],d=((NXY[2*c]-NXY[2*a])*p.dx+(NXY[2*c+1]-NXY[2*a+1])*p.dy)*(EDIR[e]===1?1:-1);if(d>0)f+=EW[e];else b+=EW[e];});return r._2w=one<all*.5||Math.min(f,b)>.25*Math.max(f,b);}
   /* the road one crosses: lanes and metres. Lanes by OSM where at least 40% of the street is tagged (3.25 m each), otherwise the drawing's own estimate */
-  function roadOf(e){const k=e+'|'+S.future;if(roadOf.m.has(k))return roadOf.m.get(k);let w=0,n=0;try{const r=recOf(e),j=r.edges.indexOf(e),B_=SEC.blocks(r),c=j>=0?r.pos[j]:0;const b=B_.find(z=>c<z.b)||B_[B_.length-1],M_=SEC.model(r,b);w=M_.ped?0:M_.st.filter(z=>z.k!=='sw').reduce((s,z)=>s+z.w,0);
+  function roadOf(e){const k=e+'|'+YK();if(roadOf.m.has(k))return roadOf.m.get(k);let w=0,n=0;try{const r=recOf(e),j=r.edges.indexOf(e),B_=SEC.blocks(r),c=j>=0?r.pos[j]:0;const b=B_.find(z=>c<z.b)||B_[B_.length-1],M_=SEC.model(r,b);w=M_.ped?0:M_.st.filter(z=>z.k!=='sw').reduce((s,z)=>s+z.w,0);
       const O=LB.osm&&LB.osm.lanes&&LB.osm.lanes[r.name];if(w&&O&&O[0]>=r.len*.4){n=Math.max(1,Math.round(O[1]*(bothWays(r)?2:1)));w=n*3.25+(n>=5?2:0);}}catch(x){w=0;}
     if(!w)w=EPED[e]===1?0:EVEH[e]>=80?10:6;const o={w,n:n||Math.max(1,Math.round(w/3.3)),osm:!!n};roadOf.m.set(k,o);return o;}roadOf.m=new Map();
   function crossing(q){const J=EYE.X.nextJ();if(!J||J.rel>(q.ride?48:30)||J.rel<-1)return null;const h=q.side*(q.dir||1);const A=q.ride||!h?J.R.concat(J.L):h>0?J.R:J.L;const C=A.filter(a=>EPED[a.e]!==1&&EVSRC[a.e]!==3);if(!C.length)return null;const a=C.reduce((x,y)=>EVEH[y.e]>EVEH[x.e]?y:x),v=EVEH[a.e]*100,rd=roadOf(a.e),w=Math.round(rd.w);if(!w)return null;
@@ -121,7 +121,7 @@ const STROLL=(()=>{let box=null,nar=null,mood=null,pill=null,on=false,q0=null,B=
   const html=()=>LOG.length?LOG.slice(0,7).map((t,i)=>'<li'+(i?' style="opacity:'+Math.max(.35,1-.16*i).toFixed(2)+'"':'')+'>'+esc(t)+'</li>').join(''):'<li>הסיפור נכתב תוך כדי הליכה.</li>';
 
   /* ---------- every step ---------- */
-  function move(q){if(!on||!EYE.X.r)return;const r=EYE.X.r,c=EYE.X.c,dw=EYE.X.dw,md=q.ride?'bike':'walk',P_=prof(r);const key=(r.i>=0?'r'+r.i:'s'+r.sid+'/'+r.edges[0])+dw+md+S.future;
+  function move(q){if(!on||!EYE.X.r)return;const r=EYE.X.r,c=EYE.X.c,dw=EYE.X.dw,md=q.ride?'bike':'walk',P_=prof(r);const key=(r.i>=0?'r'+r.i:'s'+r.sid+'/'+r.edges[0])+dw+md+YK();
     if(!B||B.key!==key){const first=!B;B={key,L:beats(r,dw,md)};fired=new Set();for(const b of B.L)if((b.c-c)*dw<-3)fired.add(b);lastC=c;
       if(first){const w=EYE.X.way(r,c,dw);say(cont?cont:trip&&trip.i===0?'יוצאים לדרך, '+trip.t+'. '+(trip.len/1000).toFixed(1)+' ק״מ, כ-'+Math.round(trip.len/(md==='bike'?250:80))+' דקות.':(md==='bike'?'רוכבים ב':'הולכים ב')+st_(r.name)+', '+w+'. '+((md==='bike'&&startOn(r,c,dw))||(feelAt(r,P_,c,md)[0]||['',''])[1]),'sys',3);cont='';}}
     nzT=val(P_,'db',c);if(!nz)nz=nzT;const lb=nar.querySelector('.nar-z span'),l=loud(nzT);if(lb.textContent!==l)lb.textContent=l;

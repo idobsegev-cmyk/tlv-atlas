@@ -110,7 +110,7 @@ const SOL=(()=>{
   const lotsOn=ed=>{for(const o of LOTS){if(o.k!==0||o.a<500)continue;const R=Math.sqrt(o.a/Math.PI)+20;for(const e of ed)if(Math.abs(EMX[e]-o.x)<R+200&&Math.abs(EMY[e]-o.y)<R+200&&segD(o.x,o.y,e)<=R)return true;}return false;};
   /* the edges where the problem really is, among the edges a claim marks */
   const BAD={cross:e=>CF.xing[e]<.5||CF.cross[e]<.6,wall:e=>CF.xing[e]<.4,noise:e=>ENDB[e]>=64,shade:e=>SH[e]<30,front:e=>LACT[e]<30,bike:e=>!EBK[e],bus:e=>EBUSP[e]>=12&&!EBL[e],sw:e=>CF.sw[e]<.5,wid:e=>CF.wid[e]<.5,lots:e=>LLOT[e]>0};
-  function solve(kind,ed,opts){opts=opts||{};if(!kind||!ed||!ed.length)return null;
+  function solve(kind,ed,opts){opts=opts||{};/* with every proposal carried out there is nothing left to offer as an answer: no button in that view */if(S.scen||!kind||!ed||!ed.length)return null;
     ed=Array.from(ed);let bad=ed;const pred=BAD[kind];if(pred){const q=ed.filter(e=>EPED[e]!==1&&pred(e));if(q.length)bad=q;else if(kind!=='grid'&&kind!=='lots')bad=ed;}
     const S_=streetsOf(bad,3);for(const q of S_){try{FIX.onStreet(q.r);}catch(x){console.error(x);}}
     if(kind==='lots'&&!lotsOn(bad))return null;

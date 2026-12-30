@@ -72,7 +72,7 @@ const FIXV=(()=>{
     /* no car stands where something new was built */for(const q of W.more)if(q.hs)W.noPark.push({s0:q.s-q.hs-.4,s1:q.s+q.hs+.4,side:q.u>0?1:-1});}
 
   /* ---------- a proposal as a place to stand in ---------- */
-  function of(f){const k=f.id+'|'+S.future;if(mem.has(k))return mem.get(k);let o=null;try{o=make(f);}catch(e){o=null;}mem.set(k,o);return o;}
+  function of(f){const k=f.id+'|'+YK();if(mem.has(k))return mem.get(k);let o=null;try{o=make(f);}catch(e){o=null;}mem.set(k,o);return o;}
   function make(f){if(!KIND[f.type]||!WSTAGE.ok()||/^gw-pair/.test(f.id)||f.type==='path_upgrade'&&f.w&&f.w.gw)return null;let r=null,at=null;
     if(f.cn!=null){const L=IDEA.legs(f.cn).slice().sort((a,b)=>b.veh-a.veh);r=L.length?EROAD[L[0].e]>=0?ROADS[EROAD[L[0].e]]:goodName(SNAMES[L[0].sid])?IDEA.rOf(L[0].sid):null:null;}
     else if(f.type==='cell'){const c=IDEA.CELLS[f.cell].f[0];if(!c)return null;r=goodName(SNAMES[ES[c.e]])?IDEA.rOf(ES[c.e]):null;at=[c.x,c.y];}

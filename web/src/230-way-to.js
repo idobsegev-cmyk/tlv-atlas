@@ -10,9 +10,9 @@ const WAYTO=(()=>{
   const auto=()=>S.mode==='bike'||(S.mode==='score'&&S.lens==='bike')?'bike':'walk',mode=()=>forced||auto();
   const mins=(m,md)=>fmtMin(m/(md==='bike'?BIKE_V:WALK_V)),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
   /* what a metre costs a rider: 1 on a bicycle path or without cars, up to 3.6 among heavy traffic. The easiest way is the cheapest one */
-  const BW={};function bikeW(){const k=S.future?1:0;if(BW[k])return BW[k];const W_=new Float32Array(M);for(let e=0;e<M;e++){const v=EVEH[e]*100;W_[e]=EW[e]*(EBK[e]?(BQK[e]>=10?1:1.15):EPED[e]===1||EVSRC[e]===3?1.1:v<=1500?1.2:v<=3000?1.45:v<=6000?1.9:v<=10000?2.7:3.6);}return BW[k]=W_;}
+  const BW={};function bikeW(){const k=YK();if(BW[k])return BW[k];const W_=new Float32Array(M);for(let e=0;e<M;e++){const v=EVEH[e]*100;W_[e]=EW[e]*(EBK[e]?(BQK[e]>=10?1:1.15):EPED[e]===1||EVSRC[e]===3?1.1:v<=1500?1.2:v<=3000?1.45:v<=6000?1.9:v<=10000?2.7:3.6);}return BW[k]=W_;}
   let OPEN_=null;const openSet=()=>OPEN_||(OPEN_=(()=>{const m=new Map();NBCAND.forEach((k,i)=>k.ed.forEach(e=>{if(!m.has(e))m.set(e,{t:'nbcand',i,k});}));BCAND.forEach((k,i)=>k.ed.forEach(e=>{if(!m.has(e))m.set(e,{t:'bcand',i,k});}));return m;})());
-  let BWO={};function bikeWO(){const k=S.future?1:0;if(BWO[k])return BWO[k];const W_=Float32Array.from(bikeW());for(const e of openSet().keys())W_[e]=Math.min(W_[e],EW[e]*1.05);return BWO[k]=W_;}
+  let BWO={};function bikeWO(){const k=YK();if(BWO[k])return BWO[k];const W_=Float32Array.from(bikeW());for(const e of openSet().keys())W_[e]=Math.min(W_[e],EW[e]*1.05);return BWO[k]=W_;}
   /* a station's own footbridge ends at the platforms and at the place it leads to, far from any street (Hashalom station and Azrieli). It ties the two:
      v its points from the place to the station, st the station, d the place (DEST), pn the street junction nearest to the place */
   let OB_=null;function ownBridges(){if(OB_)return OB_;OB_=[];const st=P.rail_future,near=(q,n,f)=>{let b=-1,bd=130;for(let j=0;j<n;j++){const[x,y]=f(j),d=Math.hypot(x-q[0],y-q[1]);if(d<bd){bd=d;b=j;}}return{j:b,d:bd};},ns=q=>near(q,st.n.length,j=>[st.xy[2*j],st.xy[2*j+1]]);
@@ -78,7 +78,7 @@ const WAYTO=(()=>{
     /* the footbridge or underpass it uses, by name */
     R.br=[];if(WAYS)for(const s of segs)if(s.e<0&&s.ps<0&&s.a>=N&&s.b>=N){const mx=(s.A[0]+s.B[0])/2,my=(s.A[1]+s.B[1])/2;for(let i=0;i<WAYS.n;i++){const k=WAYS.D.k[i];if(k===1||k===5||R.br.includes(i))continue;const m=WAYS.mid(i);if(Math.abs(m[0]-mx)<14&&Math.abs(m[1]-my)<14)R.br.push(i);}}
     return R;}
-  const key=(o,d,md)=>md+S.future+'|'+[o.x,o.y,d.x,d.y].map(Math.round);
+  const key=(o,d,md)=>md+YK()+'|'+[o.x,o.y,d.x,d.y].map(Math.round);
   function find(o,d,md){md=md||mode();if(!o||!d||o.n==null||o.n<0||d.n<0)return null;const k=key(o,d,md);if(!cache.has(k)){if(cache.size>240)cache.clear();let R=run(o,d,md);
       /* a place round the corner: one-way streets can send a rider on a long loop, and one simply walks */
       if(md==='bike'){const w=find(o,d,'walk');if(w&&w.len<=800&&(!R||R.len>w.len*1.6))R={...w,ride:R?R.len:null,near:1};}
@@ -146,7 +146,7 @@ const WAYTO=(()=>{
 
   /* ---------- a station and everyone who walks to it: every resident's shortest way, added up along the streets ---------- */
   const AC=new Map();
-  function access(i,md){md=md||mode();const k=i+md+S.future;if(AC.has(k))return AC.get(k);const s=ofStation(i),bk=md==='bike',lim=bk?2500:800,G=graph(md),W_=bk?bikeW():EW,q=RANKS.ways(s.n,W_,bk?lim*3.6:lim,bk,G,{rev:1}),Z=N+G.n;
+  function access(i,md){md=md||mode();const k=i+md+YK();if(AC.has(k))return AC.get(k);const s=ofStation(i),bk=md==='bike',lim=bk?2500:800,G=graph(md),W_=bk?bikeW():EW,q=RANKS.ways(s.n,W_,bk?lim*3.6:lim,bk,G,{rev:1}),Z=N+G.n;
     /* metres along the way (the cost of a rider's metre is not its length) */
     const ord=[];for(let v=0;v<Z;v++)if(q.D[v]<1e9)ord.push(v);ord.sort((a,b)=>q.D[a]-q.D[b]);const len=new Float32Array(Z).fill(Infinity);len[s.n]=s.o||0;for(const v of ord){if(v===s.n)continue;const p=q.pn[v],e=q.pe[v];len[v]=len[p]+(e>=0?EW[e]:Math.hypot(...gxy(G,v).map((z,j)=>z-gxy(G,p)[j])));}
     {let k=0;for(const v of ord)if(len[v]<=lim+60)ord[k++]=v;ord.length=k;}

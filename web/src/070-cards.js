@@ -117,8 +117,8 @@ const lineChip=l=>{const m={'אדום':['#d1253a','הקו האדום · פועל
 /* the score of the walking surroundings of a place that has none of its own: the streets within five minutes on foot of it, averaged by length */
 function around(dist){const ed=[];for(let e=0;e<M;e++)if((dist[E[2*e]]+dist[E[2*e+1]])/2<=400)ed.push(e);
   const tot=meanN(ed,e=>LS.score[e]);if(tot!==tot)return '';
-  const crs=S.lens?lensComps(S.lens).map(c=>compRow(c,meanN(ed,e=>CF[c.k][e]),streetVal(c.k,ed),false,S.future?meanN(ed,e=>CFT[c.k][e]):null)).join(''):'';
-  return '<section class="around">'+lbl('ציון הרחובות שמסביב','עד 5 דק׳ הליכה')+scoreStrip({sur:true,tot,tot0:S.future?meanN(ed,e=>LST.score[e]):null,val:k=>meanN(ed,e=>LS[k][e]),val0:S.future?k=>meanN(ed,e=>LST[k][e]):null,ref:k=>CITY.lens[k],city:CITY.lens.score})+
+  const crs=S.lens?lensComps(S.lens).map(c=>compRow(c,meanN(ed,e=>CF[c.k][e]),streetVal(c.k,ed),false,(S.future||S.scen)?meanN(ed,e=>CFT[c.k][e]):null)).join(''):'';
+  return '<section class="around">'+lbl('ציון הרחובות שמסביב','עד 5 דק׳ הליכה')+scoreStrip({sur:true,tot,tot0:S.future||S.scen?meanN(ed,e=>LST.score[e]):null,val:k=>meanN(ed,e=>LS[k][e]),val0:S.future||S.scen?k=>meanN(ed,e=>LST[k][e]):null,ref:k=>CITY.lens[k],city:CITY.lens.score})+
     '<div class="crs">'+crs+'</div><p class="note">ממוצע ציוני הרחובות שמסביב, לפי אורכם. זה לא ציון של המקום עצמו.</p></section>';}
 const bindAround=p=>p.querySelectorAll('.around .sx-l').forEach(el=>el.onclick=()=>{setLens(el.dataset.lens);cardLens();});
 function stationCard(i){const st=P.rail_future,l=st.l[i],nm=st.n[i],x=st.xy[2*i],y=st.xy[2*i+1];const op=l==='אדום'||l==='rail';
@@ -128,7 +128,7 @@ function stationCard(i){const st=P.rail_future,l=st.l[i],nm=st.n[i],x=st.xy[2*i]
   const base=PCL.station(i,{dist,cat,bus,g,op}),lc=LINE.lineClaim(i),ac=LINE.accessClaims(i),nx=LINE.nextClaim(i),md=S.lens==='walk'||WAYTO.mode()==='bike'||S.mode==='walk',claims=(md?[...ac,lc,...base.filter(q=>q.k!=='bus'),nx]:S.lens==='transit'?[lc,...base,nx]:[lc,...base.filter(q=>q.k==='open'),...ac.slice(0,3),...base.filter(q=>q.k!=='open'),nx]).filter(Boolean);
   S.ent={t:'station',i};bump();
   showCard(head((l==='rail'?'תחנת רכבת ':'תחנת ')+nm.replace(/^רכבת ישראל · /,''),lineChip(l))+around(dist)+
-    PCL.html('st'+i+':'+S.future+WAYTO.mode()+(S.lens||''),claims)+LINE.list(i)+
+    PCL.html('st'+i+':'+YK()+WAYTO.mode()+(S.lens||''),claims)+LINE.list(i)+
     (tr.length?'<section>'+lbl('מעבר לתחנות אחרות','עד 10 דק׳ הליכה · לחצו לראות את הדרך')+'<div class="xfer">'+tr.slice(0,6).map(q=>'<button data-st="'+q.i+'" style="--c:'+(LINECOL[st.l[q.i]]||'#121212')+'" data-tip="'+esc((LINE.K[st.l[q.i]]||'רכבת ישראל')+'. לחצו לראות את הדרך')+'"><i></i>'+esc(st.n[q.i])+(tr.some(o=>o!==q&&st.n[o.i]===st.n[q.i])?' · '+esc(LINE.K[st.l[q.i]]):'')+'<em>'+fmtMin(q.t)+'</em></button>').join('')+'</div></section>':'')+
     '<section class="tight">'+(bus.routes.length?fold('קווי האוטובוס עד 300 מ׳',routeList(bus.routes,8),nLines(bus.routes)):'')+
       '<p class="note">'+(NBIKE[st.node[i]]<15?'שביל אופניים צמוד לתחנה.':'שביל האופניים הקרוב: '+NBIKE[st.node[i]]+' מ׳.')+'</p></section>'+
@@ -188,7 +188,7 @@ function segmentCard(e){const a=E[2*e],b=E[2*e+1],n=a,x=EMX[e],y=EMY[e];const nm
    if(nb>=0||nw>=0||bc>=0)extra='<section>'+lbl('המקטע הזה בהצעה','לחצו לפרטים')+'<div class="srank">'+(bc>=0?'<button data-bcand="'+bc+'"><i class="rk" style="background:'+CAND_COL+'">'+(bc+1)+'</i><span>חוליה חסרה: '+esc(linkName(BCAND[bc].n))+'</span><b class="num">'+fmtM(BCAND[bc].gain)+'</b></button>':'')+(nb>=0?candRows(NBCAND,[nb],'nb','bike'):'')+(nw>=0?candRows(NWCAND,[nw],'nw','walk'):'')+'</div></section>'+extra;}
   if(S.mode==='shade')extra='<section>'+kv([['צל עצים',SH[e]+'% מהמקטע'],['עצים עירוניים עד 15 מ׳',ETREES[e]]])+'</section>';
   const lead=['bike','car','shade','walk','rail','build'].includes(S.mode)||S.showNbr&&S.lens==='bike'||S.showNwk&&S.lens==='walk';
-  showCard(head(nm,sub,colRG(sc))+(up?'<section class="tight">'+up+'</section>':'')+(lead?extra:'')+'<section>'+verdict(k=>LS[k][e],sc,[e])+scoreStrip({tot:sc,tot0:S.future?LST.score[e]:null,val:k=>LS[k][e],val0:S.future?k=>LST[k][e]:null,ref:k=>CITY.lens[k],city:CITY.lens.score})+'<div class="crs">'+rows+'</div>'+(S.lens==='walk'||!S.lens?crashLine([e]):'')+'</section>'+(lead?'':extra)+
+  showCard(head(nm,sub,colRG(sc))+(up?'<section class="tight">'+up+'</section>':'')+(lead?extra:'')+'<section>'+verdict(k=>LS[k][e],sc,[e])+scoreStrip({tot:sc,tot0:S.future||S.scen?LST.score[e]:null,val:k=>LS[k][e],val0:S.future||S.scen?k=>LST[k][e]:null,ref:k=>CITY.lens[k],city:CITY.lens.score})+'<div class="crs">'+rows+'</div>'+(S.lens==='walk'||!S.lens?crashLine([e]):'')+'</section>'+(lead?'':extra)+
     '<section class="foot">'+btns+src('מקורות: GIS עיריית תל אביב-יפו (רחובות, עסקים, חופות עצים, שבילי אופניים, רחובות הולכי רגל); משרד התחבורה (ספירות תנועה, GTFS); Open Bus; תאונות: הלמ״ס.')+'</section>',p=>{after(p);bindInterventions(p);p.querySelectorAll('.cr.click[data-lens]').forEach(el=>el.onclick=()=>{setLens(el.dataset.lens);segmentCard(e);if($('#panel').dataset.tab==='area')renderPanel();});});}
 
 /* ---------- parking cards ---------- */
@@ -234,7 +234,7 @@ function destCard(i){const o=DEST[i];S.dest=i;S.ent={t:'dest',i};bump();const nn
   const hd=hoodAt(o.x,o.y);
   const openL=LOTS.filter(q=>q.k===0&&Math.hypot(q.x-o.x,q.y-o.y)<=400);
   showCard(head(o.n,kindOf(DCAT[i],o.n)+(hd?' · '+esc(hd.name):''))+(DSHUT[o.n]?'<section><p><b>'+esc(DSHUT[o.n][0])+'</b> <a class="note" href="'+esc(DSHUT[o.n][2])+'" target="_blank" rel="noopener">'+esc(DSHUT[o.n][1])+'</a></p></section>':'')+around(dist)+placeLead({kind:'place',lbl:kindOf(DCAT[i],o.n),a:0,n:o.n},o.x,o.y,cat,rail)+(()=>{const a=artNear(o.x,o.y,180);return a?'<section class="artn"><h4>פסלים ואנדרטאות במקום</h4><p>'+a+'</p></section>':'';})()+'<section>'+sitePlan(o.x,o.y,o.n,'#57534e')+'</section>'+
-    PCL.html('dst'+i+':'+S.future,PCL.dest(o,{dist,cat,b15:Math.round(b15/1000)*1000,bus,rail,openA,openL,spaces:ah+sp}))+
+    PCL.html('dst'+i+':'+YK(),PCL.dest(o,{dist,cat,b15:Math.round(b15/1000)*1000,bus,rail,openA,openL,spaces:ah+sp}))+
     '<section class="foot">'+svLink(o.x,o.y)+src('מקורות: שמות מקומות וחניונים: GIS עיריית תל אביב-יפו; תחבורה: GTFS משרד התחבורה; תושבים: אומדן לפי אזורים סטטיסטיים 2022.')+'</section>',
     p=>{bindAround(p);PCL.bind(p);});
   flyTo(o.x,o.y,Math.max(V.s,0.9));}
@@ -263,7 +263,7 @@ function walkPlaceCard(title,sub,col,x,y,extraTiles,source,meta){const nn=neares
   const st=WAYTO.withOwn(x,y,stationsWithin(dist,15,null));const bus=stopsWithin(dist,300);
   const rail=st.filter(q=>q.t<=10);
   showCard(head(title,sub)+placeLead(meta,x,y,cat,st)+'<section>'+sitePlan(x,y,title,col)+'</section>'+(extraTiles?'<section>'+tiles(extraTiles)+'</section>':'')+
-    PCL.html('pl'+title+':'+S.future,PCL.garden({x,y,a:meta&&meta.a||0,i:meta&&meta.gi!=null?meta.gi:-1,acc:meta&&meta.acc},{dist,cat,rail,bus}))+
+    PCL.html('pl'+title+':'+YK(),PCL.garden({x,y,a:meta&&meta.a||0,i:meta&&meta.gi!=null?meta.gi:-1,acc:meta&&meta.acc},{dist,cat,rail,bus}))+
     '<section class="foot">'+svLink(x,y)+src(source)+'</section>',p=>PCL.bind(p));}
 function gardenCard(i){const g=GARDENS[i];S.ent={t:'garden',i};bump();
   if(g.muza){walkPlaceCard(g.n,esc(g.t)+' · '+esc(g.hrs),'#2f7d4f',g.x,g.y,g.tiles,g.src,{kind:'site',lbl:g.t||'אתר',a:0});return;}
@@ -273,6 +273,7 @@ function openEntity(hit){const{t,i}=hit;hideTip();
   if(t==='cluster'){flyTo(hit.c.x,hit.c.y,Math.min(8,Math.max(V.s*2.4,0.55)));return;}
   if(t==='hood')return HOODS[i]?pickHood(i):void(S.ent=null);
   S.ent={t,i};
+  if(t==='scn')return SCN.card();
   if(t==='fix')return fixCard(i);
   if(t==='vs')return VS.open(i);
   if(t==='cand')return candCard(i);

@@ -59,7 +59,7 @@ let sceneMs=999;function renderScene(){const _t0=performance.now();
   // streets
   const lw=V.s<0.16?Math.max(1.1,0.85+V.s*4):Math.min(5.5,Math.max(1.05,0.75+V.s*2.6));
   const[X0,Y0,X1,Y1]=viewRect(40/V.s);
-  drawWalkHalo(c,lw);if(WAYS)WAYS.draw(c);
+  drawWalkHalo(c,lw);if(WAYS)WAYS.draw(c);if(S.scen&&!S.origin&&!netOn())SCN.under(c,lw);
   if(muted){strokeEdges(c,()=>true,MUTED,Math.max(0.8,lw*0.7));}
   else{/* rethink-proto: street hierarchy. Main axes draw 2.2x wider and on top; local streets draw thinner and lighter at city zoom, so the default view reads as a network of axes, not a speckle */
     const far=V.s<0.5,lwL=far?Math.max(0.7,lw*0.62):lw*0.85,lwM=Math.max(2.4,lw*2.2);
@@ -70,6 +70,7 @@ let sceneMs=999;function renderScene(){const _t0=performance.now();
       c.stroke();}
       c.globalAlpha=1;}}
   if(WAYS)WAYS.onStreets(c,lw);
+  if(S.scen&&!S.origin&&!netOn()&&!S.arg&&!(S.mode==='bike'&&V.s>=LANE_S))SCN.over(c,lw);
   drawModeOverlays(c,lw);
   if(!t3&&!muted&&!S.origin)drawDirs(c);
   if(t3)draw3D(c);
