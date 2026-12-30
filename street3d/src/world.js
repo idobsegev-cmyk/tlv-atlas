@@ -8,7 +8,7 @@ import { edge } from './things.js';
 
 export const CH = 100;                 // chunk length, metres
 const FLOOR = 3.1, UP = 0.14;          // storey height, curb height
-const LOT = col('#c3beae'), PUBC = col('#d8d2c3');
+const LOT = col('#b9b4a3'), PUBC = col('#d8d2c3');
 const K = { asph: 0, side: 1, yard: 2, grass: 3, bike: 4, pave: 5, sand: 6, rail: 7, paint: 8, water: 9, bare: 10 };
 const C = { asph: col('#817e78'), asph2: col('#8e8a83'), park: col('#8a857d'), side: col('#dcd5c6'), yard: col('#d5cfbf'), grass: col('#a9c188'), bike: col('#a2604f'), bikeOld: col('#c6a597'), pave: col('#e6dcc6'), sand: col('#efe3c6'), rail: col('#a39c90'),
   white: col('#f6f3ea'), yellow: col('#f0c235'), busNew: col('#b9a47c'), curb: col('#c9c3b6'), water: col('#a9cbd8'), bare: col('#e6e0d2'), median: col('#cfc8b6'),
