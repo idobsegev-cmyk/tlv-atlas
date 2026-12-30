@@ -35,7 +35,7 @@ number. Add a module with a free number; the build picks it up.
 | File | What it holds |
 |---|---|
 | 010-util, 020-data, 025-border, 027-closed, 030-model | DOM helpers and decoding; the data as typed arrays, the text of each file is dropped once parsed; what lies beyond the city line (`BORDER`); what is closed to cars already, and when (`CLOSED`); the state `S`, `LENSES`, `COMP`, icons |
-| 040-map, 050-interventions, 060-ways | The view, the cached scene, labels, 3D tilt; proposals and networks; `WAYS`, the ways that are not streets |
+| 040-map, 050-interventions, 055-flow, 060-ways | The view, the cached scene, labels, 3D tilt; proposals and networks; which way lanes run; `WAYS`, the ways that are not streets |
 | 070-cards, 080-drawer, 090-illustration | The card shell `showCard` and every entity card; the drawer under the map; the street from above, the street card |
 | 100-ui, 110-search, 112-start, 120-boot | Tooltips, clicks, legend, area panel, tablet sheet; search and the methods page; what the search offers before a letter (`START`); first render and `PROTO_ROUTE`, the address |
 | 130-text-links, 140-narrative, 150-section, 155-fix-words, 160-fixes | Links inside texts (`ML`); a street in words (`NARR`); a block as a model (`SEC`); what every kind of proposal changes and why (`WORDS`); one format for every proposal (`FIX`) |
@@ -111,6 +111,14 @@ has a direction and buses run against it, the value is 0 and nothing is blocked 
 `shapes.txt`, so it does not run from the repo alone. Run it after `stale_v23.py`, which rewrites `edge_type`. The scores do not read it.
 In the page: `EDIR`, `rideOut(e,n)` (may a bicycle leave node n along e), `rideWay(edges,x,y,ux,uy)` (at a place, for a heading). Read by the
 junction arms of the street view (`EYE.armsOf`), the riding direction (`WSTAGE.flow`, `WALK.enter`) and the bike ways of the lists (`RANKS`).
+
+### Lane directions (30.12.2026)
+
+`pipeline/flow_v60.py` writes `v3.json edge_flow` (cars: 1 first node to second, 2 the other way, 3 two-way, 4 no cars, 0 not known) and `edge_bus` (bus routes of the
+GTFS shapes and the city's bus lanes, by direction). Unlike `edge_dir`, it keeps "two-way" apart from "not known". In the page: `flowDir`, `dirText`, `svgArrow`,
+`drawDirs` (055-flow). Arrows: the street from above, the section, the block's plan, eye level (`street3d` decals), the from-above pictures of proposals, and the map from
+zoom 1.4. A lane whose direction, or whose bus lane's side, is not known carries `nodir` and gets no arrow. Contraflow bus lanes are drawn where the city's layer or two
+GTFS route patterns run against a one-way street. Lane counts are still the drawing's (`laneGuess`): no `lanes:forward` / `turn:lanes` data is in the repo.
 
 ### Ways that are not streets (section 32, live 23.12.2026)
 

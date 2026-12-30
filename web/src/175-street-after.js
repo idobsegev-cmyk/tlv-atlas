@@ -29,7 +29,7 @@ const FIXV=(()=>{
     canopy:f=>({hour:13,view:'mid',pitch:.04,dress:(W,A)=>{W.sails=[{s0:W.f0,s1:W.f1}];}}),
     bikestreet:f=>({few:.7,bikes:9,want:'bike',view:'mid',pitch:-.17,dress:(W,A)=>{for(let s=W.f0+18;s<W.f1-4;s+=18){const b=W.blockAt(s),L=b.st.filter(q=>q.k==='lane');for(const q of L.length>1&&L[0].dir!==L[L.length-1].dir?[L[0],L[L.length-1]]:L.slice(-1))W.marks.push({s:s+(q.dir<0?-2:0),u:(q.u0+q.u1)/2,w:Math.min(2.7,q.w-.3),l:7,c:0,back:q.dir<0});}A.sign(W.f0+3,'30',30);A.sign(W.f0+24,'30',30);}}),
     busgate:f=>({ops:busOnly,want:'bus',noCars:1,bikes:2,dress:(W,A)=>A.plate(W.f0+4,'אוטובוסים ואופניים בלבד')}),
-    flex:f=>({want:'bus',ops:M=>{const L=M.st.filter(q=>q.k==='park'),q=L[L.length-1];if(q){const sd=q.side||1,d=M.ow?(M.tdir||1):sd;Object.assign(q,{k:'lane',bus:true,isNew:true,dir:d,w:LANE});}},dress:(W,A)=>A.plate(W.f0+6,'7:00–9:00: נת״צ')}),
+    flex:f=>({want:'bus',ops:M=>{const L=M.st.filter(q=>q.k==='park'),q=L[L.length-1];if(q){const sd=q.side||1,d=M.ow?(M.tdir||1):sd;Object.assign(q,{k:'lane',nodir:M.nodir,bus:true,isNew:true,dir:d,w:LANE});}},dress:(W,A)=>A.plate(W.f0+6,'7:00–9:00: נת״צ')}),
     cell:f=>({point:1,back:10,turn:.12,few:.12,bikes:3,dress:(W,A,s)=>{const b=W.blockAt(s),h=b.rw/2,n=Math.max(2,Math.round((b.rw-.6)/2.1));for(let i=0;i<n;i++)A.put({k:'planter',s,u:-h+(i+.5)*b.rw/n,a:Math.PI/2,hs:.4,hu:.88});W.noPark.push({s0:s-6,s1:s+6});}}),
     shadeway:f=>({hour:13,dress:(W,A)=>A.row(8)}),
     shadewait:f=>({corner:1,view:'walk',off:2.2,turn:-.1,back:18,hour:13,dress:(W,A,s)=>{for(const z of W.zebra)if(Math.abs(z.s-s)<26)for(const sd of [1,-1])A.side(z.s+(z.s>s?1.6:-1.6),sd,1.15,{k:'parasol',a:0},.3,.3);}}),
