@@ -442,7 +442,7 @@ const ARG=(()=>{
     const dash=()=>rep(4,26,x=>'<path d="M'+x+' 49.5h13" stroke="#fff" stroke-width="1.4"/>');
     const rails=()=>rep(2,12,x=>'<path d="M'+x+' 45v6" stroke="#8d7b66" stroke-width="3"/>')+'<path d="M0 46H1000" stroke="#55524b" stroke-width="1.8"/>';
     const crane=(x,g)=>at(x,'<path d="M0 0V-44M-14 -40H46M0 -45L46 -40M0 -45L-14 -40" stroke="#d08a2c" stroke-width="2.6" fill="none"/><path d="M36 -40v14" stroke="#121212"/><g class="zd"><rect x="28" y="-18" width="16" height="7" fill="#77746c"/></g>'+(g||''));
-    const COL=['#c8452f','#33689c','#f2efe6','#d08a2c','#77746c'],R='#b8b3a9',W='#ddd5c5',G='#a9cc94',BK='#7fbf97';
+    const COL=['#c8452f','#33689c','#f2efe6','#d08a2c','#77746c'],R='#b8b3a9',W='#ddd5c5',G='#a9cc94',BK=TOK.ill.bike,PAPER=['#efede8','#e7e4de'];
     const SC={
       whole:()=>['#e9f3df',W,rep(36,170,(x,i)=>shop(x+30,i)+tree(x,i)+tree(x+112,i+2,.86))+run(17,6,man('#c8452f'))+run(21,15,man('#33689c'))],
       bus:()=>['#fbe9df',R,dash()+rep(24,190,(x,i)=>'<g class="zc" style="'+dl(i)+'">'+at(x,car(COL[i%5]))+at(x+46,car(COL[(i+2)%5]))+at(x+112,bus())+'</g>')],
@@ -482,7 +482,7 @@ const ARG=(()=>{
     const KW=[[/^plan .*(?:נת״צ|אוטובוס)/,'bus'],[/^plan /,'size'],[/בלי רמזור|אין מעבר חצייה/,'nolight'],[/לחכות לירוק/,'cross'],[/מטרים בדרך|(?:עולים|יורדים) \d+ מ׳ בדרך|climb/,'climb'],[/יורדים מהאופניים/,'off'],[/רמזור|חצי(?:יה|ית|ה)|צומת|cross/,'cross'],[/עצים|לצל|צל |מוצל|בצל|shade|tree/,'shade'],[/אופנ|רוכב|שביל|bike/,'net'],[/רכבת|רק״ל|rail/,'rail'],[/אוטובוס|נת״צ/,'bus'],[/רעש|רועש|שקט|noise/,'noise'],[/חני/,'lots'],[/גינ|גן |פארק|ירוק|park/,'size'],[/עסקים|חנו|מסחר|דלת/,'life'],[/מכוני|כלי רכב/,'wall']];
     const ALIAS={green:'size',cars:'wall',grid:'gap',next:'open',peer:'gap',lost:'bus',cost:'lots'},SPARE=['reach','calm','needs','open','dens','links','life','wide'],has=k=>Object.prototype.hasOwnProperty.call(SC,k);
     const kindOf=a=>{let k=a.k==='shops'?(a.s<0?'reach':'life'):ALIAS[a.k]||a.k;if(k==='fix'||!has(k)){const q=KW.find(o=>o[0].test(a.k+' '+a.t));k=q?q[1]:k==='fix'?'fix':'reach';}return k;};
-    return (a,used)=>{let k=kindOf(a);const id=k+(k==='shade'||k==='noise'||k==='bike'?(a.s>0?'+':'-'):'');if(used){if(used.has(id))k=a.k==='fix'&&!used.has('fix')?'fix':SPARE.find(q=>!used.has(q))||k;used.add(k===id.replace(/[+-]$/,'')?id:k);}const[s,g,h]=SC[k](a),v='<svg>'+h+'</svg>';a._tint=s;return '<span class="axb-s" aria-hidden="true" style="background:linear-gradient(to top,'+g+' 10px,'+s+' 10px)"><span class="axb-g">'+v+v+'</span></span>';};})();
+    return (a,used)=>{let k=kindOf(a);const id=k+(k==='shade'||k==='noise'||k==='bike'?(a.s>0?'+':'-'):'');if(used){if(used.has(id))k=a.k==='fix'&&!used.has('fix')?'fix':SPARE.find(q=>!used.has(q))||k;used.add(k===id.replace(/[+-]$/,'')?id:k);}const[,g,h]=SC[k](a),v='<svg>'+h+'</svg>',s=PAPER[used?used.size%2:0];/* the band is paper grey: a tint beside the score ramp would read as good or bad */a._tint=s;return '<span class="axb-s" aria-hidden="true" style="background:linear-gradient(to top,'+g+' 10px,'+s+' 10px)"><span class="axb-g">'+v+v+'</span></span>';};})();
   const LISTS=new Map();let CUR=null;
   function html(key,list,o){o=o||{};LISTS.set(key,list);if(!list.length)return '';const on=CUR&&CUR.key===key&&S.arg?CUR.i:-1,used=new Set(),sc=list.map(a=>scene(a,used)),gp=GROUND.pick(),gs=list.map(a=>gp(a.k,a.s));
     return '<section class="ax" data-ax="'+esc(key)+'">'+(o.lbl?'<div class="lbl"><span>'+o.lbl+'</span><span>לחצו לראות על המפה</span></div>':'')+

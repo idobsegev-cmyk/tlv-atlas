@@ -114,19 +114,26 @@ function bindRoutes(p,rs,on){S.selRoutes=rs.slice(0,40);S.routeFocus=-1;bump();i
 const lineChip=l=>{const m={'אדום':['#d1253a','הקו האדום · פועל'],'סגול':['#7c4ea6','הקו הסגול · בתכנון וביצוע'],'ירוק':['#24995a','הקו הירוק · בתכנון וביצוע'],'rail':['#3b3935','רכבת ישראל · פועלת']}[l]||['#999',l];return '<span class="chip2" style="background:'+m[0]+'">'+m[1]+'</span>';};
 
 /* ---------- station card ---------- */
+/* the score of the walking surroundings of a place that has none of its own: the streets within five minutes on foot of it, averaged by length */
+function around(dist){const ed=[];for(let e=0;e<M;e++)if((dist[E[2*e]]+dist[E[2*e+1]])/2<=400)ed.push(e);
+  const tot=meanN(ed,e=>LS.score[e]);if(tot!==tot)return '';
+  const crs=S.lens?lensComps(S.lens).map(c=>compRow(c,meanN(ed,e=>CF[c.k][e]),streetVal(c.k,ed),false,S.future?meanN(ed,e=>CFT[c.k][e]):null)).join(''):'';
+  return '<section class="around">'+lbl('ציון הסביבה','עד 5 דק׳ הליכה')+scoreStrip({sur:true,tot,tot0:S.future?meanN(ed,e=>LST.score[e]):null,val:k=>meanN(ed,e=>LS[k][e]),val0:S.future?k=>meanN(ed,e=>LST[k][e]):null,ref:k=>CITY.lens[k],city:CITY.lens.score})+
+    '<div class="crs">'+crs+'</div><p class="note">ממוצע ציוני הרחובות שמסביב, לפי אורכם. זה לא ציון של המקום עצמו.</p></section>';}
+const bindAround=p=>p.querySelectorAll('.around .sx-l').forEach(el=>el.onclick=()=>{setLens(el.dataset.lens);cardLens();});
 function stationCard(i){const st=P.rail_future,l=st.l[i],nm=st.n[i],x=st.xy[2*i],y=st.xy[2*i+1];const op=l==='אדום'||l==='rail';
   const dist=WAYTO.dist(st.node[i],st.off[i],2000);const cat=catchment(dist),bus=stopsWithin(dist,300);if(WAYTO.mode()!=='bike'){const n10=WAYTO.access(i).pop;if(n10>=cat.p5&&n10<=cat.p15)cat.p10=n10;}/* one count of the people within ten minutes in the whole card */
   const g=op?gtfsRail(x,y,l==='rail'?[2]:[0]):null;const tr=stationsWithin(dist,10,nm);
   /* first the line, then how one gets to it. With a lens on, what that lens is about comes first */
   const base=PCL.station(i,{dist,cat,bus,g,op}),lc=LINE.lineClaim(i),ac=LINE.accessClaims(i),nx=LINE.nextClaim(i),md=S.lens==='walk'||WAYTO.mode()==='bike'||S.mode==='walk',claims=(md?[...ac,lc,...base.filter(q=>q.k!=='bus'),nx]:S.lens==='transit'?[lc,...base,nx]:[lc,...base.filter(q=>q.k==='open'),...ac.slice(0,3),...base.filter(q=>q.k!=='open'),nx]).filter(Boolean);
   S.ent={t:'station',i};bump();
-  showCard(head((l==='rail'?'תחנת רכבת ':'תחנת ')+nm.replace(/^רכבת ישראל · /,''),lineChip(l))+
+  showCard(head((l==='rail'?'תחנת רכבת ':'תחנת ')+nm.replace(/^רכבת ישראל · /,''),lineChip(l))+around(dist)+
     PCL.html('st'+i+':'+S.future+WAYTO.mode()+(S.lens||''),claims)+LINE.list(i)+
     (tr.length?'<section>'+lbl('מעבר לתחנות אחרות','עד 10 דק׳ הליכה · לחצו לראות את הדרך')+'<div class="xfer">'+tr.slice(0,6).map(q=>'<button data-st="'+q.i+'" style="--c:'+(LINECOL[st.l[q.i]]||'#121212')+'" data-tip="'+esc((LINE.K[st.l[q.i]]||'רכבת ישראל')+'. לחצו לראות את הדרך')+'"><i></i>'+esc(st.n[q.i])+(tr.some(o=>o!==q&&st.n[o.i]===st.n[q.i])?' · '+esc(LINE.K[st.l[q.i]]):'')+'<em>'+fmtMin(q.t)+'</em></button>').join('')+'</div></section>':'')+
     '<section class="tight">'+(bus.routes.length?fold('קווי האוטובוס עד 300 מ׳',routeList(bus.routes,8),nLines(bus.routes)):'')+
       '<p class="note">'+(NBIKE[st.node[i]]<15?'שביל אופניים צמוד לתחנה.':'שביל האופניים הקרוב: '+NBIKE[st.node[i]]+' מ׳.')+'</p></section>'+
     '<section class="foot">'+svLink(x,y)+src('מיקום: GIS עיריית תל אביב-יפו · תדירויות וקווים: GTFS משרד התחבורה (פורסם 17.12.2026) · תושבים: אומדן לפי אזורים סטטיסטיים 2022.')+'</section>',
-    p=>{PCL.bind(p);LINE.bind(p);WAYTO.rows(p,WAYTO.ofStation(i));
+    p=>{bindAround(p);PCL.bind(p);LINE.bind(p);WAYTO.rows(p,WAYTO.ofStation(i));
       p.querySelectorAll('.rt').forEach(b=>b.onclick=()=>{cardMode('bus');S.selRoutes=bus.routes.slice(0,8);S.routeFocus=+b.dataset.ri;p.querySelectorAll('.rt').forEach(x=>x.classList.toggle('on',x===b));bump();});});}
 
 /* ---------- bus stop card ---------- */
@@ -224,10 +231,10 @@ function destCard(i){const o=DEST[i];S.dest=i;S.ent={t:'dest',i};bump();const nn
   for(const q of AHZ){if(Math.hypot(q.x-o.x,q.y-o.y)<=400){ah+=q.v||0;ahN++;}}
   const hd=hoodAt(o.x,o.y);
   const openL=LOTS.filter(q=>q.k===0&&Math.hypot(q.x-o.x,q.y-o.y)<=400);
-  showCard(head(o.n,kindOf(DCAT[i],o.n)+(hd?' · '+esc(hd.name):''))+placeLead({kind:'place',lbl:kindOf(DCAT[i],o.n),a:0,n:o.n},o.x,o.y,cat,rail)+(()=>{const a=artNear(o.x,o.y,180);return a?'<section class="artn"><h4>פסלים ואנדרטאות במקום</h4><p>'+a+'</p></section>':'';})()+'<section>'+sitePlan(o.x,o.y,o.n,'#57534e')+'</section>'+
+  showCard(head(o.n,kindOf(DCAT[i],o.n)+(hd?' · '+esc(hd.name):''))+around(dist)+placeLead({kind:'place',lbl:kindOf(DCAT[i],o.n),a:0,n:o.n},o.x,o.y,cat,rail)+(()=>{const a=artNear(o.x,o.y,180);return a?'<section class="artn"><h4>פסלים ואנדרטאות במקום</h4><p>'+a+'</p></section>':'';})()+'<section>'+sitePlan(o.x,o.y,o.n,'#57534e')+'</section>'+
     PCL.html('dst'+i+':'+S.future,PCL.dest(o,{dist,cat,b15:Math.round(b15/1000)*1000,bus,rail,openA,openL,spaces:ah+sp}))+
     '<section class="foot">'+svLink(o.x,o.y)+src('מקורות: שמות מקומות וחניונים: GIS עיריית תל אביב-יפו; תחבורה: GTFS משרד התחבורה; תושבים: אומדן לפי אזורים סטטיסטיים 2022.')+'</section>',
-    p=>PCL.bind(p));
+    p=>{bindAround(p);PCL.bind(p);});
   flyTo(o.x,o.y,Math.max(V.s,0.9));}
 
 /* ---------- garden / place: who lives within a short walk ---------- */
@@ -294,7 +301,7 @@ function streetVal(k,ed){
   if(k==='street'){const n=shareE(ed,e=>!EBK[e]);if(!n)return 'שביל לכל האורך';return Math.round(n)+'% בלי שביל · '+Math.round(shareE(ed,e=>!EBK[e]&&(ETYPE[e]&8)))+'% חד-סטרי';}
   if(k==='net'||k==='comf'){const v=meanN(ed,e=>CF[k][e]);return v===v?Math.round(v*100)+' מתוך 100':'—';}
   if(k==='freq')return Math.round(shareE(ed,e=>CF.freq[e]>=0.99))+'% עם אוטובוס או רכבת כל 5 דק׳ לכל היותר';
-  if(k==='sw'){if(!LSWD)return 'לא נמדד';const v=ed.filter(e=>LSWD[e]<254).map(e=>LSWD[e]).sort((a,b)=>a-b);return v.length?'חציון '+(v[v.length>>1]/10).toFixed(1)+' מ׳ במדרכה הצרה (הערכה)':'רחוב בלי רכב';}
+  if(k==='sw'){if(!LSWD)return 'לא נמדד';const v=ed.filter(e=>LSWD[e]<254).map(e=>LSWD[e]).sort((a,b)=>a-b);return v.length?swText(v[v.length>>1]/10,'חציון '):'רחוב בלי רכב';}
   if(k==='wid'){const v=ed.filter(e=>LCORR[e]>0).map(e=>LCORR[e]).sort((a,b)=>a-b);return v.length?'חציון '+v[v.length>>1]+' מ׳ בין חזיתות הבניינים (הערכה)':'לא נמדד';}
   if(k==='acc'){const A=S.future?FMAJ:LMAJ;return Math.round(shareE(ed,e=>A[e]<=400))+'% עד 400 מ׳ מתחנה מרכזית';}
   if(k==='speed'){const ok=ed.filter(e=>obOK(e));return ok.length>2?Math.round(ok.reduce((a,e)=>a+EW[e],0)/ok.reduce((a,e)=>a+EW[e]/OBV[e],0))+' קמ״ש בפועל בבוקר':'אין מספיק מדידות';}

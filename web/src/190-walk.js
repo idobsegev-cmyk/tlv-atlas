@@ -85,8 +85,8 @@ const WALK=(()=>{let cur=null,lastWheel=0;
   addEventListener('blur',()=>{if(WSTAGE.view)WSTAGE.key(0);});
   let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(S.dview==='walk'&&drawerOpen()&&cur)render();},180);});
   /* the street card offers the walk under the illustration */
-  new MutationObserver(()=>{const card=document.getElementById('card');if(!(S.ent&&S.ent.t==='road'&&S.prof))return;if(card.querySelector('.wk-open'))return;const th=card.querySelector('.illthumb');if(!th)return;
-    const b=document.createElement('button');b.type='button';b.className='wk-open';b.innerHTML=(S.lens==='bike'?'לרכוב לאורך הרחוב':'ללכת לאורך הרחוב')+' <span aria-hidden="true">←</span>';b.dataset.tip='ירידה לרחוב בתלת-ממד, מגובה העיניים. למטה אותו בלוק מלמעלה';b.onclick=()=>open(S.prof);th.after(b);}).observe(document.getElementById('card'),{childList:true});
+  new MutationObserver(()=>{const card=document.getElementById('card');if(!(S.ent&&S.ent.t==='road'&&S.prof))return;if(card.querySelector('.wk-open'))return;const lead=card.querySelector('.st-lead');if(!lead)return;
+    const b=document.createElement('button');b.type='button';b.className='wk-open';b.innerHTML=(S.lens==='bike'?'לרכוב לאורך הרחוב':'ללכת לאורך הרחוב')+' <span aria-hidden="true">←</span>';b.dataset.tip='ירידה לרחוב בתלת-ממד, מגובה העיניים. למטה אותו בלוק מלמעלה';b.onclick=()=>open(S.prof);lead.appendChild(b);}).observe(document.getElementById('card'),{childList:true});
   /* a claim, seen where it is true: the street at that place, with its sentence first */
   function see(e,o){if(!WSTAGE.ok())return;const r=EROAD[e]>=0?ROADS[EROAD[e]]:streetProfile(ES[e],e),j=r?r.edges.indexOf(e):-1;if(j<0)return;const pos=r.pos[j];if(S.prof!==r)openProfile(r,false);const k=SEC.blocks(r).findIndex(b=>pos>=b.a&&pos<b.b);STROLL.first(o.t);open(r,Math.max(0,k),{x:EMX[e],y:EMY[e],dx:0,dy:0,mode:o.md==='ride'||S.lens==='bike'?'ride':'walk',fly:true,see:1});}
   /* a proposal, seen from the street itself (FIXV) */

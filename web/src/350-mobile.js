@@ -62,11 +62,19 @@ const MOB=(()=>{
     cov.innerHTML='<div class="ms-hero"></div><div class="ms-body"><span class="ms-k"></span><h2></h2><p class="ms-sub"></p></div>';
     if(hv)cov.querySelector('.ms-hero').appendChild(hv);else cov.querySelector('.ms-hero').remove();
     cov.querySelector('.ms-k').textContent=kick;cov.querySelector('h2').textContent=title;cov.querySelector('.ms-sub').textContent=sub;if(!kick)cov.querySelector('.ms-k').remove();
-    const body=cov.querySelector('.ms-body'),lead=R.querySelector('p.verdict,.hp-lead,p.pl-lead');if(lead)body.appendChild(take(lead));
+    const body=cov.querySelector('.ms-body'),lead=R.querySelector('p.verdict,.hp-lead,p.pl-lead');
+    /* the scores come first where the card puts them first (a street, a station, a destination): they are the first screen */
+    const around=R.querySelector(':scope>section.around'),first=!!(around||lead&&lead.closest('section.st-lead'));
+    let sx=R.querySelector('.sx');if(sx&&sx.closest('section[hidden]'))sx=null;/* a park's residential score is hidden on desktop: not on the cover either */
+    const lensBox=()=>{const crs=S.lens&&(around||sx&&sx.closest('section')||R).querySelector('.crs');if(!crs||crs.querySelector(':scope>.urb')||!crs.textContent.trim())return;
+      const w=document.createElement('div');w.className='ms-lens';w.appendChild(take(crs));const b=document.createElement('button');b.type='button';b.className='ax-f ms-onm';b.textContent='להציג על המפה';b.onclick=e=>{e.stopPropagation();peek(true);};
+      const d=document.createElement('div');d.className='ms-cdet';w.append(b,d);body.appendChild(w);fillDet(d,R);};
+    if(around){body.appendChild(take(around));lensBox();sx=null;}else if(first&&sx){body.appendChild(take(sx));lensBox();}
+    if(lead)body.appendChild(take(lead));
     const hs=R.querySelector('.hp-src');if(hs&&lead&&!lead.contains(hs)&&hs.closest('section')===lead.closest('section'))body.appendChild(take(hs));
-    let sx=R.querySelector('.sx');if(sx&&sx.closest('section[hidden]'))sx=null;/* a park's residential score is hidden on desktop: not on the cover either */if(sx)body.appendChild(take(sx));
+    if(!first&&sx){body.appendChild(take(sx));lensBox();}
     /* the rest of the opening's own section: a before/after drawing goes to the top, anything else stays under the scores */
-    const ls=lead&&lead.closest('section');if(ls&&ls.parentNode===R)[...ls.children].forEach(n=>{if(n===lead||n===hs||n===sx||(lead&&n.contains(lead))||n.classList.contains('crs')&&!n.querySelector(':scope>.urb')||!(n.textContent||'').trim()&&!n.querySelector('svg,input'))return;
+    const ls=lead&&lead.closest('section');if(ls&&ls.parentNode===R)[...ls.children].forEach(n=>{if(n===lead||n===hs||n.classList.contains('sx')||(lead&&n.contains(lead))||n.classList.contains('wk-open')||n.classList.contains('crs')&&!n.querySelector(':scope>.urb')||!(n.textContent||'').trim()&&!n.querySelector('svg,input'))return;
       /* a drawing of today and after inside a figure of its own: it is the picture, and its caption stays under the text */
       const fb=n.classList.contains('fxv')&&n.querySelector(':scope>.ba,:scope>.tflex');if(fb){let h=cov.querySelector('.ms-hero');if(!h){h=document.createElement('div');h.className='ms-hero';cov.prepend(h);}h.replaceChildren(take(fb));h.classList.add('ms-ba');[...n.children].forEach(q=>{if(q!==fb)body.appendChild(take(q));});return;}
       /* a proposal: its picture from the sidewalk is the picture of the slide, with the switch to the view from above under it */
@@ -77,7 +85,7 @@ const MOB=(()=>{
     {const seen=new Set();cov.querySelectorAll('.hp-src').forEach(e=>{const t=e.textContent.trim();if(seen.has(t))e.remove();else seen.add(t);});}
     /* the walk is the foot's own button on every slide of a street */
     /* no opening paragraph: the claims themselves, as the opening's contents */
-    const sec0=R.querySelector('section.ax[data-ax]');if((!lead||words(lead)<30)&&sec0){const ol=document.createElement('ol');ol.className='ms-idx';[...sec0.querySelectorAll('.ax-b .axb-t')].forEach((t,k)=>{const li=document.createElement('li');const b=document.createElement('button');b.type='button';b.textContent=t.textContent;b.onclick=e=>{e.stopPropagation();go(k+1);};li.appendChild(b);ol.appendChild(li);});if(ol.children.length)body.insertBefore(ol,sx?body.querySelector('.sx'):null);}
+    const sec0=R.querySelector('section.ax[data-ax]');if((!lead||words(lead)<30)&&sec0){const ol=document.createElement('ol');ol.className='ms-idx';[...sec0.querySelectorAll('.ax-b .axb-t')].forEach((t,k)=>{const li=document.createElement('li');const b=document.createElement('button');b.type='button';b.textContent=t.textContent;b.onclick=e=>{e.stopPropagation();go(k+1);};li.appendChild(b);ol.appendChild(li);});if(ol.children.length)body.insertBefore(ol,sx&&!first?body.querySelector('.sx'):null);}
     slides.push({el:cov,k:'cover',t:title});
     /* one slide per claim, in the card's own ground and drawing */
     const sec=R.querySelector('section.ax[data-ax]'),bs=sec?[...sec.querySelectorAll('.ax-b')]:[];
@@ -87,7 +95,7 @@ const MOB=(()=>{
       const ca=take(a);cs.appendChild(ca);sl.appendChild(cs);const r_=ca.querySelector('.ax-r');if(r_)fold(r_);
       slides.push({el:sl,k:'claim',i,t:(a.querySelector('.ax-h')||{}).textContent||'',b:bs[i],see:a.querySelector('.ax-see')});});
     /* what is left of the card: fixes, lists, destinations, the strip along the street, sources */
-    const used=new Set([head,lead&&lead.closest('section'),sec,R.querySelector('#cdet'),st.plan,st.cred]);const rest=[...R.children].filter(n=>n.nodeType===1&&!used.has(n)&&!n.hidden&&!n.classList.contains('navb')&&!n.classList.contains('illthumb')&&!n.classList.contains('gsky')&&!n.classList.contains('crs')&&!n.classList.contains('wk-open')&&n.id!=='cdet'&&(n.textContent||'').trim());
+    const used=new Set([head,around,lead&&lead.closest('section'),sec,R.querySelector('#cdet'),st.plan,st.cred]);const rest=[...R.children].filter(n=>n.nodeType===1&&!used.has(n)&&!n.hidden&&!n.classList.contains('navb')&&!n.classList.contains('illthumb')&&!n.classList.contains('gsky')&&!n.classList.contains('crs')&&!n.classList.contains('wk-open')&&n.id!=='cdet'&&(n.textContent||'').trim());
     /* a card with no claims and hardly a word is one screen: its few facts stand under the title, and nothing moves on by itself */
     if(rest.length&&!sec&&words(body)<30&&!cov.querySelector('.ms-ba')){const w=document.createElement('div');w.className='ms-few';rest.forEach(n=>{const c=take(n);if((c.textContent||'').trim())w.appendChild(c);});body.appendChild(w);rest.length=0;}
     /* sources alone are no slide: they close the last one */
@@ -114,8 +122,10 @@ const MOB=(()=>{
     /* on the window, before the page's own handlers on the document, so that a like or a feedback press is counted on the card's own element */
     window.addEventListener('click',e=>{if(!box||!e.target.closest||!box.contains(e.target))return;const t=e.target.closest(ACT);if(!t||!t._o||t.closest('.tflex')||t.dataset.lk)return;/* a drawing with its own buttons answers them itself, in the copy too */e.preventDefault();e.stopPropagation();const o=t._o;if(!o.isConnected)return;
       o.click();
-      const mir=()=>{const grp=t.closest('.fb-lk,.sx,.ms-yr');const L=grp?[...grp.querySelectorAll(ACT)]:[t];for(const c of L)if(c._o&&c.isConnected&&c._o.isConnected){c.className=c._o.className;const ap=c._o.getAttribute('aria-pressed');if(ap!=null)c.setAttribute('aria-pressed',ap);if(c._o.hasAttribute('hidden'))c.setAttribute('hidden','');else c.removeAttribute('hidden');}};setTimeout(mir,60);setTimeout(mir,400);
-      if(t.closest('.sx-l,.ax-f.plain,.v3,.pf-chip'))setTimeout(()=>{if(st&&!st.pk)peek(true);else if(st&&st.pk)detail();},160);},true);
+      const mir=()=>{const grp=t.closest('.fb-lk,.sx,.ms-yr,.ms-lens');const L=grp?[...grp.querySelectorAll(ACT)]:[t];for(const c of L)if(c._o&&c.isConnected&&c._o.isConnected){c.className=c._o.className;const ap=c._o.getAttribute('aria-pressed');if(ap!=null)c.setAttribute('aria-pressed',ap);if(c._o.hasAttribute('hidden'))c.setAttribute('hidden','');else c.removeAttribute('hidden');}};setTimeout(mir,60);setTimeout(mir,400);
+      /* a criterion of the open lens reads under its row, on the same screen; the lens itself opens there too */
+      const box_=t.closest('.ms-lens');if(box_&&t.closest('.cr.click'))setTimeout(()=>{if(st&&box_.isConnected){const d=box_.querySelector('.ms-cdet');fillDet(d,st.root);if(!d.hidden)d.scrollIntoView({block:'nearest',behavior:calmUI()?'auto':'smooth'});}},80);
+      if(t.closest('.ax-f.plain,.v3,.pf-chip'))setTimeout(()=>{if(st&&!st.pk)peek(true);else if(st&&st.pk)detail();},160);},true);
     gestures(box.querySelector('.ms-track'));}
   function menuSync(){if(!box)return;const m=box.querySelector('.ms-menu'),ln=m.querySelector('.ms-ln');if(!ln.children.length)ln.innerHTML=PROTO_LENSES.map(([k,l])=>'<button type="button" data-ml="'+(k||'')+'">'+esc(l)+'</button>').join('');
     ln.querySelectorAll('[data-ml]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.ml||null)===(S.lens||null))));m.querySelectorAll('.ms-yr [data-y]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.y==='1'===!!S.future)));}
@@ -210,8 +220,10 @@ const MOB=(()=>{
   function dive(){if(!deep)deep=BACK.open(()=>{deep=null;if(WSTAGE.on)view('text');else if(st&&st.pk)peek(false);},()=>{deep=null;});}
   function rise(){const h=deep;deep=null;if(h)BACK.shut(h);}
   function peek(v){if(!st)return;if(v)dive();else rise();st.pk=v;box.classList.toggle('pk',v);box.querySelector('.ms-peek').hidden=!v;document.documentElement.classList.toggle('ms-pk',v);nav();if(v){showOnMap();detail();}else{occ(null);undetail();}dirty=true;}
+  /* the detail of the criterion that is open in the card, copied to a place in the story */
+  function fillDet(h,root){const d=$('#cdet');h.replaceChildren();if(!d||d.hidden||!d.innerHTML.trim()||!root.contains(d)){h.hidden=true;return false;}h.hidden=false;h.appendChild(take(d));strips(h);return true;}
   /* a criterion opened from the story (the noise along the street, a lens) reads in the bar on the map */
-  function detail(){const d=$('#cdet'),h=box.querySelector('.ms-det');h.replaceChildren();if(!d||d.hidden||!d.innerHTML.trim()||!st.root.contains(d)){h.hidden=true;return;}h.hidden=false;h.appendChild(take(d));strips(h);if(st.pk)occ(box.querySelector('.ms-peek').offsetHeight+16+NAVH());}
+  function detail(){if(fillDet(box.querySelector('.ms-det'),st.root)&&st.pk)occ(box.querySelector('.ms-peek').offsetHeight+16+NAVH());}
   function undetail(){if(!box)return;const h=box.querySelector('.ms-det');h.replaceChildren();h.hidden=true;}
   /* the old card, scrolled in the panel */
   function full(){if(!st)return;dismissed=st.key;rise();hide();if(typeof setSheet==='function')setSheet(2);}
@@ -236,12 +248,12 @@ const MOB=(()=>{
   const ILL=(()=>{let el=null,r=null,W_=0,L=0,R_=14,LW=106,lay=null;
     /* the drawing's own ids (clip paths, symbols) get a suffix, because the drawer under the map holds the same ids at its own width */
     let nid=0;const uniq=h=>{const t='-m'+(++nid);const ids=new Set();h.replace(/\bid="([^"]+)"/g,(_,x)=>{ids.add(x);return _;});for(const x of ids){const q=x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');h=h.replace(new RegExp('\\bid="'+q+'"','g'),'id="'+x+t+'"').replace(new RegExp('#'+q+'([")])','g'),'#'+x+t+'$1');}return h;};
-    const draw=(r,w)=>{const iw=w-LW-R_-14,X=pos=>w-LW-((pos+25)/Math.max(r.len,50))*iw,BB=roadBusBins(r),HH=illHeight(r);return[uniq('<svg viewBox="0 0 '+w+' '+HH+'" width="'+w+'" height="'+HH+'" style="direction:ltr;display:block" role="img" aria-label="'+esc(r.name)+' מלמעלה">'+illBody(r,w,LW,iw,X,HH,BB)+'</svg>'),iw,HH];};
+    const draw=(r,w)=>{const iw=w-LW-R_-14,X=pos=>w-LW-((pos+25)/Math.max(r.len,50))*iw,BB=roadBusBins(r),HH=illHeight(r);const P=uniq('<svg viewBox="0 0 '+w+' '+HH+'" width="'+w+'" height="'+HH+'" style="direction:ltr;display:block" role="img" aria-label="'+esc(r.name)+' מלמעלה">'+illBody(r,w,LW,iw,X,HH,BB)+'</svg><!--key-->'+illKey()).split('<!--key-->');return[P[0],iw,HH,P[1]];};
     function open(){r=S.prof;if(!r)return;if(!el){el=document.createElement('div');el.className='mill';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el);}
-      W_=Math.round(clamp(r.len*.55+150,innerWidth*1.4,9000));const[sv,iw,HH]=draw(r,W_);L=iw;const ov=uniq(sv.replace(/ width="\d+" height="\d+"/,' preserveAspectRatio="none"'));
+      W_=Math.round(clamp(r.len*.55+150,innerWidth*1.4,9000));const[sv,iw,HH,key]=draw(r,W_);L=iw;const ov=uniq(sv.replace(/ width="\d+" height="\d+"/,' preserveAspectRatio="none"'));
       el.innerHTML='<div class="mill-top"><div><b></b><small>גוללים לאורך הרחוב · כל פס: 50 מ׳</small></div><button type="button" class="ms-i mill-x" aria-label="סגירה">'+ic('x')+'</button></div>'+
         '<div class="mill-ov" aria-label="הרחוב כולו">'+ov+'<i class="mill-fr"></i></div><div class="mill-sc" dir="rtl"><div class="mill-in" style="width:'+W_+'px">'+sv+'</div></div>'+
-        '<div class="mill-foot"><span class="mill-at"></span><button type="button" class="mill-go">'+ic('walk')+'<span>'+(S.lens==='bike'?'לרכוב מכאן':'ללכת מכאן')+'</span></button></div>';
+        key+'<div class="mill-foot"><span class="mill-at"></span><button type="button" class="mill-go">'+ic('walk')+'<span>'+(S.lens==='bike'?'לרכוב מכאן':'ללכת מכאן')+'</span></button></div>';
       el.querySelector('.mill-top b').textContent=r.name+' מלמעלה';el.hidden=false;if(!lay)lay=BACK.open(()=>{lay=null;close();},()=>{lay=null;close();});document.documentElement.classList.add('mill-on');
       const sc=el.querySelector('.mill-sc'),fr=el.querySelector('.mill-fr'),ovb=el.querySelector('.mill-ov'),at=el.querySelector('.mill-at');
       /* the drawing as large as the screen lets it be, up to 1.8 times its own size */

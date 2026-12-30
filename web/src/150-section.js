@@ -4,7 +4,9 @@
    derived or measured, one-way streets and car-free streets. The number of lanes follows the same rule as the top-down drawing,
    because there is no open lane layer; the sidewalks are what is left of the measured width, so they are drawn, never told */
 const SEC=(()=>{
-  const LANE=3.25,BUSW=3.5,PARKW=2.2,BIKE1=1.8,BIKE2=3,RAILW=7.4,SWMIN=1.6;
+  const LANE=3.25,BUSW=3.5,PARKW=2.2,BIKE1=1.8,BIKE2=3,RAILW=7.4,SWMIN=1.6,SWMAX=6;
+  /* what is left of the width also holds verges, gardens and interchange land: beyond SWMAX metres of walking room it is not a sidewalk anyone can vouch for, and it is drawn as verge */
+  const verge=q=>q.k==='sw'&&!q.flex&&!q.paved?Math.max(0,q.w-SWMAX-(q.bike?q.bike.w:0)):0;
   /* blocks: the stretches between named cross streets; short ones merge, long ones split so no step is longer than 300 m */
   function blocks(r){if(r._blk)return r._blk;const xs=NARR.crossings(r).map(x=>x[0]).filter(p=>p>20&&p<r.len-20);const cut=[0];
     for(const p of xs)if(p-cut[cut.length-1]>=70)cut.push(p);if(r.len-cut[cut.length-1]<50&&cut.length>1)cut.pop();cut.push(r.len);
@@ -110,7 +112,7 @@ const SEC=(()=>{
   function draw(M,o){o=o||{};const Wp=o.w||640,Hp=o.h||250,pad=14,bw=Math.max(26,Wp*0.07);const gY=Hp-44;
     const items=M.st.map(q=>({...q,vw:q.w}));const cmp=o.compact!=null?o.compact:M.tot>50;
     /* a very wide street: the sidewalks are drawn shortened, with a break mark, so the carriageway stays readable; the dimension stays true */
-    if(cmp&&M.tot>30)for(const q of items)if(q.k==='sw'&&!q.flex&&q.w>6){q.vw=6;q.brk=true;}
+    if(cmp&&M.tot>30)for(const q of items)if(q.k==='sw'&&!q.flex&&q.w>SWMAX){const v=verge(q);q.vw=v>0?q.w-v+Math.min(v,2.5):SWMAX;q.brk=true;}
     const tot=items.reduce((s,q)=>s+q.vw,0)||M.tot;
     const maxH=Math.max(12,Math.max(M.fl['-1'],M.fl['1'])*3.2+2);let s=Math.min((Wp-2*pad-2*bw)/tot,(gY-18)/Math.min(maxH,o.compact?14:30));s=Math.max(s,2.2);
     const span=tot*s,x0=(Wp-span)/2;let x=x0;const P=[];
@@ -132,6 +134,9 @@ const SEC=(()=>{
       let fill=q.k==='sw'||q.k==='paving'?C.side:q.k==='median'?C.median:q.k==='bike'?C.bike:q.k==='park'?C.asph2:q.k==='rail'?C.asph:q.k==='treepits'?C.side:C.asph;
       if(q.k==='sw'&&q.paved)fill=C.walkway;
       g+='<rect x="'+xa.toFixed(1)+'" y="'+top.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+(Hp-top-30).toFixed(1)+'" fill="'+fill+'"/>';
+      /* the surplus, on the building side */
+      q.p0=xa;q.p1=xb;{const v=verge(q);if(v>0){const vp=w*Math.min(v,q.brk?2.5:v)/q.vw,vx=q.side<0?xa:xb-vp;if(q.side<0)q.p0=xa+vp;else q.p1=xb-vp;
+        g+='<rect x="'+vx.toFixed(1)+'" y="'+top.toFixed(1)+'" width="'+vp.toFixed(1)+'" height="'+(Hp-top-30).toFixed(1)+'" fill="'+C.green+'"/>';if(vp>=44)g+='<text x="'+(vx+vp/2).toFixed(1)+'" y="'+(Hp-14)+'" font-size="12" fill="'+C.ink3+'" text-anchor="middle">שוליים</text>';}}
       if(q.k==='lane'&&q.bus)g+='<rect x="'+(xa+2).toFixed(1)+'" y="'+(gY+2)+'" width="'+(w-4).toFixed(1)+'" height="'+(Hp-gY-34)+'" fill="none" stroke="'+C.yel+'" stroke-width="2.5"/>';
       if(q.k==='sw'&&q.bike){const bw2=q.bike.w*s,bx=q.side<0?xb-bw2:xa;g+='<rect x="'+bx.toFixed(1)+'" y="'+(gY-0.15*s).toFixed(1)+'" width="'+bw2.toFixed(1)+'" height="'+(Hp-gY-30+0.15*s).toFixed(1)+'" fill="'+C.bike+'" opacity="'+(q.bike.old?0.45:0.8)+'"/>';P.push(['b',bx+bw2/2]);}
       if(q.k==='bike'){P.push(['b',(xa+xb)/2]);if(q.prot)g+='<rect x="'+(q.side<0?xb-0.3*s:xa).toFixed(1)+'" y="'+(gY-0.45*s).toFixed(1)+'" width="'+(0.3*s).toFixed(1)+'" height="'+(0.45*s).toFixed(1)+'" fill="'+C.curb+'"/>';}
@@ -141,7 +146,7 @@ const SEC=(()=>{
       if(q.k==='sw'||q.k==='median'||q.k==='treepits'){const nt=q.k==='treepits'?2:Math.min(2,q.trees||0);const nP=q.flex?4:Math.max(1,Math.min(3,Math.floor(q.w/2.2)));
         if(q.k==='median'&&q.walk)P.push(['w',(xa+xb)/2]);
         for(let i=0;i<nt;i++){const tx=nt===1?(q.side<0?xa+Math.min(w*0.75,w-1.2*s):xa+Math.max(w*0.25,1.2*s)):xa+w*(i+1)/(nt+1);g+=treeG(tx,gY,s,!q.newTrees&&q.k!=='treepits');}
-        if(q.k==='sw'){for(let i=0;i<nP;i++)P.push(['w',xa+w*(i+0.5)/nP+(i%2?0.4:-0.4)*s]);if(M.slow&&!q.flex)P.push(['s',q.side<0?xb-0.6*s:xa+0.6*s]);}}
+        if(q.k==='sw'){for(let i=0;i<nP;i++)P.push(['w',q.p0+(q.p1-q.p0)*(i+0.5)/nP+(i%2?0.4:-0.4)*s]);if(M.slow&&!q.flex)P.push(['s',q.side<0?xb-0.6*s:xa+0.6*s]);}}
       if(q.brk){const bx=q.side<0?xa+w*0.3:xb-w*0.3;g+='<path d="M'+(bx-4)+' '+(gY+16)+'l6 -12M'+(bx+2)+' '+(gY+16)+'l6 -12" stroke="'+C.ink3+'" stroke-width="1.2" fill="none"/>';}
       if(q.isNew||q.wider)g+='<rect x="'+(xa+1).toFixed(1)+'" y="'+(gY+2)+'" width="'+(w-2).toFixed(1)+'" height="'+(Hp-gY-34)+'" fill="none" stroke="'+C.ink+'" stroke-width="2" stroke-dasharray="'+(q.isNew?'0':'5 3')+'"/>';}
     /* curbs and lane marks */
@@ -153,12 +158,13 @@ const SEC=(()=>{
     /* labels under the ground: what each strip is; widths on hover */
     let smX=-1e9;const news=items.filter(q=>q.isNew||q.wider).map(q=>(q.x0+q.x1)/2);
     for(const q of items){const w=q.x1-q.x0;const t=q.k==='lane'?(q.bus?'נת״צ':'נתיב'):q.k==='sw'?(q.paved?(q.shared?'רחוב משותף':'רחוב בלי רכב'):q.bike?'מדרכה ושביל':'מדרכה'):LBL[q.k]||'';if(!t)continue;if(w<26){const mx=(q.x0+q.x1)/2,nw=q.isNew||q.wider;if(!nw&&(mx-smX<30||news.some(v=>Math.abs(v-mx)<30)))continue;smX=mx;if(w>=6&&(q.k==='park'||q.k==='treepits'||q.k==='bike'||q.isNew||q.wider))g+='<text x="'+((q.x0+q.x1)/2).toFixed(1)+'" y="'+(Hp-25)+'" font-size="10" fill="'+(q.isNew||q.wider?C.ink:C.ink3)+'" font-weight="'+(q.isNew||q.wider?700:400)+'" text-anchor="middle">'+t+'</text>';continue;}
-      g+='<text x="'+((q.x0+q.x1)/2).toFixed(1)+'" y="'+(Hp-14)+'" font-size="12" fill="'+(q.isNew||q.wider?C.ink:C.ink3)+'" font-weight="'+(q.isNew||q.wider?700:400)+'" text-anchor="middle">'+t+'</text>';}
+      g+='<text x="'+((q.p0+q.p1)/2).toFixed(1)+'" y="'+(Hp-14)+'" font-size="12" fill="'+(q.isNew||q.wider?C.ink:C.ink3)+'" font-weight="'+(q.isNew||q.wider?700:400)+'" text-anchor="middle">'+t+'</text>';}
     /* the measured width */
     g+='<line x1="'+x0.toFixed(1)+'" x2="'+(x0+span).toFixed(1)+'" y1="'+(Hp-4)+'" y2="'+(Hp-4)+'" stroke="'+C.ink3+'"/><line x1="'+x0.toFixed(1)+'" x2="'+x0.toFixed(1)+'" y1="'+(Hp-8)+'" y2="'+Hp+'" stroke="'+C.ink3+'"/><line x1="'+(x0+span).toFixed(1)+'" x2="'+(x0+span).toFixed(1)+'" y1="'+(Hp-8)+'" y2="'+Hp+'" stroke="'+C.ink3+'"/>';
     g+='<text x="'+(Wp/2)+'" y="'+(gY-0.15*s-4>30?20:20)+'" font-size="12" fill="'+C.ink3+'" text-anchor="middle" style="direction:rtl">'+(M.est?'כ-':'')+Math.round(M.tot)+' מ׳ מחזית לחזית'+(M.est?' (משוער)':'')+'</text>';
+    if(M.st.some(q=>verge(q)>0))g+='<text x="'+(Wp/2)+'" y="36" font-size="12" fill="'+C.ink3+'" text-anchor="middle" style="direction:rtl">רוחב המדרכה מעל '+SWMAX+' מ׳ לא ניתן להערכה אמינה</text>';
     return g+'</svg>';}
   /* hover text for a section: every strip with its width, and what is measured and what is the drawing's rule */
-  function tip(M){const parts=M.st.map(q=>(q.k==='lane'?(q.bus?'נת״צ':'נתיב'):q.k==='sw'?'מדרכה':LBL[q.k]||q.k)+' '+q.w.toFixed(1)+' מ׳');
+  function tip(M){const parts=M.st.map(q=>(q.k==='lane'?(q.bus?'נת״צ':'נתיב'):q.k==='sw'?'מדרכה':LBL[q.k]||q.k)+' '+(verge(q)>0?'ברוחב שאי אפשר להעריך באמינות (מעל '+SWMAX+' מ׳; העודף מצויר כשוליים)':q.w.toFixed(1)+' מ׳'));
     return 'החתך מצויר בקנה מידה אחד לרוחב ולגובה. נמדדו: הרוחב בין חזיתות הבניינים, גובה הבניינים בקומות, עצים ועסקים בכל צד, שביל האופניים, נת״צ, רק״ל'+(M.psrc===2?', והחניה (תצלום אוויר 2023)':M.psrc===1?', והחניה (נגזרת מהשכבות)':'')+'. מספר הנתיבים משוער לפי כמות האוטובוסים והרוחב, כי אין שכבה פתוחה של נתיבים, והמדרכות הן מה שנשאר. '+parts.join(' · ');}
-  return {blocks,model,apply,draw,tip,carDir,pathsOf};})();
+  return {blocks,model,apply,draw,tip,carDir,pathsOf,verge,SWMAX};})();

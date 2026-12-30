@@ -51,5 +51,5 @@ const colShade=v=>colRG(Math.min(1,v/60));const NCOL=['#cfcac0'].concat([1,0.8,0
 /* named colours used by the illustration and the bus-lane layer */
 const DELTA_COL=f=>rgb(ramp(f,[[0,[205,232,211]],[0.5,[64,160,98]],[1,[10,92,52]]]));
 const TOK={ink:'#121212',fut:'#0f8a5f',sea:'#d3e2ea',neigh:'#f1eee7',neighEdge:'#d3ccbd',busLaneCand:'#121212',
-  ill:{side:'#ece7dc',road:'#b8b3a9',green:'#cfe3c3',bike:'#3fa664',bus:'#1f4fa8',yel:'#f2c230',median:'#ddd6c6',medianEdge:'#c9c1ae',bld:'#dcd5c7',walkway:'#efe6d2',bldEdge:'#cdc5b4',paper:'#f3efe6'}};
+  ill:{side:'#ece7dc',road:'#b8b3a9',green:'#cfe3c3',bike:'#a2604f',bus:'#1f4fa8',yel:'#f2c230',median:'#ddd6c6',medianEdge:'#c9c1ae',bld:'#dcd5c7',walkway:'#efe6d2',bldEdge:'#cdc5b4',paper:'#f3efe6'}};
 

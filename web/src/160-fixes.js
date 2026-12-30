@@ -107,22 +107,22 @@ const FIX=(()=>{
     const a=bs[0].a,b=bs[bs.length-1].b,where=NARR.where(r,a,b)||NARR.near(r,(a+b)/2),len=Math.round(b-a);if((type==='road_diet'||type==='bus_paint')&&len<150)return null;/* a lane that ends after one block helps nobody */const T=FIX_TYPES[type];const res=resNear(ed,300);
     const id='cat-'+type+'-'+r.sid+'-'+Math.round(a);const base={id,type,scale:T.scale,lens:T.lens,ed:Int32Array.from(ed),lt:new Int32Array(0),visual:'xsec',where,blk:bs[0],r,conf:'estimate',res};
     const LANESRC='לפי OpenStreetMap יש ברחוב שני נתיבים לכל כיוון ב-'+Math.round((osmLanes(r)||{two:0}).two*100)+'% מהאורך שמופו בו נתיבים.';
-    const lanes=M0.lpd*2,sw=M0.st.filter(q=>q.k==='sw'&&!q.flex);const swNow=sw.reduce((s,q)=>s+q.w,0);let o;
+    const lanes=M0.lpd*2,sw=M0.st.filter(q=>q.k==='sw'&&!q.flex);const swNow=sw.reduce((s,q)=>s+q.w,0),swOk=!sw.some(q=>SEC.verge(q)>0),swTxt=m=>swOk?'כ-'+Math.round(m)+' מ׳':'לא ניתן להערכה';let o;
     if(type==='bus_paint')o={ops:[{op:'convert',strip:'lane',side:-1,to:'bus'},{op:'convert',strip:'lane',side:1,to:'bus'}],
       w:{len,bus:F.bus},
       effect:[['נתיבים לאוטובוס','0','2'],['נתיבים לרכב פרטי',String(lanes),String(lanes-2)]],gain:{v:Math.round(F.bus)*2,unit:'אוטובוסים',label:'בשעת שיא, בשני הכיוונים'},
       basis:LANESRC,src:'GTFS משרד התחבורה; GIS עיריית תל אביב-יפו: נת״צים; OpenStreetMap: נתיבים'};
     else if(type==='road_diet'){const toBike=!M0.bike;o={ops:toBike?[{op:'convert',strip:'lane',side:-1,to:'bike',w:LANEW,two:false},{op:'convert',strip:'lane',side:1,to:'bike',w:LANEW}]:[{op:'remove',strip:'lane',side:-1},{op:'remove',strip:'lane',side:1},{op:'add',strip:'trees'}],
-      w:{len,veh:F.veh,bike:toBike,sw:Math.round(swNow),sw2:Math.round(swNow+2*LANEW)},
-      effect:toBike?[['נתיבי רכב',String(lanes),String(lanes-2)],['שביל מוגן','אין','בשני הכיוונים']]:[['נתיבי רכב',String(lanes),String(lanes-2)],['רוחב המדרכות יחד','כ-'+Math.round(swNow)+' מ׳','כ-'+Math.round(swNow+2*LANEW)+' מ׳']],
+      w:{len,veh:F.veh,bike:toBike,sw:swOk?Math.round(swNow):null,sw2:swOk?Math.round(swNow+2*LANEW):0},
+      effect:toBike?[['נתיבי רכב',String(lanes),String(lanes-2)],['שביל מוגן','אין','בשני הכיוונים']]:[['נתיבי רכב',String(lanes),String(lanes-2)],['רוחב המדרכות יחד',swTxt(swNow),swOk?swTxt(swNow+2*LANEW):'מתרחבות']],
       gain:{v:res,unit:'תושבים',label:'גרים עד 300 מ׳'},basis:'נבחרו קטעים עם שני נתיבים לכל כיוון, בלי רק״ל ובלי קו אוטובוס עמוס, שבהם עוברים פחות מ-20,000 כלי רכב ביום (הסף של FHWA, Road Diet Informational Guide, 2014). '+LANESRC,src:'ספירות תנועה, משרד התחבורה; OpenStreetMap: נתיבים'};}
     else if(type==='pedestrian'&&F.part>.5){const q=CLOSED.rule(ed);o={ops:[{op:'convert',strip:'lane',side:1,to:'paving'}],
       w:{len,part:1,act:F.act,rule:q?q.w:''},
       effect:[['בלי מכוניות','בחלק מהשעות','כל היום']],gain:{v:Math.round(F.act*len/100),unit:'עסקים',label:'לאורך הקטע'},
       basis:'שעות הסגירה לפי השלטים, מתוך השכבה העירונית של הרחובות מוטי ההליכה (24.12.2026).',src:'GIS עיריית תל אביב-יפו; רישוי עסקים עירוני'};}
     else if(type==='pedestrian')o={ops:[{op:'convert',strip:'lane',side:1,to:'paving'}],
-      w:{len,act:F.act,veh:F.veh,tot:M0.tot,sw:swNow},
-      effect:[['מקום להולכי רגל','כ-'+Math.round(swNow)+' מ׳',Math.round(M0.tot)+' מ׳'],['כלי רכב ביום','כ-'+nice(F.veh),'פריקה וחירום בלבד']],gain:{v:Math.round(F.act*len/100),unit:'עסקים',label:'לאורך הקטע'},
+      w:{len,act:F.act,veh:F.veh,tot:M0.tot,sw:swOk?swNow:null},
+      effect:[['מקום להולכי רגל',swTxt(swNow),Math.round(M0.tot)+' מ׳'],['כלי רכב ביום','כ-'+nice(F.veh),'פריקה וחירום בלבד']],gain:{v:Math.round(F.act*len/100),unit:'עסקים',label:'לאורך הקטע'},
       basis:'ברחובות מסחריים שנסגרו לרכב, כמו נחלת בנימין, המסחר נשאר. זו השוואה, לא תחזית.',src:'רישוי עסקים עירוני; ספירות תנועה, משרד התחבורה'};
     else if(type==='path_upgrade'){const fromPark=M0.park>=1;o={ops:(fromPark?[{op:'convert',strip:'park',side:1,to:'bike',w:2.2}]:[{op:'convert',strip:'lane',side:1,to:'bike',w:LANEW}]).concat([{op:'remove',strip:'swbike'}]),
       w:{len,park:fromPark,old:M0.bike.old},
@@ -141,8 +141,8 @@ const FIX=(()=>{
       effect:[['מהירות מותרת','30 קמ״ש','30 קמ״ש'],['צמתים ומעברים מוגבהים','לא ידוע','בכל צומת']],gain:{v:res,unit:'תושבים',label:'גרים עד 300 מ׳'},
       basis:'השלט לבדו לא מוריד את המהירות בפועל; הגבהה בצמתים כן. הרעש כאן חושב לפי המהירות שבשלט. אין נתון פתוח על המהירות בפועל ועל הגבהות קיימות, ולכן הרעש אחרי השינוי לא מוערך.',src:'מודל הרעש של האתר; '+(SPD?SPD.src:'')};
     else if(type==='sidewalk')o={ops:[{op:'remove',strip:'park',side:-1}],
-      w:{len,sw:swNow},
-      effect:[['רוחב המדרכות יחד','כ-'+Math.round(swNow)+' מ׳','כ-'+Math.round(swNow+2.2)+' מ׳'],['מקומות חניה','שני צדדים','צד אחד']],gain:{v:res,unit:'תושבים',label:'גרים עד 300 מ׳'},
+      w:{len,sw:swOk?swNow:null},
+      effect:[['רוחב המדרכות יחד',swTxt(swNow),swOk?swTxt(swNow+2.2):'רחבות ב-2.2 מ׳ נוספים'],['מקומות חניה','שני צדדים','צד אחד']],gain:{v:res,unit:'תושבים',label:'גרים עד 300 מ׳'},
       basis:'רוחב המדרכה לא נמדד: הוא מה שנשאר מהרוחב בין החזיתות.',src:'חניה '+(M0.psrc===2?'מתצלום אוויר 2023':'נגזרת מהשכבות')};
     else if(type==='coast_walk'){const two=M0.lpd>=2,inPark=M0.park>=1;o={ops:two?[{op:'remove',strip:'lane',side:-1},{op:'add',strip:'trees'}]:inPark?[{op:'convert',strip:'park',side:1,to:'trees'}]:[{op:'add',strip:'trees'}],
       w:{len,two,park:inPark},
@@ -208,7 +208,7 @@ const FIX=(()=>{
   /* one row for a proposal, in every list: what and where, and how big a job it is (one to three blocks) */
   /* what is done to the street, as a sign that keeps doing it: a stripe is painted, a tree grows, a stop moves */
   const FXI=(()=>{const w=g=>'<svg class="fxi" viewBox="0 0 34 24" aria-hidden="true">'+g+'</svg>',road='<rect y="5" width="34" height="14" fill="#b8b3a9"/>',bar=(c,k)=>'<rect class="'+k+'" y="9" width="34" height="6" fill="'+c+'"/>',busS='<rect x="1" y="3" width="24" height="14" rx="2.5" fill="#2f7d5b"/><path d="M4 6h5v5H4zM11 6h5v5h-5zM18 6h5v5h-5z" fill="#e6f0f4"/><circle cx="7" cy="18" r="2.6" fill="#121212"/><circle cx="19" cy="18" r="2.6" fill="#121212"/>',tree='<g class="fgrow"><path d="M17 22V13" stroke="#7a6248" stroke-width="3"/><circle cx="17" cy="9" r="7.5" fill="#6fa563"/><circle cx="12" cy="12" r="4.5" fill="#7fb572"/><circle cx="22" cy="12" r="4.5" fill="#5f9657"/></g>';
-    const zeb=road+[0,1,2,3,4].map(i=>'<rect class="fpop" style="--i:'+i+'" x="'+(5+i*5.2)+'" y="6.5" width="3" height="11" fill="#fff"/>').join(''),lane=road+bar('#7fbf97','fpaint'),buslane=road+bar('#e7a93f','fpaint'),I={crossing:zeb,passage:zeb,ramp:zeb,fence:'<g class="fdrop">'+[0,1,2,3,4].map(i=>'<path d="M'+(5+i*6)+' 5v14" stroke="#77746c" stroke-width="2"/>').join('')+'<path d="M2 8h30M2 15h30" stroke="#77746c" stroke-width="2"/></g>',
+    const zeb=road+[0,1,2,3,4].map(i=>'<rect class="fpop" style="--i:'+i+'" x="'+(5+i*5.2)+'" y="6.5" width="3" height="11" fill="#fff"/>').join(''),lane=road+bar('#a2604f','fpaint'),buslane=road+bar('#e7a93f','fpaint'),I={crossing:zeb,passage:zeb,ramp:zeb,fence:'<g class="fdrop">'+[0,1,2,3,4].map(i=>'<path d="M'+(5+i*6)+' 5v14" stroke="#77746c" stroke-width="2"/>').join('')+'<path d="M2 8h30M2 15h30" stroke="#77746c" stroke-width="2"/></g>',
       bus_lane:buslane,bus_paint:buslane,bike_link:lane,bike_lane:lane,contraflow:lane+'<path class="fback" d="M22 12h-9M16 8.6L12.6 12L16 15.4" stroke="#fff" stroke-width="2" fill="none"/>',path_upgrade:lane,walk_link:'<rect y="5" width="34" height="14" fill="#ddd5c5"/>'+bar('#6fa563','fpaint'),coast_walk:'<path class="fwave" d="M-8 9q4-5 8 0t8 0 8 0 8 0 8 0 8 0M-8 17q4-5 8 0t8 0 8 0 8 0 8 0 8 0" stroke="#5a9bb8" stroke-width="2.6" fill="none"/>',
       road_diet:road+'<path d="M0 12H34" stroke="#fff" stroke-dasharray="4 3"/><rect class="fslim" y="5" width="34" height="7" fill="#e3d8c2"/>',sidewalk:road+'<rect class="fslim" y="5" width="34" height="7" fill="#e3d8c2"/>',pedestrian:'<rect y="5" width="34" height="14" fill="#e3d8c2"/><g class="fwalk"><circle cx="9" cy="12" r="3.4" fill="#121212"/><circle cx="20" cy="9.5" r="3.4" fill="#c8452f"/><circle cx="27" cy="15" r="3.4" fill="#33689c"/></g>',
       trees:tree,stop_move:'<g class="fslide"><path d="M17 22V3" stroke="#121212" stroke-width="2.2"/><rect x="11" y="2" width="12" height="10" rx="2" fill="#2f7d5b"/><path d="M14 5h6v3h-6z" fill="#fff"/></g>',reroute:'<g class="fslide">'+busS+'</g>',
@@ -264,7 +264,7 @@ function fixOverlay(c){const f=openFix();if(!f||S.arg)return;const lw=Math.max(5
       c.save();c.setLineDash([6,5]);c.beginPath();c.moveTo(x,y);c.lineTo(nx,ny);c.strokeStyle='#121212';c.lineWidth=2;c.stroke();c.restore();
       dot(c,gx,gy,5,'#121212','#fff',2);dot(c,x,y,8,'#d4220f','#fff',2.5);dot(c,nx,ny,8,'#2e8b57','#fff',2.5);
       const lab=(t,px,py,col)=>{c.font='700 12px '+SANS();c.textAlign='center';c.textBaseline='bottom';c.lineWidth=3.5;c.strokeStyle='#fff';c.strokeText(t,px,py-11);c.fillStyle=col;c.fillText(t,px,py-11);};
-      lab('התחנה היום',x,y,'#b01c0c');lab('המקום המוצע',nx,ny,'#1f6b40');c.font='600 11px '+SANS();c.textBaseline='top';c.lineWidth=3;c.strokeStyle='#fff';c.strokeText('רמזור',gx,gy+8);c.fillStyle='#121212';c.fillText('רמזור',gx,gy+8);}
+      lab('התחנה היום',x,y,'#b01c0c');lab('המקום המוצע',nx,ny,'#1f6b40');c.font='600 12px '+SANS();c.textBaseline='top';c.lineWidth=3;c.strokeStyle='#fff';c.strokeText('רמזור',gx,gy+8);c.fillStyle='#121212';c.fillText('רמזור',gx,gy+8);}
     else dot(c,x,y,7,'#fff','#121212',2.5);return;}
   /* what the black line is, written beside it */
   const t=WORDS.act(f),x=sx(f.x),y=sy(f.y)-Math.max(26,lw+18);c.font='700 14px '+SANS();c.textAlign='center';c.textBaseline='middle';const w=c.measureText(t).width+12;c.fillStyle='#fff';c.fillRect(x-w/2,y-11,w,22);c.strokeStyle='#121212';c.lineWidth=1;c.strokeRect(x-w/2,y-11,w,22);c.fillStyle='#121212';c.fillText(t,x,y+1);}

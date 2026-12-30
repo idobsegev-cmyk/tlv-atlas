@@ -177,7 +177,7 @@ Words that carry a threshold, and must keep to it: "שקט" is 60 dB or less on 
 `F.bpath` is the share of a street with a bike path; `F.bike` is the cycling score. `inSt` turns "בהירקון" into "ברחוב הירקון" for every street name that opens with ה.
 Proposals on the map fade to a fifth while a card is open, and leave the legend.
 
-Colour: the red-green ramp is the only colour that says good or bad. Bus volumes, bus routes, proposals, parking and building sites are ink and
+Colour: the red-green ramp is the only colour that says good or bad. Bike paths in the drawings are brick (`TOK.ill.bike`), and the bands behind the claims are paper grey, so that neither reads as a score. Stations and destinations show the score of the streets within 400 m on foot (`around()` in 070), named the surroundings' score. Bus volumes, bus routes, proposals, parking and building sites are ink and
 grey; a bus lane is the yellow of the line painted on the road; rail lines keep their official colours.
 `LACT` is capped at 50 businesses per 100 m when it is decoded: more than that sits inside a building.
 
@@ -238,7 +238,7 @@ Files 130–200:
 | Module | What it does |
 |---|---|
 | `NARR` | The street and segment cards in words: a lead under the score, one sentence under each lens row, the crossing and noise boxes, located with "בין X ל-Y" from the cross streets. Score arithmetic moves to the hover. |
-| `SEC` | The section at eye level: blocks between named cross streets (≤300 m), a model per block (measured width, storeys, trees and shops by side, bike path and side, bus lane, LRT, parking where derived or measured; lanes by the drawing's rule), `apply(model, ops)` for a fix, and the SVG. |
+| `SEC` | The section at eye level: blocks between named cross streets (≤300 m), a model per block (measured width, storeys, trees and shops by side, bike path and side, bus lane, LRT, parking where derived or measured; lanes by the drawing's rule), `apply(model, ops)` for a fix, and the SVG. What is left of the width beyond 6 m of sidewalk on a side is not vouched for (`SEC.verge`): the drawings show it as verge, the texts give no number; the model's widths stay as they are. |
 | `FIXES`, `FIX_TYPES`, `fixAdd`, `fixesFor`, `FIX` | One fix format for every producer. The pipeline lists (x-, b-, k-, nb-, nw-) are loaded on first use; `FIX.onStreet(r)` adds the catalogue (cat-) for a street from data triggers. The fix card draws before and after from above (`fromAbove`), a plan (`"plan"`) or the producer's own drawing. Other producers (gateways, ideas) call `fixAdd`. |
 | `WSTREET` | The street in metres, for walking it: one smooth centre line from the street's own edges (detours cut, forks replaced by the longest way through), the strips of `SEC.model` laid along it and narrowed where they would run into a wall, the real distance to the buildings on both sides, curb cuts at side streets, signals, stops, names, trees, and the lines a walker and a rider follow. `u` = metres from the centre line, right of the walking direction positive. `chunk(W,s0,s1)` returns the outlines, side streets, trees and shopfronts of a stretch. |
 | `WPLAN` | One block from above (SVG) from `WSTREET`: start on the right, right-hand side on top, with the mark of where you stand and look. |

@@ -108,6 +108,8 @@ function setLens(k){wipe();WAYTO.forced=null;S.lens=S.lens===k?null:k;computeSco
 const lensName=()=>S.lens?LENS[S.lens].label:'משולב';
 /* scores are measured against fixed standards (0 poor, 100 good), so colours are absolute, not stretched across the city */
 const scoreT=v=>clamp(v,0,1);
+/* a sidewalk estimate is road parcel less carriageway: above 6 m it also counts verges and interchange land, so no number is given */
+const swText=(v,pre)=>v>6?'מדרכה צרה מעל 6 מ׳: אי אפשר להעריך במדויק':(pre||'')+v.toFixed(1)+' מ׳ במדרכה הצרה (הערכה)';
 function compText(k,e){const a=E[2*e],b=E[2*e+1];
   if(k==='dest')return fmtMin(LDEST[e]/10)+' בממוצע ל-7 הצרכים';
   if(k==='cross')return EPED[e]===1?'רחוב הולכי רגל':'בלוק של '+nice(LBLOCK[e])+' מ׳ בין מעברים'+(XOSMX&&XOSMX[e]?' (כולל '+(XOSMX[e]===1?'מעבר מסומן':XOSMX[e]+' מעברים מסומנים')+' לפי OSM ותצלום אוויר)':' (הערכה)');
@@ -119,7 +121,7 @@ function compText(k,e){const a=E[2*e],b=E[2*e+1];
   if(k==='net'){const v=CF.net[e];return v>=0.9?'מחובר לרשת השבילים הגדולה':v>=0.4?'מחובר לרשת בינונית':v>0?'רשת קטנה ומקוטעת':'רחוק מכל שביל';}
   if(k==='comf')return 'צל '+SH[e]+'% · '+(LACT[e]/10).toFixed(1)+' עסקים ל-100 מ׳';
   if(k==='freq'){const v=CF.freq[e];if(!(v>0))return 'פחות מאוטובוס כל 20 דק׳ בשעת שיא';const h=30-25*v;return 'אוטובוס או רכבת כל '+(h<=5.01?'5':h.toFixed(h%1?1:0))+' דק׳ לכל היותר בשעת שיא';}
-  if(k==='sw')return !LSWD||LSWD[e]===255?'לא נמדד':LSWD[e]===254||EPED[e]===1?'רחוב בלי רכב':(LSWD[e]/10).toFixed(1)+' מ׳ במדרכה הצרה (הערכה)';
+  if(k==='sw')return !LSWD||LSWD[e]===255?'לא נמדד':LSWD[e]===254||EPED[e]===1?'רחוב בלי רכב':swText(LSWD[e]/10);
   if(k==='wid')return EPED[e]===1?'רחוב בלי רכב':LCORR[e]?LCORR[e]+' מ׳ בין חזיתות הבניינים (הערכה)':'לא נמדד';
   if(k==='acc'){const d=(S.future?FMAJ:LMAJ)[e];return d>=65000?'אין תחנה מרכזית בטווח הליכה':d<=40?'תחנה מרכזית ממש כאן':nice(d)+' מ׳ לתחנה מרכזית';}
   if(k==='speed')return obOK(e)?OBV[e]+' קמ״ש בפועל בבוקר':'אין מספיק מדידות';
