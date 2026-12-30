@@ -40,8 +40,8 @@ Length whose combined score changes by at least half a point: 256 km. Length wit
 | `lot_front` | חזיתות לאורך חניונים | 177 | 177 | 39.2 |
 | `modal_filter` | חסימת קיצורי דרך | 99 | 0 | 390.9 |
 | `sidewalk` | הרחבת מדרכות | 95 | 86 | 14.6 |
-| `bus_lane` | נתיבי תחבורה ציבורית | 51 | 51 | 37.2 |
-| `pedestrian_street` | מדרחובים | 49 | 48 | 9.1 |
+| `bus_lane` | נתיבי תחבורה ציבורית | 51 | 45 | 37.2 |
+| `pedestrian_street` | מדרחובים | 49 | 43 | 9.1 |
 | `crossing` | מעברי חצייה | 42 | 41 | 14.2 |
 | `bus_gate` | רחוב לאוטובוסים בלבד | 36 | 36 | 18.5 |
 | `stop` | תחנות | 33 | 0 | 0.6 |
@@ -50,7 +50,7 @@ Length whose combined score changes by at least half a point: 256 km. Length wit
 | `bike_street` | רחובות אופניים | 21 | 0 | 9.2 |
 | `square` | כיכרות | 7 | 0 | 1.9 |
 | `signal` | תיאום רמזורים | 2 | 0 | 4.0 |
-| total | | 5288 | 1750 | |
+| total | | 5288 | 1739 | |
 
 ## Data contract
 
@@ -87,6 +87,8 @@ Change = {
   why:    only when eff is null: a Hebrew sentence saying why,
   dropped: number of its edges taken by other proposals (absent if none),
   by:      up to three ids that took them
+  note:    a Hebrew sentence when a bus lane counts only outside a bus gate (absent otherwise),
+  bus_street: 1 for a closure left out because buses run there (absent otherwise); it is not drawn as a closed street
 }
 ```
 
@@ -121,6 +123,8 @@ say on the screen that the view is an estimate, and keep the drawings labelled a
 | rule | |
 |---|---|
 | Street closed to cars | replaces every car-related change on the same edges; trees and frontages stay |
+| Closure of a street that buses run on | not applied, not counted, takes nothing from others: rerouting the lines was not examined (5 proposals) |
+| Bus gate and bus lane on the same edges | the gate supersedes the lane; outside the gate the lane applies (13 overlapping pairs) |
 | One lane a direction | bus lane, then bike path or lane, then lane removal for the sidewalk |
 | Parking rows (`lens.park`, unknown = 2) | bus lane, bike, sidewalk, trees; trees go on a sidewalk of 3.5 m and up, else dropped |
 | Same kind twice on an edge | changes it once |
@@ -157,4 +161,7 @@ leave any other step (Esc: card, then neighbourhood, then the state).
   drawing shows one proposal. The large drawing under the map is of today's street. A proposal's card is drawn the same way.
 - No "מה הפתרון" and no claim button in this state: what they would offer is already in the numbers. No direction arrows on a street that the
   state closes to cars.
+- With every kind shown, a press on a chip shows that kind alone; further presses add and remove; "להציג הכול" brings all back.
+- In a street card, a proposal whose effect is already in the numbers is not offered again. Changes of one street with the same title are told
+  apart in the lists by their stretch.
 - Filters change the map's ink, the list and the counts. Scores always include all changes; none is computed for a subset.

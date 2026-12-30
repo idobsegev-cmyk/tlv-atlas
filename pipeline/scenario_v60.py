@@ -64,9 +64,15 @@ WHY = {
     'none': 'בנתונים של המקטעים האלה אין רכיב שהשינוי מזיז (כבר בציון המלא, לא נמדד, או שאין מקום).',
     'offnet': 'המעבר אינו מקטע ברשת הרחובות, ולכן אין לו ציון.',
     'lost': 'המקום נתפס על ידי הצעה אחרת באותם מקטעים.',
+    'gate': 'באותו תרחיש הרחוב הופך לרחוב לאוטובוסים בלבד, ולכן אין בו צורך בנתיב נפרד.',
+    'gate_part': 'בחלק מהקטע הרחוב הופך לאוטובוסים בלבד; הנת״צ נספר רק מחוץ לו.',
+    'bus_street': 'עוברים כאן אוטובוסים, ולאן יוסטו הקווים לא נבדק. לכן הסגירה לא נכללת בתרחיש.',
 }
 
 RULES = {
+    'bus_gate': 'A street turned into a bus gate needs no bus lane: on the edges of the gate the lane (bus_lane, bus_paint, flex) is dropped, and outside them it applies.',
+    'bus_street': 'A street closed to cars that buses run on (any edge with scheduled peak buses) is not applied: where the lines would go was not examined. '
+                  'It is listed, not counted, and takes nothing from other proposals.',
     'closure': 'A street closed to cars replaces every other change that concerns cars on the same edges (bus lanes, bike lanes and paths, lane and sidewalk '
                'changes, calming, crossings). Trees and frontages stay.',
     'lane': 'Each edge has one lane a direction to give away. Order: bus lane, then bike path or lane, then lane removal for the sidewalk. The later ones '
@@ -367,6 +373,10 @@ def allocate(city, props):
     order = {'all': 0, 'lane': 1, 'row': 1, None: 1}
     closed = [None] * m; lane = [None] * m; rows = [[] for _ in range(m)]
     res = {}
+    gate = {}
+    for o in sorted(props, key=lambda o: o['id']):
+        if o['type'] == 'busgate':
+            for e in o['ed']: gate.setdefault(e, o['id'])
 
     def key(o):
         claim, rank = city.claims(o)
@@ -375,9 +385,13 @@ def allocate(city, props):
         claim, rank = city.claims(o)
         t = o['type']; keep, lost, by = [], [], Counter()
         family = CATEGORY[t]
+        if o.get('bus_street'):
+            res[o['id']] = (np.array([], int), [], [])
+            continue
         for e in o['ed']:
             taker = None
-            if closed[e] and closed[e][1] != family and t not in ('trees', 'shadeway', 'lot_front', 'coast_walk'): taker = closed[e][0]
+            if family == 'bus_lane' and e in gate: taker = gate[e]
+            elif closed[e] and closed[e][1] != family and t not in ('trees', 'shadeway', 'lot_front', 'coast_walk'): taker = closed[e][0]
             elif claim == 'all': closed[e] = (o['id'], family)
             elif claim == 'lane':
                 if lane[e] is None: lane[e] = (o['id'], family)
@@ -402,6 +416,9 @@ def main():
     for o in props:
         if o['id'].startswith('gw-pair'): o['type'] = 'signal_sync'
         o['ed'] = [int(e) for e in o['ed']]
+        o['bus_street'] = o['type'] == 'pedestrian' and bool((city.bph[o['ed']] > 0).any())
+    gates = {o['id'] for o in props if o['type'] == 'busgate'}
+    gate_ed = {e for o in props if o['id'] in gates for e in o['ed']}
     unknown = {o['type'] for o in props} - set(CATEGORY)
     if unknown: sys.exit('new kinds of proposal without a rule: %s' % unknown)
     alloc, key = allocate(city, props)
@@ -409,7 +426,7 @@ def main():
     S = city.state(); modelled = {}
     for o in sorted(props, key=key):
         ed = alloc[o['id']][0]
-        modelled[o['id']] = city.apply(S, o, ed) if len(ed) else bool(o['ed']) and city.claims(o)[0] is not None
+        modelled[o['id']] = city.apply(S, o, ed) if len(ed) else bool(o['ed']) and city.claims(o)[0] is not None and not o['bus_street']
     after = city.score(S)
     today = dict(city.score(city.state(), city.R0))
     assert np.nanmax(np.abs(today['score'] - city.base[0])) < 1e-9, 'an unchanged state must give today'
@@ -419,8 +436,11 @@ def main():
     changes = []; cache = {}
     for o in sorted(props, key=lambda o: o['id']):
         ed0 = np.array(o['ed'], int); ed, lost, by = alloc[o['id']]
-        eff, why = None, None
+        eff, why, note = None, None, None
+        gated = CATEGORY[o['type']] == 'bus_lane' and any(e in gate_ed for e in lost)
         if not len(ed0): why = WHY['offnet']
+        elif o['bus_street']: why = WHY['bus_street']
+        elif gated and not len(ed): why = WHY['gate']
         elif not modelled[o['id']]: why = WHY.get(o['type'], WHY['none'])
         elif not len(ed): why = WHY['lost']
         else:
@@ -441,6 +461,8 @@ def main():
                'hood': int(Counter(nh[T['E'][ed0, 0]].tolist()).most_common(1)[0][0]) if len(ed0) else None, 'x': o['x'], 'y': o['y'], 'len': int(round(float(ew[ed0].sum()))),
                'ed': b64(ed0, np.int32), 'eff': eff}
         if why: row['why'] = why
+        if o['bus_street']: row['bus_street'] = 1
+        if gated and len(ed): row['note'] = WHY['gate_part']
         if lost: row['dropped'] = len(lost); row['by'] = by
         changes.append(row)
 

@@ -58,7 +58,7 @@ const SCN=(()=>{
   const list=()=>changes().filter(c=>on_(c.cat));
   /* the edges and the points of the chosen categories, once for every choice */
   function geo(){const key=[...F.off].sort().join();if(GEO&&GEO.key===key)return GEO;const S_={ped:new Set(),bike:new Set(),bus:new Set(),other:new Set()},pts=[],p=new Set();
-    for(const c of list()){const k=KIND[c.cat];if(k)for(const e of c.ea)S_[k].add(e);else pts.push(c);}
+    for(const c of list()){/* a closure left out because of the buses is not drawn as a closed street */const k=c.bus_street?null:KIND[c.cat];if(k)for(const e of c.ea)S_[k].add(e);else pts.push(c);}
     if(on_('plans'))for(const q of plans())for(const e of q.ed)p.add(e);
     const arr=s=>Int32Array.from(s);return GEO={key,ped:arr(S_.ped),bike:arr(S_.bike),bus:arr(S_.bus),other:arr(S_.other),plans:arr(p),pts};}
   function path(c,ed,keep){const[X0,Y0,X1,Y1]=viewRect(40/V.s);c.beginPath();for(const e of ed){if(keep&&!keep(e))continue;const a=E[2*e],b=E[2*e+1],ax=NXY[2*a],ay=NXY[2*a+1],bx=NXY[2*b],by=NXY[2*b+1];
