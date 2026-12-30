@@ -1003,6 +1003,21 @@ html.tour-dock .legend{display:none!important}@media (max-width:980px){html.tour
 .ax-nav button::after{inset:-18px -2px}
 }
 </style>
+<style>
+/* the view with every proposal (385-scenario.js) */
+.sc-it{display:flex;flex-direction:column;gap:2px;width:100%;min-height:44px;padding:8px 0;background:none;border:0;border-top:1px solid var(--rule);text-align:start;cursor:pointer;color:var(--ink);font:400 12px/1.45 var(--sans)}
+.sc-it b{font:600 14px/1.35 var(--sans)}.sc-it>span{color:var(--ink-3)}.sc-it .sc-ef{color:var(--ink-2)}.sc-it:hover b{text-decoration:underline}
+.sc-top{list-style:none;margin:0;padding:0;counter-reset:sc}.sc-top li{counter-increment:sc;display:flex;gap:12px}.sc-top li::before{content:counter(sc);font:800 24px/1 var(--serif);min-width:26px;padding-top:10px;border-top:1px solid var(--rule)}
+.sc-t{width:100%;border-collapse:collapse;margin-top:16px;font-size:12px}.sc-t caption{text-align:start;color:var(--ink-3);padding-bottom:4px}.sc-t th,.sc-t td{padding:4px 0;border-top:1px solid var(--rule);text-align:start;font-weight:400}.sc-t thead th{color:var(--ink-3)}
+.sc-est{font-size:12px;line-height:1.55;margin:12px 0 0;padding:8px 12px;background:#faf8f4;border-inline-start:4px solid var(--ink)}
+.sc-all{margin-top:12px}#card .chip,#mbody .chip{min-height:44px}
+.sc-g{margin-top:0}.sc-g>summary{min-height:44px}
+.sc-here .ax-f{margin-top:12px}
+.sct{margin:0 16px 8px}.sct .seg2{height:auto;margin-bottom:8px}.sct .seg2 button{flex:1;min-height:44px;justify-content:center}.sct svg{display:block;width:100%;height:auto}.sct .sc-score{margin:0 0 8px;font-size:14px}.sct .ax-f{margin-top:8px}
+.lg-scn{margin-top:6px}
+.yr button[aria-busy="true"]{cursor:progress;opacity:.6}
+@media (max-width:760px){.yr .y-all{display:none}}
+</style>
 </head>
 <body>
 <noscript><p style="padding:24px;font-size:16px">האתר הוא מפה חיה, ובלי JavaScript היא לא יכולה להופיע. אפשר להפעיל אותו בהגדרות הדפדפן ולרענן.</p></noscript>
@@ -1067,6 +1082,7 @@ const show=n=>{got+=n;const p=Math.min(1,got/all);R.style.setProperty('--ld',p.t
 const get=async(k,left)=>{let n=0;try{const r=await fetch(k+'.json'+(own&&MK[k]?'?v='+MK[k]:''));if(!r.ok)throw new Error(r.status);if(!r.body||!r.body.getReader){const t=await r.text();show(SZ[k]);return t;}
   const rd=r.body.getReader(),dc=new TextDecoder();let t='';for(;;){const q=await rd.read();if(q.done)break;n+=q.value.length;t+=dc.decode(q.value,{stream:true});show(q.value.length);}return t+dc.decode();}
   catch(e){show(-n);if(!left)throw e;await new Promise(f=>setTimeout(f,900));return get(k,left-1);}};
+/* for the file fetched later, when its view is first opened */window.__V=own?MK:{};
 try{await Promise.all(ks.map(async k=>{D[k]=await get(k,2);}));const s=document.createElement('script');s.src='app.js';s.onerror=()=>{throw 0;};document.body.appendChild(s);}
 catch(e){const t='הנתונים לא נטענו. בדקו את החיבור ונסו שוב.';say.innerHTML=t+' <button type="button" class="linkish" onclick="location.reload()">טעינה מחדש</button>';const w=document.getElementById('door-w');if(w)w.innerHTML=say.innerHTML;}})();</script>
 </body>

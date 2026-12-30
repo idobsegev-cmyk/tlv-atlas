@@ -26,7 +26,7 @@ const HP=(()=>{
     PRE={lots,gard,gates,chain,far};return PRE;}
   /* the figures, per neighbourhood and year */
   let ST=null,STF=-1;
-  function stats(){if(ST&&STF===S.future)return ST;STF=S.future;const P_=pre(),rail=S.future?D.rail_future:D.rail_now;
+  function stats(){if(ST&&STF===YK())return ST;STF=YK();const P_=pre(),rail=S.future?D.rail_future:D.rail_now;
     ST=HOODS.map((H,h)=>{const ed=ED[h],xh=X.hoods[h]||{},lz=LHOODS[h]||{},pop=HPOP[h],len=sumE(ed,()=>1),km=len/1000;
       let r10=0,n10=0,pt=0;for(const j of hoodIdx[h]){const w=APOP[j];pt+=w;if(rail&&(rail[ANODE[j]]+AOFF[j])/80<=10)r10+=w;if(BASKET&&(BASKET[ANODE[j]]+AOFF[j])/80<=10)n10+=w;}
       const act=(xh.biz||[]).slice(1,6).reduce((a,b)=>a+b,0);let ch=0;for(const v of P_.chain[h].values())ch+=v;let lot=0;for(const o of P_.lots[h])lot+=o.a;

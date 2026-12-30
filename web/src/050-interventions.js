@@ -281,7 +281,7 @@ function nwCard(t,i,keep){const k=netKind(t),r=nwList(k)[i],st=r.st,km=(st.len/1
       (ids.length?'<section class="tight">'+fold('חיבורי שכונה שנוגעים ברשת','<div class="srank">'+candRows(NBCAND,ids,'nb','bike')+'</div>',Math.min(6,ids.length))+'</section>':'');}
   const D=r.dest;const grp=[['יעדים מרכזיים',D.major],['תרבות',D.culture.map(n=>n.split(' · ')[0])],['פארקים',D.park||[]],['חופים',D.beach],['תחנות רכבת',D.rail]].filter(g=>g[1]&&g[1].length);
   showCard(head(r.name.join(' · '),(k==='bike'?'רשת שבילים'+(S.future?' ב-2031':'')+' · '+km+' ק״מ':'סביבת הליכה · '+km+' ק״מ'+(st.park_du?' · '+st.park_du+' דונם גנים':'')),NWCOL[k][2])+
-    PCL.html('nw'+k+i+':'+S.future,PCL.net(k,r))+body+gapSection()+destFold(k==='bike'?'לאן מגיעים ברשת':'מה יש ברשת',grp)+
+    PCL.html('nw'+k+i+':'+YK(),PCL.net(k,r))+body+gapSection()+destFold(k==='bike'?'לאן מגיעים ברשת':'מה יש ברשת',grp)+
     '<section class="foot">'+src((k==='bike'?NET_RULE_BN:NET_RULE_W)+' מקורות: שכבות השבילים, הרמזורים, השטחים הירוקים והחופים של עיריית תל אביב-יפו; תאונות: למ״ס '+NET.years_crashes.join('\u2060–\u2060')+'.')+'</section>',
     p=>{PCL.bind(p);p.querySelectorAll('.flyto').forEach(b=>b.onclick=()=>{if(b.dataset.st){const e=nearestStreetEdge(b.dataset.st,+b.dataset.fx,+b.dataset.fy);if(e>=0){openStreetAt(e);return;}}flyTo(+b.dataset.fx,+b.dataset.fy,Math.max(V.s,1.2));});bindNet(p);bindInterventions(p);bindGap(p);});
   if(keep)return;const t_=fitBB([r.bb[0]-60,r.bb[1]-60,r.bb[2]+60,r.bb[3]+60],40);flyTo(t_.cx,t_.cy,Math.min(t_.s,2));}
@@ -308,7 +308,7 @@ function netCard(t,i,keep){const r=netList('bike')[i],st=r.st,km=(st.len/1000).t
   showCard(head(r.name.join(' · '),'דרך אופניים'+(S.future?' ב-2031':'')+' · '+km+' ק״מ',colRG(st.score/100))+
     (nwi>=0?'<section class="tight"><button class="backnw" data-nw="bnw" data-ni="'+nwi+'">חלק מרשת '+esc(nwList('bike')[nwi].name.join(' · '))+' ←</button></section>':'')+
     '<section>'+lbl('ציון לכל 100 מ׳','ממוצע '+st.score)+strip+(WSTAGE.ok()?'<button type="button" class="wk-open" data-go>לרכוב את כל הדרך, מגובה העיניים <span aria-hidden="true">←</span></button>':'')+'</section>'+
-    PCL.html('rd'+i+':'+S.future,PCL.ride(r,{weak}))+gapSection()+destFold('לאן מגיעים בדרך הזו',grp)+
+    PCL.html('rd'+i+':'+YK(),PCL.ride(r,{weak}))+gapSection()+destFold('לאן מגיעים בדרך הזו',grp)+
     '<section class="foot">'+src((r.ovr?'הטיילת הוגדרה כדרך רציפה בהחלטת עורך: הקו נמדד לאורך השביל עצמו, כי בצ׳ארלס קלור אין ברשת הרחובות מקטע שמתאים לו. לפי השכבה העירונית: '+r.ovr.map(f=>esc(f[0])+' ('+[f[1],f[2]?'במפלס '+f[2]:'בלי רישום מפלס',f[3]?'נבנה '+f[3]:'',f[4]?'רוחב '+f[4]+' מ׳':''].filter(Boolean).join(', ')+')').join('; ')+'. שביל בלי רישום מפלס מלפני 2016 נחשב שביל ישן, ולכן הציון לכל מקטע נמוך. רמזורים: נספרו אלה שעד 15 מ׳ מהקו. ':'')+NET_RULE_B+' מקורות: שכבת שבילי האופניים, הרמזורים, השטחים הירוקים והחופים של עיריית תל אביב-יפו; תאונות עם נפגעים: למ״ס, קובץ ציבורי '+NET.years_crashes.join('\u2060–\u2060')+' (הקובץ לא מפריד רוכבי אופניים); מוסדות תרבות: השכבה העירונית.')+'</section>',
     p=>{PCL.bind(p);p.querySelectorAll('.flyto').forEach(b=>b.onclick=()=>flyTo(+b.dataset.fx,+b.dataset.fy,Math.max(V.s,1.4)));bindNet(p);bindGap(p);const g=p.querySelector('[data-go]');if(g)g.onclick=()=>STROLL.go({ed:Array.from(r.ed),t:r.name.join(' · '),mode:'ride',back:()=>netCard(t,i)});});
   if(!keep)fitNet(r);}
@@ -325,7 +325,7 @@ function netLegend(){const k=netOn();
 
 /* ---------- the selection as a filter: layers show only what lies along the open route or environment ---------- */
 let FOC=null;
-function focusOf(){const en=S.ent;if(!en||!['bnet','bnw','wnw'].includes(en.t))return null;const key=en.t+en.i+':'+S.future;if(FOC&&FOC.key===key)return FOC;
+function focusOf(){const en=S.ent;if(!en||!['bnet','bnw','wnw'].includes(en.t))return null;const key=en.t+en.i+':'+YK();if(FOC&&FOC.key===key)return FOC;
   const k=en.t==='wnw'?'walk':'bike',pts=[];let name,ed;
   if(en.t==='bnet'){const r=netList('bike')[en.i];name=r.name.join(' · ');ed=r.ed;if(r.pl)for(let j=0;j<r.pl.length;j+=2)pts.push(r.pl[j],r.pl[j+1]);}
   else{const r=nwList(k)[en.i];name=r.name.join(' · ');ed=r.ed;if(k==='walk')for(const q of r.rings)for(let j=0;j<q.length;j+=2)pts.push(q[j],q[j+1]);}

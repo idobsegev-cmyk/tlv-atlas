@@ -16,7 +16,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>setTimeout
 
 /* the street card opens with the street itself from above, one typical block of it, alive (spec 3, 15). A press opens the drawing of the whole street */
 const PROTO_THUMB=(()=>{const card=document.getElementById('card');
-  const put=()=>{if(!(S.ent&&S.ent.t==='road'&&S.prof))return;if(card.querySelector('.illthumb'))return;const ch=card.querySelector('.ch');let q=null;try{q=IDEA.portrait(S.prof,{w:400,hm:132});}catch(e){console.error(e);}if(!ch||!q)return;
+  const put=()=>{if(!(S.ent&&S.ent.t==='road'&&S.prof))return;if(card.querySelector('.illthumb,.sct'))return;const ch=card.querySelector('.ch');let q=null;try{q=SCN.today(()=>IDEA.portrait(S.prof,{w:400,hm:132}));}catch(e){console.error(e);}if(!ch||!q)return;
     const b=document.createElement('button');b.type='button';b.className='illthumb';b.setAttribute('aria-expanded',String(drawerOpen()));
     b.innerHTML=q.svg+'<span class="illcap"></span>';b.dataset.w=mlText(q.where);b.querySelector('.illcap').textContent=illCap(b,drawerOpen());b.onclick=()=>setDrawer(!drawerOpen());ch.after(b);};
   new MutationObserver(()=>put()).observe(card,{childList:true});
@@ -30,7 +30,7 @@ const PROTO_FIX=(()=>{const card=document.getElementById('card');
     if(!L.length)return '<section class="pf-fix"><div class="lbl"><span>מה יתקן</span><span>הצעות לפי השפעה</span></div><p class="pf-none">הנתונים לא מראים כאן בעיה שאחת ההצעות של האתר פותרת.</p></section>';
     return '<section class="pf-fix"><div class="lbl"><span>מה יתקן</span><span>גודל השינוי</span></div>'+FIX.list(L,8)+'</section>';};
   const put=()=>{if(!(S.ent&&S.ent.t==='road'&&S.prof))return;if(card.querySelector('.pf-fix'))return;const r=S.prof,crs=card.querySelector('.crs');if(!crs)return;
-    const w=document.createElement('div');w.innerHTML=fixes(r);const f=w.firstChild;(card.querySelector('.ax')||crs.closest('section')||crs).after(f);
+    const w=document.createElement('div');w.innerHTML=S.scen?SCN.streetList(r):fixes(r);const f=w.firstChild;(card.querySelector('.ax')||crs.closest('section')||crs).after(f);
     f.querySelectorAll('.pf-it[data-fix]').forEach(b=>b.onclick=()=>fixCard(+b.dataset.fix));
     NARR.dress(card,NARR.of(r));};
   new MutationObserver(()=>put()).observe(card,{childList:true});
@@ -58,14 +58,17 @@ const PROTO_ROUTE=(()=>{let applying=false,last=null,tail='';const TITLE='כל �
     const ni=n&&(n.t==='seg'?n.e:n.i);if(n&&n.t!=='road'&&Number.isInteger(ni)&&$('#card').innerHTML)return 'c='+n.t+'.'+ni+'&n='+encodeURIComponent(title());
     const b=NAV.stack[0],hb=S.selHood>=0?S.selHood:b&&b.hood!=null?b.hood:-1;return hb>=0?'h='+encodeURIComponent(HOODS[hb].name):'';};
   /* the lens and the year belong to the address of a card, not to a story, which sets its own */
-  const tailNow=()=>inStory()?'':(S.lens?'&l='+S.lens:'')+(S.future?'&y=2031':''),address=()=>(cur()+tailNow()).replace(/^&/,'');
+  const tailNow=()=>inStory()?'':(S.lens?'&l='+S.lens:'')+(S.scen?'&y=all':S.future?'&y=2031':''),address=()=>(cur()+tailNow()).replace(/^&/,'');
   const mark=()=>cur()+'|'+(S.ent&&$('#card').innerHTML?navKey():'');
   const name=T=>{document.title=(T?T+' · ':'')+TITLE+(T?'':' · תל אביב-יפו');if(T)START.seen(cur(),T);};
   const here=()=>{const u=address();return location.pathname+location.search+(u?'#'+u:'');},set=()=>{if(here()!==location.pathname+location.search+location.hash)history.replaceState(history.state,'',here());last=mark();tail=tailNow();name(title());};
-  const write=()=>{if(applying||BACK.busy||document.documentElement.classList.contains('tour'))return;const m=mark(),t=tailNow();if(m===last&&t===tail)return;const to=here();
+  let waiting=false;
+  const write=()=>{if(applying||waiting||BACK.busy||document.documentElement.classList.contains('tour'))return;const m=mark(),t=tailNow();if(m===last&&t===tail)return;const to=here();
     /* a new card is a new step back; the first look at the page, or a change of lens or year, only corrects the address */
     if(last===null||m===last)history.replaceState(history.state,'',to);else{BACK.clear();history.pushState(null,'',to);}last=m;tail=t;name(title());};
-  const apply=first=>{applying=true;NAV.src='map';try{const q=new URLSearchParams(location.hash.slice(1));
+  const apply=first=>{/* the view with every proposal has its data fetched first, and then the address is read again */
+    if(!S.scen&&new URLSearchParams(location.hash.slice(1)).get('y')==='all'){if(!waiting){waiting=true;SCN.on({card:false}).then(ok=>{waiting=false;if(ok)apply(first);});}return;}
+    applying=true;NAV.src='map';try{const q=new URLSearchParams(location.hash.slice(1));
       if(first===true){const l=q.get('l');if(q.get('y')==='2031'&&!S.future)setFuture(true);if(PROTO_LENSES.some(([k])=>k===l)&&S.lens!==l)setLens(l);protoLensSync();}
       if(q.has('st')){const i=STORY.LIB.findIndex(x=>x.id===q.get('st'));if(i>=0){setTab('story');STORY.open(i);}return;}
       if(q.has('o')){const[x,y]=q.get('o').split(',').map(Number);if(Number.isFinite(x)&&Number.isFinite(y)){/* the name comes from outside: words only */setOrigin(x,y,(q.get('n')||'').replace(/"/g,'״').replace(/'/g,'׳').replace(/[<>&`]/g,'').slice(0,60)||null);if(S.origin)flyTo(x,y,Math.max(V.s,0.45));}return;}
@@ -74,8 +77,10 @@ const PROTO_ROUTE=(()=>{let applying=false,last=null,tail='';const TITLE='כל �
       else if(q.has('h')){const i=HOODS.findIndex(h=>h.name===q.get('h'));if(i>=0)selectHood(i,true);}
       else{if(S.origin)clearOrigin();else if(S.ent)closeCard();if(S.selHood>=0)selectHood(-1);}}finally{applying=false;set();}};
   /* one step up: the large drawing, the open detail, the card this one was opened from, the card, the neighbourhood */
-  const up=()=>{if(drawerOpen())setDrawer(false);else if(S.cfocus&&S.prof)focusComp(S.prof,S.cfocus.k);else if(navBack());else if(S.origin)clearOrigin();else if(S.ent)closeCard();else if(S.selHood>=0)selectHood(-1);write();};
-  const pop=e=>{if(BACK.pop(e))return;const has=/(^#|&)(s|c|o|st)=/.test(location.hash);if(drawerOpen())setDrawer(false);
+  const up=()=>{if(drawerOpen())setDrawer(false);else if(S.cfocus&&S.prof)focusComp(S.prof,S.cfocus.k);else if(navBack());else if(S.origin)clearOrigin();else if(S.ent)closeCard();else if(S.selHood>=0)selectHood(-1);else if(S.scen)SCN.off();write();};
+  const pop=e=>{if(BACK.pop(e))return;
+    /* a step back over the switch: into the scenario, or out of it */
+    const all=/(^#|&)y=all/.test(location.hash);if(all!==!!S.scen){if(drawerOpen())setDrawer(false);if(all){apply();return;}applying=true;try{SCN.off();if(/(^#|&)y=2031/.test(location.hash))setFuture(true);}finally{applying=false;}apply();return;}const has=/(^#|&)(s|c|o|st)=/.test(location.hash);if(drawerOpen())setDrawer(false);
     if(inStory()&&!/(^#|&)st=/.test(location.hash)){applying=true;try{STORY.list();}finally{applying=false;set();}return;}
     const tp=NAV.stack[NAV.stack.length-1];if(tp?!(tp.hood!=null&&has):S.ent&&!has&&!/(^#|&)h=/.test(location.hash)){applying=true;try{if(!navBack()){if(S.origin)clearOrigin();else closeCard();}}finally{applying=false;set();}}else apply();};
   new MutationObserver(()=>setTimeout(write,0)).observe(document.getElementById('card'),{childList:true});

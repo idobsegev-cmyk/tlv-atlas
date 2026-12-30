@@ -40,7 +40,7 @@ const SEC=(()=>{
     const out={};for(const sd in o){const h=o[sd];if(h.m<all*.33)continue;const two=h.two>h.m*.5;out[sd]={two,m:h.m,w:clamp(h.ww?h.w/h.ww:two?BIKE2:BIKE1,two?2:1.4,3.6)};}
     /* a line on the street's own axis is the same path as the one beside it */if(out[0]&&(out[1]||out[-1]))delete out[0];return out;}
   /* the model: strips from the left building to the right one, facing the direction of the street's chainage. side 1 = right */
-  function model(r,blk){if(blk._m&&blk._mf===S.future)return blk._m;const ed=blk.ed,L=ed.reduce((s,e)=>s+EW[e],0)||1;
+  function model(r,blk){if(blk._m&&blk._mf===YK())return blk._m;const ed=blk.ed,L=ed.reduce((s,e)=>s+EW[e],0)||1;
     const F=NARR.facts(ed,null),sd=sides(ed);const D=illData(r),RL=binRail(r),BB=roadBusBins(r);const kb=[];r.edges.forEach((e,j)=>{if(ed.includes(e)){const k=roadBin(r,j);if(!kb.includes(k))kb.push(k);}});
     const dd=kb.map(k=>D[k]).filter(Boolean);const rail=kb.some(k=>RL[k]&&RL[k].surf)?RL[kb.find(k=>RL[k]&&RL[k].surf)]:null,tunnel=!rail&&kb.some(k=>RL[k]&&!RL[k].surf)?RL[kb.find(k=>RL[k])]:null;
     const trees={'-1':0,'1':0};for(const d of dd)for(const t of d.trees)trees[String(t[1])]++;
@@ -78,7 +78,7 @@ const SEC=(()=>{
       add('sw',sw+(swR?swR.w:0),{side:1,trees:trees['1'],bike:swR});}
     if(ped||part)st[0].w=tot;
     const M={st,tot,corr,rowW,est,lpd,ow,tdir,bw:ow&&bikesBoth(ed),ped,part,blvd,rail,tunnel,lane,bus:Math.round(F.bus),pk,park,psrc,pv,bike,fl:sd.fl,biz:sd.biz,trees,shade:F.shade,db:F.db,veh:F.veh,F,blk,len:L};
-    blk._m=M;blk._mf=S.future;return M;}
+    blk._m=M;blk._mf=YK();return M;}
   /* change a model by a fix's ops: remove, add or convert strips; the freed width goes to the sidewalks unless an op says where */
   function apply(M0,ops){const M=JSON.parse(JSON.stringify({...M0,F:null,blk:null}));M.F=M0.F;M.blk=M0.blk;const st=M.st;let freed=0;
     const find=(k,side)=>{let idx=-1;st.forEach((q,i)=>{if(q.k!==k)return;if(side==null||side===0)idx=idx<0?i:idx;else if((q.side===side)||(q.dir===side&&q.k==='lane')||(q.k==='lane'&&q.bus&&side===q.dir)){if(side===1)idx=i;else if(idx<0)idx=i;}});return idx;};

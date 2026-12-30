@@ -429,6 +429,27 @@ const pr = T.GATES.find(g => g.mode === 'bike' && g.fix.some(id => !/pair/.test(
       if (/[{}]/.test(T.placeTxt(q[0]))) throw new Error('markup left in ' + k); }
     console.log('    place texts:', T.PLACE_H.size, 'neighbourhoods,', T.PLACE_S.size, 'streets');
   });
+  await step('the city with every proposal: switch, card, filters, street, back to today', async () => {
+    const q = s => w.document.querySelector(s), all = s => [...w.document.querySelectorAll(s)];
+    T.closeCard(); T.setLens(null); const sum = () => { let s = 0; for (const v of T.LS.score) if (v === v) s += v; return s; }, today = sum();
+    if (!(await T.SCN.on())) throw new Error('not loaded');
+    if (!T.S.scen || !(sum() > today)) throw new Error('scores did not change');
+    if (!q('#card .sc-top li')) throw new Error('no top list');
+    if (!/y=all/.test(T.PROTO_ROUTE.address())) throw new Error('address ' + T.PROTO_ROUTE.address());
+    const n = () => q('#sc-sum b').textContent, before = n(); q('#card [data-cat="corner"]').click(); if (n() === before) throw new Error('filter did nothing');
+    for (const d of all('#card .sc-g')) { d.open = true; d.dispatchEvent(new w.Event('toggle')); if (!d.querySelector('.sc-it')) throw new Error('empty group ' + d.dataset.g); }
+    q('#card [data-all="0"]').click(); if (n() !== '0') throw new Error('not cleared'); q('#card [data-all="1"]').click();
+    let opened = 0; for (const cat of T.SCN.cats()) { const c = T.SCN.changes().find(x => x.cat === cat); if (!c) continue; T.SCN.open(c); await sleep(10); if (T.S.ent && T.S.ent.t === 'fix') opened++; if (!T.S.scen) throw new Error('left the scenario on ' + c.id); }
+    console.log('    fix cards opened by category:', opened);
+    const lost = T.SCN.ranked().slice(0, 10).filter(o => !T.SCN.today(() => T.SCN.ensure(o.c))); if (lost.length) throw new Error('no card for ' + lost.map(o => o.c.id));
+    T.openStreet(T.SNAMES.indexOf('אבן גבירול')); await sleep(60); if (!q('#card .sc-here .sc-it')) throw new Error('no list on the street');
+    console.log('    street drawing toggle:', !!q('#card .sct svg'));
+    T.selectHood(3); await sleep(60); T.closeCard(); T.SCN.showCard();
+    for (const l of ['walk', 'bike', 'transit', null]) T.setLens(l);
+    T.setFuture(true); if (T.S.scen || !T.S.future) throw new Error('2031 did not replace it'); T.setFuture(false);
+    await T.SCN.on(); T.SCN.off(); if (T.S.scen || Math.abs(sum() - today) > 1e-6) throw new Error('today did not come back: ' + (sum() - today));
+    if (/y=/.test(T.PROTO_ROUTE.address())) throw new Error('address ' + T.PROTO_ROUTE.address());
+  });
   await step('close card', () => T.closeCard());
   const mean = k => { let s = 0, n = 0; for (const v of T.LS[k]) if (v === v) { s += v; n++; } return (s / n * 100).toFixed(1); };
   const out = { width, score: mean('score'), walk: mean('walk'), bike: mean('bike'), transit: mean('transit') };
