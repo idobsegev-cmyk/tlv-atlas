@@ -23,6 +23,8 @@ function streetTip(e){const nm=streetName(e),m=S.mode;let h='<b>'+esc(nm)+'</b>'
   if(m==='car')return h+'<small>'+compText('noise',e)+'</small>';
   if(m==='build'){const q=buildNear(EMX[e],EMY[e],100);return h+'<small>עד 100 מ׳: '+q.c+' אתרי בנייה · '+q.p+' בקשות והיתרים · '+nice(q.u)+' יח״ד</small>';}
   const cs=S.lens?lensComps(S.lens):LENSES;return h+'<div class="ck">'+cs.map(c=>{const v=S.lens?CF[c.k][e]:LS[c.k][e];return '<span style="background:'+(v===v?colRG(v):'#d8d3c8')+'">'+(v!==v?'·':Math.round(v*100))+'</span><em>'+c.label+(S.future||S.scen?dlt(v,S.lens?CFT[c.k][e]:LST[c.k][e]):'')+'</em><i>'+(S.lens?compText(c.k,e):'')+'</i>';}).join('')+'</div>';}
+/* close up, where the arrows show, a hover also says the direction in words, or that it is not known */
+const dirLine=e=>{const t=V.s>=DIR_Z?dirText(e):'';return t?'<small>'+t+'</small>':'';};
 const roadOn=()=>!S.origin&&!macro()&&['score','walk','shade','car','bike'].includes(S.mode);
 function setHover(h){const a=S.hover,same=a&&h&&a.e===h.e&&a.road===h.road&&a.street===h.street&&a.way===h.way&&(a.hood&&a.hood.i)===(h.hood&&h.hood.i);if(!same){S.hover=h;dirty=true;}}
 function hoverAt(px,py){const hit=hitTest(px,py);
@@ -33,10 +35,10 @@ function hoverAt(px,py){const hit=hitTest(px,py);
   if(macro()&&!S.inspect)return hoodTip();
   {const lk=hitLinkEdge(x,y);if(lk){const[t,s2]=labelInterventions(lk.t,lk.i)||[];if(t){showTip(px,py,'<b>'+esc(t)+'</b><small>'+s2+'</small>',false);cv.style.cursor='pointer';return;}}}
   const e=nearestEdgeAt(x,y,Math.max(10,9/V.s));
-  if(e>=0&&S.inspect){setHover({e});showTip(px,py,streetTip(e),true);cv.style.cursor='pointer';return;}
-  if(e>=0&&S.mode==='bus'&&EBUSP[e]>0){setHover({e});showTip(px,py,streetTip(e),false);cv.style.cursor='pointer';return;}
-  if(e>=0&&ZB()>=2&&roadOn()&&EROAD[e]<0){const sid=ES[e],nm=SNAMES[sid];if(goodName(nm)){setHover({street:sid});showTip(px,py,'<b>'+esc(nm)+'</b><small>לחצו לפרופיל הרחוב</small>',false);cv.style.cursor='pointer';return;}}
-  if(e>=0&&roadOn()&&EROAD[e]>=0){const r=ROADS[EROAD[e]];setHover({road:r.i});showTip(px,py,'<b>'+esc(r.name)+'</b><small>ציר ראשי · '+(r.len/1000).toFixed(1)+' ק״מ · לחצו לפרופיל הרחוב</small>',false);cv.style.cursor='pointer';return;}
+  if(e>=0&&S.inspect){setHover({e});showTip(px,py,streetTip(e)+dirLine(e),true);cv.style.cursor='pointer';return;}
+  if(e>=0&&S.mode==='bus'&&EBUSP[e]>0){setHover({e});showTip(px,py,streetTip(e)+dirLine(e),false);cv.style.cursor='pointer';return;}
+  if(e>=0&&ZB()>=2&&roadOn()&&EROAD[e]<0){const sid=ES[e],nm=SNAMES[sid];if(goodName(nm)){setHover({street:sid});showTip(px,py,'<b>'+esc(nm)+'</b>'+dirLine(e)+'<small>לחצו לפרופיל הרחוב</small>',false);cv.style.cursor='pointer';return;}}
+  if(e>=0&&roadOn()&&EROAD[e]>=0){const r=ROADS[EROAD[e]];setHover({road:r.i});showTip(px,py,'<b>'+esc(r.name)+'</b>'+dirLine(e)+'<small>ציר ראשי · '+(r.len/1000).toFixed(1)+' ק״מ · לחצו לפרופיל הרחוב</small>',false);cv.style.cursor='pointer';return;}
   if(ZB()<=1&&!S.inspect)return hoodTip();
   setHover(null);hideTip();}
 function pickHood(i){if(S.origin)clearOrigin();else if($('#card').innerHTML)closeCard(true);selectHood(i,true);}
@@ -278,10 +280,10 @@ const isMobile=()=>window.innerWidth<=980;
 let SHEET=1;const sheetLevel=()=>isMobile()?SHEET:2;
 function setSheet(l){if(!isMobile())return;SHEET=l;const G=$('.ex-grid').clientHeight;const h=[116,Math.round(G*0.48),Math.round(G*0.9)][l];$('#panel').style.height=h+'px';}
 {const hd=$('#sheet-h'),pn=$('#panel');let st=null;
-  hd.addEventListener('pointerdown',e=>{if(!isMobile())return;st={y:e.clientY,h:pn.offsetHeight,t:performance.now()};hd.setPointerCapture(e.pointerId);pn.style.transition='none';});
-  hd.addEventListener('pointermove',e=>{if(!st)return;const G=$('.ex-grid').clientHeight;pn.style.height=clamp(st.h-(e.clientY-st.y),96,G*0.94)+'px';});
+  hd.addEventListener('pointerdown',e=>{if(!isMobile())return;st={y:e.clientY,h:pn.offsetHeight,btn:e.target.closest('button'),drag:false};});
+  hd.addEventListener('pointermove',e=>{if(!st)return;if(!st.drag){if(Math.abs(e.clientY-st.y)<6)return;st.drag=true;hd.setPointerCapture(e.pointerId);pn.style.transition='none';}const G=$('.ex-grid').clientHeight;pn.style.height=clamp(st.h-(e.clientY-st.y),96,G*0.94)+'px';});
   const end=e=>{if(!st)return;pn.style.transition='';const G=$('.ex-grid').clientHeight,h=pn.offsetHeight,dy=e.clientY-st.y;let l;
-    if(Math.abs(dy)<6){l=SHEET===0?1:SHEET===1?2:0;}else{const sn=[116,G*0.48,G*0.9];l=sn.reduce((bi,v,i)=>Math.abs(v-h)<Math.abs(sn[bi]-h)?i:bi,0);}st=null;setSheet(l);};
+    if(!st.drag&&st.btn){st=null;return;}/* a tap on a tab is the tab's, not the grip's */if(!st.drag){l=SHEET===0?1:SHEET===1?2:0;}else{const sn=[116,G*0.48,G*0.9];l=sn.reduce((bi,v,i)=>Math.abs(v-h)<Math.abs(sn[bi]-h)?i:bi,0);}st=null;setSheet(l);};
   hd.addEventListener('pointerup',end);hd.addEventListener('pointercancel',end);
   window.addEventListener('resize',()=>{if(isMobile())setSheet(SHEET);else pn.style.height='';});}
 /* ================= map controls ================= */

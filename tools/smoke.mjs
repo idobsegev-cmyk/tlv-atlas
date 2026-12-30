@@ -444,6 +444,7 @@ const pr = T.GATES.find(g => g.mode === 'bike' && g.fix.some(id => !/pair/.test(
     const lost = T.SCN.ranked().slice(0, 10).filter(o => !T.SCN.today(() => T.SCN.ensure(o.c))); if (lost.length) throw new Error('no card for ' + lost.map(o => o.c.id));
     T.openStreet(T.SNAMES.indexOf('אבן גבירול')); await sleep(60); if (!q('#card .sc-here .sc-it')) throw new Error('no list on the street');
     console.log('    street drawing toggle:', !!q('#card .sct svg'));
+    if (q('#card details.sol') || w.__SOL.solve('shade', T.ROADS[0].edges) !== null) throw new Error('a solution is offered for what is already carried out');
     T.selectHood(3); await sleep(60); T.closeCard(); T.SCN.showCard();
     for (const l of ['walk', 'bike', 'transit', null]) T.setLens(l);
     T.setFuture(true); if (T.S.scen || !T.S.future) throw new Error('2031 did not replace it'); T.setFuture(false);

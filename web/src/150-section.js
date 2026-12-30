@@ -36,8 +36,8 @@ const SEC=(()=>{
   function pathsOf(ed,d){const L=[BL.bike].concat(S.future&&BL.futBike?[BL.futBike]:[]),o={};let all=0;L.forEach(Q=>{if(!Q._bb)Q._bb=polyBB(Q);});
     for(const e of ed){all+=EW[e];if(!EBK[e])continue;const x=EMX[e],y=EMY[e],a=E[2*e],b=E[2*e+1];let ux=NXY[2*b]-NXY[2*a],uy=NXY[2*b+1]-NXY[2*a+1];const l=Math.hypot(ux,uy)||1;ux/=l;uy/=l;if(ux*d.dx+uy*d.dy<0){ux=-ux;uy=-uy;}const near={};
       L.forEach((Q,qi)=>{const B=Q._bb;for(let i=0;i<Q.n;i++){if(x<B[4*i]-25||x>B[4*i+2]+25||y<B[4*i+1]-25||y>B[4*i+3]+25)continue;for(let k=Q.st[i];k<Q.st[i+1]-2;k+=2){const x0=Q.xy[k],y0=Q.xy[k+1],vx=Q.xy[k+2]-x0,vy=Q.xy[k+3]-y0,l2=vx*vx+vy*vy;if(l2<1||Math.abs(vx*ux+vy*uy)<.88*Math.sqrt(l2))continue;const t=clamp(((x-x0)*vx+(y-y0)*vy)/l2,0,1),px=x0+t*vx-x,py=y0+t*vy-y,q=Math.hypot(px,py);if(q>25)continue;const cr=ux*py-uy*px,sd=Math.abs(cr)<2.5?0:cr<0?1:-1;if(!near[sd]||q<near[sd].q)near[sd]={q,at:qi?null:BATTR[i],e};}}});
-      for(const sd in near){const n=near[sd],h=o[sd]||(o[sd]={m:0,w:0,ww:0,two:0});h.m+=EW[e];if(n.at&&n.at[0]>=1&&n.at[0]<=5){h.w+=n.at[0]*EW[e];h.ww+=EW[e];}if(n.at&&n.at[1]?n.at[1]==='דו סטרי':BDK[e]===2)h.two+=EW[e];}}
-    const out={};for(const sd in o){const h=o[sd];if(h.m<all*.33)continue;const two=h.two>h.m*.5;out[sd]={two,m:h.m,w:clamp(h.ww?h.w/h.ww:two?BIKE2:BIKE1,two?2:1.4,3.6)};}
+      for(const sd in near){const n=near[sd],h=o[sd]||(o[sd]={m:0,w:0,ww:0,two:0,one:0});h.m+=EW[e];if(n.at&&n.at[0]>=1&&n.at[0]<=5){h.w+=n.at[0]*EW[e];h.ww+=EW[e];}if(n.at&&n.at[1]?n.at[1]==='דו סטרי':BDK[e]===2)h.two+=EW[e];if(n.at&&n.at[1]?n.at[1]==='חד סטרי':BDK[e]===1)h.one+=EW[e];}}
+    const out={};for(const sd in o){const h=o[sd];if(h.m<all*.33)continue;const two=h.two>h.m*.5;out[sd]={two,one:!two&&h.one>h.m*.5,m:h.m,w:clamp(h.ww?h.w/h.ww:two?BIKE2:BIKE1,two?2:1.4,3.6)};}
     /* a line on the street's own axis is the same path as the one beside it */if(out[0]&&(out[1]||out[-1]))delete out[0];return out;}
   /* the model: strips from the left building to the right one, facing the direction of the street's chainage. side 1 = right */
   function model(r,blk){if(blk._m&&blk._mf===YK())return blk._m;const ed=blk.ed,L=ed.reduce((s,e)=>s+EW[e],0)||1;
@@ -46,11 +46,13 @@ const SEC=(()=>{
     const trees={'-1':0,'1':0};for(const d of dd)for(const t of d.trees)trees[String(t[1])]++;
     const bkSide=(()=>{const c={};for(const d of dd)if(d.bike!=null)c[d.bike]=(c[d.bike]||0)+1;let b=null,bn=0;for(const k in c)if(c[k]>bn){bn=c[k];b=+k;}return b;})();
     const pk=Math.max(0,...kb.map(k=>BB.peak[k]||0)),lane=kb.some(k=>BB.lane[k]);
-    const corr=F.corr||0,blvd=F.blvd>0.5,ow=F.ow>0.5&&!blvd&&!rail,ped=F.ped>0.5,part=F.part>0.5;
+    const corr=F.corr||0,blvd=F.blvd>0.5,ow=F.ow>0.5&&!blvd&&!rail,FD=flowDir(ed,sd.dx,sd.dy),ped=F.ped>0.5,part=F.part>0.5;
     const lpd=ped||part?0:rail?1:laneGuess(r,pk,corr,F.veh||0,blvd);
-    const PT=F.bpath>0.4?pathsOf(ed,sd):{},tdir=ow?flowOf(ed,sd):0;
-    const bike=F.bpath>0.4?(()=>{let k=Object.keys(PT).sort((x,y)=>PT[y].m-PT[x].m).map(Number);/* a middle path belongs to a boulevard; elsewhere it is drawn on the right */if(k.length===1&&k[0]===0&&!blvd){PT[1]=PT[0];delete PT[0];k=[1];}if(!k.length){const q=bkSide==null||bkSide===0&&!blvd?1:bkSide,two=F.two>=F.bpath*0.6;PT[q]={two,w:two?BIKE2:BIKE1,m:0};k=[q];}
-      return{side:k[0],two:k.length===1?PT[k[0]].two:false,both:k.length>1,road:F.road>=0.5,old:F.old>=0.5,sides:PT};})():null;
+    const PT=F.bpath>0.4?pathsOf(ed,sd):{},tdir=ow?(FD.car===1||FD.car===-1?FD.car:flowOf(ed,sd)):0,
+      /* is the direction of the car lanes known: a one-way block by its arrow, a two-way one only where two-way is established */known=ow?FD.car===1||FD.car===-1:FD.car===2;
+    const lane2=lane||FD.lane.f||FD.lane.b;
+    const bike=F.bpath>0.4?(()=>{let k=Object.keys(PT).sort((x,y)=>PT[y].m-PT[x].m).map(Number);/* a middle path belongs to a boulevard; elsewhere it is drawn on the right */if(k.length===1&&k[0]===0&&!blvd){PT[1]=PT[0];delete PT[0];k=[1];}if(!k.length){const q=bkSide==null||bkSide===0&&!blvd?1:bkSide,two=F.two>=F.bpath*0.6;PT[q]={two,one:!two&&F.two<F.bpath*0.4,w:two?BIKE2:BIKE1,m:0};k=[q];}
+      return{side:k[0],two:k.length===1?PT[k[0]].two:false,one:k.length===1&&PT[k[0]].one,both:k.length>1,road:F.road>=0.5,old:F.old>=0.5,sides:PT};})():null;
     const pv=maj(ed,e=>PARK?PARK[e]:255),psrc=maj(ed,e=>PSRC?PSRC[e]:0);const park=ped||part||rail?0:pv===2?2:pv===1||pv===3?1:0;
     const st=[];const add=(k,w,o)=>st.push(Object.assign({k,w},o||{}));
     /* the carriageway, left to right */
@@ -59,15 +61,23 @@ const SEC=(()=>{
     else if(part){road.push({k:'paving',w:0,flex:1});}
     else{
       if(park===2)road.push({k:'park',w:PARKW,side:-1});
-      if(bike&&bike.road&&PT[-1])road.push({k:'bike',w:PT[-1].w,side:-1,two:PT[-1].two});
-      if(ow){const td=tdir||1;for(let i=0;i<lpd;i++)road.push({k:'lane',w:LANE,dir:td,bus:lane&&i===(td>0?lpd-1:0)});}
-      else{for(let i=0;i<lpd;i++)road.push({k:'lane',w:i===0&&lane?BUSW:LANE,dir:-1,bus:lane&&i===0});
+      if(bike&&bike.road&&PT[-1])road.push({k:'bike',w:PT[-1].w,side:-1,two:PT[-1].two,nodir:!PT[-1].two&&!PT[-1].one});
+      const nd=!known;
+      if(ow){const td=tdir||1,opp=td>0?'b':'f',same=td>0?'f':'b';
+        /* buses against the cars: the city's lane, or bus routes of the GTFS that run that way. Their lane is on the cars' left */
+        const contra=known&&(FD.lane[opp]||FD.bus[opp]),withBus=lane2&&(!contra||FD.lane[same]);
+        const L_=[];for(let i=0;i<lpd;i++)L_.push({k:'lane',w:LANE,dir:td,bus:withBus&&i===(td>0?lpd-1:0),nodir:nd});
+        if(contra){const c={k:'lane',w:BUSW,dir:-td,bus:true,contra:true},j=td>0?0:L_.length-1;if(L_.length>1&&!L_[j].bus)L_[j]=c;else if(td>0)L_.unshift(c);else L_.push(c);}
+        road.push(...L_);}
+      else{/* a bus lane goes on the side the city's layer says it serves; where it says nothing the side is the drawing's, and it gets no arrow */
+        const sideKnown=FD.lane.f||FD.lane.b,busB=lane2&&(FD.lane.b||!sideKnown),busF=lane2&&FD.lane.f&&!(FD.lane.b&&lpd<2),busND=nd||!sideKnown;
+        for(let i=0;i<lpd;i++){const bs=busB&&i===0;road.push({k:'lane',w:bs?BUSW:LANE,dir:-1,bus:bs,nodir:bs?busND:nd});}
         if(rail)road.push({k:'rail',w:RAILW,line:rail.l});else if(blvd)road.push({k:'median',w:Math.max(6,Math.min(14,corr*0.28||10)),walk:true,bike:!!(bike&&PT[0])});
-        for(let i=0;i<lpd;i++)road.push({k:'lane',w:LANE,dir:1});}
-      if(bike&&bike.road&&PT[1])road.push({k:'bike',w:PT[1].w,side:1,two:PT[1].two});
+        for(let i=0;i<lpd;i++){const bs=busF&&i===lpd-1;road.push({k:'lane',w:bs?BUSW:LANE,dir:1,bus:bs,nodir:bs?busND:nd});}}
+      if(bike&&bike.road&&PT[1])road.push({k:'bike',w:PT[1].w,side:1,two:PT[1].two,nodir:!PT[1].two&&!PT[1].one});
       if(park>=1)road.push({k:'park',w:PARKW,side:1});}
     const rw=road.reduce((s,q)=>s+q.w,0);
-    const swB=q=>bike&&!bike.road&&PT[q]?{side:q,w:PT[q].w,two:PT[q].two,old:bike.old}:null,swL=swB(-1),swR=swB(1),swW=(swL?swL.w:0)+(swR?swR.w:0);
+    const swB=q=>bike&&!bike.road&&PT[q]?{side:q,w:PT[q].w,two:PT[q].two,old:bike.old,nodir:!PT[q].two&&!PT[q].one}:null,swL=swB(-1),swR=swB(1),swW=(swL?swL.w:0)+(swR?swR.w:0);
     /* the width the sidewalks share: the road parcel (property line to property line) where the city zones one, else the building fronts, which take in front gardens */
     const rowW=ROWM?(()=>{const a=ed.filter(e=>ROWM[e]<255).map(e=>[ROWM[e],EW[e]]).sort((x,y)=>x[0]-y[0]);if(!a.length)return 0;const T=a.reduce((s,x)=>s+x[1],0);let c=0;for(const[v,w] of a){c+=w;if(c>=T/2)return v;}return 0;})():0;
     let tot=rowW>=6?rowW:(corr||0),est=!(rowW>=6||corr);if(!tot)tot=ped?14:rw+2*3.5+swW;
@@ -77,23 +87,23 @@ const SEC=(()=>{
       road.forEach(q=>st.push(q));
       add('sw',sw+(swR?swR.w:0),{side:1,trees:trees['1'],bike:swR});}
     if(ped||part)st[0].w=tot;
-    const M={st,tot,corr,rowW,est,lpd,ow,tdir,bw:ow&&bikesBoth(ed),ped,part,blvd,rail,tunnel,lane,bus:Math.round(F.bus),pk,park,psrc,pv,bike,fl:sd.fl,biz:sd.biz,trees,shade:F.shade,db:F.db,veh:F.veh,F,blk,len:L};
+    const M={st,tot,corr,rowW,est,lpd,ow,tdir,nodir:!known,flow:FD.car,head:compass(sd.dx,sd.dy),bw:ow&&bikesBoth(ed),ped,part,blvd,rail,tunnel,lane,bus:Math.round(F.bus),pk,park,psrc,pv,bike,fl:sd.fl,biz:sd.biz,trees,shade:F.shade,db:F.db,veh:F.veh,F,blk,len:L};
     blk._m=M;blk._mf=YK();return M;}
   /* change a model by a fix's ops: remove, add or convert strips; the freed width goes to the sidewalks unless an op says where */
   function apply(M0,ops){const M=JSON.parse(JSON.stringify({...M0,F:null,blk:null}));M.F=M0.F;M.blk=M0.blk;const st=M.st;let freed=0;
-    const find=(k,side)=>{let idx=-1;st.forEach((q,i)=>{if(q.k!==k)return;if(side==null||side===0)idx=idx<0?i:idx;else if((q.side===side)||(q.dir===side&&q.k==='lane')||(q.k==='lane'&&q.bus&&side===q.dir)){if(side===1)idx=i;else if(idx<0)idx=i;}});return idx;};
+    const find=(k,side)=>{let idx=-1;st.forEach((q,i)=>{if(q.k!==k)return;if(side==null||side===0)idx=idx<0?i:idx;else if(q.contra&&q.k==='lane');else if((q.side===side)||(q.dir===side&&q.k==='lane')||(q.k==='lane'&&q.bus&&side===q.dir)){if(side===1)idx=i;else if(idx<0)idx=i;}});return idx;};
     for(const o of ops||[]){
       if(o.op==='remove'&&o.strip==='swbike'){for(const q of st)if(q.k==='sw'&&q.bike){q.bike=null;q.wider=true;}}
       else if(o.op==='remove'){const i=o.strip==='lane'?find('lane',o.side):find(o.strip,o.side);if(i>=0){freed+=st[i].w;st.splice(i,1);}}
       else if(o.op==='convert'){const i=o.strip==='lane'?find('lane',o.side):find(o.strip,o.side);if(i<0)continue;const q=st[i];
-        if(o.to==='bus'){q.k='lane';q.bus=true;q.isNew=true;if(q.dir==null)q.dir=o.side===-1?-1:1;if(o.w){freed+=q.w-o.w;q.w=o.w;}}
-        else if(o.to==='bike'){st[i]={k:'bike',w:o.w||q.w,side:o.side||1,two:!!o.two,isNew:true,prot:true};freed+=q.w-(o.w||q.w);}
+        if(o.to==='bus'){q.k='lane';q.bus=true;q.isNew=true;if(q.dir==null){q.dir=M.ow?M.tdir||1:o.side===-1?-1:1;q.nodir=M.nodir;}if(o.w){freed+=q.w-o.w;q.w=o.w;}}
+        else if(o.to==='bike'){st[i]={k:'bike',w:o.w||q.w,side:o.side||1,two:!!o.two,isNew:true,prot:true,nodir:!o.two&&M.nodir};freed+=q.w-(o.w||q.w);}
         else if(o.to==='trees'){st[i]={k:'treepits',w:q.w,side:q.side,isNew:true};}
         else if(o.to==='paving'){st.length=0;st.push({k:'sw',w:M.tot,side:-1,flex:1,paved:true,trees:(M.trees['-1']||0)+(M.trees['1']||0),isNew:true,bike:M.bike?{w:BIKE2}:null});freed=0;break;}
         else if(o.to==='sidewalk'){freed+=q.w;st.splice(i,1);}}
       else if(o.op==='add'){const sw=st.filter(q=>q.k==='sw');const at=o.side===-1?0:st.length-1;
         if(o.strip==='trees'){sw.forEach(q=>{q.trees=Math.max(q.trees||0,2);q.newTrees=true;});}
-        else if(o.strip==='bike'){const sd=o.contra?-(M.tdir||1):o.side||1,i=sd===-1?1:st.length-1;st.splice(i,0,{k:'bike',w:o.w||(o.two?BIKE2:BIKE1),side:sd,two:!!o.two,isNew:true,prot:!o.paint,contra:!!o.contra});const take=o.w||(o.two?BIKE2:BIKE1);freed-=take;}
+        else if(o.strip==='bike'){const sd=o.contra?-(M.tdir||1):o.side||1,i=sd===-1?1:st.length-1;st.splice(i,0,{k:'bike',w:o.w||(o.two?BIKE2:BIKE1),side:sd,two:!!o.two,isNew:true,prot:!o.paint,contra:!!o.contra,nodir:!o.two&&M.nodir});const take=o.w||(o.two?BIKE2:BIKE1);freed-=take;}
         else if(o.strip==='crossing'){M.crossing=true;}
         else if(o.strip==='stop'){M.stop=true;}
         else if(o.strip==='slow'){M.slow=true;}}}
@@ -139,6 +149,10 @@ const SEC=(()=>{
         g+='<rect x="'+vx.toFixed(1)+'" y="'+top.toFixed(1)+'" width="'+vp.toFixed(1)+'" height="'+(Hp-top-30).toFixed(1)+'" fill="'+C.green+'"/>';if(vp>=44)g+='<text x="'+(vx+vp/2).toFixed(1)+'" y="'+(Hp-14)+'" font-size="12" fill="'+C.ink3+'" text-anchor="middle">שוליים</text>';}}
       if(q.k==='lane'&&q.bus)g+='<rect x="'+(xa+2).toFixed(1)+'" y="'+(gY+2)+'" width="'+(w-4).toFixed(1)+'" height="'+(Hp-gY-34)+'" fill="none" stroke="'+C.yel+'" stroke-width="2.5"/>';
       if(q.k==='sw'&&q.bike){const bw2=q.bike.w*s,bx=q.side<0?xb-bw2:xa;g+='<rect x="'+bx.toFixed(1)+'" y="'+(gY-0.15*s).toFixed(1)+'" width="'+bw2.toFixed(1)+'" height="'+(Hp-gY-30+0.15*s).toFixed(1)+'" fill="'+C.bike+'" opacity="'+(q.bike.old?0.45:0.8)+'"/>';P.push(['b',bx+bw2/2]);}
+      /* the direction: an arrow up is away from the viewer, down is towards them */
+      if((q.k==='lane'||q.k==='bike')&&w>=9&&!q.nodir){const cx=(xa+xb)/2,cy=gY+(Hp-gY-30)/2,l=Math.min(13,Hp-gY-33);
+        if(q.k==='lane')g+=svgArrow(cx,cy,l,q.dir>0?-90:90,'#fff');
+        else if(q.two){g+=svgArrow(cx+w*.22,cy,l*.8,-90,'#fff')+svgArrow(cx-w*.22,cy,l*.8,90,'#fff');}else g+=svgArrow(cx,cy,l,q.side<0?90:-90,'#fff');}
       if(q.k==='bike'){P.push(['b',(xa+xb)/2]);if(q.prot)g+='<rect x="'+(q.side<0?xb-0.3*s:xa).toFixed(1)+'" y="'+(gY-0.45*s).toFixed(1)+'" width="'+(0.3*s).toFixed(1)+'" height="'+(0.45*s).toFixed(1)+'" fill="'+C.curb+'"/>';}
       if(q.k==='lane'){P.push([q.bus?'B':'c',(xa+xb)/2,q.dir]);}
       if(q.k==='park')P.push(['p',(xa+xb)/2]);
@@ -152,6 +166,7 @@ const SEC=(()=>{
     /* curbs and lane marks */
     let prev=null;for(const q of items){if(prev&&((prev.k==='sw'||prev.k==='median')!==(q.k==='sw'||q.k==='median'))){const xx=q.x0;g+='<rect x="'+(xx-0.12*s).toFixed(1)+'" y="'+(gY-0.15*s).toFixed(1)+'" width="'+(0.24*s).toFixed(1)+'" height="'+(0.2*s).toFixed(1)+'" fill="'+C.curb+'"/>';}
       if(prev&&prev.k==='lane'&&q.k==='lane'){const same=prev.dir===q.dir;g+='<line x1="'+q.x0.toFixed(1)+'" x2="'+q.x0.toFixed(1)+'" y1="'+(gY+3)+'" y2="'+(Hp-34)+'" stroke="'+(same?C.mark:C.yel)+'" stroke-width="2" stroke-dasharray="'+(same?'6 5':'0')+'"/>';}prev=q;}
+    for(const q of items)if(q.k==='lane')g+='<rect x="'+q.x0.toFixed(1)+'" y="'+gY+'" width="'+(q.x1-q.x0).toFixed(1)+'" height="'+(Hp-gY-30)+'" fill="transparent"><title>'+(q.bus?'נת״צ':'נתיב')+': '+(q.nodir?'הכיוון לא ידוע':q.dir>0?'לכיוון '+M.head+' (מהצופה והלאה)':'נגד כיוון המבט (אל הצופה)')+'</title></rect>';
     /* people, bikes, cars, buses, the tram */
     let k=0;for(const p of P){if(p[0]==='w')g+=person(p[1],gY-0.15*s,s,k++);else if(p[0]==='b')g+=bikeG(p[1],gY,s);else if(p[0]==='c'&&(k++%3!==1))g+=carG(p[1],gY,s,false);else if(p[0]==='B')g+=carG(p[1],gY,s,true);else if(p[0]==='p')g+=carG(p[1],gY,s,false);else if(p[0]==='t')g+=tramG(p[1],gY,s,p[2]);else if(p[0]==='s'){const r0=Math.max(7,0.4*s),py=gY-2.4*s;g+='<line x1="'+p[1]+'" x2="'+p[1]+'" y1="'+py+'" y2="'+gY+'" stroke="#6e6a63" stroke-width="1.5"/><circle cx="'+p[1]+'" cy="'+py+'" r="'+r0+'" fill="#fff" stroke="#c1121f" stroke-width="'+(r0*0.28)+'"/><text x="'+p[1]+'" y="'+(py+r0*0.38)+'" font-size="'+(r0*1.05)+'" font-weight="700" text-anchor="middle" fill="#121212">30</text>';}}
     if(M.crossing){const rd=items.filter(q=>q.k!=='sw');if(rd.length){const ra=rd[0].x0,rb=rd[rd.length-1].x1,n=Math.max(4,Math.round((rb-ra)/(1.2*s)));let z='';for(let i=0;i<n;i+=2)z+='<rect x="'+(ra+i*(rb-ra)/n).toFixed(1)+'" y="'+(gY+3)+'" width="'+((rb-ra)/n).toFixed(1)+'" height="10" fill="'+C.mark+'"/>';g+='<g>'+z+'</g>'+person(ra+(rb-ra)*0.35,gY,s,0)+person(ra+(rb-ra)*0.62,gY,s,1);}}
@@ -166,5 +181,5 @@ const SEC=(()=>{
     return g+'</svg>';}
   /* hover text for a section: every strip with its width, and what is measured and what is the drawing's rule */
   function tip(M){const parts=M.st.map(q=>(q.k==='lane'?(q.bus?'נת״צ':'נתיב'):q.k==='sw'?'מדרכה':LBL[q.k]||q.k)+' '+(verge(q)>0?'ברוחב שאי אפשר להעריך באמינות (מעל '+SWMAX+' מ׳; העודף מצויר כשוליים)':q.w.toFixed(1)+' מ׳'));
-    return 'החתך מצויר בקנה מידה אחד לרוחב ולגובה. נמדדו: הרוחב בין חזיתות הבניינים, גובה הבניינים בקומות, עצים ועסקים בכל צד, שביל האופניים, נת״צ, רק״ל'+(M.psrc===2?', והחניה (תצלום אוויר 2023)':M.psrc===1?', והחניה (נגזרת מהשכבות)':'')+'. מספר הנתיבים משוער לפי כמות האוטובוסים והרוחב, כי אין שכבה פתוחה של נתיבים, והמדרכות הן מה שנשאר. '+parts.join(' · ');}
+    return 'החתך מצויר בקנה מידה אחד לרוחב ולגובה. נמדדו: הרוחב בין חזיתות הבניינים, גובה הבניינים בקומות, עצים ועסקים בכל צד, שביל האופניים, נת״צ, רק״ל'+(M.psrc===2?', והחניה (תצלום אוויר 2023)':M.psrc===1?', והחניה (נגזרת מהשכבות)':'')+'. חץ למעלה: בכיוון המבט, חץ למטה: מולו. '+(M.nodir?'כיוון התנועה כאן לא ידוע, ולכן אין חצים':'כיוון התנועה לפי שכבת הרחובות העירונית, OpenStreetMap ו-GTFS')+'. מספר הנתיבים משוער לפי כמות האוטובוסים והרוחב, כי אין שכבה פתוחה של נתיבים, והמדרכות הן מה שנשאר. '+parts.join(' · ');}
   return {blocks,model,apply,draw,tip,carDir,pathsOf,verge,SWMAX};})();

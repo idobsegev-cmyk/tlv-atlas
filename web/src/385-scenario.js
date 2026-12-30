@@ -25,6 +25,8 @@ const SCN=(()=>{
   function today(fn){if(!S.scen)return fn();S.scen=0;swap(false);try{return fn();}finally{swap(true);S.scen=1;}}
   function refresh(){computeScore();cityRef();for(const r of [...ROADS,S.prof])if(r){delete r._pl;delete r._pl0;delete r._agg;delete r._ill;delete r._rail;}
     recolor();updateLegend();vpKey='';AREA=null;computeArea();if(typeof STRT!=='undefined')STRT.sync();buttons();if(S.prof&&drawerOpen())renderDrawer();if($('#panel').dataset.tab==='area')renderPanel();updateHint();bump();}
+  /* a claim's own button to a proposal is hidden while every proposal is already in the numbers */
+  const mark=()=>document.documentElement.classList.toggle('scn',!!S.scen);
   const buttons=()=>$$('#yr button').forEach(b=>{b.setAttribute('aria-pressed',String(+b.dataset.y===YK()));if(b.dataset.y==='2')b.setAttribute('aria-busy',String(!!loading));});
   /* the open card, drawn again for the other state */
   function redraw(){if(!S.ent||!$('#card').innerHTML)return;if(S.ent.t==='road'&&S.prof){const q=NAV.quiet;NAV.quiet=true;try{profileCard(S.prof);}finally{NAV.quiet=q;}}else if(S.ent.t==='fix')fixCard(S.ent.i);else cardLens();}
@@ -36,11 +38,11 @@ const SCN=(()=>{
       if(S.future)setFuture(false);
       /* what is built lazily from today's data is built before the data changes */
       fixesFor(new Set());IDEA.ready();try{HP.stats();NARR.barrier(ROADS[0]);}catch(e){console.error(e);}
-      prepare();wipe();S.scen=1;swap(true);say('');refresh();
+      prepare();wipe();S.scen=1;swap(true);mark();say('');refresh();
       if(opt.card!==false){if(typeof MOB!=='undefined'&&MOB.st)MOB.close(false);SCN.showCard();}else redraw();return true;},
     e=>{console.error(e);say('התרחיש לא נטען. בדקו את החיבור.',true);buttons();return false;});}
   /* back to today. keep: the year is about to change and setFuture draws the rest */
-  function off(keep){want++;if(!S.scen){buttons();return;}wipe();swap(false);S.scen=0;S.mlHi=null;
+  function off(keep){want++;if(!S.scen){buttons();return;}wipe();swap(false);S.scen=0;mark();S.mlHi=null;
     for(let i=NAV.stack.length-1;i>=0;i--)if(NAV.stack[i].ent&&NAV.stack[i].ent.t==='scn')NAV.stack.splice(i,1);
     const mine=S.ent&&S.ent.t==='scn';if(mine)closeCard();refresh();if(!mine&&!keep)redraw();}
 

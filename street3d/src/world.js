@@ -138,10 +138,12 @@ export class World {
     const W = this.W, A = new Acc({ uv: 2 }); const put = (s, u, y, w, l, cell, flip) => { const p = [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([a, b]) => { const q = this.at(s + a * l / 2, u + b * w / 2, y), f = flip ? -1 : 1; return A.vert(q[0], q[1], q[2], 0, 1, 0, { uv: [0.5 + a * f * 0.49, (cell + 0.5 - b * f * 0.49) / 4] }); }); A.quad(p[0], p[1], p[2], p[3]); };
     for (const b of W.blocks) { const a = Math.max(b.s0, s0), z = Math.min(b.s1, s1);
       const each = (gap, off, fn) => { for (let x = Math.ceil((a - off) / gap) * gap + off; x < z; x += gap) if (!W.zebra.some(q => Math.abs(q.s - x) < 5)) fn(x); };
-      const bikeAt = (u, w, two, y, sd, way) => each(26, 9, x => { if (sd && this.src.inCut(W, sd, x, 1)) return; if (two) { put(x, u + w / 4, y, 1, 1.7, 0, false); put(x + 6, u - w / 4, y, 1, 1.7, 0, true); } else { put(x, u, y, 1.05, 1.8, 0, way < 0); put(x + (way < 0 ? -2.6 : 2.6), u, y, 0.7, 2.2, 2, way < 0); } });
+      const bikeAt = (u, w, two, y, sd, way) => each(26, 9, x => { if (sd && this.src.inCut(W, sd, x, 1)) return; if (two) { put(x, u + w / 4, y, 1, 1.7, 0, false); put(x + 6, u - w / 4, y, 1, 1.7, 0, true); } else { put(x, u, y, 1.05, 1.8, 0, way < 0); if (way !== 0) put(x + (way < 0 ? -2.6 : 2.6), u, y, 0.7, 2.2, 2, way < 0); } });
       if (b.pedBike) bikeAt(0, b.pedBike.w, b.pedBike.two, UP + 0.03); if (!b.car) continue;
-      for (const sd of [1, -1]) if (b.bk[sd]) bikeAt(sd * (b.rw / 2 + 0.35 + b.bk[sd].w / 2), b.bk[sd].w, b.bk[sd].two, UP + 0.03, sd, sd);
-      for (const q of b.st) { const m = (q.u0 + q.u1) / 2; if (q.k === 'bike') bikeAt(m, q.u1 - q.u0, q.two, 0.045, 0, q.side); if (q.k === 'median' && q.bike) bikeAt(m - (q.u1 - q.u0) * 0.22, 2.4, true, UP + 0.035); if (q.k === 'lane' && q.bus) each(14, 4, x => put(x, m, 0.045, 1.5, 2.6, 1, q.dir < 0)); else if (q.k === 'lane') each(90, 40, x => put(x, m, 0.045, 1.1, 3.4, 2, q.dir < 0)); } }
+      for (const sd of [1, -1]) if (b.bk[sd]) bikeAt(sd * (b.rw / 2 + 0.35 + b.bk[sd].w / 2), b.bk[sd].w, b.bk[sd].two, UP + 0.03, sd, b.bk[sd].nodir ? 0 : sd);
+      for (const q of b.st) { const m = (q.u0 + q.u1) / 2; if (q.k === 'bike') bikeAt(m, q.u1 - q.u0, q.two, 0.045, 0, q.nodir ? 0 : q.side); if (q.k === 'median' && q.bike) bikeAt(m - (q.u1 - q.u0) * 0.22, 2.4, true, UP + 0.035); if (q.k === 'lane' && q.bus) each(14, 4, x => put(x, m, 0.045, 1.5, 2.6, 1, q.dir < 0));
+        /* the arrow of the lane, every 30 m; none where the direction is not known. A bus lane has it between the diamonds */
+        if (q.k === 'lane' && !q.nodir) each(30, q.bus ? 11 : 24, x => put(x, m, 0.047, 1.1, 3.4, 2, q.dir < 0)); } }
     for (const q of W.marks || []) if (q.s >= s0 && q.s < s1) put(q.s, q.u, q.y || 0.047, q.w, q.l, q.c, q.back);
     if (A.empty) return; const m = new THREE.Mesh(A.geometry(), this.mats.decal); m.receiveShadow = false; m.renderOrder = 1; g.add(m);
   }

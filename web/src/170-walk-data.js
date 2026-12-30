@@ -49,7 +49,7 @@ const WSTREET=(()=>{
     const tang=()=>{const tx=new Float64Array(n),ty=new Float64Array(n);for(let i=0;i<n;i++){const a=Math.max(0,i-2),b=Math.min(n-1,i+2);let dx=X[b]-X[a],dy=Y[b]-Y[a];const l=Math.hypot(dx,dy)||1;tx[i]=dx/l;ty[i]=dy/l;}return[tx,ty];};
     let[TX,TY]=tang();const B=SEC.blocks(r);const sOfP=p=>{let lo=0,hi=n-1;while(lo<hi){const m=(lo+hi)>>1;if(CH[m]<p)lo=m+1;else hi=m;}return lo*STEP;};
     const block=(b,i,M,s0,s1,on)=>{const st=M.st.filter(q=>q.k!=='sw').map(q=>({...q}));let rw=st.reduce((s,q)=>s+q.w,0);const car=!(M.ped||M.part||M.st.some(q=>q.k==='sw'&&q.flex));let u=-rw/2;for(const q of st){q.u0=u;u+=q.w;q.u1=u;}
-      const sw=M.st.filter(q=>q.k==='sw'),bk={'-1':null,'1':null};if(car)for(const q of sw)if(q.bike)bk[q.side]={w:q.bike.w,old:!!q.bike.old,two:!!q.bike.two};
+      const sw=M.st.filter(q=>q.k==='sw'),bk={'-1':null,'1':null};if(car)for(const q of sw)if(q.bike)bk[q.side]={w:q.bike.w,old:!!q.bike.old,two:!!q.bike.two,nodir:!!q.bike.nodir};
       return{i,b,M,rw:car?rw:0,car,st:car?st:[],bk,pedBike:!car&&M.bike?{w:M.bike.two||M.bike.both?3:1.8,old:M.bike.old,two:M.bike.two||M.bike.both}:null,s0,s1,fx:on?fx:null};};
     const F0=fx?clamp(sOfP(fx.p0),0,(n-1)*STEP):0,F1=fx?clamp(sOfP(fx.p1),0,(n-1)*STEP):0,blocks=[];
     B.forEach((b,i)=>{const M=SEC.model(r,b),s0=i?sOfP(b.a):0,s1=i<B.length-1?sOfP(b.b):(n-1)*STEP;if(!fx||F1<=s0+STEP||F0>=s1-STEP||F1-F0<STEP){blocks.push(block(b,i,M,s0,s1));return;}

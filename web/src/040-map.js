@@ -72,6 +72,7 @@ let sceneMs=999;function renderScene(){const _t0=performance.now();
   if(WAYS)WAYS.onStreets(c,lw);
   if(S.scen&&!S.origin&&!netOn()&&!S.arg&&!(S.mode==='bike'&&V.s>=LANE_S))SCN.over(c,lw);
   drawModeOverlays(c,lw);
+  if(!t3&&!muted&&!S.origin)drawDirs(c);
   if(t3)draw3D(c);
   if(S.hoodLines&&!S.origin){c.beginPath();for(const h of HOODS)hoodPath(c,h);c.strokeStyle='rgba(18,18,18,.22)';c.lineWidth=0.8;c.setLineDash([3,3]);c.stroke();c.setLineDash([]);}
   if(S.selHood>=0){const h=HOODS[S.selHood];c.beginPath();c.rect(0,0,W,H);hoodPath(c,h);c.fillStyle='rgba(251,250,247,.66)';c.fill('evenodd');c.beginPath();hoodPath(c,h);c.strokeStyle='#121212';c.lineWidth=2.2;c.stroke();}
