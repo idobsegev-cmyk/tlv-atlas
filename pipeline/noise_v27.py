@@ -28,12 +28,15 @@ What changes
 5. Neighbourhood averages of walk, bike and combined are recomputed.
 
 Starts from the section-22 values ('v22_*') like noise_v24.py and replaces its output. Idempotent.
-  python3 pipeline/noise_v27.py [--out data/lens.json]
+It also applies the lanes of pipeline/data/lanes.json (tools/osm/match_lanes.py) to the width term of crossing, from section 59 on:
+where the lanes crossed in one go are known they replace the width of the street.
+The later steps of the chain are rerun after this one (pipeline/rebuild_lens.py takes their leftovers out first).
+  python3 pipeline/noise_v27.py [--lens data/lens.json] [--out data/lens.json]
 """
 import argparse, base64, json, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lens_v18 import ROOT, load, dec, u8, enc_u8, wmean, lin, W_WALK_OLD, W_XING, W_LOT, PED_FLOOR, WEAK_XING
+from lens_v18 import XING_WID, ROOT, load, dec, u8, enc_u8, wmean, lin, W_WALK_OLD, W_XING, W_LOT, PED_FLOOR, WEAK_XING
 from width_v22 import stretches, R, CAP
 from noise_v24 import DIR_SCORE, PTS, W_NOISE_COMF, COMF_PATH, COMF_NOPATH, NOPATH_MAX, STREET_MAX, street_windows, despike
 
@@ -55,9 +58,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--bike', type=float, default=0.75)
     ap.add_argument('--window', type=float, default=150.0)
+    ap.add_argument('--lens', default=os.path.join(ROOT, 'data', 'lens.json'))
     ap.add_argument('--out', default=os.path.join(ROOT, 'data', 'lens.json'))
     a = ap.parse_args()
-    Z = load('lens'); C = load('core'); V3 = load('v3'); X = load('extra'); MO = load('more')
+    with open(a.lens, encoding='utf-8') as f: Z = json.load(f)
+    C = load('core'); V3 = load('v3'); X = load('extra'); MO = load('more')
     with open(os.path.join(ROOT, 'pipeline', 'data', 'noise27.json'), encoding='utf-8') as f: NZ = json.load(f)
     db = dec(NZ['db'], np.uint8).astype(float); veh = dec(NZ['veh'], np.uint16).astype(float) * 100
     mg = np.vectorize(MARGIN.get)(dec(NZ['src'], np.uint8)).astype(float)
@@ -81,6 +86,22 @@ def main():
     rest = xing0 * nmeas - np.nan_to_num(xd0); nrest = nmeas - (~np.isnan(xd0)).astype(int)
     xing = np.where(np.isnan(xing0), np.nan, np.clip((rest + xd1) / (nrest + 1.0), 0, 1))
 
+    # ---- lanes (the step of 23.12.2026): where the lanes crossed in one go are known, they replace the width term of crossing
+    LF = os.environ.get('LANES_FILE') or os.path.join(ROOT, 'pipeline', 'data', 'lanes.json')   # tools/osm/match_lanes.py
+    with open(LF, encoding='utf-8') as f: LJ = json.load(f)
+    lx = dec(LJ['lanes_xing'], np.uint8).astype(float) / 10.0; lx[lx == 0] = np.nan
+    has = ~np.isnan(lx) & ~np.isnan(xing)
+    # the width term as section 22 left it: the median width along the street, halved where one crosses in two steps
+    split = (dec(Z['edge_wblvd'], np.uint8) == 1) | (dec(load('net')['red'], np.uint8) == 1)
+    st = stretches(ES, mid, R)
+    def wmed(i):
+        v, w = corr[i], ew[i]; ok = ~np.isnan(v)
+        if not ok.any(): return np.nan
+        v, w = v[ok], w[ok]; o = np.argsort(v); c = np.cumsum(w[o]); return v[o][np.searchsorted(c, c[-1] / 2)]
+    cm = np.array([wmed(st[i]) for i in range(n)])
+    lw = lin(np.where(split, cm / 2, cm), *XING_WID); lt = lin(lx, 2.0, 6.0)
+    n3 = nrest + 1.0
+    xing = np.where(has & ~np.isnan(corr), np.clip(xing + (lt - lw) / n3, 0, 1), np.where(has & np.isnan(corr), np.clip((xing * n3 + lt) / (n3 + 1), 0, 1), xing))
     nocar = ped | (dec(NZ['src'], np.uint8) == 3); foot = (et & 4) > 0
     xing = np.where(nocar, np.nan, xing)
 
@@ -174,7 +195,7 @@ def main():
 
     Z['bclass'] = b64(np.vectorize({'quiet': 0, 'medium': 1, 'busy': 2, 'carfree': 3}.get)(k1), np.uint8)
     Z['noise_db'] = NZ['db']; Z['veh'] = NZ['veh']; Z['veh_src'] = NZ['src']
-    Z['v27'] = {'db': DB_X, 'points': DB_P, 'bike': a.bike, 'xing_veh': XING_VEH, 'class_veh': CLS_VEH, 'class_est': CLS_EST, 'window_m': a.window, 'margin': {str(k): v for k, v in MARGIN.items()}}
+    Z['lanes_xing'] = LJ['lanes_xing']; Z['v27'] = {'lanes': LJ['meta'], 'db': DB_X, 'points': DB_P, 'bike': a.bike, 'xing_veh': XING_VEH, 'class_veh': CLS_VEH, 'class_est': CLS_EST, 'window_m': a.window, 'margin': {str(k): v for k, v in MARGIN.items()}}
     with open(a.out, 'w', encoding='utf-8') as f: json.dump(Z, f, ensure_ascii=False, separators=(',', ':'))
     km = lambda m: round(float(ew[m].sum() / 1000), 1)
     rank = {'carfree': 0, 'quiet': 1, 'medium': 2, 'busy': 3}; a0, a1 = (np.vectorize(rank.get)(k) for k in (k24, k1))

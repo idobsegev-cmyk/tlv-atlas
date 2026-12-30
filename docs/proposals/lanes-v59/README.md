@@ -1,11 +1,6 @@
-# הצעה: נתיבים לפי מקטע מ-OpenStreetMap (לא הוחלה)
+# נתיבים לפי מקטע מ-OpenStreetMap (הוחלה, סעיף 59)
 
-המדד והנתונים ב-`data/` לא השתנו. זה שינוי מדד, ולכן הוא ממתין לאישור של עידו.
-
-- כיסוי הצירים הראשיים (לפי אורך): 61% היום, 79% אחרי. הסף באיפיון (סעיף 10): 70%.
-- ציון העיר: 54.64 אחרי שחזור הכלל הקיים, 54.74 בהצעה.
-- הטבלה המלאה: `table.md`. מקור: `tools/osm/crossing-2026-12-23.txt` (קהילתי, לא רשמי).
-- לפני אישור: לבדוק בתצלום אוויר רחובות שבהם OSM מראה מסלול חד-סטרי אחד והאטלס דו-סטרי (10.8 ק״מ, למשל המסגר).
-
-להחלה (על עותק של הריפו, כי `chain.py` כותב זמנית ל-`data/`): `git apply docs/proposals/lanes-v59/lanes.patch`, ואז `python3 docs/proposals/lanes-v59/chain.py . pipeline/data/lanes.json /tmp/lens.json`
-ולהעתיק את התוצר ל-`data/lens.json`. אחר כך להריץ מחדש את `noise57.json`, את ההצעות (`int.json`) ולעדכן את עמוד השיטה.
+הוחל באישור עידו, עם תיקון אחד: איפה ש-OSM מראה מסלול חד-סטרי אחד והאטלס דו-סטרי (10.8 ק״מ, למשל המסגר) הנתיבים נשארים לא ידועים.
+בריפו: `tools/osm/match_lanes.py`, `pipeline/data/lanes.json`, `pipeline/data/lanes_name.json`, `pipeline/noise_v27.py`, `pipeline/rebuild_lens.py`.
+לפני ואחרי: `docs/lens-v59.md`. `table.md` כאן הוא הטבלה של ההצעה המקורית (לפני התיקון).
+מקור: `tools/osm/crossing-2026-12-23.txt` (קהילתי, לא רשמי).

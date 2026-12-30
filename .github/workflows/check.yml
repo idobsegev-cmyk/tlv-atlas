@@ -1,6 +1,6 @@
 # Checks on every push and pull request. No secrets, no deploy.
 #   smoke    the app boots in jsdom at 1440 and 390 px and walks every state without errors
-#   lens     pipeline/streets_v20.py reproduces data/lens.json and data/int.json byte for byte
+#   lens     tools/osm/match_lanes.py and pipeline/rebuild_lens.py reproduce pipeline/data/lanes.json and data/lens.json byte for byte
 #   parity   dist/ matches the live artifact (tools/live-manifest.txt). Required on main;
 #            on other branches it only lists which files differ, since an intended change differs.
 name: check
@@ -72,29 +72,12 @@ jobs:
         run: python -m pip install -r requirements.txt
 
       - name: Pipeline reproduces data/lens.json
-        # The chain is lens_v18 -> bike_v19 -> streets_v20 -> width_v22 -> stale_v23 -> noise_v24 -> noise_v27 -> frontage_v30 -> sidewalk_v31 -> crossing_v39 -> crosswalks_v40 -> parkline_v44 -> links_v55 -> noise_v57 -> urban_v58
-        # (section 38). The OSM-lanes step of 23.12.2026 is not in the repo: check_lens.py allows only the keys it writes to differ
-        # (and the values sections 38 and 39 kept under v30_* and v38_*, which carry it). Section 39 starts from its v38_* values, so it is
-        # also rerun on the stored file, which must give the same bytes.
+        # tools/osm/match_lanes.py writes pipeline/data/lanes.json; pipeline/rebuild_lens.py then runs
+        # noise_v27 -> frontage_v30 -> sidewalk_v31 -> crossing_v39 -> crosswalks_v40 -> parkline_v44 -> links_v55 -> noise_v57 -> urban_v58
+        # on the stored file (section 59). Both must give the stored bytes. The steps before noise_v27 need raw/, which is not in the repo.
         run: |
-          python pipeline/noise_v27.py --out "$RUNNER_TEMP/v27.json" > /dev/null
-          python pipeline/frontage_v30.py --lens "$RUNNER_TEMP/v27.json" --out "$RUNNER_TEMP/v30.json" > /dev/null
-          python pipeline/sidewalk_v31.py --lens "$RUNNER_TEMP/v30.json" --out "$RUNNER_TEMP/v31.json" > /dev/null
-          python pipeline/crossing_v39.py --lens "$RUNNER_TEMP/v31.json" --out "$RUNNER_TEMP/v39.json" > /dev/null
-          python pipeline/crosswalks_v40.py --lens "$RUNNER_TEMP/v39.json" --out "$RUNNER_TEMP/v40.json" > /dev/null
-          python pipeline/parkline_v44.py --lens "$RUNNER_TEMP/v40.json" --out "$RUNNER_TEMP/v44.json" > /dev/null
-          python pipeline/links_v55.py --lens "$RUNNER_TEMP/v44.json" --out "$RUNNER_TEMP/v55.json" > /dev/null
-          python pipeline/noise_v57.py --lens "$RUNNER_TEMP/v55.json" --out "$RUNNER_TEMP/v57.json" > /dev/null
-          python pipeline/urban_v58.py --lens "$RUNNER_TEMP/v57.json" --out "$RUNNER_TEMP/lens.json" > /dev/null
-          python pipeline/check_lens.py data/lens.json "$RUNNER_TEMP/lens.json"
-          python pipeline/urban_v58.py --undo --lens data/lens.json --out "$RUNNER_TEMP/u58.json" > /dev/null
-          python pipeline/noise_v57.py --undo --lens "$RUNNER_TEMP/u58.json" --out "$RUNNER_TEMP/u57.json" > /dev/null
-          python pipeline/links_v55.py --undo --lens "$RUNNER_TEMP/u57.json" --out "$RUNNER_TEMP/u55.json" > /dev/null
-          python pipeline/parkline_v44.py --undo --lens "$RUNNER_TEMP/u55.json" --out "$RUNNER_TEMP/u.json" > /dev/null
-          python pipeline/crosswalks_v40.py --lens "$RUNNER_TEMP/u.json" --out "$RUNNER_TEMP/u40.json" > /dev/null
-          python pipeline/parkline_v44.py --lens "$RUNNER_TEMP/u40.json" --out "$RUNNER_TEMP/u44.json" > /dev/null
-          python pipeline/links_v55.py --lens "$RUNNER_TEMP/u44.json" --out "$RUNNER_TEMP/a55.json" > /dev/null
-          python pipeline/noise_v57.py --lens "$RUNNER_TEMP/a55.json" --out "$RUNNER_TEMP/a57.json" > /dev/null
-          python pipeline/urban_v58.py --lens "$RUNNER_TEMP/a57.json" --out "$RUNNER_TEMP/again.json" > /dev/null
-          cmp data/lens.json "$RUNNER_TEMP/again.json"
-          echo 'sections 40, 44, 55, 57 and 58 reproduce data/lens.json byte for byte'
+          python tools/osm/match_lanes.py
+          git diff --exit-code -- pipeline/data/lanes.json
+          python pipeline/rebuild_lens.py --out "$RUNNER_TEMP/lens.json"
+          cmp data/lens.json "$RUNNER_TEMP/lens.json"
+          echo 'the lanes step and the chain reproduce data/lens.json byte for byte'

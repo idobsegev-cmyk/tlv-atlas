@@ -82,12 +82,30 @@ earlier step is run again). Before and after: docs/REVIEW.md. After it: `proposa
 `flows_v29.py` picks the gateways by the scores from before sections 55 and 57 (kept under `v54` and `v57`), so that every crossing on the way is one that was checked in the aerial photo, and describes them by
 today's: on 24.12.2026 the set of 175 gateways and of their 20 proposals stayed the same, and 18 of them got a new score or a shorter weak stretch.
 
+### Lanes, the chain, and the rounding of the weak-link rule (section 59)
+
+`tools/osm/match_lanes.py` writes `pipeline/data/lanes.json` (lanes crossed in one go per edge, from the OSM ways of `tools/osm/crossing-*.txt`;
+`pipeline/data/lanes_name.json` is the earlier name-level value, frozen, used where a street is mostly tagged but the edge is not). Where OSM shows
+a single one-way carriageway and the atlas itself has no direction for the edge (two-way or unknown), the two sources contradict each other and the
+edge stays unknown: crossing keeps the width of the street (10.8 km). `noise_v27.py` applies the lanes to the width term of crossing.
+
+The chain the repo can run is one command, on its own output:
+
+    python3 tools/osm/match_lanes.py         # only after a new OSM extract or a new network
+    python3 pipeline/rebuild_lens.py         # noise_v27 -> frontage_v30 -> sidewalk_v31 -> crossing_v39 -> crosswalks_v40
+                                             # -> parkline_v44 -> links_v55 -> noise_v57 -> urban_v58
+
+and after it, in this order: `proposals_v27.py`, `flows_v29.py`, `tools/station_walks.py`, `ideas_v41.py`, `scenario_v60.py`.
+`flows_v29.py` needs `tifffile`, `imagecodecs` and `pillow`, and downloads two elevation models on its first run.
+`urban_v58.py` applies the weak-link ceiling only when the old score is below the lens mean by more than 0.015: scores are stored in steps of
+0.01, and at 0.005 rounding alone held 20.7 km of streets at their old score. Before and after: docs/lens-v59.md.
+
 ### Businesses per street (section 30, live 23.12.2026)
 
 `act100` counts a business on the street of its registered address, not on the nearest segment. `pipeline/frontage_v30.py` runs after
 `noise_v27.py` and writes `act100`, `w_front`, `walk`, `b_comf`, `bike`, `score`, their 2031 twins and the neighbourhood averages. The two
 arrays it replaced are kept in `pipeline/data/front30.json`, which `noise_v27.py` reads so that the pair reproduces `lens.json`
-(CI, `pipeline/check_lens.py`; the keys written by the OSM-lanes step of 23.12.2026, whose script is not in the repo, are left out). `v30.one` lists streets where one address holds at least half of the trade (15 or more): `oneAddress`, `F.one` and `F.row` in 140-narrative keep the texts
+(CI runs the whole chain, `pipeline/rebuild_lens.py`). `v30.one` lists streets where one address holds at least half of the trade (15 or more): `oneAddress`, `F.one` and `F.row` in 140-narrative keep the texts
 from calling them shopping streets; the score does not read it. After it: `proposals_v27.py` and `flows_v29.py` (needs `raw/` and `imagecodecs`).
 
 ### What can be crossed, and where (sections 39, 40, 43, 44, 46)
@@ -408,7 +426,7 @@ and before anything ships a before/after table (`compare_lens.py`).
 
 ## 8. Known gaps
 
-- `raw/` is not in the repo, so the steps before `noise_v27` and the OSM-lanes step cannot be rerun from it.
+- `raw/` is not in the repo, so the steps before `noise_v27` cannot be rerun from it (nor the noise model, nor `oneway_v31.py`).
 - No open data on: car speeds, the pavement's surface, ramps and stairs, street parking places, signal timing, the entrances of stations. The page says so under "מה לא נכלל".
 - Width is estimated from building fronts (`corr_m`); lanes are known only where OSM has them. Shade of buildings is not measured.
 - The aerial photo is of August 2022: a crossing painted since then, and not yet in OSM, is missing.

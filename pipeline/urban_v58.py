@@ -180,7 +180,7 @@ def main():
         su, tr = surr(p); st = street(p)
         sc = np.cbrt(st) * np.power(su, 2 / 3); sc = np.minimum(sc, su + 0.15)
         sc = np.where(linep, np.maximum(sc, st), sc)
-        sc = np.where(old < avg3 - 0.005, np.minimum(sc, old), sc)
+        sc = np.where(old < avg3 - 0.015, np.minimum(sc, old), sc)          # section 59: scores are stored in steps of 0.01, so rounding alone is not the rule
         sc = np.where(np.isnan(old), np.nan, sc)
         out[p] = (sc, su, st, tr)
     Z['score'], Z['f_score'] = enc_u8(out[''][0]), enc_u8(out['f_'][0])
