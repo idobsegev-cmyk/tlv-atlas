@@ -97,12 +97,21 @@ const WSTREET=(()=>{
     DEST.forEach(o=>addN(o.x,o.y,o.n,1));PLACES.forEach(o=>addN(o.x,o.y,o.n,0));}
   /* trees with their real place; a big joined canopy becomes a few trees inside its circle. Trunks never stand on the carriageway */
   function treesIn(W,s0,s1,wide){const out=[],C_=CAN.cell;const a=W.pos(clamp((s0+s1)/2,0,W.len),0),R=(s1-s0)/2+wide;const gx0=Math.max(0,Math.floor((a[0]-R)/C_)-CAN.x0),gx1=Math.min(CAN.nx-1,Math.floor((a[0]+R)/C_)-CAN.x0),gy0=Math.max(0,Math.floor((a[1]-R)/C_)-CAN.y0),gy1=Math.min(CAN.ny-1,Math.floor((a[1]+R)/C_)-CAN.y0);
+    /* a boulevard with a walkable middle: two even rows along it, a tree every ROW metres, only where a crown of the canopy survey
+       covers the spot. The survey gives the crowns, not the trunks: the rows are how the drawing sets them down */
+    const ROW=8,rows=b=>{const m=b.car&&b.M.blvd&&b.st.find(k=>k.k==='median'&&k.walk);return m&&m.u1-m.u0>=5?{m,u:[m.u0+(m.bike?.65:.8),m.u1-.8]}:null;};
+    const spot=(s,u)=>{if(s<0||s>W.len||W.zebra.some(z=>Math.abs(z.s-s)<3.5))return 0;const p=W.pos(s,u);return crownAt(p[0],p[1]);};
+    for(let k=Math.ceil((s0-ROW/2)/ROW),s=k*ROW+ROW/2;s<s1;k++,s+=ROW){const R_=s>=0&&s<=W.len&&rows(W.blockAt(s));if(!R_)continue;R_.u.forEach((u,j)=>{const d=Math.abs(u)<=wide&&spot(s,u);if(d)out.push({s,u,d:d>13?9:clamp(d,6.5,10),id:1e8+k*2+j});});}
     for(let gy=gy0;gy<=gy1;gy++)for(let gx=gx0;gx<=gx1;gx++){const cid=gy*CAN.nx+gx;for(let t=CAN.start[cid];t<CAN.start[cid+1];t++){const X=CAN.xy[2*t],Y=CAN.xy[2*t+1],d=CAN.r[t];if(d<3)continue;const m=d<=13?1:Math.min(26,Math.round((d/9.5)**2*0.62));
         for(let q=0;q<m;q++){const rr=m===1?0:Math.sqrt((q+.5)/m)*(d/2-3),an=q*2.39996+t;const x=X+rr*Math.cos(an),y=Y+rr*Math.sin(an);const p=W.proj(x,y,wide+20);if(!p)continue;let[s,u]=p;if(s<s0||s>=s1||Math.abs(u)>wide)continue;const b=W.blockAt(s);const dm=m===1?d:8+((t*7+q*13)%10)/4;
+          /* in the middle of such a boulevard a crown joins its row, and where the row already has a tree it is that tree */
+          const R_=rows(b);if(R_&&u>R_.m.u0-1&&u<R_.m.u1+1){u=R_.u[u<(R_.m.u0+R_.m.u1)/2?0:1];if(spot(Math.floor(s/ROW)*ROW+ROW/2,u))continue;}
           const eg=q_=>b.rw/2+(b.bk[q_]?b.bk[q_].w+0.35:0)+(b.bk[q_]?0.5:0.75);if(b.car&&Math.abs(u)<eg(u>=0?1:-1)){const md=b.st.find(k=>k.k==='median');if(md&&u>md.u0-1&&u<md.u1+1){u=Math.abs(u-(md.u0+md.u1)/2)<1.6?(u<(md.u0+md.u1)/2?md.u0+0.8:md.u1-0.8):clamp(u,md.u0+0.7,md.u1-0.7);}else{const sd=u>=0?1:-1;u=sd*eg(sd);if(inCut(W,sd,s,0.6))continue;}}
           const sd=u>=0?1:-1;const wall=(sd>0?W.at(W.dr,clamp(s,0,W.len)):W.at(W.dl,clamp(s,0,W.len)));if(wall<40&&Math.abs(Math.abs(u)-wall)<0.8)u=sd*Math.max(b.car?eg(sd):0,wall-0.9);
           out.push({s,u,d:clamp(dm,2.6,13),id:t*31+q});}}}
     return out;}
+  /* the diameter of the widest crown of the canopy survey that covers a point, 0 where there is none */
+  function crownAt(x,y){const C_=CAN.cell,gx=Math.floor(x/C_)-CAN.x0,gy=Math.floor(y/C_)-CAN.y0;let best=0;for(let j=Math.max(0,gy-1);j<=Math.min(CAN.ny-1,gy+1);j++)for(let i=Math.max(0,gx-1);i<=Math.min(CAN.nx-1,gx+1);i++){const c=j*CAN.nx+i;for(let t=CAN.start[c];t<CAN.start[c+1];t++){const d=CAN.r[t];if(d>=3&&d>best&&Math.hypot(CAN.xy[2*t]-x,CAN.xy[2*t+1]-y)<=d/2)best=d;}}return best;}
   /* where a person would like to walk: down the sidewalk, or the middle of a boulevard. The street view finds the way around trunks, poles, tables and people */
   function lines(W){const n=W.n,mk=f=>{const A=new Float64Array(n);for(let i=0;i<n;i++)A[i]=f(i,W.blocks[W.bi[i]]);return A;};
     W.T=treesIn(W,-20,W.len+20,24);

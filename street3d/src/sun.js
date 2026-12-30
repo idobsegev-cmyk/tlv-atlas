@@ -12,8 +12,8 @@ export function sunAt(h) {
 }
 
 /* elevation → horizon, zenith, sun colour and strength, sky and ground fill and its strength */
-const KEY = [[-12, '#2c3552', '#101935', '#b4c5f0', 0.55, '#7d93c8', '#5a4d40', 0.78], [-4, '#8d6f7c', '#38476e', '#c39ab0', 0.35, '#8a93b8', '#6a5a50', 0.80], [1, '#efb98d', '#6f86ad', '#ff9d63', 1.15, '#c6c6d8', '#a89580', 1.20],
-  [9, '#f4d9b1', '#87a9c8', '#ffc387', 2.35, '#dadfe6', '#c7b498', 1.55], [26, '#eee6d4', '#8bb3d1', '#ffe6bf', 2.75, '#dde7f0', '#cebfa6', 1.85], [50, '#eae6da', '#8db6d3', '#fff1d8', 2.85, '#dfe9f2', '#cfc2ab', 1.95]]
+const KEY = [[-12, '#2c3552', '#101935', '#b4c5f0', 0.55, '#7d93c8', '#5a4d40', 0.78], [-4, '#8d6f7c', '#38476e', '#c39ab0', 0.35, '#8a93b8', '#6a5a50', 0.80], [1, '#efb98d', '#6f86ad', '#ff9d63', 1.3, '#c6c6d8', '#a89580', 1.0],
+  [9, '#f4d9b1', '#87a9c8', '#ffc387', 2.6, '#d3dbe8', '#b7a488', 1.2], [26, '#eee6d4', '#8bb3d1', '#ffe4b8', 3.0, '#d2e0f0', '#bbab90', 1.38], [50, '#eae6da', '#8db6d3', '#fff0d4', 3.0, '#d4e3f2', '#bcae94', 1.45]]
   .map(k => k.map((v, i) => typeof v === 'string' ? new THREE.Color(v) : v));
 
 export function light(h) {

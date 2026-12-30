@@ -12,6 +12,7 @@ import { light } from './sun.js';
 import { val } from './way.js';
 
 const SEE = 330;
+const FAR = new THREE.Color('#b9cedd');   // what the distance turns toward by day
 
 function supported() { try { const c = document.createElement('canvas'); return !!(window.WebGL2RenderingContext && c.getContext('webgl2')); } catch (e) { return false; } }
 
@@ -28,7 +29,7 @@ function decalTex() { // four cells: bicycle, bus-lane diamond, arrow, a square 
 /* what every picture of a street needs: the renderer, the light, the sky and the materials */
 function studio(canvas, rw, o) {
   const R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.toneMapping = THREE.NoToneMapping;
-  const scene = new THREE.Scene(); scene.fog = new THREE.Fog('#eae6da', 90, SEE); const cam = new THREE.PerspectiveCamera(55, 1, 0.2, 2600);
+  const scene = new THREE.Scene(); scene.fog = new THREE.Fog('#eae6da', 120, SEE + 50); const cam = new THREE.PerspectiveCamera(55, 1, 0.2, 2600);
   const U = { uSkyLo: { value: new THREE.Color('#eae6da') }, uSkyHi: { value: new THREE.Color('#8db6d3') }, uTime: { value: 0 }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunC: { value: new THREE.Color('#ffe6bf') }, uNight: { value: 0 }, uRw: { value: rw || 9 }, uThin: { value: 1 } };
   const dt_ = decalTex(), mats = { facade: facadeMaterial(U), ground: groundMaterial(U), leaf: leafMaterial(U), paint: new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 70, specular: '#6d747a' }), decal: new THREE.MeshLambertMaterial({ map: dt_, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }) };
   const hemi = new THREE.HemisphereLight('#dfe9f2', '#cfc2ab', 1.95); scene.add(hemi); const sun = new THREE.DirectionalLight('#ffefd2', 2.75); sun.castShadow = true; const sm = 60; Object.assign(sun.shadow.camera, { left: -sm, right: sm, top: sm, bottom: -sm, near: 1, far: 420 }); const SH = o.mobile ? 2048 : 3072; sun.shadow.mapSize.set(SH, SH); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.045; scene.add(sun, sun.target);
@@ -40,12 +41,12 @@ function studio(canvas, rw, o) {
     }` })); sky.renderOrder = -1; scene.add(sky);
   const st = { hr: 17, sd: new THREE.Vector3(0, 1, 0), day: 1, el: 45 };
   /* the hour of the day, from the sun's real path */
-  function hour(h) { st.hr = h; const q = light(h); st.sd.copy(q.dir); st.day = 1 - q.night; U.uSun.value.copy(q.sun); U.uSunC.value.copy(q.col); U.uNight.value = q.night; U.uSkyLo.value.copy(q.hor); U.uSkyHi.value.copy(q.zen); scene.fog.color.copy(q.hor); sun.color.copy(q.col); sun.intensity = q.I; hemi.color.copy(q.hs); hemi.groundColor.copy(q.hg); hemi.intensity = q.hi; st.el = q.el; }
+  function hour(h) { st.hr = h; const q = light(h); st.sd.copy(q.dir); st.day = 1 - q.night; U.uSun.value.copy(q.sun); U.uSunC.value.copy(q.col); U.uNight.value = q.night; U.uSkyLo.value.copy(q.hor); U.uSkyHi.value.copy(q.zen); scene.fog.color.copy(q.hor).lerp(FAR, 0.32 * (1 - q.night)); sun.color.copy(q.col); sun.intensity = q.I; hemi.color.copy(q.hs); hemi.groundColor.copy(q.hg); hemi.intensity = q.hi; st.el = q.el; }
   /* the sky follows the eye, and the shadows are drawn around what it looks at (hd: the heading) */
   function follow(hd) { sky.position.copy(cam.position); sky.position.y = 0; const tx = sm * 2 / SH, cx = Math.round((cam.position.x + Math.sin(hd) * 34) / tx) * tx, cz = Math.round((cam.position.z + Math.cos(hd) * 34) / tx) * tx; sun.target.position.set(cx, 0, cz); sun.position.set(cx + st.sd.x * 200, st.sd.y * 200, cz + st.sd.z * 200); }
   /* hf: the width of the view in degrees */
   function size(w, h, pr, hf) { R.setPixelRatio(pr); R.setSize(w, h, false); const a = w / h; cam.aspect = a; cam.fov = Math.max(38, Math.min(66, 2 * Math.atan(Math.tan(hf * Math.PI / 360) / a) * 180 / Math.PI)); cam.updateProjectionMatrix(); }
-  function dispose() { dt_.dispose(); for (const k in mats) mats[k].dispose(); scene.traverse(q => { if (q.isMesh && q.geometry) q.geometry.dispose(); }); R.dispose(); R.forceContextLoss(); }
+  function dispose() { dt_.dispose(); for (const k in mats) { if (k === 'leaf') mats[k].map.dispose(); mats[k].dispose(); } scene.traverse(q => { if (q.isMesh && q.geometry) q.geometry.dispose(); }); R.dispose(); R.forceContextLoss(); }
   return { R, scene, cam, U, mats, sun, st, hour, follow, size, dispose };
 }
 
@@ -149,7 +150,7 @@ function still(to, W, src, o) {
 }
 /* where to stand for a picture of today and of after, so that no pole, trunk or crown fills it in either: metres along the street, near o.s */
 function spot(WS, src, o) {
-  const TS = WS.map(W => new Things(W, src)), dir = o.dir || 1; let best = o.s, bs = 1e9; for (const d of [0, 2, -2, 4, -4, 6, -6, 8, -8, 11, 14]) { const s = o.s + d * dir; if (s < 3 || s > WS[0].len - 3 || o.lo != null && (s < o.lo || s > o.hi)) continue; let v = Math.abs(d) * 0.12; TS.forEach((T, i) => { if (src.inCut(WS[i], o.u > 0 ? 1 : -1, s, 2)) v += 1.2; for (const q of T.O) { if (q.k === 'car') continue; const g = (q.s - s) * dir, l = Math.abs(q.u - o.u); if (g > -0.6 && g < 9 && l < q.hu + 0.35 + g * 0.16) v += (q.k === 'pole' || q.k === 'lamp' ? 1.4 : 3) * (1 - g / 14); } for (const t of T.trees) { const h = Math.min(13, 3.4 + t.d * 0.78) * 0.4; if (h < (o.up || 1.64) + 0.9 && Math.hypot(t.s - s - dir * 1.5, t.u - o.u) < t.d / 2 + 0.6) v += 5; } }); if (v < bs - 1e-6) { bs = v; best = s; } }
+  const TS = WS.map(W => new Things(W, src)), dir = o.dir || 1; let best = o.s, bs = 1e9; for (const d of [0, 2, -2, 4, -4, 6, -6, 8, -8, 11, 14]) { const s = o.s + d * dir; if (s < 3 || s > WS[0].len - 3 || o.lo != null && (s < o.lo || s > o.hi)) continue; let v = Math.abs(d) * 0.12; TS.forEach((T, i) => { if (src.inCut(WS[i], o.u > 0 ? 1 : -1, s, 2)) v += 1.2; for (const q of T.O) { if (q.k === 'car') continue; const g = (q.s - s) * dir, l = Math.abs(q.u - o.u); if (g > -0.6 && g < 9 && l < q.hu + 0.35 + g * 0.16) v += (q.k === 'pole' || q.k === 'lamp' ? 1.4 : 3) * (1 - g / 14); } for (const t of T.trees) { const h = Math.min(13, 3.4 + t.d * 0.78) * 0.48; if (h < (o.up || 1.64) + 0.9 && Math.hypot(t.s - s - dir * 1.5, t.u - o.u) < t.d / 2 + 0.6) v += 5; } }); if (v < bs - 1e-6) { bs = v; best = s; } }
   return best;
 }
 /* the renderer of the stills gives its memory back when nobody asked for a picture for a while */

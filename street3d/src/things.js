@@ -26,10 +26,16 @@ export class Things {
     const gaps = this.gaps = []; for (let i = 1; i < W.blocks.length; i++) for (const d of [1, -1]) { const p = src.rideAt(W.blocks[i - 1], d), q = src.rideAt(W.blocks[i], d); if (Math.abs(p.u - q.u) > 1.2) gaps.push(W.blocks[i].s0); }
     for (const b of W.blocks) for (const q of b.st) { if (q.k !== 'park') continue; const u = (q.u0 + q.u1) / 2, sd = u > 0 ? 1 : -1; for (let x = Math.ceil(b.s0 / 5.7) * 5.7 + 2.8; x < b.s1 - 2; x += 5.7) { const id = Math.round(x * 10) + sd * 7919;
       if (rnd(id, 5) < 0.14 || inside(x, u, 1) || closed(sd, x) || cut(sd, x, 3.2) || W.zebra.some(k => Math.abs(k.s - x) < 7) || W.stops.some(k => k.side === sd && Math.abs(k.s - x) < 10) || gaps.some(g => Math.abs(g - x) < 10) || (W.noPark || []).some(k => (!k.side || k.side === sd) && x > k.s0 - 2.3 && x < k.s1 + 2.3)) continue; parked.push({ s: x, u, a: sd > 0 ? 0 : Math.PI, id }); } }
+    /* a few benches on the walkable middle of a boulevard, by its edge, facing the path, between the trees: illustration */
+    const benches = this.benches = [];
+    for (let x = 16, i = 0; x < W.len - 4; x += 24, i++) { const b = W.blockAt(x), m = b.car && b.M.blvd && b.st.find(q => q.k === 'median' && q.walk); if (!m || m.u1 - m.u0 < 6) continue;
+      const right = i % 2 === 0 || m.u1 - m.u0 < (m.bike ? 8 : 6), u = right ? m.u1 - 0.55 : m.u0 + 0.55;
+      if (inside(x, u, 1) || W.zebra.some(k => Math.abs(k.s - x) < 6) || cut(1, x, 1) || cut(-1, x, 1) || more.some(q => Math.abs(q.s - x) < 4) || this.trees.some(t => Math.abs(t.s - x) < 1.4 && Math.abs(t.u - u) < 0.9)) continue;
+      benches.push({ s: x, u, a: right ? 0 : Math.PI }); }
     /* the same as obstacles: a middle and half sizes along and across */
     const O = this.O = [], put = (s, u, hs, hu, k) => O.push({ s, u, hs, hu, k });
     for (const t of this.trees) put(t.s, t.u, 0.24, 0.24, 'tree'); for (const q of sig) put(q.s, q.u, 0.16, 0.16, 'sig'); for (const q of poles) put(q.s, q.u, 0.06, 0.06, 'pole'); for (const q of lamps) put(q.s, q.u, 0.12, 0.12, 'lamp');
-    for (const q of shelters) { const d = q.u > 0 ? 1 : -1; put(q.s - d * 0.42, q.u + d * 0.06, 2.55, 0.74, 'shelter'); } for (const q of cafes) put(q.s, q.u, 0.92, 0.42, 'cafe'); for (const q of parked) put(q.s, q.u, 2.2, 0.93, 'car'); for (const q of more) if (q.hs) put(q.s, q.u, q.hs, q.hu, q.k);
+    for (const q of shelters) { const d = q.u > 0 ? 1 : -1; put(q.s - d * 0.42, q.u + d * 0.06, 2.55, 0.74, 'shelter'); } for (const q of cafes) put(q.s, q.u, 0.92, 0.42, 'cafe'); for (const q of benches) put(q.s, q.u, 0.92, 0.3, 'bench'); for (const q of parked) put(q.s, q.u, 2.2, 0.93, 'car'); for (const q of more) if (q.hs) put(q.s, q.u, q.hs, q.hu, q.k);
     const G = this.G = new Map(); O.forEach(o => { for (let c = Math.floor((o.s - o.hs - 1.6) / 4); c <= Math.floor((o.s + o.hs + 1.6) / 4); c++) { let a = G.get(c); if (!a) G.set(c, a = []); a.push(o); } });
   }
   near(s) { return this.G.get(Math.floor(s / 4)) || NONE; }

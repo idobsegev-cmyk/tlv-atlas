@@ -639,6 +639,16 @@ article.st>header{padding-top:12px}article.st>header .kick{padding-top:2px}
 section>.wk-open{width:100%;margin:12px 0 0}/* inside a list, whose own buttons are rows of a grid */.srank.slist .rk-d>.wk-open{display:block;width:100%;min-height:0;margin:12px 0 0;padding:10px 12px;border:1px solid var(--ink);background:var(--ink);color:#fff;font:600 14px/1.2 var(--sans)}.srank.slist .rk-d>.wk-open:hover{background:#2b2a27}
 @media (prefers-reduced-motion:no-preference){.nar-t.in{animation:narin .45s cubic-bezier(.2,.8,.2,1)}@keyframes narin{from{opacity:0;transform:translateX(14px)}}.w3-mood.hot{animation:hot 2.6s ease-in-out infinite}@keyframes hot{50%{filter:brightness(1.25) saturate(1.3)}}}
 @media (max-width:980px){.w3-nar{bottom:58px;padding:8px 12px 4px}.nar-t{font-size:15px;min-height:39px}  .nar-x{height:60px}.w3 .ej-side{top:auto!important;bottom:236px!important}.w3-trip{top:auto;bottom:auto;top:104px;left:12px;right:12px;max-width:none}.w3:has(.w3-trip:not([hidden])) .ej-top{top:164px!important}}
+/* the street gets the screen: the toolbar is one low strip docked to the bottom edge, the sentence a small note above it that folds once read */
+.nar-t{max-height:96px;overflow:hidden;transition:opacity .5s,max-height .5s,min-height .5s}
+.w3-nar.quiet:not(.xing) .nar-t{max-height:0;min-height:0;opacity:0}
+html:not(.mw3) .w3-bar{bottom:0;gap:0;background:#fff;border:1px solid var(--ink);border-bottom:0}
+html:not(.mw3) .w3-bar>button{height:34px;border:0;border-inline-start:1px solid var(--rule)}html:not(.mw3) .w3-bar>.w3-play{border:0}
+html:not(.mw3) .w3-bar .seg2{height:34px;border:0;border-inline-start:1px solid var(--rule);border-radius:0}html:not(.mw3) .w3-bar .seg2 button{height:34px}
+html:not(.mw3) .w3-bar>#w3-turn,html:not(.mw3) .w3-bar>#w3-side{width:36px}html:not(.mw3) .w3-bar>#w3-rate{min-width:40px;justify-content:center}
+html:not(.mw3) .w3-nar{bottom:42px;width:min(380px,calc(100% - 24px));padding:6px 12px 2px;transition:opacity .35s,width .5s}
+html:not(.mw3) .w3-nar.quiet:not(.xing){width:min(230px,calc(100% - 24px))}
+html:not(.mw3) .nar-t{font-size:14px;line-height:1.35;min-height:0;padding:2px 0}html:not(.mw3) .nar-n{height:20px}
 /* while walking, the card does not offer the walk again */
 .ex-grid:has(.map.street) :is(.wk-open,.illthumb){display:none}
 /* on a phone the street takes the whole screen */
