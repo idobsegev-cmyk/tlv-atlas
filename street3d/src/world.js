@@ -8,6 +8,7 @@ import { edge } from './things.js';
 
 export const CH = 100;                 // chunk length, metres
 const FLOOR = 3.1, UP = 0.14;          // storey height, curb height
+const LOT = col('#c3beae'), PUBC = col('#d8d2c3');
 const K = { asph: 0, side: 1, yard: 2, grass: 3, bike: 4, pave: 5, sand: 6, rail: 7, paint: 8, water: 9, bare: 10 };
 const C = { asph: col('#817e78'), asph2: col('#8e8a83'), park: col('#8a857d'), side: col('#dcd5c6'), yard: col('#d5cfbf'), grass: col('#a9c188'), bike: col('#a2604f'), bikeOld: col('#c6a597'), pave: col('#e6dcc6'), sand: col('#efe3c6'), rail: col('#a39c90'),
   white: col('#f6f3ea'), yellow: col('#f0c235'), busNew: col('#b9a47c'), curb: col('#c9c3b6'), water: col('#a9cbd8'), bare: col('#e6e0d2'), median: col('#cfc8b6'),
@@ -17,10 +18,10 @@ const AWN = ['#a8483c', '#3f6a78', '#e9e2d2', '#5e7a54', '#d2a24b', '#7d4b5c', '
 
 export class World {
   constructor(W, T, src, mats, scene, opt, U) {
-    Object.assign(this, { W, T, src, mats, scene, opt }); this.ox = W.X[0]; this.oy = W.Y[0]; this.chunks = new Map(); this.n = Math.max(1, Math.ceil(W.len / CH));
-    this.geo = { trees: P.trees(), unit: P.unitBox(), awn: P.awning(), hedge: P.hedge(), signal: P.signal(), shelter: P.shelter(), lamp: P.lamp(), cafe: P.cafe(), pole: P.pole(), car: P.car(), bench: P.bench() }; for (const q of W.more || []) if (!this.geo[q.k] && P[q.k]) this.geo[q.k] = P[q.k]();
+    Object.assign(this, { W, T, src, mats, scene, opt }); this.fronts = []; this.ox = W.X[0]; this.oy = W.Y[0]; this.chunks = new Map(); this.n = Math.max(1, Math.ceil(W.len / CH));
+    this.geo = { trees: P.trees(), unit: P.unitBox(), palm: P.palm(), awn: P.awning(), hedge: P.hedge(), signal: P.signal(), shelter: P.shelter(), lamp: P.lamp(), cafe: P.cafe(), pole: P.pole(), car: P.car(), bench: P.bench() }; for (const q of W.more || []) if (!this.geo[q.k] && P[q.k]) this.geo[q.k] = P[q.k]();
     this.flat = nightLights(new THREE.MeshLambertMaterial({ vertexColors: true }), U);
-    const base = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), this.groundFlat(C.bare)); base.rotation.x = -Math.PI / 2; base.position.y = -0.55; base.receiveShadow = true; scene.add(base); this.base = base;
+    const base = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), this.groundFlat(src.pub ? LOT : C.bare)); base.rotation.x = -Math.PI / 2; base.position.y = -0.55; base.receiveShadow = true; scene.add(base); this.base = base;
   }
   groundFlat(c) { return new THREE.MeshLambertMaterial({ color: new THREE.Color(...c) }); }
   /** street coordinates to scene coordinates */
@@ -42,7 +43,7 @@ export class World {
 
   build(k) {
     const W = this.W, s0 = k * CH, s1 = k === this.n - 1 ? W.len : (k + 1) * CH, D = this.src.chunk(W, s0, s1, 110), g = new THREE.Group(); g.userData = { s0, s1 };
-    this.ground_(g, D, s0, s1); this.sails(g, s0, s1); this.buildings(g, D, s0, s1); this.trees_(g, D); this.furniture(g, D, s0, s1); this.scene.add(g); return g;
+    this.ground_(g, D, s0, s1); this.sails(g, s0, s1); this.buildings(g, D, s0, s1); this.trees_(g, D); this.furniture(g, D, s0, s1); this.edges_(g, D); this.shopSigns(g, D, s0, s1); this.scene.add(g); return g;
   }
 
   /* ---------- ground ---------- */
@@ -55,12 +56,20 @@ export class World {
     const curb = (a, b, u, sd, w = 0.16) => { if (b - a < 0.1) return; const n = Math.max(1, Math.ceil((b - a) / 4)); let q0 = null; for (let i = 0; i <= n; i++) { const s = a + (b - a) * i / n, uu = val(u, s), p = W.pos(s, 0), nx = -sd * p[3], nz = -sd * p[2]; const lo = V(s, uu, 0, K.paint, C.curb, nx, 0, nz), hi = V(s, uu, UP + 0.005, K.paint, C.curb, nx, 0, nz), t0 = V(s, uu, UP + 0.005, K.paint, C.curb), t1 = V(s, uu + sd * w, UP + 0.005, K.paint, C.curb); if (q0) { if (sd > 0) { G.quad(lo, q0[0], q0[1], hi); G.quad(q0[2], q0[3], t1, t0); } else { G.quad(q0[0], lo, hi, q0[1]); G.quad(q0[3], q0[2], t0, t1); } } q0 = [lo, hi, t0, t1]; } };
     const free = (sd, a, b, fn) => { let x = a; for (const [c0, c1] of W.cut[sd]) { if (c1 <= a || c0 >= b) continue; if (c0 > x) fn(x, Math.min(c0, b)); x = Math.max(x, c1); } if (x < b) fn(x, b); };
     const oR = s => W.at(W.oR, s), oL = s => -W.at(W.oL, s), wR = s => W.at(W.dr, s), wL = s => W.at(W.dl, s);
-    /* side streets and paths: a paved edge, then asphalt */
-    for (const [x0, y0, x1, y1, w, path] of D.roads) for (const [ww, y, k, c] of path ? [[w, -0.03, K.pave, C.pave]] : [[w + 4.4, -0.06, K.side, C.side], [w, 0, K.asph, C.asph2]]) {
+    /* side streets and paths: a paved edge, then asphalt. Where the parcels are known the paved edge is theirs, and the asphalt gets a curb */
+    const pub = D.pub.length > 0, side = [];
+    for (const [x0, y0, x1, y1, w, path] of D.roads) for (const [ww, y, k, c] of path ? [[w, -0.03, K.pave, C.pave]] : pub ? [[w, 0, K.asph, C.asph2]] : [[w + 4.4, -0.06, K.side, C.side], [w, 0, K.asph, C.asph2]]) {
+      if (pub && !path) side.push([x0, y0, x1, y1, w]);
       let dx = x1 - x0, dy = y1 - y0; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l; const h = ww / 2, e = path ? 0 : ww * 0.3, q = [[x0 - dx * e + dy * h, y0 - dy * e - dx * h], [x1 + dx * e + dy * h, y1 + dy * e - dx * h], [x1 + dx * e - dy * h, y1 + dy * e + dx * h], [x0 - dx * e - dy * h, y0 - dy * e + dx * h]].map((p, i) => G.vert(p[0] - this.ox, y, this.oy - p[1], 0, 1, 0, { color: c, aK: [k], aS: [i === 1 || i === 2 ? l : 0, i < 2 ? h : -h] })); G.quad(q[0], q[1], q[2], q[3]); }
-    const poly = (list, y, k, c) => { for (const o of list) { const pts = []; for (let i = 0; i < o.xy.length; i += 2) pts.push(new THREE.Vector2(o.xy[i] - this.ox, o.xy[i + 1] - this.oy)); if (pts.length > 3 && pts[0].distanceTo(pts[pts.length - 1]) < 0.01) pts.pop(); if (pts.length < 3 || pts.length > 6000) continue; if (THREE.ShapeUtils.area(pts) < 0) pts.reverse(); let T; try { T = THREE.ShapeUtils.triangulateShape(pts, []); } catch (e) { continue; } const b = pts.map(p => G.vert(p.x, y, -p.y, 0, 1, 0, { color: c, aK: [k], aS: [p.x, p.y] })); for (const [i, j, m] of T) G.tri(b[i], b[j], b[m]); } };
+    const ring = xy => { const pts = []; for (let i = 0; i < xy.length; i += 2) pts.push(new THREE.Vector2(xy[i] - this.ox, xy[i + 1] - this.oy)); if (pts.length > 3 && pts[0].distanceTo(pts[pts.length - 1]) < 0.01) pts.pop(); return pts; };
+    const poly = (list, y, k, c) => { for (const o of list) { const pts = ring(o.xy); if (pts.length < 3 || pts.length > 6000) continue; if (THREE.ShapeUtils.area(pts) < 0) pts.reverse(); const holes = (o.holes || []).map(ring).filter(h => h.length > 2); for (const h of holes) if (THREE.ShapeUtils.area(h) > 0) h.reverse(); let T; try { T = THREE.ShapeUtils.triangulateShape(pts, holes); } catch (e) { continue; } const b = pts.concat(...holes).map(p => G.vert(p.x, y, -p.y, 0, 1, 0, { color: c, aK: [k], aS: [p.x, p.y] })); for (const [i, j, m] of T) G.tri(b[i], b[j], b[m]); } };
+    /* a curb along both sides of a side street, stopping where it meets another carriageway */
+    const onOther = (x, y, me) => { const p = W.proj(x, y, 40); if (p) { const b = W.blockAt(p[0]); if (b.car && Math.abs(p[1]) < b.rw / 2 + 0.2) return true; } return side.some(q => { if (q === me) return false; const vx = q[2] - q[0], vy = q[3] - q[1], t = Math.max(0, Math.min(1, ((x - q[0]) * vx + (y - q[1]) * vy) / (vx * vx + vy * vy || 1))); return Math.hypot(x - q[0] - vx * t, y - q[1] - vy * t) < q[4] / 2 - 0.1; }); };
+    for (const q of side) { const [x0, y0, x1, y1, w] = q, l = Math.hypot(x1 - x0, y1 - y0) || 1, dx = (x1 - x0) / l, dy = (y1 - y0) / l, n = Math.max(1, Math.ceil(l / 1.5));
+      for (const sd of [1, -1]) for (let i = 0; i < n; i++) { const a = l * i / n, b = l * (i + 1) / n, ox = dy * sd * w / 2, oy = -dx * sd * w / 2; if (onOther(x0 + dx * (a + b) / 2 + ox, y0 + dy * (a + b) / 2 + oy, q)) continue;
+        const v = [[a, 0], [b, 0], [b, 0.22], [a, 0.22]].map(([t, o]) => G.vert(x0 + dx * t + ox + dy * sd * o - this.ox, 0.014, this.oy - (y0 + dy * t + oy - dx * sd * o), 0, 1, 0, { color: C.curb, aK: [K.paint], aS: [t, o] })); G.quad(v[0], v[1], v[2], v[3]); G.quad(v[3], v[2], v[1], v[0]); } }
     const once = (list, tag) => list.filter(o => { const id = tag + o.i; for (const c of this.chunks.values()) if (c.userData.polys && c.userData.polys.has(id)) return false; (g.userData.polys = g.userData.polys || new Set()).add(id); return true; });
-    poly(once(D.sand, 's'), -0.36, K.sand, C.sand); poly(once(D.sea, 'e'), -0.28, K.water, C.water); poly(once(D.green, 'g'), -0.16, K.grass, C.grass); poly(once(D.water, 'w'), -0.10, K.water, C.water);
+    poly(once(D.pub, 'p'), -0.2, K.side, PUBC); poly(once(D.sand, 's'), -0.36, K.sand, C.sand); poly(once(D.sea, 'e'), -0.28, K.water, C.water); poly(once(D.green, 'g'), -0.16, K.grass, C.grass); poly(once(D.water, 'w'), -0.10, K.water, C.water);
 
     for (const b of W.blocks) {
       const a = Math.max(b.s0, s0), z = Math.min(b.s1, s1); if (z - a < 0.05) continue; const A = first && a <= 0 ? -30 : a, Z = last && z >= W.len ? W.len + 30 : z, h = b.rw / 2;
@@ -69,7 +78,9 @@ export class World {
         const o = sd > 0 ? oR : oL, wall = sd > 0 ? wR : wL, shop = b.M.biz[sd] >= 2, bk = b.bk[sd], us = (u1, u2) => sd > 0 ? [u1, u2] : [u2, u1];
         const beyond = s => { const w = wall(s), q = Math.abs(o(s)); return sd * (w < 44 ? Math.max(q, w + 0.6) : q + 7); };
         /* what lies past the sidewalk: grass where the green layer says so, else a front yard, paved at shops */
-        free(sd, A, Z, (x, y) => { const n = Math.max(1, Math.round((y - x) / 8)); for (let i = 0; i < n; i++) { const p0 = x + (y - x) * i / n, p1 = x + (y - x) * (i + 1) / n, m = (p0 + p1) / 2; const q = W.pos(m, sd * (Math.abs(o(m)) + 3)); const gr = this.src.inGreen(q[0], q[1]); if (Math.abs(beyond(m)) - Math.abs(o(m)) > 0.25) ribbon(p0, p1, ...us(o, beyond), UP - 0.015, gr ? K.grass : shop ? K.side : K.yard, gr ? C.grass : shop ? C.side : C.yard); } });
+        free(sd, A, Z, (x, y) => { const n = Math.max(1, Math.round((y - x) / 8)); for (let i = 0; i < n; i++) { const p0 = x + (y - x) * i / n, p1 = x + (y - x) * (i + 1) / n, m = (p0 + p1) / 2; const q = W.pos(m, sd * (Math.abs(o(m)) + 3));
+          /* with the parcels drawn, only a forecourt before a shop is added: the rest is the public ground or the lot itself */
+          if (D.pub.length && this.src.isPub(...W.pos(m, 0).slice(0, 2))) { const gap = Math.abs(wall(m)) - Math.abs(o(m)); if (shop && gap > 0.25 && gap < 4) ribbon(p0, p1, ...us(o, beyond), UP - 0.015, K.side, C.side); continue; } const gr = this.src.inGreen(q[0], q[1]); if (Math.abs(beyond(m)) - Math.abs(o(m)) > 0.25) ribbon(p0, p1, ...us(o, beyond), UP - 0.015, gr ? K.grass : shop ? K.side : K.yard, gr ? C.grass : shop ? C.side : C.yard); } });
         if (!b.car) continue;
         free(sd, A, Z, (x, y) => { ribbon(x, y, ...us(sd * h, o), UP, K.side, C.side); curb(x, y, sd * h, sd);
           if (bk) { const u0 = sd * (h + 0.35), u1 = sd * (h + 0.35 + bk.w); ribbon(x, y, ...us(u0, u1), UP + 0.012, K.bike, bk.old ? C.bikeOld : C.bike); for (const u of [u0 + sd * 0.06, u1 - sd * 0.06]) ribbon(x, y, u - 0.04, u + 0.04, UP + 0.02, K.paint, C.white); } });
@@ -156,10 +167,11 @@ export class World {
       const pts = []; for (let i = 0; i < o.xy.length; i += 2) pts.push([o.xy[i], o.xy[i + 1]]); if (pts.length > 3 && Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]) < 0.05) pts.pop(); if (pts.length < 3) continue;
       let area = 0; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; area += a[0] * b[1] - b[0] * a[1]; } if (area < 0) { pts.reverse(); area = -area; } area /= 2; if (area < 6) continue;
       const fl = o.fl, seed = rnd(o.i, 1), H = fl * FLOOR + (fl > 1 ? 0.95 : 0.35), tower = fl >= 13, st = tower ? 2 : fl >= 6 ? (seed < 0.75 ? 1 : 0) : seed < 0.3 ? 1 : 0; const c = tower ? TOWER[Math.floor(rnd(o.i, 2) * TOWER.length)] : WALLS[Math.floor(rnd(o.i, 2) * WALLS.length)], pil = !tower && fl >= 3 && fl <= 9 && rnd(o.i, 3) < 0.42 ? 10 : 0;
-      const mine = this.shopWalls(pts, shopsBy); const n = pts.length, Y0 = o.over ? 5.4 : 0; if (o.over && H < 7) continue;
+      const mine = this.shopWalls(pts, shopsBy); const n = pts.length, signed = !o.over, Y0 = o.over ? 5.4 : 0; if (o.over && H < 7) continue;
       for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy); if (len < 0.15) continue; const nx = dy / len, ny = -dx / len, mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
         const p = W.proj(mx, my, 60); let front = false; if (p) { const q = W.pos(p[0], 0), side = p[1] >= 0 ? 1 : -1, toward = -side * (nx * q[3] - ny * q[2]); const wall = side > 0 ? W.at(W.dr, Math.max(0, Math.min(W.len, p[0]))) : W.at(W.dl, Math.max(0, Math.min(W.len, p[0]))); front = toward > 0.6 && Math.abs(p[1]) < wall + 5; }
         const style = front ? st + pil : tower ? 2 : rnd(o.i, 10 + i) < 0.55 ? 4 : 0; wallQuad(a, b, Y0, H, [nx, ny], c, len, H, o.over ? st : style, seed + i * 0.13);
+        if (front && len >= 3.2 && signed) this.fronts.push({ a, dx: dx / len, dy: dy / len, nx, ny, len });
         if (!front || len < 3 || o.over) continue;
         /* shops stand where the licensing register has an open business */
         const hit = []; for (const q of mine) if (q.k === i) hit.push([q.t, q.g]);
@@ -190,7 +202,30 @@ export class World {
     list.forEach((q, i) => { c.set(1, 1, 1); set(q, m, c, i); im.setMatrixAt(i, m); im.setColorAt(i, c); }); im.castShadow = shadow; im.receiveShadow = true; im.computeBoundingSphere(); g.add(im); return im;
   }
 
+  /* the property line as a low wall, and a rail where the promenade meets the sand */
+  edges_(g, D) {
+    const list = [], post = [], WALL = [0.74, 0.71, 0.62], IRON = [0.33, 0.34, 0.35];
+    const seg = (q, y, h, t, c, to) => { const dx = q[2] - q[0], dy = q[3] - q[1], l = Math.hypot(dx, dy); if (l > 0.1) to.push([(q[0] + q[2]) / 2, (q[1] + q[3]) / 2, y, Math.atan2(dy, dx), l + t * 0.5, h, t, c]); };
+    for (const q of D.fence) seg(q, 0.2, 0.55, 0.18, WALL, list);
+    for (const q of D.rail) { seg(q, 1.05, 0.07, 0.08, IRON, list); seg(q, 0.62, 0.04, 0.04, IRON, list); const l = Math.hypot(q[2] - q[0], q[3] - q[1]); for (let d = 0; d < l; d += 1.5) post.push([q[0] + (q[2] - q[0]) * d / l, q[1] + (q[3] - q[1]) * d / l, 0.45, 0, 0.06, 1.2, 0.06, IRON]); }
+    this.inst(g, this.geo.unit, this.flat, list.concat(post), (q, m, cl) => { m.compose(new THREE.Vector3(q[0] - this.ox, q[2], this.oy - q[1]), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), q[3]), new THREE.Vector3(q[4], q[5], q[6])); cl.setRGB(...q[7]); }, false);
+  }
+  /* the names of licensed businesses over their doors: all of a stretch in one texture, one draw */
+  shopSigns(g, D, s0, s1) {
+    const W = this.W, fronts = this.fronts.splice(0), put = [];
+    for (const q of D.signs) { let bd = 9, best = null; for (const f of fronts) { const t = Math.max(1.6, Math.min(f.len - 1.6, (q.x - f.a[0]) * f.dx + (q.y - f.a[1]) * f.dy)); if (f.len < 3.2) continue; const d = Math.hypot(f.a[0] + f.dx * t - q.x, f.a[1] + f.dy * t - q.y); if (d < bd) { bd = d; best = [f, t]; } } if (!best) continue; const [f, t] = best; if (put.some(p => p.f === f && Math.abs(p.t - t) < 3.6)) continue; put.push({ f, t, n: q.n }); if (put.length >= 96) break; }
+    if (!put.length) return;
+    const CW = 256, CH_ = 48, cols = 4, rows = Math.ceil(put.length / cols), cv = document.createElement('canvas'), x = cv.getContext('2d'); cv.width = CW * cols; cv.height = CH_ * rows; const fam = getComputedStyle(document.body).getPropertyValue('--sans') || 'sans-serif';
+    const A = new Acc({ uv: 2 });
+    put.forEach((p, i) => { const cx = (i % cols) * CW, cy = Math.floor(i / cols) * CH_; x.font = '600 28px ' + fam; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = /[א-ת]/.test(p.n) ? 'rtl' : 'ltr'; const tw = Math.min(CW - 16, x.measureText(p.n).width + 24); x.fillStyle = '#2f2d2a'; x.fillRect(cx + (CW - tw) / 2, cy + 4, tw, CH_ - 8); x.fillStyle = '#f6f3ea'; x.fillText(p.n, cx + CW / 2, cy + CH_ / 2 + 2, CW - 30);
+      const f = p.f, w = 3.2, h = w * CH_ / CW, mx = f.a[0] + f.dx * p.t + f.nx * 0.16, my = f.a[1] + f.dy * p.t + f.ny * 0.16;
+      const v = [[-1, 0], [1, 0], [1, 1], [-1, 1]].map(([a, b]) => A.vert(mx + f.dx * a * w / 2 - this.ox, 2.88 + b * h, this.oy - (my + f.dy * a * w / 2), f.nx, 0, -f.ny, { uv: [(cx + (a + 1) / 2 * CW) / cv.width, 1 - (cy + (1 - b) * CH_) / cv.height] })); A.quad(v[0], v[1], v[2], v[3]); });
+    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; const m = new THREE.Mesh(A.geometry(), new THREE.MeshLambertMaterial({ map: tex, transparent: true, side: THREE.DoubleSide })); m.userData.tex = true; g.add(m);
+  }
+
   trees_(g, D) {
+    this.inst(g, this.geo.palm, this.flat, D.palms, (t, m) => { const r = rnd(t.id, 8), h = 0.82 + r * 0.36; m.compose(new THREE.Vector3(...this.at(t.s, t.u, this.ground(t.s, t.u) - 0.02)), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r * 6.283), new THREE.Vector3(h, h, h)); });
+    D.trees = D.trees.filter(t => !D.palms.some(p => Math.abs(p.s - t.s) < 2.2 && Math.abs(p.u - t.u) < 2.2));
     const by = [[], [], []]; for (const t of D.trees) if (!this.T.hid.has(t.id)) by[t.id % 3].push(this.T.moved.has(t.id) ? { ...t, u: this.T.moved.get(t.id) } : t);
     by.forEach((list, v) => this.inst(g, this.geo.trees[v], this.mats.leaf, list, (t, m, c) => { const p = this.at(t.s, t.u, this.ground(t.s, t.u) - 0.02), r = rnd(t.id, 1), h = Math.min(13, 3.4 + t.d * 0.78) * (0.92 + r * 0.16); m.compose(new THREE.Vector3(...p), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r * 6.283), new THREE.Vector3(t.d * 1.02, h, t.d * 1.02)); const k = 0.88 + rnd(t.id, 2) * 0.24; c.setRGB(k, k, k * 0.96); }));
   }

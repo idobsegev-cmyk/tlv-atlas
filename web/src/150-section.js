@@ -46,7 +46,8 @@ const SEC=(()=>{
     const trees={'-1':0,'1':0};for(const d of dd)for(const t of d.trees)trees[String(t[1])]++;
     const bkSide=(()=>{const c={};for(const d of dd)if(d.bike!=null)c[d.bike]=(c[d.bike]||0)+1;let b=null,bn=0;for(const k in c)if(c[k]>bn){bn=c[k];b=+k;}return b;})();
     const pk=Math.max(0,...kb.map(k=>BB.peak[k]||0)),lane=kb.some(k=>BB.lane[k]);
-    const corr=F.corr||0,blvd=F.blvd>0.5,ow=F.ow>0.5&&!blvd&&!rail,FD=flowDir(ed,sd.dx,sd.dy),ped=F.ped>0.5,part=F.part>0.5;
+    const corr=F.corr||0,blvd=F.blvd>0.5,ow=F.ow>0.5&&!blvd&&!rail,FD=flowDir(ed,sd.dx,sd.dy),/* a street of the city's car-free type (the seafront promenade, park paths) has no carriageway, unless buses or a train run on it */
+    carfree=!pk&&!rail&&ed.reduce((s,e)=>s+((ETYPE[e]&4)?EW[e]:0),0)>L*.5,ped=F.ped>0.5||carfree,part=F.part>0.5&&!carfree;
     const lpd=ped||part?0:rail?1:laneGuess(r,pk,corr,F.veh||0,blvd);
     const PT=F.bpath>0.4?pathsOf(ed,sd):{},tdir=ow?(FD.car===1||FD.car===-1?FD.car:flowOf(ed,sd)):0,
       /* is the direction of the car lanes known: a one-way block by its arrow, a two-way one only where two-way is established */known=ow?FD.car===1||FD.car===-1:FD.car===2;

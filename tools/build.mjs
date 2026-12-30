@@ -30,7 +30,7 @@ for (const f of data) {
   writeFileSync(join(dist, f), JSON.stringify(d));
 }
 // the estimate of the city with every proposal carried out (docs/scenario-v60.md) is large and only one view asks for it: it is not preloaded
-const lazy = ['scenario.json'];
+const lazy = ['scenario.json', 'pub.json'];
 const sizes = Object.fromEntries(data.filter(f => !lazy.includes(f)).map(f => [f.slice(0, -5), statSync(join(dist, f)).size]));
 // a public copy asks for each data file by its own content (?v=…), so a browser can keep it for good and never mixes two versions
 const marks = Object.fromEntries(data.map(f => [f.slice(0, -5), createHash('sha256').update(readFileSync(join(dist, f))).digest('hex').slice(0, 8)]));
