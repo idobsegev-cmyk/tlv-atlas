@@ -81,3 +81,6 @@ jobs:
           python pipeline/rebuild_lens.py --out "$RUNNER_TEMP/lens.json"
           cmp data/lens.json "$RUNNER_TEMP/lens.json"
           echo 'the lanes step and the chain reproduce data/lens.json byte for byte'
+          python pipeline/scenario_v60.py --out "$RUNNER_TEMP/scenario.json"
+          cmp data/scenario.json "$RUNNER_TEMP/scenario.json"
+          echo 'data/scenario.json is up to date'

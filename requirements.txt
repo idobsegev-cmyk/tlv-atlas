@@ -1,4 +1,5 @@
 # What CI runs of pipeline/ (rebuild_lens.py, scenario_v60.py, compare_lens.py) and tools/osm/match_lanes.py. CI installs this.
-# Pinned to the current stable release on PyPI, 20.12.2026. Python >= 3.12.
+# Pinned to the current stable release on PyPI, 20.12.2026 (scipy 30.12.2026). Python >= 3.12.
 numpy==2.5.5
 shapely==2.2.0
+scipy==1.18.1

@@ -114,22 +114,23 @@ def to_sea(N, E, ew, targets):
     return dist
 
 
-def main():
-    f = os.path.join(ROOT, 'data', 'lens.json'); ap = argparse.ArgumentParser(); ap.add_argument('--lens', default=f); ap.add_argument('--out', default=f); ap.add_argument('--undo', action='store_true'); a = ap.parse_args()
-    with open(a.lens, encoding='utf-8') as q: Z = json.load(q)
-    if 'v58' not in Z: Z['v58'] = {k: Z[k] for k in KEYS}
-    for k in KEYS: Z[k] = json.loads(json.dumps(Z['v58'][k]))
-    for k in NEW: Z.pop(k, None)
+ARRAYS = ['score', 'f_score', 'walk', 'bike', 'f_bike', 'transit', 'f_transit', 'w_xing', 'w_dest', 'b_path', 'f_b_path', 'b_net', 'f_b_net',
+          'b_street', 'f_b_street', 't_freq', 'f_t_freq', 't_rapid', 'f_t_rapid', 't_speed', 't_pri']
 
-    def write():
-        with open(a.out, 'w', encoding='utf-8') as q: json.dump(Z, q, ensure_ascii=False, separators=(',', ':'))
-    if a.undo: Z.pop('v58'); write(); print('undone'); return
 
+def arrays(Z):
+    """the per-edge inputs of the index as 0-1 arrays (NaN where not measured)"""
+    A = {k: u8(Z[k]) for k in ARRAYS}
+    A['blvd'] = dec(Z['edge_wblvd'], np.uint8) > 0
+    return A
+
+
+def statics(Z):
+    """what no proposal on the street itself moves: the network, what stands at each node, the residents, the sea and the big parks"""
     C, X = load('core'), load('extra')
     with open(os.path.join(ROOT, 'data', 'lbl.json'), encoding='utf-8') as q: LB = json.load(q)
     N = dec(C['nodes'], np.float32).reshape(-1, 2).astype(float); E = dec(C['edges'], np.int32).reshape(-1, 2); ew = dec(C['ew'], np.float32).astype(float)
     n, m = len(N), len(ew); ES = dec(C['e_street'], np.uint16); SN = C['snames']; nh = dec(X['node_hood'], np.uint8); eh = nh[E[:, 0]]
-    hard = np.nan_to_num(u8(Z['w_xing']), nan=1) < HARD
     snap = snapper(N)
 
     # ---- what is at each node: businesses by kind (0..6), public places (7), bike-share stations (8); residents
@@ -141,8 +142,6 @@ def main():
         s = snap(pts(k, r)); np.add.at(W[:, 7], s[s >= 0], 1)
     s = snap(pts('telofan', 30)); np.add.at(W[:, 8], s[s >= 0], 1)
     an = dec(C['a_node'], np.int32); ap_ = dec(X['a_pop'], np.float32).astype(float); pop = np.zeros(n); okk = (an >= 0) & (an < n); np.add.at(pop, an[okk], ap_[okk])
-    S, I, P = reach(N, E, ew, hard, W, pop)
-
     # ---- the sea and the big parks: the westmost nodes of each 100 m band, offset by their distance to the coast nearby; park neighbourhoods,
     # gardens of 3 ha and up, linear parks
     band = np.floor(N[:, 1] / 100).astype(int); minx = {}
@@ -158,31 +157,63 @@ def main():
     T += [(int(j), 0.0) for e in np.nonzero(linep)[0] for j in E[e]]
     sea_n = to_sea(N, E, ew, T); sea = np.minimum(sea_n[E[:, 0]], sea_n[E[:, 1]])
 
+    return dict(N=N, E=E, ew=ew, m=m, ES=ES, SN=SN, eh=eh, X=X, W=W, pop=pop, sea=sea, linep=linep)
+
+
+def reached(T, xing):
+    """reach along the network, half past a road that is hard to cross"""
+    hard = np.nan_to_num(xing, nan=1) < HARD
+    return reach(T['N'], T['E'], T['ew'], hard, T['W'], T['pop'])
+
+
+def urban(A, T, R):
+    """combined score of every edge, today and 2031: ({'': (score, surroundings, street, transit part), 'f_': ...}, the surroundings' parts)"""
+    E, m, sea, linep = T['E'], T['m'], T['sea'], T['linep']
+    S, I, P = R
     # ---- per edge
     e2 = lambda v: (v[E[:, 0]] + v[E[:, 1]]) / 2
     c_shop = lg(e2(S[:, 1:6].sum(1) + 0.5 * S[:, 6]), 20, 250); c_pub = lg(e2(S[:, 7]) + 1, 2, 14); c_mix = e2((S[:, 1:6] >= 5).sum(1) / 5.0)
     c_net = lin(e2(I), 10, 45); c_pop = lin(e2(P), 5000, 25000); c_sea = lin(-np.nan_to_num(sea, nan=1e9, posinf=1e9), -1500, -400)
-    c_bs = lin(e2(S[:, 8]), 0, 2); c_dest = np.nan_to_num(u8(Z['w_dest']))
+    c_bs = lin(e2(S[:, 8]), 0, 2); c_dest = np.nan_to_num(A['w_dest'])
     def surr(p):
-        tr = 0.4 * np.nan_to_num(u8(Z[p + 't_freq'])) + 0.4 * np.nan_to_num(u8(Z[p + 't_rapid'])) + 0.2 * c_bs
+        tr = 0.4 * np.nan_to_num(A[p + 't_freq']) + 0.4 * np.nan_to_num(A[p + 't_rapid']) + 0.2 * c_bs
         return (20 * c_shop + 10 * c_pub + 10 * c_mix + 15 * c_dest + 15 * c_net + 15 * tr + 5 * c_pop + 10 * c_sea) / 100, tr
-    blvd = dec(Z['edge_wblvd'], np.uint8) > 0; sp, pr = u8(Z['t_speed']), u8(Z['t_pri']); ts = np.where(np.isnan(sp), pr, np.where(np.isnan(pr), sp, (sp + pr) / 2))
+    blvd = A['blvd']; sp, pr = A['t_speed'], A['t_pri']; ts = np.where(np.isnan(sp), pr, np.where(np.isnan(pr), sp, (sp + pr) / 2))
     def street(p):
-        walk, bike = u8(Z['walk']), u8(Z[p + 'bike']); wd = np.nan_to_num(u8(Z['w_dest']))
+        walk, bike = A['walk'], A[p + 'bike']; wd = np.nan_to_num(A['w_dest'])
         walkS = np.clip((walk - 0.24 * wd) / 0.76, 0, 1); walkS = np.where(blvd, np.clip(walkS + 0.10, 0, 1), walkS)
-        bikeS = np.where(np.isnan(u8(Z[p + 'b_path'])), bike * (0.75 + 0.25 * np.nan_to_num(u8(Z[p + 'b_net']))), bike)
+        bikeS = np.where(np.isnan(A[p + 'b_path']), bike * (0.75 + 0.25 * np.nan_to_num(A[p + 'b_net'])), bike)
         V = np.vstack([walkS, bikeS, ts]); Wt = np.array([.5, .3, .2])[:, None] * np.ones(m); ok = ~np.isnan(V)
         st = (np.where(ok, V, 0) * Wt).sum(0) / np.maximum((Wt * ok).sum(0), 1e-9)
         return st
     out = {}
     for p in ('', 'f_'):
-        old = u8(Z[p + 'score']); tr_l = u8(Z[p + 'transit']); avg3 = (u8(Z['walk']) + u8(Z[p + 'bike']) + tr_l) / 3
+        old = A[p + 'score']; tr_l = A[p + 'transit']; avg3 = (A['walk'] + A[p + 'bike'] + tr_l) / 3
         su, tr = surr(p); st = street(p)
         sc = np.cbrt(st) * np.power(su, 2 / 3); sc = np.minimum(sc, su + 0.15)
         sc = np.where(linep, np.maximum(sc, st), sc)
         sc = np.where(old < avg3 - 0.015, np.minimum(sc, old), sc)          # section 59: scores are stored in steps of 0.01, so rounding alone is not the rule
         sc = np.where(np.isnan(old), np.nan, sc)
         out[p] = (sc, su, st, tr)
+    return out, (c_shop, c_pub, c_mix, c_net, c_pop, c_sea)
+
+
+def main():
+    f = os.path.join(ROOT, 'data', 'lens.json'); ap = argparse.ArgumentParser(); ap.add_argument('--lens', default=f); ap.add_argument('--out', default=f); ap.add_argument('--undo', action='store_true'); a = ap.parse_args()
+    with open(a.lens, encoding='utf-8') as q: Z = json.load(q)
+    if 'v58' not in Z: Z['v58'] = {k: Z[k] for k in KEYS}
+    for k in KEYS: Z[k] = json.loads(json.dumps(Z['v58'][k]))
+    for k in NEW: Z.pop(k, None)
+
+    def write():
+        with open(a.out, 'w', encoding='utf-8') as q: json.dump(Z, q, ensure_ascii=False, separators=(',', ':'))
+    if a.undo: Z.pop('v58'); write(); print('undone'); return
+
+    T = statics(Z)
+    A = arrays(Z)
+    out, comp = urban(A, T, reached(T, A['w_xing']))
+    ew, eh, m = T['ew'], T['eh'], T['m']
+    c_shop, c_pub, c_mix, c_net, c_pop, c_sea = comp
     Z['score'], Z['f_score'] = enc_u8(out[''][0]), enc_u8(out['f_'][0])
     Z['u_street'], Z['u_surr'], Z['f_u_surr'] = enc_u8(out[''][2]), enc_u8(out[''][1]), enc_u8(out['f_'][1])
     for k, v in (('u_shop', c_shop), ('u_pub', c_pub), ('u_mix', c_mix), ('u_net', c_net), ('u_tr', out[''][3]), ('u_pop', c_pop), ('u_sea', c_sea)): Z[k] = enc_u8(v)

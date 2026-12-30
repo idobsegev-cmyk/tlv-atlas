@@ -406,6 +406,7 @@ All geometry is in a local projection in metres: `x=(lon-lon0)·kx`, `y=(lat-lat
 | conn.json | Ways that are not streets, short cuts, joins, whole lines of the light rail |
 | fut.json, shade.json | 2031, and what the city has announced; canopy per edge and neighbourhood |
 | ideas.json | Section 41 |
+| scenario.json | Section 60: an estimate of the city with every proposal carried out (`scenario_v60.py`, contract in `docs/scenario-v60.md`). Copied to `dist/` but not preloaded |
 
 **Order of the index:** lens_v18 → bike_v19 → streets_v20 → width_v22 → stale_v23 → noise_v24 → noise_v27 → frontage_v30 → sidewalk_v31 → crossing_v39 → crosswalks_v40 → parkline_v44 → links_v55 → noise_v57 → urban_v58.
 CI reruns it from noise_v27 on and compares `lens.json` byte for byte. After it: crossings_v43, flows_v29, ideas_v41.

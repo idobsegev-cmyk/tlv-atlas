@@ -1,0 +1,146 @@
+# תרחיש "העיר עם כל ההצעות" (section 60)
+
+`data/scenario.json` is an **estimate** of the city with every proposal the atlas makes carried out. It is never mixed into `lens.json`, and the
+city's announced plans (`fut.json`, the metro, the rail) are not part of it. There is no 2031 version of it.
+
+## How it is made
+
+```
+node tools/build.mjs
+CHROME=$(which google-chrome) python3 tools/scenario_inventory.py     # needs playwright; writes pipeline/data/scenario_inventory.json
+python3 pipeline/scenario_v60.py                                      # needs numpy, scipy; writes data/scenario.json
+```
+
+The inventory is read from the built page itself (`fixesFor`, `FIX.onStreet` for every named street, `IDEA.corner` for every junction), so the
+ids are the site's. Run it again when the catalogue changes (`web/src/155`, `160`, `245`, `315`, `int.json`, `ideas.json`); run the scenario
+again after any change of `lens.json`. CI checks the second step byte for byte, not the first (it needs a browser).
+
+The score is computed by the pipeline's own rules on the changed attributes, and applied as the difference from today (as `links_v55` and
+`noise_v57` do). The combined score then goes through `urban_v58.py`. An unchanged state gives today exactly (asserted in the script).
+
+## Today against the scenario
+
+| City, length-weighted | today | all proposals |
+|---|---|---|
+| Combined | 55.0 | 56.3 |
+| Walking | 71.8 | 73.9 |
+| Cycling | 46.9 | 51.1 |
+| Public transport | 70.5 | 71.4 |
+| Street length scoring 0-30 / 30-50 / 50-70 / 70+ (%) | 9.7 / 28.7 / 37.7 / 23.9 | 8.3 / 27.1 / 38.6 / 26.0 |
+
+Length whose combined score changes by at least half a point: 256 km. Length with a physical change that the index sees: 321 km.
+
+| `cat` | label | proposals | with an effect | km of street (all proposals) |
+|---|---|---|---|---|
+| `corner` | צמתים ופינות | 3085 | 0 | 214.2 |
+| `trees_shade` | עצים וצל | 850 | 824 | 177.7 |
+| `calming` | האטה ושקט | 241 | 241 | 69.6 |
+| `part_time` | סגירה בחלק מהזמן | 230 | 0 | 30.6 |
+| `bike_path` | שבילי אופניים | 216 | 202 | 71.6 |
+| `lot_front` | חזיתות לאורך חניונים | 177 | 177 | 39.2 |
+| `modal_filter` | חסימת קיצורי דרך | 99 | 0 | 390.9 |
+| `sidewalk` | הרחבת מדרכות | 95 | 86 | 14.6 |
+| `bus_lane` | נתיבי תחבורה ציבורית | 51 | 51 | 37.2 |
+| `pedestrian_street` | מדרחובים | 49 | 48 | 9.1 |
+| `crossing` | מעברי חצייה | 42 | 41 | 14.2 |
+| `bus_gate` | רחוב לאוטובוסים בלבד | 36 | 36 | 18.5 |
+| `stop` | תחנות | 33 | 0 | 0.6 |
+| `contraflow` | אופניים נגד כיוון התנועה | 30 | 20 | 9.6 |
+| `lane_removal` | נתיב פחות לרכב | 24 | 24 | 10.8 |
+| `bike_street` | רחובות אופניים | 21 | 0 | 9.2 |
+| `square` | כיכרות | 7 | 0 | 1.9 |
+| `signal` | תיאום רמזורים | 2 | 0 | 4.0 |
+| total | | 5288 | 1750 | |
+
+## Data contract
+
+The build copies the file to `dist/scenario.json` but does **not** preload it (`lazy` in `tools/build.mjs`): fetch it when the view is first
+opened. It is about 4.7 MB.
+
+```
+{
+  v: 1, estimate: true,
+  base_lens_md5: md5 of the lens.json it was computed from,
+  edges_n: 44142,
+  city: {
+    scores: { score: [today, after], walk: [..], bike: [..], transit: [..] },      // 0-100, one decimal
+    km_share_0_30_50_70: [ [4 numbers today], [4 numbers after] ],                 // percent of street length
+    km_changed_score: number,  km_physical: number
+  },
+  hoods: [ null | { score, walk, bike, transit, surr, street } ],                  // same index and order as lens.hoods; 0-100, after
+  categories: { <cat>: { label (Hebrew), n, scored, km } },
+  rules: { <name>: English sentence },                                             // the assumptions; also below
+  changes: [ Change ],
+  edges: { <key>: base64 }                                                         // the whole after-state, 44,142 entries each
+}
+
+Change = {
+  id:     the site's id (FIX ids: "cat-…", "id-…", "gw-…", "nb-…", "nw-…", "b-N", "k-N", "x-N", "cn-…"),
+  type:   the site's type (pedestrian, trees, bus_lane, …; "signal_sync" for the gw-pair ones),
+  cat:    one of the categories above (the filter),
+  title, what:  Hebrew, as the site says them, plain text,
+  street: name,  hood: neighbourhood index (as lens.hoods) or null,
+  x, y:   the point of the proposal, map coordinates as core.json,
+  len:    metres of its edges,
+  ed:     base64 Int32 array of edge indices (empty for two crossings that are not on the street network),
+  eff:    null | { score, walk, bike, transit, city },
+  why:    only when eff is null: a Hebrew sentence saying why,
+  dropped: number of its edges taken by other proposals (absent if none),
+  by:      up to three ids that took them
+}
+```
+
+`eff` is what the change does **alone** on today's city: `score`, `walk`, `bike`, `transit` in points (0-100), length-weighted over its edges;
+`city` in points of the city's combined score (four decimals, small). Effects do not add up to the city total, because proposals overlap.
+A change with `dropped` has its `eff` computed on the edges it kept.
+
+### `edges`
+
+Same encoding as the arrays in `lens.json` (and the `f_` keys): each value belongs to the edge of the same index. Every array is complete, so
+swap it in whole; an edge that does not change holds today's value.
+
+| keys | type | meaning |
+|---|---|---|
+| `score`, `walk`, `bike`, `transit`, `u_street`, `u_surr`, `w_cross`, `w_xing`, `w_shade`, `w_sw`, `w_wid`, `w_lot`, `w_noise`, `b_path`, `b_net`, `b_comf`, `b_street`, `t_pri` | Uint8 | 0-100; 255 = not measured |
+| `noise_db` | Uint8 | dB(A), 0 = none |
+| `veh` | Uint16 | vehicles a day / 100 |
+| `veh_src`, `bdirs`, `bq`, `edge_bike`, `bclass` | Uint8 | as in `lens.json` |
+| `shade_walk` | Uint8 | percent |
+| `sw_dm` | Uint8 | sidewalk width, decimetres; 254 and up are codes |
+| `block_m` | Uint16 | metres between crossings |
+| `edge_ped` | Uint8 | 1 = closed to cars (today's array is in `v3.json`) |
+| `lanes_xing` | Uint8 | lanes x 10; 0 = unknown |
+
+For the swap, follow `setFuture` in `web/src/030-model.js`: keep the arrays of today, and on the scenario view put these into `LS` / `CF` and
+their siblings, then `wipe()`. A closed street has `w_cross`, `w_xing`, `w_wid` = 255 (as Park HaMesila today). Turn the 2031 switch off and
+disable it while the scenario is on. Texts and drawings that read other data (lanes from `lbl.json`, the street illustration) still show today:
+say on the screen that the view is an estimate, and keep the drawings labelled as today or as the single proposal.
+
+## Rules and assumptions
+
+| rule | |
+|---|---|
+| Street closed to cars | replaces every car-related change on the same edges; trees and frontages stay |
+| One lane a direction | bus lane, then bike path or lane, then lane removal for the sidewalk |
+| Parking rows (`lens.park`, unknown = 2) | bus lane, bike, sidewalk, trees; trees go on a sidewalk of 3.5 m and up, else dropped |
+| Same kind twice on an edge | changes it once |
+| Bus lane | only the priority component (`pri`); a faster bus is not assumed |
+| Bike path | road level, both ways, 100; joins the best network it touches; `+1.0 m` to the sidewalk when moved off it |
+| Lane removal | two lanes (unknown = 4); sidewalks +3.25 m each when no path is built, with trees |
+| Trees | 7 m crown (upper quartile of the canopy survey), every 16.5 m in parking places or 8 m on a sidewalk, one side, grown trees |
+| Calming | 2 dB quieter; posted speed 30 |
+| Sidewalk in place of parking | +1.1 m on the narrower side |
+| Frontage along a lot | `w_lot` = 100 |
+| Floor | no proposal lowers a street's combined score; closing a street never lowers its walking lens |
+| Unchanged | residents, businesses, places, transit service, surroundings; a new crossing on a hard road changes reach |
+
+No effect, with the reason in `why`: corners (signal timing and corner geometry are not in the index), part-time closures, fabric shade, modal
+filters (no traffic model), squares, stops, signal coordination, shared "bike streets".
+
+## What this estimate does not know
+
+- Traffic does not move to other streets: a closed or narrowed road makes no neighbour busier. This flatters the closures and lane removals.
+- Volumes, speeds and lane counts after a change are assumptions, not a transport model. Nothing here was checked for engineering feasibility.
+- The site's catalogue decides where to propose from name-level lane data (`lbl.json` `osm.lanes`); the index reads the per-edge lanes of
+  section 59. Where the two disagree a proposal can be made for a street whose index does not see that many lanes.
+- 3,085 of the 5,288 proposals are corners and have no effect, so "all the proposals" moves the score far less than their number suggests.
