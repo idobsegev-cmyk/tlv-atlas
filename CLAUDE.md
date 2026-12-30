@@ -135,24 +135,48 @@ Sections 13, 16 and 18 hold the approved index (thresholds, weights, sources); 6
 - Short, sectioned, pleasant texts, with illustrations in headings. Neighbourhood texts too.
 - Gender-neutral where possible (הולכי רגל, not הולך רגל); where gender can't be avoided, alternate.
 
-## What is not in the repo yet
+## The first pipeline (`pipeline/base/`, `raw/`)
 
-The first pipeline (`lenses.py`, `networks.py`, `build3.py`, the `fetch*`, `process*`, `gtfs*`,
-`openbus_fetch`, `crashes_fetch`, `shade`, `edge_types`, `labels_prep`, `basemap`, `context` scripts),
-the 73 raw layers (municipal GIS, CBS crash files 2020 to 2024, Open Bus 14 to 17.12), the MOT GTFS
-(1.1 GB unpacked, 155 MB zipped) and the `out_*.json` intermediates were made in the claude.ai chat
-where the atlas was first built, and exist only there. Until they are brought in, `data/*.json` is
-the source of truth and index work is a step on top of it (`pipeline/`, in the order of
-`docs/ARCHITECTURE.md`). When they arrive: scripts go to `pipeline/base/`, raw layers to `raw/`
-(files under 50 MB in git, larger ones listed in `raw/MANIFEST.tsv` with source URL and sha256 and
-fetched by a script), and the step "rerun from raw" goes into CI only once it reproduces `data/`.
+Since 30.12 the repo holds the scripts that turned the raw layers into the first `out_*.json`
+(`pipeline/base/`, order and inputs in its README), the raw layers under 50 MB (`raw/`, every file
+with its source and sha256 in `raw/MANIFEST.tsv`), the saved results (`raw/out/`) and the values that
+were once set by hand (`raw/hand/patches.json`: reproduced, not explained).
+
+```
+python3 -m pip install -r pipeline/base/requirements.txt
+python3 raw/fetch_all.py              # the tree canopy (60 MB); reports the GTFS
+python3 pipeline/base/run_all.py      # raw/ -> build/base/out_*.json, compared with raw/out/ and data/
+python3 pipeline/base/served.py       # the steps of 22.12 on top, compared with data/
+```
+
+CI `base-repro` runs exactly this on a clean runner. What it showed on 30.12:
+- All 20 steps run. Without the GTFS, `gtfs` and `gtfs2` take their saved results from `raw/out/`.
+- Equal to `data/` byte for byte: base, shade, core, extra, more, obus, routes. `net` differs only in
+  the order of weak links of equal length (`networks.py` walks a Python set, line 771).
+- conn, lbl, fut, ctx equal `data/` as of commit c1d3baa (22.12); later scripts in `pipeline/` added keys.
+- lens and int come out with the same content as `raw/out/` but not the same bytes; v3 and int differ
+  from `data/` because later steps in `pipeline/` changed them.
+- `ideas_v41.py` and `flows_v29.py` rebuild `data/ideas.json` and `data/gate.json` byte for byte from
+  `data/` (gate downloads two elevation models).
+
+Still missing, so not every `data/` file can be rebuilt from `raw/` in one run:
+- **The OSM-lanes step of 23.12** (writes `w_xing`, `walk`, `score`, `f_score`, `hoods` and `v27.lanes` in
+  `lens.json`). Its input is `tools/osm/lanes-2026-12-22.txt`; the script was never saved.
+- **The GTFS of 18.12.2026** (154,736,738 bytes). The ministry has replaced it; only the build workspace
+  had a copy. Without it `gtfs`, `gtfs2` and `pipeline/lines_v35.py` cannot rerun.
+- **One chain from `out_*.json` to today's `data/`.** Every later step is a script in `pipeline/`
+  (order in `docs/ARCHITECTURE.md`) and the lens chain v27 to v58 is checked in `check`, but nobody has
+  yet run all of them in a row from the base outputs.
+- The tree canopy is a live municipal layer. It still matched the manifest on 30.12; when it drifts,
+  shade and everything after it will drift too.
 
 ## Layout
 
 ```
 web/        index.html (the page and its CSS), src/ (the modules), parts/, fonts.css, street3d.js (built from street3d/)
 data/       17 precomputed JSON files (base64 typed arrays), the UI's only input
-pipeline/   Python that writes data/, one script per section; needs numpy, some need scipy and shapely
+raw/        the raw layers (MANIFEST.tsv, fetch_all.py), raw/out/ saved first results, raw/hand/ hand values
+pipeline/   Python that writes data/, one script per section; pipeline/base/ the first scripts, from raw/
 tools/      build.mjs, parity.mjs + live-manifest.txt, smoke.mjs (jsdom), ui-tests/ (Chrome), station_walks.py, osm/, gis/
 docs/       ARCHITECTURE.md (modules, data files, checks), RESEARCH.md, REVIEW.md, profile-taste.md, STACK.md
 .claude/    skills vendored from Anthropic's public repos (see .claude/skills/VENDORED.md)
