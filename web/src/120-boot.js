@@ -75,7 +75,7 @@ const PROTO_ROUTE=(()=>{let applying=false,last=null,tail='';const TITLE='כל �
       if(q.has('c')){const[t,i]=q.get('c').split('.');/* the lists are rebuilt with new data: an old link that now points at another card opens nothing */try{if(t==='seg'){if(+i>=0&&+i<M){segmentCard(+i);flyTo(EMX[+i],EMY[+i],Math.max(V.s,1.2));}}else openEntity({t,i:+i});}catch(e){S.ent=null;}if(!S.ent||q.has('n')&&title()!==q.get('n'))closeCard();return;}
       if(q.has('s')){const w=q.get('s'),e=q.has('e')?+q.get('e'):NaN;let sid=SNAMES.indexOf(w);if(sid<0)sid=SNAMES0.indexOf(w);if(sid>=0){if(e<M&&(SNAMES[ES[e]]===w||SNAMES0[ES[e]]===w))openStreetAt(e);else{const ed=streetEdges(sid);if(ed.length)openStreetAt(ed[ed.length>>1]);}}}
       else if(q.has('h')){const i=HOODS.findIndex(h=>h.name===q.get('h'));if(i>=0)selectHood(i,true);}
-      else{if(S.origin)clearOrigin();else if(S.ent)closeCard();if(S.selHood>=0)selectHood(-1);}}finally{applying=false;set();}};
+      else{if(S.origin)clearOrigin();else if(S.ent)closeCard();if(S.selHood>=0)selectHood(-1);/* a link to the view with every proposal opens on its card, like the switch */if(first===true&&S.scen)SCN.showCard();}}finally{applying=false;set();}};
   /* one step up: the large drawing, the open detail, the card this one was opened from, the card, the neighbourhood */
   const up=()=>{if(drawerOpen())setDrawer(false);else if(S.cfocus&&S.prof)focusComp(S.prof,S.cfocus.k);else if(navBack());else if(S.origin)clearOrigin();else if(S.ent)closeCard();else if(S.selHood>=0)selectHood(-1);else if(S.scen)SCN.off();write();};
   const pop=e=>{if(BACK.pop(e))return;
