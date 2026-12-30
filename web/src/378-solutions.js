@@ -18,8 +18,8 @@ const SOL=(()=>{
   const COMPK={dest:'dest',cross:'cross',front:'front',shade:'shade',comf:'shade',sw:'sw',wid:'wid',xing:'cross',lot:'lots',path:'bike',street:'bike',net:'bike',speed:'bus',pri:'bus',rapid:'rail',noise:'noise'};
   /* sources of the effects that the ideas claim. The others come from IDEA.PROOF, checked when the ideas were written */
   const SRC={
-    island:['אי מפלט להולכי רגל באמצע הכביש מפחית **כ-56%** מהתאונות שבהן הם נפגעים.','הרשות הפדרלית לכבישים בארה״ב (FHWA), Proven Safety Countermeasures','https://highways.dot.gov/safety/proven-safety-countermeasures/medians-and-pedestrian-refuge-islands-urban-and-suburban-areas','זו הערכה לכבישים בארה״ב, לא לרחוב הזה.'],
-    diet:['הפיכת ארבעה נתיבים לשלושה עם שביל או מדרכה מפחיתה **ב-19% עד 47%** את מספר התאונות.','הרשות הפדרלית לכבישים בארה״ב (FHWA), Road Diet','https://highways.dot.gov/safety/proven-safety-countermeasures/road-diets-roadway-reconfiguration','נמדד בכבישים בארה״ב.'],
+    island:['אי מפלט להולכי רגל באמצע הכביש נועד להקטין את הסיכון להולכי רגל בחצייה.','הרשות הפדרלית לכבישים בארה״ב (FHWA), Proven Safety Countermeasures','https://highways.dot.gov/safety/proven-safety-countermeasures/medians-and-pedestrian-refuge-islands-urban-and-suburban-areas','לפי ההנחיה האמריקנית, לא נמדד ברחוב הזה.'],
+    diet:['הפיכת ארבעה נתיבים לשלושה עם שביל או מדרכה נועדה להקטין את מספר התאונות.','הרשות הפדרלית לכבישים בארה״ב (FHWA), Road Diet','https://highways.dot.gov/safety/proven-safety-countermeasures/road-diets-roadway-reconfiguration','לפי ההנחיה האמריקנית.'],
     calm:['בציריך, הורדת המהירות מ-50 ל-30 קמ״ש הפחיתה את הרעש בממוצע **ב-3 עד 5 dB**.','הסוכנות האירופית לאיכות הסביבה (EEA), מקרה ציריך','https://www.eea.europa.eu/en/analysis/publications/outlook-to-2030-can-the-number-of-people-affected-by-transport-noise-be-cut-by-30/reduction-of-speed-limits-in-zurich','ההשפעה תלויה במהירות שבה נוסעים בפועל, ואין עליה נתון כאן.']};
   const srcHTML=s=>{const q=SRC[s];return '<p class="ax-r">'+ARG.rich(q[0])+' <a href="'+q[2]+'" target="_blank" rel="noopener">'+esc(q[1])+'</a> '+q[3]+'</p>';};
 

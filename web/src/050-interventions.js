@@ -32,7 +32,7 @@ const lensOn=k=>S.mode==='score'&&S.lens===k&&!S.origin;
 const crossOn=()=>lensOn('walk');
 const bikeLinksOn=()=>S.mode==='bike'||lensOn('bike');
 const laneCandOn=()=>S.mode==='bus'||lensOn('transit');
-function drawEntLink(c){const t=S.ent&&S.ent.t;if(t!=='bcand'&&t!=='xcand'&&t!=='nbcand'&&t!=='nwcand'||t==='xcand'&&S.arg)return;const k=(t==='bcand'?BCAND:t==='nbcand'?NBCAND:t==='nwcand'?NWCAND:XCAND)[S.ent.i];
+function drawEntLink(c){const t=S.ent&&S.ent.t;if(t!=='bcand'&&t!=='xcand'&&t!=='nbcand'&&t!=='nwcand'||t==='xcand'&&S.arg)return;const k=(t==='bcand'?BCAND:t==='nbcand'?NBCAND:t==='nwcand'?NWCAND:XCAND)[S.ent.i];if(!k)return;
   c.beginPath();for(const e of k.ed){const a=E[2*e],b=E[2*e+1];c.moveTo(sx(NXY[2*a]),sy(NXY[2*a+1]));c.lineTo(sx(NXY[2*b]),sy(NXY[2*b+1]));}
   c.strokeStyle='#fff';c.lineWidth=Math.max(9,V.s*17);c.stroke();c.strokeStyle=t==='xcand'?'#121212':CAND_COL;c.lineWidth=Math.max(5,V.s*10);c.stroke();
   if(t==='xcand'){dot(c,sx(k.x),sy(k.y),10,'#fff',CAND_COL,3);c.fillStyle=CAND_COL;c.font='700 14px '+SANS();c.textAlign='center';c.textBaseline='middle';c.fillText('+',sx(k.x),sy(k.y)+0.5);}}

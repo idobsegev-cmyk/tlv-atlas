@@ -280,10 +280,10 @@ const isMobile=()=>window.innerWidth<=980;
 let SHEET=1;const sheetLevel=()=>isMobile()?SHEET:2;
 function setSheet(l){if(!isMobile())return;SHEET=l;const G=$('.ex-grid').clientHeight;const h=[116,Math.round(G*0.48),Math.round(G*0.9)][l];$('#panel').style.height=h+'px';}
 {const hd=$('#sheet-h'),pn=$('#panel');let st=null;
-  hd.addEventListener('pointerdown',e=>{if(!isMobile())return;st={y:e.clientY,h:pn.offsetHeight,t:performance.now()};hd.setPointerCapture(e.pointerId);pn.style.transition='none';});
-  hd.addEventListener('pointermove',e=>{if(!st)return;const G=$('.ex-grid').clientHeight;pn.style.height=clamp(st.h-(e.clientY-st.y),96,G*0.94)+'px';});
+  hd.addEventListener('pointerdown',e=>{if(!isMobile())return;st={y:e.clientY,h:pn.offsetHeight,btn:e.target.closest('button'),drag:false};});
+  hd.addEventListener('pointermove',e=>{if(!st)return;if(!st.drag){if(Math.abs(e.clientY-st.y)<6)return;st.drag=true;hd.setPointerCapture(e.pointerId);pn.style.transition='none';}const G=$('.ex-grid').clientHeight;pn.style.height=clamp(st.h-(e.clientY-st.y),96,G*0.94)+'px';});
   const end=e=>{if(!st)return;pn.style.transition='';const G=$('.ex-grid').clientHeight,h=pn.offsetHeight,dy=e.clientY-st.y;let l;
-    if(Math.abs(dy)<6){l=SHEET===0?1:SHEET===1?2:0;}else{const sn=[116,G*0.48,G*0.9];l=sn.reduce((bi,v,i)=>Math.abs(v-h)<Math.abs(sn[bi]-h)?i:bi,0);}st=null;setSheet(l);};
+    if(!st.drag&&st.btn){st=null;return;}/* a tap on a tab is the tab's, not the grip's */if(!st.drag){l=SHEET===0?1:SHEET===1?2:0;}else{const sn=[116,G*0.48,G*0.9];l=sn.reduce((bi,v,i)=>Math.abs(v-h)<Math.abs(sn[bi]-h)?i:bi,0);}st=null;setSheet(l);};
   hd.addEventListener('pointerup',end);hd.addEventListener('pointercancel',end);
   window.addEventListener('resize',()=>{if(isMobile())setSheet(SHEET);else pn.style.height='';});}
 /* ================= map controls ================= */

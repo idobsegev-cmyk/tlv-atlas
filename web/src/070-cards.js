@@ -271,7 +271,7 @@ function gardenCard(i){const g=GARDENS[i];S.ent={t:'garden',i};bump();
 function placeCard(i){const o=PLACES[i];S.ent={t:'place',i};bump();walkPlaceCard(o.n,kindOf(o.c,o.n),'#57534e',o.x,o.y,null,'מקור: שכבת שמות המקומות, עיריית תל אביב-יפו; תושבים: אומדן לפי אזורים סטטיסטיים 2022.',{kind:'place',lbl:kindOf(o.c,o.n),a:0});}
 function openEntity(hit){const{t,i}=hit;hideTip();
   if(t==='cluster'){flyTo(hit.c.x,hit.c.y,Math.min(8,Math.max(V.s*2.4,0.55)));return;}
-  if(t==='hood')return pickHood(i);
+  if(t==='hood')return HOODS[i]?pickHood(i):void(S.ent=null);
   S.ent={t,i};
   if(t==='fix')return fixCard(i);
   if(t==='vs')return VS.open(i);
