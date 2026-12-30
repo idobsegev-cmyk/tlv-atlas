@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Downloads the raw files listed in raw/MANIFEST.tsv and checks every one against its sha256. Never replaces a file that is already here.
 
-  python3 raw/fetch_all.py                    what git does not hold: the tree canopy (60 MB) and the GTFS (155 MB)
+  python3 raw/fetch_all.py                    what git does not hold: the tree canopy (60 MB) and the GTFS (155 MB, from this repo's release; needs `gh auth login` or GH_TOKEN)
   python3 raw/fetch_all.py --gtfs FILE.zip    take the GTFS from a copy on this computer
   python3 raw/fetch_all.py --new-gtfs         accept the feed the ministry serves today. The results will not equal raw/out/ or data/
   python3 raw/fetch_all.py --verify           check what is here, download nothing
@@ -9,9 +9,11 @@
   python3 raw/fetch_all.py --all DIR --only streets.geojson,crashes/2024.json
 
 Standard library only. The city layers are live: a file that differs from the manifest is usually a layer that was updated, not a fault."""
-import argparse, collections, csv, hashlib, json, os, shutil, subprocess, sys, tempfile, time, urllib.parse, urllib.request, zipfile
+import argparse, collections, csv, hashlib, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.parse, urllib.request, zipfile
 RAW = os.path.dirname(os.path.abspath(__file__)); BASE = os.path.join(os.path.dirname(RAW), 'pipeline', 'base')
 PAGE = 2000
+NEW_GTFS = 'https://gtfs.mot.gov.il/gtfsfiles/israel-public-transportation.zip'
+API = os.environ.get('GITHUB_API_URL', 'https://api.github.com')
 
 def rows():
     with open(os.path.join(RAW, 'MANIFEST.tsv'), encoding='utf-8', newline='') as f: return list(csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE))
@@ -25,7 +27,7 @@ def sha(p):
 def get(url, to=None):
     for k in range(5):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'tlv-atlas'}), timeout=180) as r:
+            with urllib.request.urlopen(url if isinstance(url, urllib.request.Request) else urllib.request.Request(url, headers={'User-Agent': 'tlv-atlas'}), timeout=180) as r:
                 if to is None: return r.read()
                 with open(to + '.part', 'wb') as f: shutil.copyfileobj(r, f, 1 << 20)
             n = r.headers.get('Content-Length')
@@ -93,18 +95,37 @@ def unzip(z, R):
     bad = [r['path'] for r in R if r['kind'].startswith('unzip:') and (not os.path.exists(os.path.join(RAW, r['path'])) or sha(os.path.join(RAW, r['path'])) != r['sha256'])]
     print('gtfs: unpacked,', 'all the files as in the manifest' if not bad else 'these differ from the manifest: ' + ', '.join(bad))
 
+def token():
+    """the repo is private, so its releases need a login: GH_TOKEN or GITHUB_TOKEN, or the one that `gh auth login` keeps"""
+    t = os.environ.get('GH_TOKEN') or os.environ.get('GITHUB_TOKEN')
+    if t or not shutil.which('gh'): return t
+    return subprocess.run(['gh', 'auth', 'token'], capture_output=True, text=True).stdout.strip()
+
+def asset(url, to):
+    """a file of a GitHub release, by its download address"""
+    m = re.fullmatch(r'https://github\.com/([^/]+/[^/]+)/releases/download/([^/]+)/([^/]+)', url); t = token()
+    if not t: raise OSError('a GitHub login is needed: run `gh auth login`, or set GH_TOKEN')
+    def ask(u, accept):
+        q = urllib.request.Request(u, headers={'User-Agent': 'tlv-atlas', 'Accept': accept})
+        q.add_unredirected_header('Authorization', 'Bearer ' + t)          # not passed on to the storage server that GitHub sends to
+        return q
+    with urllib.request.urlopen(ask(f'{API}/repos/{m[1]}/releases/tags/{m[2]}', 'application/vnd.github+json'), timeout=60) as r: rel = json.load(r)
+    u = next((x['url'] for x in rel['assets'] if x['name'] == m[3]), None)
+    if not u: raise OSError(f'the release {m[2]} has no file {m[3]}')
+    get(ask(u, 'application/octet-stream'), to)
+
 def gtfs(R, local, new):
     r = next(x for x in R if x['kind'] == 'gtfs'); z = os.path.join(RAW, r['path']); os.makedirs(os.path.dirname(z), exist_ok=True)
     if not os.path.exists(z):
-        if local:
-            if sha(local) != r['sha256'] and not new: return print(f'gtfs: {local} is not the feed of 18.12.2026 (add --new-gtfs to use it anyway)')
-            shutil.copyfile(local, z)
-        else:
-            with urllib.request.urlopen(urllib.request.Request(r['source'], method='HEAD'), timeout=60) as h: n = int(h.headers.get('Content-Length') or 0)
-            if n != int(r['bytes']) and not new:
-                return print(f'gtfs: NOT downloaded. The ministry now serves another feed ({n:,} bytes, the atlas used {int(r["bytes"]):,}). Give a copy of the feed of 18.12.2026 with --gtfs, '
-                             'or take the new one with --new-gtfs. Without it run_all.py uses the saved out_gtfs.json and out_routes.json.')
-            get(r['source'], z)
+        try:
+            if new and not local: get(NEW_GTFS, z)
+            elif local: shutil.copyfile(local, z)
+            else: print('downloading', r['path'], flush=True); asset(r['source'], z)
+        except OSError as e:
+            sys.exit(f'gtfs: NOT downloaded ({e}). Give a copy of the feed of 18.12.2026 with --gtfs, or take the one served today with --new-gtfs. '
+                     'Without it run_all.py uses the saved out_gtfs.json and out_routes.json.')
+        if sha(z) != r['sha256'] and not new:
+            os.remove(z); sys.exit('gtfs: the file is not the feed of 18.12.2026 (its sha256 differs), so it was not kept. --new-gtfs accepts another feed')
     print('gtfs:', 'the feed of 18.12.2026' if sha(z) == r['sha256'] else 'another feed, not the one the atlas was built on'); unzip(z, R)
 
 def main():

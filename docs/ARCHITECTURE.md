@@ -406,7 +406,7 @@ and before anything ships a before/after table (`compare_lens.py`).
 
 ## 8. Known gaps
 
-- `raw/` and the first scripts are in the repo since 30.12.2026 (`pipeline/base/README.md`), without the GTFS. The OSM-lanes step of 23.12 is still not in it.
+- `raw/` and the first scripts are in the repo since 30.12.2026 (`pipeline/base/README.md`); the GTFS is in the release `gtfs-2026-12-18`. The OSM-lanes step of 23.12 is still not in it.
 - No open data on: car speeds, the pavement's surface, ramps and stairs, street parking places, signal timing, the entrances of stations. The page says so under "מה לא נכלל".
 - Width is estimated from building fronts (`corr_m`); lanes are known only where OSM has them. Shade of buildings is not measured.
 - The aerial photo is of August 2022: a crossing painted since then, and not yet in OSM, is missing.

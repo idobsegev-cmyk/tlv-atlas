@@ -50,8 +50,8 @@ for good; everything else is asked for again on every visit.
 ## The raw files
 
 `raw/` holds the municipal GIS layers, Open Bus extracts, crash records and traffic counts (`raw/MANIFEST.tsv`: source, date, size and sha256 of every file), and `pipeline/base/` the first
-scripts that turned them into `data/`. Two sources are too big for git: `python3 raw/fetch_all.py` brings the tree canopy; the GTFS of 18.12.2026 is no longer served and
-needs a kept copy. The base run gives 7 of the 17 data files byte for byte; the rest were changed by later steps (`pipeline/base/README.md`). So `data/*.json` is still the
+scripts that turned them into `data/`. Two sources are too big for git: `python3 raw/fetch_all.py` brings the tree canopy from the city, and the GTFS of 18.12.2026
+from the release `gtfs-2026-12-18` of this repo. The base run gives 7 of the 17 data files byte for byte; the rest were changed by later steps (`pipeline/base/README.md`). So `data/*.json` is still the
 source of truth, and index work is done as steps on top of it (`pipeline/`, in the order that `docs/ARCHITECTURE.md` lists).
 
 ## Sources and licences

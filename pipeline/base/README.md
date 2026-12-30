@@ -65,11 +65,11 @@ Against `raw/out/` (the results as saved in the workspace) 17 of the 18 are byte
 - `hand_patches.py` + `raw/hand/patches.json`: values that were set straight in the results by commands nobody kept. They were found by comparing, and copied from the saved files. So they are reproduced, not explained.
 - `WEAK_CAP=0`: `out_lens.json` was saved with the weak-link cap off. The script's own default is 15, which gives `out_lens_cap15.json`, also byte for byte. `run_all.py` sets 0.
 
-## The GTFS cannot be downloaded again
+## The GTFS
 
-The atlas stands on the feed of 18.12.2026 (154,736,738 bytes, sha256 54645ff3...). The ministry keeps one address and replaces the file. A copy with the same size and checksum tag is in
-the Hasadna archive (`openbus-stride-public`, `gtfs_archive/2026/12/18/`), but it is closed to the public. Keep a copy, and give it with `python3 raw/fetch_all.py --gtfs FILE.zip`. Without it `run_all.py`
-takes `out_gtfs.json` and `out_routes.json` from `raw/out/`, and all the rest runs. `pipeline/lines_v35.py` needs the feed too.
+The atlas stands on the feed of 18.12.2026 (154,736,738 bytes, sha256 54645ff3...). The ministry keeps one address and replaces the file, so ours is kept as the release `gtfs-2026-12-18` of this repo, and
+`raw/fetch_all.py` takes it from there. The repo is private: run `gh auth login` first, or set GH_TOKEN. A copy on the computer works too: `--gtfs FILE.zip`. Without the feed `run_all.py`
+takes `out_gtfs.json` and `out_routes.json` from `raw/out/`, and all the rest runs. `pipeline/lines_v35.py` needs it too.
 
 ## Not in the run
 
