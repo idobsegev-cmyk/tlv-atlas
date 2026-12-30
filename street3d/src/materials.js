@@ -1,5 +1,6 @@
 // Two shaders on top of the standard lit material: facades (windows, shutters, shopfronts, glass) and ground surfaces.
 import * as THREE from 'three';
+import { rnd } from './geom.js';
 
 const NOISE = `
 float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -47,7 +48,7 @@ vec3 glassC(float k){vec3 V=normalize(vW-cameraPosition),R=reflect(V,normalize(v
     c=mix(wall*.72,g,max(win,door));float mul=max(smoothstep(.035+w.x,.035,abs(bu-bw*.62)),smoothstep(.03+w.y,.03,abs(v-2.1)));c=mix(c,vec3(.26,.25,.24),mul*win*(1.-far));
     totalEmissiveRadiance+=warm*vec3(1.,.86,.62)*max(win,door)*(.10+1.05*uNight);vec3 sg=.55+.35*cos(6.2831*(r+vec3(0.,.28,.55)));sg=mix(vec3(dot(sg,vec3(.33))),sg,.42)*.72;{float sb=bx(vec2(bu,v),vec2(.12,2.68),vec2(bw-.12,3.22),w);c=mix(c,sg,sb);totalEmissiveRadiance+=sg*sb*uNight*.8;}
   }
-  c*=mix(.80,1.,smoothstep(0.,1.4,vU.y));diffuseColor.rgb=c; }`);
+  c*=mix(.66,1.,smoothstep(0.,2.3,vU.y));diffuseColor.rgb=c; }`);
   };
   return m;
 }
@@ -69,7 +70,7 @@ float grid(vec2 p,vec2 sz,float t){vec2 q=p/sz,f=abs(fract(q-.5)-.5)*sz,w=max(fw
   else if(k<1.5){float row=floor(vS.y/.2);vec2 p=vec2(vS.x+mod(row,2.)*.1,vS.y);float j=grid(p,vec2(.2,.2),.006);float t=h21(vec2(floor(p.x/.2),row));c*=1.+(t-.5)*.09*near;c*=1.-.16*j*near;c*=.97+.05*vn(q*.4);}
   else if(k<2.5){c*=.90+.16*vn(q*1.1);c=mix(c,c*vec3(.80,.92,.70),smoothstep(.45,.75,vn(q*.5+3.)));}
   else if(k<3.5){float n=vn(q*.6)*.5+vn(q*3.7)*.5;c*=.84+.28*n;c*=1.+(vn(q*23.)-.5)*.30*near;}
-  else if(k<4.5){c*=.96+.06*vn(q*.8);}
+  else if(k<4.5){float g=h21(floor(q*30.));c*=.93+.11*vn(q*.8)+.08*(g-.5)*near;}
   else if(k<5.5){float j=grid(vS,vec2(.6,.3),.006);float t=h21(floor(vS/vec2(.6,.3)));c*=1.+(t-.5)*.08*near;c*=1.-.14*j*near;}
   else if(k<6.5){c*=.95+.08*vn(q*1.6);}
   else if(k<7.5){c*=.90+.18*vn(q*5.);}
@@ -91,21 +92,42 @@ export function nightLights(m, U) {
   return m;
 }
 
-/** Foliage: mottled, lighter toward the top, swaying a little. */
+/* the leaf texture, drawn here: three ragged clumps of small leaves, in greys that the vertex colour turns green, and one plain
+   white cell for wood. Cell 0 top left, 1 bottom left, 2 bottom right, plain top right */
+function leafTex() {
+  const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d');
+  x.fillStyle = '#ffffff'; x.fillRect(256, 0, 256, 256);
+  [[128, 128], [128, 384], [384, 384]].forEach(([cx, cy], k) => {
+    const R = i => rnd(i, 101 + k);
+    for (let i = 0; i < 230; i++) {
+      const a = R(i * 5) * 6.283, edge = 0.72 + 0.28 * Math.sin(a * (3 + k) + k) * Math.sin(a * 7 + 2 * k), r = Math.pow(R(i * 5 + 1), 0.62) * 108 * edge;
+      const g = Math.round(150 + 105 * Math.min(1, R(i * 5 + 2) * 0.75 + (cy - 128 + 128 - Math.sin(a) * r > 0 ? 0.25 : 0)));
+      x.save(); x.translate(cx + Math.cos(a) * r, cy + Math.sin(a) * r); x.rotate(a + (R(i * 5 + 3) - 0.5) * 2.2); x.fillStyle = `rgb(${g},${g},${g})`;
+      x.beginPath(); x.moveTo(-15, 0); x.quadraticCurveTo(0, -9.5, 15, 0); x.quadraticCurveTo(0, 9.5, -15, 0); x.fill(); x.restore();
+    }
+  });
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+
+/** Foliage: cut out leaf by leaf, lighter toward the top, swaying a little. */
 export function leafMaterial(U) {
-  const m = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true, map: leafTex(), alphaTest: 0.45, side: THREE.DoubleSide });
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;varying vec3 vL;varying float vH;varying float vD;').replace('#include <project_vertex>', '#include <project_vertex>\nvD=length(mvPosition.xyz);')
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;varying float vD;').replace('#include <project_vertex>', '#include <project_vertex>\nvD=length(mvPosition.xyz);')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-vL=position;vH=position.y;
 #ifdef USE_INSTANCING
-float ph=instanceMatrix[3].x*.7+instanceMatrix[3].z*.5;float am=smoothstep(.25,1.,position.y)*.018;transformed.x+=sin(uTime*1.1+ph+position.y*3.)*am;transformed.z+=cos(uTime*.9+ph)*am;
+float ph=instanceMatrix[3].x*.7+instanceMatrix[3].z*.5;float am=smoothstep(.4,1.,position.y)*.016;transformed.x+=sin(uTime*1.1+ph+position.y*3.)*am;transformed.z+=cos(uTime*.9+ph)*am;
 #endif`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vL;varying float vH;varying float vD;uniform float uThin;
-${NOISE}`).replace('#include <color_fragment>', `#include <color_fragment>
-{ float leaf=step(.001,diffuseColor.g-diffuseColor.r);if(uThin>.5&&leaf>.5&&vD<2.4&&h21(floor(gl_FragCoord.xy))>smoothstep(.7,2.4,vD))discard;vec3 p=vL*11.;float w=fwidth(p.x)+fwidth(p.y)+fwidth(p.z);float n=vn(p.xy+p.z)*.45+vn(p.zy*2.3+4.)*.3+vn(p.xz*5.1+p.y*3.7)*.35;float d=1.-smoothstep(.5,2.2,w);diffuseColor.rgb*=mix(1.,mix(1.,.66+.68*n,.35+.65*d),leaf); }`);
+varying float vD;uniform float uThin;
+${NOISE}`)
+      /* far away the small mips lose their cut-out: the leaves are made a little fuller there */
+      .replace('#include <alphatest_fragment>', 'diffuseColor.a*=1.+max(0.,log2(max(length(fwidth(vMapUv*512.)),1.)))*.3;\n#include <alphatest_fragment>')
+      /* both faces of a clump are lit as the crown is, not as the card happens to turn */
+      .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize(vNormal);')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+if(uThin>.5&&diffuseColor.g>diffuseColor.r+.001&&vD<2.4&&h21(floor(gl_FragCoord.xy))>smoothstep(.7,2.4,vD))discard;`);
   };
   return m;
 }

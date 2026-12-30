@@ -1,23 +1,37 @@
 // The things on the street, modelled from primitives. Forward is +x, up is +y, metres.
 import * as THREE from 'three';
-import { merge, T, profile, rod, col } from './geom.js';
+import { Acc, merge, T, profile, rod, col } from './geom.js';
 
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d), cyl = (r1, r2, h, n = 8) => new THREE.CylinderGeometry(r1, r2, h, n), sph = (r, a = 10, b = 8) => new THREE.SphereGeometry(r, a, b);
 
-/** Unit tree: crown diameter 1, height 1; three shapes. Scaled per instance (width, height). */
+/** Unit tree: crown diameter 1, height 1; three shapes. Scaled per instance (width, height). A forked trunk, limbs, and a crown of
+    leaf clumps: flat cards cut out by the leaf texture (materials.js: cells 0-2 are clumps, cell 3 is plain, for wood) */
+const CELL = [[0, 0.5], [0, 0], [0.5, 0]], PLAIN = [0.75, 0.75];
 export function trees() {
   return [0, 1, 2].map(v => {
-    const parts = [], R = i => { const t = Math.sin(v * 91.7 + i * 47.3) * 43758.5; return t - Math.floor(t); };
-    parts.push([new THREE.CylinderGeometry(0.022, 0.036, 0.5, 7), '#7a6a57', T(0, 0.25, 0)]);
-    for (let i = 0; i < 3; i++) { const a = i * 2.1 + v; parts.push([rod([0, 0.36, 0], [Math.cos(a) * 0.2, 0.62, Math.sin(a) * 0.2], 0.013, 5), '#7a6a57']); }
-    const blobs = [[0, 0.72, 0, 0.36]]; for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + R(i) * 0.7; blobs.push([Math.cos(a) * (0.24 + R(i + 9) * 0.06), 0.58 + R(i + 20) * 0.16, Math.sin(a) * (0.24 + R(i + 5) * 0.06), 0.2 + R(i + 30) * 0.07]); } blobs.push([0.06, 0.86, -0.05, 0.22]);
-    const lo = col(['#4f7f45', '#567f3f', '#4a7a4c'][v]), hi = col(['#8fbb6e', '#9abf6b', '#86b478'][v]);
-    for (const [x, y, z, r] of blobs) {
-      const g = new THREE.IcosahedronGeometry(r, 2), P = g.attributes.position;
-      for (let i = 0; i < P.count; i++) { const px = P.getX(i), py = P.getY(i), pz = P.getZ(i); const n = 1 + 0.10 * Math.sin(px * 23 + v) * Math.sin(py * 21 + 2) + 0.08 * Math.sin(pz * 27 + px * 13); P.setXYZ(i, px * n, py * n * 0.86, pz * n); g.attributes.normal.setXYZ(i, px / r, py / r, pz / r); }
-      parts.push([g, (px, py) => { const t = Math.max(0, Math.min(1, (py - 0.42) / 0.55)); return lo.map((c, k) => c + (hi[k] - c) * t); }, T(x, y, z)]);
-    }
-    return merge(parts);
+    const A = new Acc({ color: 3, uv: 2 }), R = i => { const t = Math.sin(v * 91.7 + i * 47.3) * 43758.5; return t - Math.floor(t); };
+    const solid = (g0, colour) => { const g = g0.index ? g0.toNonIndexed() : g0, P = g.attributes.position, N = g.attributes.normal; for (let i = 0; i < P.count; i++) A.i.push(A.vert(P.getX(i), P.getY(i), P.getZ(i), N.getX(i), N.getY(i), N.getZ(i), { color: colour(P.getY(i)), uv: PLAIN })); };
+    /* wood: darker where it meets the ground */
+    const barkLo = col('#4a3f33'), barkHi = col('#8d7d68'), bark = y => { const t = Math.max(0, Math.min(1, y / 0.34)); return barkLo.map((c, k) => c + (barkHi[k] - c) * t); };
+    const limb = (a, b, r0, r1) => { const p = new THREE.Vector3(...a), d = new THREE.Vector3(...b).sub(p), l = d.length(), g = new THREE.CylinderGeometry(r1, r0, l, 6, 1, true); g.translate(0, l / 2, 0); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())); g.translate(p.x, p.y, p.z); solid(g, bark); };
+    limb([0, 0, 0], [0, 0.09, 0], 0.056, 0.036); limb([0, 0.09, 0], [0.008 * (v - 1), 0.31, 0], 0.036, 0.029);
+    const n = 3 + (v === 1 ? 1 : 0);
+    for (let i = 0; i < n; i++) { const a = i / n * 6.283 + v * 1.3 + R(i) * 0.5, r = 0.15 + R(i + 3) * 0.08, mid = [Math.cos(a) * r * 0.55, 0.47 + R(i + 6) * 0.05, Math.sin(a) * r * 0.55], top = [Math.cos(a) * (r + 0.1), 0.68 + R(i + 9) * 0.08, Math.sin(a) * (r + 0.1)];
+      limb([0, 0.29, 0], mid, 0.022, 0.015); limb(mid, top, 0.015, 0.006); limb(mid, [Math.cos(a + 1) * r * 0.6, 0.72, Math.sin(a + 1) * r * 0.6], 0.01, 0.004); }
+    const lo = col(['#3d6636', '#46682f', '#3a6240'][v]), hi = col(['#94bd68', '#a1bf62', '#89b672'][v]), shade = (y, k = 1) => { const t = Math.max(0, Math.min(1, (y - 0.5) / 0.46)); return lo.map((c, i) => (c + (hi[i] - c) * t) * k); };
+    /* a dim heart, so the crown is not seen through from far away */
+    for (const [x, y, z, r] of [[0, 0.73, 0, 0.19], [0.17, 0.67, 0.08, 0.13], [-0.15, 0.68, -0.11, 0.13]]) { const g = new THREE.IcosahedronGeometry(r, 0); g.translate(x, y, z); solid(g, yy => shade(yy, 0.7)); }
+    const card = (c, out, size, turn, cell, k) => {
+      const nn = new THREE.Vector3(...out).normalize(), t = new THREE.Vector3(0, 1, 0).cross(nn); if (t.lengthSq() < 1e-4) t.set(1, 0, 0); t.normalize().applyAxisAngle(nn, turn); const b = nn.clone().cross(t), light = nn.clone().add(new THREE.Vector3(0, 0.55, 0)).normalize(), colour = shade(c[1], k);
+      const q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => A.vert(c[0] + (t.x * i + b.x * j) * size, c[1] + (t.y * i + b.y * j) * size * 0.85, c[2] + (t.z * i + b.z * j) * size, light.x, light.y, light.z, { color: colour, uv: [CELL[cell][0] + (i + 1) * 0.25, CELL[cell][1] + (j + 1) * 0.25] }));
+      A.quad(q[0], q[1], q[2], q[3]);
+    };
+    /* the shell: clumps spread over a flat ellipsoid, unevenly, so the outline is ragged; then some inside it */
+    const M = 46;
+    for (let i = 0; i < M; i++) { const y = 1 - 2 * (i + 0.5) / M, a = i * 2.39996 + v * 2, h = Math.sqrt(1 - y * y), r = 0.74 + R(i + 40) * 0.3, d = [Math.cos(a) * h, y, Math.sin(a) * h];
+      card([d[0] * 0.42 * r, 0.735 + d[1] * 0.225 * r, d[2] * 0.42 * r], [d[0] + (R(i + 90) - 0.5) * 0.9, d[1] + (R(i + 140) - 0.5) * 0.9, d[2] + (R(i + 190) - 0.5) * 0.9], 0.115 + R(i + 60) * 0.05, R(i + 70) * 6.28, i % 3, 0.86 + R(i + 80) * 0.28); }
+    for (let i = 0; i < 20; i++) { const a = i * 2.39996 + v, r = 0.08 + R(i + 250) * 0.22; card([Math.cos(a) * r, 0.6 + R(i + 270) * 0.27, Math.sin(a) * r], [Math.cos(a), R(i + 290) * 1.6 - 0.8, Math.sin(a)], 0.14 + R(i + 310) * 0.04, R(i + 330) * 6.28, (i + 1) % 3, 0.8 + R(i + 350) * 0.2); }
+    return A.geometry();
   });
 }
 
