@@ -853,5 +853,105 @@
    "south",
    "jaffa"
   ]
+ },
+ {
+  "id": "bologna-30",
+  "type": "speed_limit",
+  "title": "30 קמ״ש כברירת מחדל ברוב הרחובות",
+  "title_he": "30 קמ״ש כברירת מחדל ברוב הרחובות",
+  "city": "בולוניה",
+  "text": "בבולוניה, בשנתיים של 30 קמ״ש היו 22 הרוגים לעומת 39 בשנתיים הקודמות, ופחות תאונות (נתוני העירייה).",
+  "finding_he": "בבולוניה, בשנתיים של 30 קמ״ש היו 22 הרוגים לעומת 39 בשנתיים הקודמות, ופחות תאונות (נתוני העירייה).",
+  "url": "https://www.sicurauto.it/news/attualita-e-curiosita/bologna-citta-30-il-bilancio-dei-primi-due-anni-da-ragione-al-comune/",
+  "cats": [
+   "calming"
+  ],
+  "strength": "בינונית (לפני ואחרי, נתוני עירייה)",
+  "areas": [
+   "north",
+   "centre",
+   "south",
+   "jaffa",
+   "east"
+  ]
+ },
+ {
+  "id": "wales-20",
+  "type": "speed_limit",
+  "title": "הורדת מהירות ארצית ל-20 מייל (כ-32 קמ״ש)",
+  "title_he": "הורדת מהירות ארצית ל-20 מייל (כ-32 קמ״ש)",
+  "city": "ויילס",
+  "text": "בוויילס, אחרי הורדת ברירת המחדל לכ-32 קמ״ש, הנפגעים בדרכים המושפעות ירדו בכרבע בשנה הראשונה.",
+  "finding_he": "בוויילס, אחרי הורדת ברירת המחדל לכ-32 קמ״ש, הנפגעים בדרכים המושפעות ירדו בכרבע בשנה הראשונה.",
+  "url": "https://tfw.wales/sites/default/files/2025-07/20mph-National-Monitoring-Report_July-2025_ENG.pdf",
+  "cats": [
+   "calming",
+   "corner"
+  ],
+  "strength": "בינונית (לפני ואחרי, בלי ביקורת)",
+  "areas": [
+   "north",
+   "centre",
+   "south",
+   "jaffa",
+   "east"
+  ]
+ },
+ {
+  "id": "daylighting",
+  "type": "corner",
+  "title": "פינה פתוחה עם מחסום פיזי, לא רק שלט",
+  "title_he": "פינה פתוחה עם מחסום פיזי, לא רק שלט",
+  "city": "ניו יורק",
+  "text": "בניו יורק פינה פתוחה עם מחסום פיזי הורידה פגיעות בהולכי רגל; שלט לבדו לא.",
+  "finding_he": "בניו יורק פינה פתוחה עם מחסום פיזי הורידה פגיעות בהולכי רגל; שלט לבדו לא.",
+  "url": "https://www.nyc.gov/assets/ddc/downloads/town-and-gown/ROTR8/1_Viola_Daylighting%20Study%20Summary%20Presentation%20to%20ROTR%20Nov%202025.pdf",
+  "cats": [
+   "corner",
+   "crossing"
+  ],
+  "strength": "בינונית",
+  "areas": [
+   "north",
+   "centre",
+   "south",
+   "jaffa",
+   "east"
+  ]
+ },
+ {
+  "id": "ebike-vouchers",
+  "type": "incentive",
+  "title": "שוברים לאופניים חשמליים בלי רשת",
+  "title_he": "שוברים לאופניים חשמליים בלי רשת",
+  "city": "Raleigh",
+  "text": "שוברים לאופניים חשמליים העלו רכיבה מאוד, אבל לא הפחיתו באופן מובהק נסיעות ברכב.",
+  "finding_he": "שוברים לאופניים חשמליים העלו רכיבה מאוד, אבל לא הפחיתו באופן מובהק נסיעות ברכב.",
+  "url": "https://connect.ncdot.gov/projects/research/ResearchAnalysis/Final%20Report_TA2025-04.pdf",
+  "cats": [
+   "bike_share"
+  ],
+  "strength": "בינונית (הגרלה, מדגם קטן)",
+  "areas": [
+   "north"
+  ]
+ },
+ {
+  "id": "supermarket",
+  "type": "retail_entry",
+  "title": "״להביא סופרמרקט״ כפתרון בריאות ושוויון",
+  "title_he": "״להביא סופרמרקט״ כפתרון בריאות ושוויון",
+  "city": "ארה״ב",
+  "text": "מחקר גדול בארה״ב: סופרמרקט חדש לא שינה משמעותית את התזונה. חנות ליד הבית חשובה להליכה, לא כפתרון בריאות קסם.",
+  "finding_he": "מחקר גדול בארה״ב: סופרמרקט חדש לא שינה משמעותית את התזונה. חנות ליד הבית חשובה להליכה, לא כפתרון בריאות קסם.",
+  "url": "https://web.stanford.edu/~diamondr/FoodDeserts.pdf",
+  "cats": [
+   "new_shops"
+  ],
+  "strength": "חזקה",
+  "areas": [
+   "north",
+   "south"
+  ]
  }
 ]
