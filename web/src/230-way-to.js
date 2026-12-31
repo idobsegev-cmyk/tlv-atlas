@@ -90,7 +90,7 @@ const WAYTO=(()=>{
     const L=[...use.values()].filter(o=>o.len>=40).sort((a,b)=>b.len-a.len);if(L.length&&R.cost-Q.cost>=Math.max(80,.06*R.cost))R.bt={R:Q,save:R.len-Q.len,k:'bike',L,mix:R.mix-Q.mix};return R.bt;}
 
   /* ---------- on the map ---------- */
-  const DK='#121212',GOOD=()=>colRG(.95),BAD=()=>colRG(.05);
+  const DK='#57534e',GOOD=()=>colRG(.95),BAD=()=>colRG(.05);
   const bbOf=(L,p)=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const xy of L)for(let k=0;k<xy.length;k+=2){a=Math.min(a,xy[k]);c=Math.max(c,xy[k]);b=Math.min(b,xy[k+1]);d=Math.max(d,xy[k+1]);}return[a-p,b-p,c+p,d+p];};
   const mid=u=>{const e=u.ed[u.ed.length>>1];return[EMX[e],EMY[e]];};
   const passLine=i=>PASS.L.xy.subarray(PASS.L.st[i],PASS.L.st[i+1]);
@@ -103,14 +103,14 @@ const WAYTO=(()=>{
 
   /* ---------- in the card: the way as a strip, read from right to left ---------- */
   function strip(R){const Wd=312,X=m=>Wd-10-(Wd-20)*cl(m/R.len,0,1),lk=R.md==='bike'?LS.bike:LS.walk,y=46,h=13;let g='';
-    g+='<rect x="10" y="'+(y-1.5)+'" width="'+(Wd-20)+'" height="'+(h+3)+'" rx="4" fill="#121212"/>';
+    g+='<rect x="10" y="'+(y-1.5)+'" width="'+(Wd-20)+'" height="'+(h+3)+'" rx="4" fill="#d9d5cb"/>';
     const bit=s=>s.e>=0?colRG(Math.round(lk[s.e]*20)/20):s.ps>=0?colRG(.95):'#8fbf78';for(let i=0,j;i<R.segs.length;i=j){const c=bit(R.segs[i]);j=i+1;while(j<R.segs.length&&bit(R.segs[j])===c)j++;const a=X(R.segs[i].at),b=X(R.segs[j-1].at+R.segs[j-1].w);g+='<rect x="'+b.toFixed(1)+'" y="'+y+'" width="'+Math.max(.8,a-b+.3).toFixed(1)+'" height="'+h+'" fill="'+c+'"/>';}
     /* trees stand where the pavement is shaded, a sun where it is bare */
     for(let x=24,i=0;x<Wd-20;x+=15,i++){const m=(Wd-10-x)/(Wd-20)*R.len,s=R.segs.find(q=>q.at<=m&&q.at+q.w>m);if(!s||s.e<0)continue;if(SH[s.e]>=45)g+='<use href="#tr'+(i%3)+'" x="'+(x-7)+'" y="'+(y-19)+'" width="14" height="14"/>';}
     for(const u of R.sun.slice().sort((a,b)=>b.len-a.len).slice(0,3)){const x=X(u.at+u.len/2);g+='<g transform="translate('+x.toFixed(1)+' '+(y-13)+')"><circle r="4.2" fill="#e9a92f"/><path d="M0 -8.4V-6.2M0 8.4V6.2M-8.4 0H-6.2M8.4 0H6.2M-6 -6l1.5 1.5M6 6l-1.5 -1.5M-6 6l1.5 -1.5M6 -6l-1.5 1.5" stroke="#e9a92f" stroke-width="1.6"/></g>';}
-    let px=1e9;for(const c of R.hard.slice(0,5)){const x=X(c.at);g+='<g transform="translate('+x.toFixed(1)+' '+(y+h/2)+')"><rect x="-7" y="-11" width="14" height="22" rx="2" fill="#fff" stroke="'+colRG(.03)+'" stroke-width="2"/><path d="M-4 -6.6H4M-4 -2.2H4M-4 2.2H4M-4 6.6H4" stroke="#121212" stroke-width="2"/></g>';if(px-x>74){g+='<text x="'+cl(x,38,Wd-38).toFixed(1)+'" y="'+(y+h+22)+'" text-anchor="middle" font-size="12" fill="#121212" style="direction:rtl">'+esc(c.n)+'</text>';px=x;}}
-    g+='<circle cx="'+(Wd-10)+'" cy="'+(y+h/2)+'" r="8" fill="#fff" stroke="#121212" stroke-width="2.4"/><circle cx="10" cy="'+(y+h/2)+'" r="9" fill="#121212"/><circle cx="10" cy="'+(y+h/2)+'" r="3.4" fill="#fff"/>';
-    if(!calmUI())g+='<circle class="wt-go" cx="0" cy="'+(y+h/2)+'" r="4.6" fill="#fff" stroke="#121212" stroke-width="2"><animateMotion dur="'+(R.md==='bike'?4.5:8)+'s" repeatCount="indefinite" path="M'+(Wd-10)+' 0H10"/></circle>';
+    let px=1e9;for(const c of R.hard.slice(0,5)){const x=X(c.at);g+='<g transform="translate('+x.toFixed(1)+' '+(y+h/2)+')"><rect x="-7" y="-11" width="14" height="22" rx="2" fill="#fff" stroke="'+colRG(.03)+'" stroke-width="2"/><path d="M-4 -6.6H4M-4 -2.2H4M-4 2.2H4M-4 6.6H4" stroke="#77746c" stroke-width="2"/></g>';if(px-x>74){g+='<text x="'+cl(x,38,Wd-38).toFixed(1)+'" y="'+(y+h+22)+'" text-anchor="middle" font-size="12" fill="#121212" style="direction:rtl">'+esc(c.n)+'</text>';px=x;}}
+    g+='<circle cx="'+(Wd-10)+'" cy="'+(y+h/2)+'" r="8" fill="#fff" stroke="#77746c" stroke-width="2.4"/><circle cx="10" cy="'+(y+h/2)+'" r="9" fill="#121212"/><circle cx="10" cy="'+(y+h/2)+'" r="3.4" fill="#fff"/>';
+    if(!calmUI())g+='<circle class="wt-go" cx="0" cy="'+(y+h/2)+'" r="4.6" fill="#fff" stroke="#77746c" stroke-width="2"><animateMotion dur="'+(R.md==='bike'?4.5:8)+'s" repeatCount="indefinite" path="M'+(Wd-10)+' 0H10"/></circle>';
     const lab=R.hard.length?28:8;return '<svg class="v-s wt-s" viewBox="0 18 '+Wd+' '+(y+h+lab-18)+'" role="img" aria-label="'+esc((R.md==='bike'?'הדרך באופניים: ':'הדרך ברגל: ')+fmtM(R.len))+'">'+g+'</svg>';}
   const and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' ו'+(/^[*"״]*[א-ת]/.test(mlText(a[a.length-1]))?'':'-')+a[a.length-1];
   const stL=s=>NARR.stLink({sid:s,name:disp(s)}),rdL=h=>h.un?h.n:stL(h.sid);
