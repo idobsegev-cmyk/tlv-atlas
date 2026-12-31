@@ -74,14 +74,14 @@ const XC=(()=>{const cap=(v,a,b)=>Math.max(a,Math.min(b,v)),m=v=>nice(v)+' מ׳'
     const e1=I.near,sN=I.near===k.ends[0]?L.a:L.b,v0=k0-3,v1=k1+3,left=I.from===0?v1:v0,right=I.from===0?v0:v1,N=14,go=[];for(let i=0;i<=N;i++)go.push(off(L.s+(sN-L.s)*i/N,left));for(let i=N;i>=0;i--)go.push(off(L.s+(sN-L.s)*i/N,right));
     const way='M'+go.map(q=>p(q[0],q[1])).join('L');
     g+=zeb(L.a,'#fff',9)+zeb(L.b,'#fff',9)+'<path d="'+way+'" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="'+way+'" fill="none" stroke="'+NO+'" stroke-width="2.6" stroke-dasharray="5 4" stroke-linejoin="round"/>';
-    for(let i=0;i<2;i++)g+='<g class="tway" style="offset-path:path(\''+way+'\');--d:-'+(i*2.2)+'s"><circle r="4.2" fill="#121212" stroke="#fff" stroke-width="1.4"/></g>';
+    for(let i=0;i<2;i++)g+='<g class="tway" style="offset-path:path(\''+way+'\');--d:-'+(i*2.2)+'s"><circle r="4.2" fill="#57534e" stroke="#fff" stroke-width="1.4"/></g>';
     const z0=off(L.s,k0-1),z1=off(L.s,k1+1);g+='<path d="M'+p(z0[0],z0[1])+'L'+p(z1[0],z1[1])+'" stroke="#fff" stroke-width="15"/><path d="M'+p(z0[0],z0[1])+'L'+p(z1[0],z1[1])+'" stroke="'+GO+'" stroke-width="12"/>'+zeb(L.s,'#fff',8);
     /* the names, each once and only where there is room */
     const put=[],tx=(t,x,y,o)=>{o=o||{};const w=t.length*6.1+8;x=cap(x,w/2+2,W-w/2-2);y=cap(y,11,H-5);if(!o.f&&put.some(q=>Math.abs(q[0]-x)<(q[2]+w)/2&&Math.abs(q[1]-y)<14))return '';put.push([x,y,w]);return '<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" text-anchor="middle" font-size="'+(o.s||12)+'" font-weight="'+(o.b?700:400)+'" fill="'+(o.c||'#121212')+'" stroke="#f3efe6" stroke-width="3.6" paint-order="stroke" style="direction:rtl">'+esc(t)+'</text>';};
     let T='';for(const[q,s]of[[k.ends[0],L.a],[k.ends[1],L.b]]){const u=off(s,k1),w=off(s,k0),top=Y(u[0],u[1])<Y(w[0],w[1])?u:w;T+=tx(q.k==='signal'?'רמזור':q.k==='zebra'?'מעבר':'גשר',X(top[0],top[1]),Y(top[0],top[1])-7,{b:1,f:1});}
     {const u=Y(z0[0],z0[1])<Y(z1[0],z1[1])?z0:z1;T+=tx('המעבר המוצע',X(u[0],u[1]),Y(u[0],u[1])-9,{b:1,f:1,s:13,c:'#1f6b40'});}
     {const u=off(L.a,k0),w=off(L.a,k1);const yb=Math.max(Y(u[0],u[1]),Y(w[0],w[1]));for(const[q,s]of[[k.ends[0],L.a],[k.ends[1],L.b]]){const o=off((s+L.s)/2,k0),o1=off((s+L.s)/2,k1),y=Math.max(Y(o[0],o[1]),Y(o1[0],o1[1]))+17;T+=tx(m(q.m),X((o[0]+o1[0])/2,(o[1]+o1[1])/2),y,{b:1,f:1,c:q===e1?'#b01c0c':'#44423d'});}}
-    for(const q of I.T[0].concat(I.T[1])){if(q.x==null)continue;const x=X(q.x,q.y),y=Y(q.x,q.y);if(x<8||x>W-8||y<12||y>H-8)continue;const t=tx(q.s,x,y-7);if(t)T+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3.4" fill="#121212" stroke="#fff" stroke-width="1.2"/>'+t;}
+    for(const q of I.T[0].concat(I.T[1])){if(q.x==null)continue;const x=X(q.x,q.y),y=Y(q.x,q.y);if(x<8||x>W-8||y<12||y>H-8)continue;const t=tx(q.s,x,y-7);if(t)T+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3.4" fill="#57534e" stroke="#fff" stroke-width="1.2"/>'+t;}
     return '<svg class="v-s ttop xcs" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc('הקטע מלמעלה: '+endN(k.ends[0])+' במרחק '+m(k.ends[0].m)+', '+endN(k.ends[1])+' במרחק '+m(k.ends[1].m)+', והמעבר המוצע ביניהם')+'">'+g+T+'</svg><p class="v-n">הקטע מלמעלה, '+(ns?'צפון משמאל':'צפון למעלה')+'. באדום: הדרך של היום מצד לצד.</p>';}
 
   /* ---------- on the map ---------- */

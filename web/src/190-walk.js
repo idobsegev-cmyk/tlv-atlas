@@ -40,7 +40,7 @@ const WALK=(()=>{let cur=null,lastWheel=0;
     const ends=r.dir==='ns'?['דרום','צפון']:['מערב','מזרח'];
     s+='<text x="'+(w-pad)+'" y="'+(h-4)+'" font-size="12" fill="#77746c" text-anchor="end">'+ends[0]+'</text><text x="'+pad+'" y="'+(h-4)+'" font-size="12" fill="#77746c" text-anchor="start">'+ends[1]+'</text>';
     const b=B[cur.i];s+='<text x="'+Math.min(w-84,Math.max(84,w-pad-(b.a+b.b)/2*k))+'" y="'+(h-4)+'" font-size="12" font-weight="700" fill="#121212" text-anchor="middle" style="direction:rtl">'+(cur.i+1)+' מתוך '+B.length+'</text>';
-    s+='<g id="wk-rx" data-w="'+w+'" style="display:none"><path d="M0 8 -5 0H5Z" fill="#121212"/><path d="M0 6V29" stroke="#77746c" stroke-width="2"/></g>';return s+'</svg>';}
+    s+='<g id="wk-rx" data-w="'+w+'" style="display:none"><path d="M0 8 -5 0H5Z" fill="#57534e"/><path d="M0 6V29" stroke="#77746c" stroke-width="2"/></g>';return s+'</svg>';}
   const seg=()=>'<div class="seg2" role="group" aria-label="סוג התצוגה"><button data-v="chart" aria-pressed="false" data-tip="כל נתון בשורה משלו, לאורך הרחוב">גרפים</button><button data-v="ill" aria-pressed="false" data-tip="מבט מלמעלה על הרחוב כולו">איור</button><button data-v="walk" aria-pressed="true" data-tip="הליכה או רכיבה ברחוב, מגובה העיניים">הליכה</button></div>';
   /* the drawer under the street: the ribbon of the whole street, and the block you are in from above with what there is to say about it.
      Without WebGL there is no street view, and the drawer keeps the section at eye level */

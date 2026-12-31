@@ -73,7 +73,8 @@ const PATHS=(()=>{const J_=J('d-paths');if(!J_||!WAYS)return null;const L_=J_.pa
       '<section>'+fold('עוד נתונים',missing(p)+kv([['מה נכלל בה',[...new Set(p.w.map(w=>esc(WAYS.name(w))))].join(' · ')]]))+'</section>'+
       '<section class="foot">'+svLink(p.c[0],p.c[1])+src((p.osm>=50?'צורת הדרך: OpenStreetMap, מפה שהגולשים בה מעדכנים, 23.12.2026. ':'צורת הדרך: שכבות הגשרים ושבילי האופניים של עיריית תל אביב-יפו. ')+'צל: סקר החופות 2024. תושבים: אומדן לפי אזורים סטטיסטיים 2022. הציון מחושב כמו ברחוב, ממה שאפשר למדוד בדרך בלי מכוניות, ולא משנה את ציוני הרחובות.')+'</section>',
       q=>{ARG.bind(q);bindAround(q);if(PATHMAP){PATHMAP.reset();PATHMAP.bind(q,i);}q.querySelectorAll('.sx-l').forEach(el=>el.onclick=()=>{setLens(el.dataset.lens);card(i);});});
-    if(isMobile()&&!NAV.quiet){const t=fitBB([p.bb[0]-90,p.bb[1]-90,p.bb[2]+90,p.bb[3]+90],24);flyTo(t.cx,t.cy,Math.min(t.s,Math.max(V.s,0.6)),450);}}
+    const seen=sx(p.c[0])>0&&sx(p.c[0])<W&&sy(p.c[1])>0&&sy(p.c[1])<H&&V.s>=0.3;/* a way already on the screen, close up, stays where it is */
+    if(!NAV.quiet&&(isMobile()||!seen)){const t=fitBB([p.bb[0]-90,p.bb[1]-90,p.bb[2]+90,p.bb[3]+90],24);flyTo(t.cx,t.cy,Math.min(t.s,isMobile()?Math.max(V.s,0.6):1.6),450);}}
   const go=i=>{const p=L_[i];NAV.src='map';card(i);const t=fitBB([p.bb[0]-120,p.bb[1]-120,p.bb[2]+120,p.bb[3]+120],26);flyTo(t.cx,t.cy,Math.min(t.s,1.6),600);};
   const label=i=>{const p=L_[i];return[p.n,(KIND[p.k]||'שביל')+' בלי מכוניות · '+fmtM(p.len)+(val(p)===val(p)?' · ציון '+Math.round(val(p)*100):'')+' · לחצו לכרטיס'];};
   /* search: by the name, and by what the way leads to, passes under and passes by */

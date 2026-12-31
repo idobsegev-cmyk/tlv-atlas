@@ -199,7 +199,7 @@ function planContent(T,cx,cy,Rw,ks,thin){let h='';const{side:cSide,road:cRoad,gr
 function sitePlan(x,y,name,col){const W_=320,H_=210,Rw=170,ks=Math.min(W_,H_)/(2*Rw)*1.15,cxp=W_/2,cyp=H_/2;const T=(px,py)=>[cxp+(px-x)*ks,cyp-(py-y)*ks];
   return '<svg class="plan" viewBox="0 0 '+W_+' '+H_+'" role="img" aria-label="'+esc('איור של '+name+' והרחובות סביבו')+'">'+ILL_DEFS+'<defs><clipPath id="spc"><rect width="'+W_+'" height="'+H_+'" rx="4"/></clipPath></defs><g clip-path="url(#spc)"><rect width="'+W_+'" height="'+H_+'" fill="'+TOK.ill.paper+'"/>'+planContent(T,x,y,Rw*1.25,ks,true)+'</g>'+
     '<circle cx="'+cxp+'" cy="'+cyp+'" r="9" fill="'+col+'" stroke="#fff" stroke-width="2.5"/><text x="'+cxp+'" y="'+(cyp-15)+'" font-size="12" font-weight="700" fill="#121212" text-anchor="middle" stroke="#fff" stroke-width="3.5" paint-order="stroke">'+esc(name)+'</text>'+
-    '<g transform="translate(18 24)"><path d="M0 -14 4 -2H-4z" fill="#121212"/><text y="10" font-size="10" text-anchor="middle" fill="#44423d">צפון</text></g>'+
+    '<g transform="translate(18 24)"><path d="M0 -14 4 -2H-4z" fill="#57534e"/><text y="10" font-size="10" text-anchor="middle" fill="#44423d">צפון</text></g>'+
     '<g transform="translate('+(W_-14)+' '+(H_-10)+')"><line x1="0" x2="'+(-100*ks).toFixed(1)+'" y1="0" y2="0" stroke="#44423d" stroke-width="1.5"/><text x="'+(-50*ks).toFixed(1)+'" y="-4" font-size="10" text-anchor="middle" fill="#44423d">100 מ׳</text></g></svg>';}
 
 /* street card: score strip, clickable criteria and their map overlay */
