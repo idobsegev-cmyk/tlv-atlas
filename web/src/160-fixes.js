@@ -174,7 +174,10 @@ const FIX=(()=>{
   /* the two drawings of a proposal from above, today and after, and where the block is */
   function pair(f){const[r,b]=blockOf(f);if(!r||!b)return null;const has=k=>(f.ops||[]).some(o=>o.strip===k||o.to===k),M0=SEC.model(r,b),M1=SEC.apply(M0,f.ops),n=Math.max(2,Math.min(6,Math.round(1+(M0.F.act||0)/4))),cr=has('crossing');
     if(has('trees'))M1.shade=Math.min(85,Math.max(45,(M0.shade||0)+30));const slim=M=>{const st=M.st.map(q=>q.k==='sw'&&!q.flex&&q.w>7+(q.bike?q.bike.w:0)?{...q,w:7+(q.bike?q.bike.w:0)}:q);return{...M,st,tot:st.reduce((s,q)=>s+q.w,0)};};
-    return{today:IDEA.top(slim(M0),{people:n,cross:cr?0:null,sun:has('trees')&&(M0.shade||0)<15?1:0,label:'הרחוב מלמעלה, היום'}),after:IDEA.top(slim(M1),{people:has('paving')?n+3:has('trees')||has('sidewalk')?n+2:n,slow:has('slow')?1:0,slow30:has('slow')?1:0,cross:cr?1:null,label:'הרחוב מלמעלה, אחרי'}),where:mlText(b.where)};}
+    const draw=cut=>({today:IDEA.top(cut(M0),{people:n,cross:cr?0:null,sun:has('trees')&&(M0.shade||0)<15?1:0,label:'הרחוב מלמעלה, היום'}),after:IDEA.top(cut(M1),{people:has('paving')?n+3:has('trees')||has('sidewalk')?n+2:n,slow:has('slow')?1:0,slow30:has('slow')?1:0,cross:cr?1:null,label:'הרחוב מלמעלה, אחרי'}),where:mlText(b.where)});
+    /* a comparison in which the two sides are the same drawing is no comparison: try the true widths (the trimmed pavement can hide a widening), then give up */
+    const same=p=>bare(p.today)===bare(p.after);let p=draw(slim);if(same(p))p=draw(M=>M);return same(p)?null:p;}
+  const bare=h=>h.replace(/aria-label="[^"]*"/g,'').replace(/(id="|url\(#|href="#)[^")]*/g,'$1').replace(/--d:[^;"]*;?/g,'');
   /* the head of a card of a proposal that has a card of its own: the sentence, the two pictures, and a line that is being built there */
   function lead(id){fixesFor(new Set());const f=FIXES[FIXID.get(id)];return f?'<section>'+says(f)+lrtNote(f.ed)+'</section>':'';}
   /* what is done, the picture of it, and why here: the same order on every card of a proposal */
