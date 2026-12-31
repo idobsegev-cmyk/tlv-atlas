@@ -6,7 +6,13 @@ const PGROUPS=(()=>{if(!PATHS)return null;const L_=PATHS.list,R=P.rail_now,BY=ne
   const rail=CORE.pois.rail_now.n.map((n,j)=>/רכבת ישראל/.test(n)?j:-1).filter(j=>j>=0);
   const keyOf=p=>{if(p.park)return p.park;for(const j of rail){const x=R.xy[2*j],y=R.xy[2*j+1];if(Math.hypot(p.c[0]-x,p.c[1]-y)<=450)return(p.c[1]<y-60?'דרומית לתחנת ':'סביב תחנת ')+stName(j);}
     return p.h.length?HOODS[p.h[0]].name:'שאר העיר';};
-  L_.forEach((p,i)=>{const k=keyOf(p);if(!BY.has(k))BY.set(k,[]);BY.get(k).push(i);});
+  /* paths that cross or continue one another are one thing (Ido, 31.12.2026): they take the name of the longest among them. A web longer
+     than 8 km (the Yarkon) stays split by place */
+  const up=L_.map((_,i)=>i),root=i=>{while(up[i]!==i)i=up[i]=up[up[i]];return i;},at=new Map(),L=WAYS.L;
+  L_.forEach((p,i)=>{for(const w of p.w)for(let j=L.st[w];j<L.st[w+1];j+=2){const k=Math.round(L.xy[j]/8)+','+Math.round(L.xy[j+1]/8),o=at.get(k);if(o==null)at.set(k,i);else if(root(o)!==root(i))up[root(o)]=root(i);}});
+  const web=new Map();L_.forEach((p,i)=>{const r=root(i);if(!web.has(r))web.set(r,[]);web.get(r).push(i);});
+  const lead=[];for(const ids of web.values()){const len=ids.reduce((t,i)=>t+L_[i].len,0),top=ids.reduce((a,b)=>L_[b].len>L_[a].len?b:a);for(const i of ids)lead[i]=len<=8000?top:i;}
+  L_.forEach((p,i)=>{const k=keyOf(L_[lead[i]]);if(!BY.has(k))BY.set(k,[]);BY.get(k).push(i);});
   /* a place with only a few paths joins the nearest group, so that there are a few groups to choose from and not many of one or two */
   const mid=ids=>{let x=0,y=0,w=0;for(const i of ids){const p=L_[i];x+=p.c[0]*p.len;y+=p.c[1]*p.len;w+=p.len;}return[x/w,y/w];};
   const G=[...BY].map(([k,ids])=>({k,ids,c:mid(ids)}));

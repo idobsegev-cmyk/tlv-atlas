@@ -171,6 +171,8 @@ const STRONG=(()=>{
     for(let b=0;b<ed.length;b++){len+=EW[ed[b]];sum+=val(ed[b])*EW[ed[b]];while(a<b&&len-EW[ed[a]]>=100){len-=EW[ed[a]];sum-=val(ed[a])*EW[ed[a]];a++;}
       if(len>=100||b===ed.length-1){const m=sum/len;if(!(m>=best.v))best={v:m,ed:ed.slice(a,b+1)};}}return best;}
   const verdict=(d,det,w,k)=>d>1200||det>1.7||w<0.3?['חולשה',0.15]:d<=800&&det<=1.4&&w>=(k==='bike'?0.45:0.55)?['חוזקה',0.85]:['בינוני',0.5];
+  /* what pulls the weak stretch down: the component of the lens with the lowest mean along it (only those that weigh something) */
+  function why(ed,k){let low=0.6,name='';for(const c of lensComps(k)){if(c.w<9||!CF[c.k])continue;let s=0,n=0;for(const e of ed){const v=CF[c.k][e];if(v===v){s+=v*EW[e];n+=EW[e];}}if(n&&s/n<low){low=s/n;name=c.label;}}return name;}
   function connections(O){const k=S.lens==='bike'?'bike':'walk',T=walk_(O.seeds,3000);
     return anchors().map(A=>{let best=null,bd=Infinity;for(const q of A.L){const d=T.dist[q.n];if(d<bd){bd=d;best=q;}}
       if(!best||bd>3000)return{A,none:true};
@@ -187,7 +189,7 @@ const STRONG=(()=>{
     const count=(n,one,many)=>n===1?one+' אחת':n+' '+many;
     return{nets,con,html:'<section class="stcon">'+lbl('החיבור לסביבה',count(strong,'חוזקה','חוזקות')+' · '+count(weak,'חולשה','חולשות'))+'<div class="stbars">'+nets.map((r,n)=>barRow('data-stc="n'+n+'"',NET_[r.k].l,r.v,r.txt)).join('')+'</div><div class="srank">'+
       con.map((c,n)=>c.none?'<button type="button" disabled><i style="background:'+colRG(0.1)+'"></i><span>'+c.A.l+' <small>אין עד 3 ק״מ הליכה</small></span></button>':
-        '<button type="button" data-stc="a'+n+'"><i style="background:'+colRG(c.vd[1])+'"></i><span>'+esc(c.q.t)+' <small>'+c.vd[0]+' · '+fmtM(Math.max(10,Math.round(c.d/10)*10))+(c.det>=1.2?' · עיקוף פי '+c.det.toFixed(1):'')+(c.w.v===c.w.v?' · הקטע החלש '+Math.round(c.w.v*100):'')+'</small></span></button>').join('')+
+        '<button type="button" data-stc="a'+n+'"><i style="background:'+colRG(c.vd[1])+'"></i><span>'+esc(c.q.t)+' <small>'+c.vd[0]+' · '+fmtM(Math.max(10,Math.round(c.d/10)*10))+(c.det>=1.2?' · עיקוף פי '+c.det.toFixed(1):'')+(c.w.v===c.w.v?' · הקטע החלש '+Math.round(c.w.v*100)+(c.w.v<0.55&&why(c.w.ed,c.k)?', בגלל '+why(c.w.ed,c.k):''):'')+'</small></span></button>').join('')+
       '</div><div class="stfix"></div>'+how('מסלול ההליכה הקצר ברשת הרחובות. איכות החיבור היא 100 המטרים החלשים ביותר בדרך (ציון '+lk+'). חוזקה: עד 800 מ׳, עיקוף עד פי 1.4 וקטע חלש מעל '+(S.lens==='bike'?45:55)+'. חולשה: מעל 1.2 ק״מ, עיקוף מעל פי 1.7 או קטע מתחת ל-30. '+KEYS.map(k=>NET_[k].rule).join(' '))+'</section>'};}
   function bindCon(sec,O,Z){sec.querySelectorAll('[data-stc]').forEach(b=>b.onclick=()=>{const id=b.dataset.stc,j=+id.slice(1),box=sec.querySelector('.stfix');box.innerHTML='';sec.querySelectorAll('[data-stc]').forEach(x=>x.setAttribute('aria-pressed',x===b));
       if(id[0]==='n'){const r=Z.nets[j];SHOW={k:r.k,key:entKey()};ROUTE=r.route?{...r.route,key:entKey()}:null;
