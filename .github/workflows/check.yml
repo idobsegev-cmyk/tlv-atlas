@@ -93,3 +93,6 @@ jobs:
           python pipeline/scenario_v60.py --out "$RUNNER_TEMP/scenario.json"
           cmp data/scenario.json "$RUNNER_TEMP/scenario.json"
           echo 'data/scenario.json is up to date'
+          python pipeline/paths_v62.py
+          git diff --exit-code -- data/paths.json
+          echo 'data/paths.json is up to date'
