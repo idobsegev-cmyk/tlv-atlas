@@ -31,12 +31,12 @@ function streetTip(e){const nm=streetName(e),m=S.mode;let h='<b>'+esc(nm)+'</b>'
 /* close up, where the arrows show, a hover also says the direction in words, or that it is not known */
 const dirLine=e=>{const t=V.s>=DIR_Z?dirText(e):'';return t?'<small>'+t+'</small>':'';};
 const roadOn=()=>!S.origin&&!macro()&&['score','walk','shade','car','bike'].includes(S.mode);
-function setHover(h){const a=S.hover,same=a&&h&&a.e===h.e&&a.road===h.road&&a.street===h.street&&a.way===h.way&&(a.hood&&a.hood.i)===(h.hood&&h.hood.i);if(!same){S.hover=h;dirty=true;}}
+function setHover(h){const a=S.hover,same=a&&h&&a.e===h.e&&a.road===h.road&&a.street===h.street&&a.way===h.way&&a.path===h.path&&(a.hood&&a.hood.i)===(h.hood&&h.hood.i);if(!same){S.hover=h;dirty=true;}}
 /* in the view with every proposal, what does not exist yet says so */
 function hoverAt(px,py){hoverAt0(px,py);if(!S.scen||S.origin)return;const n=SCN.newAt(wx(px),wy(py));if(!n)return;const t='<small>'+n+' · הצעה, עוד לא קיים</small>';
   showTip(px,py,(tipEl.style.display==='block'?tipEl.innerHTML:'')+t,tipEl.style.display==='block'&&tipEl.classList.contains('dark'));}
 function hoverAt0(px,py){const hit=hitTest(px,py);
-  if(hit){const[t,s]=hitLabel(hit);setHover(hit.t==='hood'?{hood:HOODS[hit.i]}:hit.t==='way'?{way:hit.i}:null);showTip(px,py,'<b>'+esc(t)+'</b>'+(s?'<small>'+s+'</small>':''),false);cv.style.cursor='pointer';return;}
+  if(hit){const[t,s]=hitLabel(hit);setHover(hit.t==='hood'?{hood:HOODS[hit.i]}:hit.t==='way'?{way:hit.i}:hit.t==='path'?{path:hit.i}:null);showTip(px,py,'<b>'+esc(t)+'</b>'+(s?'<small>'+s+'</small>':''),false);cv.style.cursor='pointer';return;}
   const x=wx(px),y=wy(py);
   const hoodTip=()=>{const hd=hoodAt(x,y);setHover(hd?{hood:hd}:null);if(hd){showTip(px,py,'<b>'+esc(hd.name)+'</b><small>לחצו כדי להתמקד בשכונה</small>',false);cv.style.cursor='pointer';}else hideTip();};
   if(S.origin){const nn=nearestNode(x,y,Math.max(25,14/V.s));if(nn){const t=S.odist[nn.n]/80;showTip(px,py,'<b>'+(t<=20?fmtMin(t):'יותר מ-20 דק׳')+' הליכה מהנקודה שבחרתם</b><small>לחצו כדי להזיז את הנקודה לכאן</small>',false);}else hideTip();return;}
@@ -151,7 +151,7 @@ function bindStreetRows(root){root.querySelectorAll('.srank button[data-s]').for
 
 /* ================= panel: three tabs (area · selected · layers) ================= */
 /* the first two tabs say what is in them: the city, the area on screen or the neighbourhood; and the street, station or place that was chosen. With nothing chosen the second one is not there */
-const ENT_TAB={vs:'השוואה',road:'הרחוב',seg:'הרחוב',station:'התחנה',stop:'התחנה',lot:'החניון',ahz:'החניון',fix:'ההצעה',cand:'ההצעה',bcand:'ההצעה',xcand:'ההצעה',nbcand:'ההצעה',nwcand:'ההצעה',gate:'המעבר',gchain:'הרצף',way:'הדרך',scn:'ההצעות',constr:'הבנייה',permits:'הבנייה',taba:'התוכנית'};
+const ENT_TAB={vs:'השוואה',road:'הרחוב',path:'השביל',seg:'הרחוב',station:'התחנה',stop:'התחנה',lot:'החניון',ahz:'החניון',fix:'ההצעה',cand:'ההצעה',bcand:'ההצעה',xcand:'ההצעה',nbcand:'ההצעה',nwcand:'ההצעה',gate:'המעבר',gchain:'הרצף',way:'הדרך',scn:'ההצעות',constr:'הבנייה',permits:'הבנייה',taba:'התוכנית'};
 function tabNames(){const a=$('#ptabs [data-tab="area"]'),s=$('#ptabs [data-tab="sel"]'),has=!!$('#card').firstElementChild,ta=S.selHood>=0?'השכונה':macro()?'העיר':'באזור',ts=S.ent&&ENT_TAB[S.ent.t]||'המקום';if(a.textContent!==ta)a.textContent=ta;if(s.textContent!==ts)s.textContent=ts;s.hidden=!has;}
 /* the folded head of the open card: its name, one sentence about the place and the ×. It takes over when the full head scrolls away.
    pinTop is the height of all that stays at the top of the panel; on a phone the search scrolls away to leave room for it */

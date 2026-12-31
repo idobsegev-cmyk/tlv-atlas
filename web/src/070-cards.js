@@ -27,7 +27,7 @@ function hitTest(px,py){const x=wx(px),y=wy(py),R=11;let best=null,bd=R;const m=
   if(m==='build'){if(S.build.has('constr'))for(let i=0;i<CONSTR.length;i++){for(const r of CONSTR[i].r)if(inRing(r,x,y))return{t:'constr',i};}
     if(S.build.has('taba')){let bi=-1,ba=1e18;TABA.forEach((t,i)=>{for(const r of t.r)if(inRing(r,x,y)&&t.area<ba){ba=t.area;bi=i;}});if(bi>=0)return{t:'taba',i:bi};}}
   return null;}
-function entXY(en){const{t,i}=en;if(t==='station')return[P.rail_future.xy[2*i],P.rail_future.xy[2*i+1]];if(t==='stop')return[BUSSTOPS.xy[2*i],BUSSTOPS.xy[2*i+1]];if(t==='lot')return[LOTS[i].x,LOTS[i].y];if(t==='ahz')return[AHZ[i].x,AHZ[i].y];if(t==='way')return WAYS.mid(i);return null;}
+function entXY(en){const{t,i}=en;if(t==='station')return[P.rail_future.xy[2*i],P.rail_future.xy[2*i+1]];if(t==='stop')return[BUSSTOPS.xy[2*i],BUSSTOPS.xy[2*i+1]];if(t==='lot')return[LOTS[i].x,LOTS[i].y];if(t==='ahz')return[AHZ[i].x,AHZ[i].y];if(t==='way')return WAYS.mid(i);if(t==='path')return PATHS.list[i].c;return null;}
 /* short hover label for clickable objects */
 function hitLabel(h){const{t,i}=h;const st=P.rail_future;{const r=labelInterventions(t,i)||labelFuture(t,i)||labelNetHit(t,i)||labelGate(t,i);if(r)return r;}
   if(t==='cluster')return[nice(h.c.n)+' '+h.c.label,'לחצו כדי להתקרב'];
@@ -42,7 +42,7 @@ function hitLabel(h){const{t,i}=h;const st=P.rail_future;{const r=labelIntervent
   if(t==='cand'){const k=CAND[i];return['הצעה לנת״צ: '+k.n,k.bph+' אוטובוסים לשעה · עד '+fmtSec(k.dps)+' לכל אוטובוס · לחצו לפרטים'];}
   if(t==='place')return[PLACES[i].n,kindOf(PLACES[i].c,PLACES[i].n)+' · לחצו לטווח ההליכה'];
   if(t==='art'){const o=ARTW[i];return[o.n,[o.a,o.yr].filter(Boolean).join(', ')+' · לחצו לפרטים'];}
-  if(t==='way')return WAYS.label(i);
+  if(t==='way')return WAYS.label(i);if(t==='path')return PATHS.label(i);
   if((t==='nlink'||t==='npark')&&SCN.newTip)return SCN.newTip(t,i);
   if(t==='garden'){const g=GARDENS[i],cn=connOn()&&connText(i);return[g.n,g.t+' · '+nice(g.a)+' מ״ר'+(g.hrs?' · '+g.hrs:'')+(cn?' · מקצרת הליכה ב-'+nice(cn.save)+' מ׳':'')+' · לחצו לפרטים'];}
   if(t==='dest')return[DEST[i].n,kindOf(DCAT[i],DEST[i].n)+' · לחצו לנגישות ברגל, באופניים, בתחבורה ציבורית וברכב'];
@@ -70,7 +70,7 @@ function modeBack(){const m=NAV.m0;NAV.m0=null;if(m!==null&&S.mode===NAV.m1&&S.m
 /* a street always opens as its own card, from the map, a list or the search */
 function openStreetAt(e){if(EROAD[e]>=0)openRoad(EROAD[e]);else if(goodName(SNAMES[ES[e]]))openStreet(ES[e],e);else segmentCard(e);}
 /* the open card follows the lens chosen above the map */
-function cardLens(){if(!S.ent||!$('#card').innerHTML)return;const q=NAV.quiet;NAV.quiet=true;try{if(S.ent.t==='road'&&S.prof)profileCard(S.prof);else if(S.ent.t==='seg')segmentCard(S.ent.e);else if(S.ent.t==='station')stationCard(S.ent.i);else if(S.ent.t==='garden')gardenCard(S.ent.i);else if(S.ent.t==='place')placeCard(S.ent.i);else if(S.ent.t==='point')renderPoint();else if(S.ent.t==='vs')VS.open(S.ent.i);}finally{NAV.quiet=q;}}
+function cardLens(){if(!S.ent||!$('#card').innerHTML)return;const q=NAV.quiet;NAV.quiet=true;try{if(S.ent.t==='road'&&S.prof)profileCard(S.prof);else if(S.ent.t==='seg')segmentCard(S.ent.e);else if(S.ent.t==='station')stationCard(S.ent.i);else if(S.ent.t==='garden')gardenCard(S.ent.i);else if(S.ent.t==='place')placeCard(S.ent.i);else if(S.ent.t==='point')renderPoint();else if(S.ent.t==='vs')VS.open(S.ent.i);else if(S.ent.t==='path')PATHS.card(S.ent.i);}finally{NAV.quiet=q;}}
 function showCard(html,after){const t=S.ent&&S.ent.t,key=navKey(),open=!!$('#card').innerHTML&&NAV.cur,same=open&&NAV.cur.key===key,top=same?$('#pbody').scrollTop:0;
   if(!same&&!NAV.quiet){if(open&&NAV.src==='card'&&$('#panel').dataset.tab==='sel'){const at=NAV.stack.findIndex(q=>q.key===key);if(at>=0)NAV.stack.length=at;else{NAV.stack.push({...NAV.cur,cf:NAV.src==='card'&&$('#cdet')&&!$('#cdet').hidden&&$('#cdet').previousElementSibling?$('#cdet').previousElementSibling.dataset.ck:null,top:$('#pbody').scrollTop,v:{cx:V.cx,cy:V.cy,s:V.s},mode:S.mode,m0:NAV.m0,m1:NAV.m1});if(NAV.stack.length>12)NAV.stack.shift();}}else{const b=NAV.stack[0];NAV.stack.length=0;if(b&&b.hood!=null&&S.selHood<0&&entIn(b.hood))NAV.stack.push(b);}}
   if(!same&&!NAV.quiet&&open)modeBack();
@@ -288,7 +288,7 @@ function openEntity(hit){const{t,i}=hit;hideTip();
   if(t==='fbike')return futBikeCard(i,false);
   if(t==='pbike')return futBikeCard(i,true);
   if(t==='xcand')return crossCard(i);
-  if(t==='garden')return gardenCard(i);if(t==='way')return WAYS.card(i);if(t==='place')return placeCard(i);if(t==='art')return artCard(i);
+  if(t==='garden')return gardenCard(i);if(t==='way')return WAYS.card(i);if(t==='path')return PATHS.card(i);if(t==='place')return placeCard(i);if(t==='art')return artCard(i);
   if(t==='station')return stationCard(i);if(t==='stop')return stopCard(i);if(t==='lot')return lotCard(i);if(t==='ahz')return ahzCard(i);if(t==='dest')return destCard(i);
   if(t==='constr')return constrCard(i);if(t==='permits')return permitCard(i);if(t==='taba')return tabaCard(i);if(t==='afford')return affCard(i);if(t==='toilet')return toiletCard(i);
   if(t==='play'){const o=ACC.play[i];return simpleCard(o.n||'גן משחקים','גן משחקים המסומן כנגיש','#f59e0b',o.x,o.y,'מקור: שכבת גני המשחקים, עיריית תל אביב-יפו (שדה נגישות).');}

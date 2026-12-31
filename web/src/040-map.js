@@ -242,6 +242,7 @@ window.__sceneMs=()=>sceneMs;function scheduleScene(){if(sceneTimer)return;const
 function drawOverlay(c){c.lineCap='round';c.lineJoin='round';storyOverlay(c);LINE.draw(c);focusWash(c);const argOn=typeof ARG!=='undefined'&&!!ARG.live();
   if(S.hover&&S.hover.hood&&S.hover.hood.i!==S.selHood){c.beginPath();hoodPath(c,S.hover.hood);c.strokeStyle=S.scen?'#8d8980':'rgba(18,18,18,.7)';c.lineWidth=1.6;c.stroke();}
   if(S.hover&&S.hover.way!=null&&!(S.ent&&S.ent.t==='way'&&S.ent.i===S.hover.way))WAYS.mark(c,S.hover.way,false);if(S.ent&&S.ent.t==='way')WAYS.mark(c,S.ent.i,true);
+  if(PATHS){if(S.hover&&S.hover.path!=null&&!(S.ent&&S.ent.t==='path'&&S.ent.i===S.hover.path))PATHS.mark(c,S.hover.path,false);if(S.ent&&S.ent.t==='path')PATHS.mark(c,S.ent.i,true);}
   if(S.scen&&S.hover&&S.hover.e!=null)SCN.lit(c,[S.hover.e],Math.max(4,V.s*8));
   else if(S.hover&&S.hover.e!=null){const e=S.hover.e,a=E[2*e],b=E[2*e+1];c.beginPath();c.moveTo(sx(NXY[2*a]),sy(NXY[2*a+1]));c.lineTo(sx(NXY[2*b]),sy(NXY[2*b+1]));c.strokeStyle='rgba(18,18,18,.85)';c.lineWidth=Math.max(5,V.s*10);c.stroke();}
   const roadPath=r=>{c.beginPath();for(const arr of [r.edges,r.link])for(const e of arr){const a=E[2*e],b=E[2*e+1];c.moveTo(sx(NXY[2*a]),sy(NXY[2*a+1]));c.lineTo(sx(NXY[2*b]),sy(NXY[2*b+1]));}};
