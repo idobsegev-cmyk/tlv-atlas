@@ -76,7 +76,7 @@ const PATHS=(()=>{const J_=J('d-paths');if(!J_||!WAYS)return null;const L_=J_.pa
     const kind=KIND[p.k]||'שביל';
     showCard(head(p.n,kind+' · '+fmtM(p.len)+(p.h.length?' · '+esc(hoods(p)):''),tot===tot?colRG(tot):null)+
       '<section class="st-lead">'+scoreStrip({tot,val:k=>num(p[k]),ref:k=>CITY.lens[k],city:CITY.lens.score})+'<div class="crs">'+rows+'</div>'+(vd?'<p class="verdict">'+vd+'.</p>':'')+'<p class="pl-lead">'+esc(lead)+'</p></section>'+args+
-      '<section>'+fold('עוד נתונים',missing(p))+'</section>'+
+      '<section>'+fold('עוד נתונים',missing(p)+kv([['מה נכלל בה',[...new Set(p.w.map(w=>esc(WAYS.name(w))))].join(' · ')]]))+'</section>'+
       '<section class="foot">'+svLink(p.c[0],p.c[1])+src((p.osm>=50?'צורת הדרך: OpenStreetMap, מפה שהגולשים בה מעדכנים, 23.12.2026. ':'צורת הדרך: שכבות הגשרים ושבילי האופניים של עיריית תל אביב-יפו. ')+'צל: סקר החופות 2024. תושבים: אומדן לפי אזורים סטטיסטיים 2022. הציון מחושב כמו ברחוב, ממה שאפשר למדוד בדרך בלי מכוניות, ולא משנה את ציוני הרחובות.')+'</section>',
       q=>{ARG.bind(q);bindAround(q);q.querySelectorAll('.sx-l').forEach(el=>el.onclick=()=>{setLens(el.dataset.lens);card(i);});});
     if(isMobile()&&!NAV.quiet){const t=fitBB([p.bb[0]-90,p.bb[1]-90,p.bb[2]+90,p.bb[3]+90],24);flyTo(t.cx,t.cy,Math.min(t.s,Math.max(V.s,0.6)),450);}}
@@ -85,6 +85,6 @@ const PATHS=(()=>{const J_=J('d-paths');if(!J_||!WAYS)return null;const L_=J_.pa
   /* search: by the name, and by what the way leads to, passes under and passes by */
   const words=p=>[p.n,p.from,p.to,p.park,...p.over,...p.by,...p.st.filter(q=>q[1]<=250).map(q=>'תחנת '+stName(q[0]))].filter(Boolean);
   const find=has=>L_.map((p,i)=>({p,i})).filter(o=>words(o.p).some(has)).sort((a,b)=>(has(b.p.n)-has(a.p.n))||b.p.pop10-a.p.pop10).slice(0,4).map(o=>({t:'path',i:o.i,l:o.p.n,s:(KIND[o.p.k]||'שביל')+(where(o.p)?' · '+where(o.p):'')}));
-  const rows=()=>L_.map((p,i)=>({path:i,n:p.n,v:num(p.score),len:p.len,x_:p.c[0],y_:p.c[1],ed:[],k:fmtM(p.len)+' · '+nice(p.pop10)+' תושבים עד 10 דק׳'})).filter(o=>L_[o.path].len>=200&&L_[o.path].pop10>=500);
+  const rows=()=>L_.map((p,i)=>({pid:i,n:p.n,v:num(p.score),len:p.len,x_:p.c[0],y_:p.c[1],ed:[],k:fmtM(p.len)+' · '+nice(p.pop10)+' תושבים עד 10 דק׳'})).filter(o=>L_[o.pid].len>=200&&L_[o.pid].pop10>=500);
   return{list:L_,of,draw,mark,card,go,label,find,rows,avg:J_.avg};})();
 /* paths: end */
