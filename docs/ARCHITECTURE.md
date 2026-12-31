@@ -57,6 +57,10 @@ number. Add a module with a free number; the build picks it up.
 | 388-changes | The same state on the map (`CHG`): "changes in focus" (unchanged streets grey-tinted, changed ones wider with a white casing by the rise of the lens score), the growth and fade when the alternative or lens changes, the today / alternative divider (`&sw=`, `&fc=0`), the legend of what changed (km, residents), the switches and the way in on the map, the before → after headline, and `precedents.json` (copied by the build from `pipeline/data/` when it exists) |
 | 390-feel | On the city card, for the balanced alternative: how it may feel in three stages. The site's own words, labelled as an estimate; numbers from `scenario.json` |
 | 395-touch | What a finger picks on the map (44px target, what the screen highlights first, a neighbourhood only by its name or empty ground at city zoom). No black lines: routes and selections use `rampStroke`/`rampXY` of 040-map |
+| 396-brief | Desktop: the street, neighbourhood and proposals cards in brief (ties to the city, what does not work, how to improve, what is good), the ways tab, the small search inside a card |
+| 397-pathgroups | Desktop: car-free paths as a few groups by place, one card per group |
+| 398-buses | Desktop: the bus network (width by buses an hour, bus lanes, gaps), its area card, and the brief stop card |
+| 399-reach | Desktop: station and stop cards, where it is useful for (walk, one direct ride, hard to reach) |
 | 389-areas | The city card of that state by part of the city: scores per area and alternative, reach measures, the score with and without new businesses and bus trips |
 | 900-end | `window.__T`, what the tests may touch |
 
