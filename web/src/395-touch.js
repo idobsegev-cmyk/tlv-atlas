@@ -19,7 +19,7 @@ const TAPS=(()=>{
     const box=(h,r)=>{const d=rectD(r,px,py);if(d<=8)out.push({h,d});};
     for(const[r,t,i] of PLACED.lab)box({t,i},r);
     for(const[i,r] of PLACED.garden)box({t:'garden',i},r);
-    for(const[i,r] of PLACED.hood)box({t:'hood',i},r);
+    if(!STRONG.holds())for(const[i,r] of PLACED.hood)box({t:'hood',i},r);
     return out.sort((a,b)=>a.d-b.d);}
   /* the markers of the open lens or layer, and the new things of the proposals */
   function layer(px,py){const x=wx(px),y=wy(py),out=[];
@@ -46,6 +46,6 @@ const TAPS=(()=>{
     if(near&&(!road||near.d<=road.d+8)){open(near,px,py);return true;}
     if(road){if(S.mode==='bus'&&EBUSP[road.e]>0)segmentCard(road.e);else openStreetAt(road.e);return true;}
     if(name){open(name,px,py);return true;}
-    if(macro()){const h=hoodAt(wx(px),wy(py));if(h)pickHood(h.i);}
+    if(macro()&&!STRONG.holds()){const h=hoodAt(wx(px),wy(py));if(h)pickHood(h.i);}
     return true;}
   return{tap,get touch(){return touch;}};})();

@@ -31,12 +31,12 @@ function streetTip(e){const nm=streetName(e),m=S.mode;let h='<b>'+esc(nm)+'</b>'
 /* close up, where the arrows show, a hover also says the direction in words, or that it is not known */
 const dirLine=e=>{const t=V.s>=DIR_Z?dirText(e):'';return t?'<small>'+t+'</small>':'';};
 const roadOn=()=>!S.origin&&!macro()&&['score','walk','shade','car','bike'].includes(S.mode);
-function setHover(h){const a=S.hover,same=a&&h&&a.e===h.e&&a.road===h.road&&a.street===h.street&&a.way===h.way&&(a.hood&&a.hood.i)===(h.hood&&h.hood.i);if(!same){S.hover=h;dirty=true;}}
+function setHover(h){const a=S.hover,same=a&&h&&a.e===h.e&&a.road===h.road&&a.street===h.street&&a.way===h.way&&a.path===h.path&&(a.hood&&a.hood.i)===(h.hood&&h.hood.i);if(!same){S.hover=h;dirty=true;}}
 /* in the view with every proposal, what does not exist yet says so */
 function hoverAt(px,py){hoverAt0(px,py);if(!S.scen||S.origin)return;const n=SCN.newAt(wx(px),wy(py));if(!n)return;const t='<small>'+n+' · הצעה, עוד לא קיים</small>';
   showTip(px,py,(tipEl.style.display==='block'?tipEl.innerHTML:'')+t,tipEl.style.display==='block'&&tipEl.classList.contains('dark'));}
 function hoverAt0(px,py){const hit=hitTest(px,py);
-  if(hit){const[t,s]=hitLabel(hit);setHover(hit.t==='hood'?{hood:HOODS[hit.i]}:hit.t==='way'?{way:hit.i}:null);showTip(px,py,'<b>'+esc(t)+'</b>'+(s?'<small>'+s+'</small>':''),false);cv.style.cursor='pointer';return;}
+  if(hit){const[t,s]=hitLabel(hit);setHover(hit.t==='hood'?{hood:HOODS[hit.i]}:hit.t==='way'?{way:hit.i}:hit.t==='path'?{path:hit.i}:null);showTip(px,py,'<b>'+esc(t)+'</b>'+(s?'<small>'+s+'</small>':''),false);cv.style.cursor='pointer';return;}
   const x=wx(px),y=wy(py);
   const hoodTip=()=>{const hd=hoodAt(x,y);setHover(hd?{hood:hd}:null);if(hd){showTip(px,py,'<b>'+esc(hd.name)+'</b><small>לחצו כדי להתמקד בשכונה</small>',false);cv.style.cursor='pointer';}else hideTip();};
   if(S.origin){const nn=nearestNode(x,y,Math.max(25,14/V.s));if(nn){const t=S.odist[nn.n]/80;showTip(px,py,'<b>'+(t<=20?fmtMin(t):'יותר מ-20 דק׳')+' הליכה מהנקודה שבחרתם</b><small>לחצו כדי להזיז את הנקודה לכאן</small>',false);}else hideTip();return;}
@@ -51,13 +51,13 @@ function hoverAt0(px,py){const hit=hitTest(px,py);
   setHover(null);hideTip();}
 function pickHood(i){if(S.origin)clearOrigin();else if($('#card').innerHTML)closeCard(true);selectHood(i,true);}
 /* a click always replaces whatever card is open: no need to close it first */
-function clickAt(px,py){if(TAPS.tap(px,py))return;const hit=hitTest(px,py);if(hit){openEntity(hit);return;}const x=wx(px),y=wy(py);
+function clickAt(px,py){{const h=STRONG.hit(px,py);if(h){openEntity(h);return;}}if(TAPS.tap(px,py))return;const hit=hitTest(px,py),held=STRONG.holds();if(hit){if(!(held&&hit.t==='hood'))openEntity(hit);return;}const x=wx(px),y=wy(py);
   if(S.origin){const nn=nearestNode(x,y,Math.max(25,14/V.s));if(nn)setOrigin(x,y,null,nn.n,nn.d);return;}
-  if(macro()&&!S.inspect){const h=hoodAt(x,y);if(h)pickHood(h.i);return;}
+  if(macro()&&!S.inspect){const h=hoodAt(x,y);if(h&&!held)pickHood(h.i);return;}
   const e=nearestEdgeAt(x,y,Math.max(10,9/V.s));
   if(e>=0){if(S.inspect||(S.mode==='bus'&&EBUSP[e]>0)){segmentCard(e);return;}
     if(roadOn()&&(EROAD[e]>=0||ZB()>=2&&goodName(SNAMES[ES[e]]))){openStreetAt(e);return;}}
-  if(ZB()<=1&&!S.inspect){const h=hoodAt(x,y);if(h)pickHood(h.i);}}
+  if(ZB()<=1&&!S.inspect&&!held){const h=hoodAt(x,y);if(h)pickHood(h.i);}}
 
 /* ================= modes ================= */
 const PROTO_LENSES=[[null,'משולב','הרחוב עצמו ומה שמגיעים אליו ברגל'],['walk','הליכה','נוח ובטוח ללכת כאן?'],['bike','אופניים','הרשת רציפה ובטוחה?'],['transit','תחבורה ציבורית','כמה מהר ותכוף?']];
@@ -151,7 +151,7 @@ function bindStreetRows(root){root.querySelectorAll('.srank button[data-s]').for
 
 /* ================= panel: three tabs (area · selected · layers) ================= */
 /* the first two tabs say what is in them: the city, the area on screen or the neighbourhood; and the street, station or place that was chosen. With nothing chosen the second one is not there */
-const ENT_TAB={vs:'השוואה',road:'הרחוב',seg:'הרחוב',station:'התחנה',stop:'התחנה',lot:'החניון',ahz:'החניון',fix:'ההצעה',cand:'ההצעה',bcand:'ההצעה',xcand:'ההצעה',nbcand:'ההצעה',nwcand:'ההצעה',gate:'המעבר',gchain:'הרצף',way:'הדרך',scn:'ההצעות',constr:'הבנייה',permits:'הבנייה',taba:'התוכנית'};
+const ENT_TAB={vs:'השוואה',road:'הרחוב',path:'השביל',seg:'הרחוב',station:'התחנה',stop:'התחנה',lot:'החניון',ahz:'החניון',fix:'ההצעה',cand:'ההצעה',bcand:'ההצעה',xcand:'ההצעה',nbcand:'ההצעה',nwcand:'ההצעה',gate:'המעבר',gchain:'הרצף',way:'הדרך',scn:'ההצעות',constr:'הבנייה',permits:'הבנייה',taba:'התוכנית'};
 function tabNames(){const a=$('#ptabs [data-tab="area"]'),s=$('#ptabs [data-tab="sel"]'),has=!!$('#card').firstElementChild,ta=S.selHood>=0?'השכונה':macro()?'העיר':'באזור',ts=S.ent&&ENT_TAB[S.ent.t]||'המקום';if(a.textContent!==ta)a.textContent=ta;if(s.textContent!==ts)s.textContent=ts;s.hidden=!has;}
 /* the folded head of the open card: its name, one sentence about the place and the ×. It takes over when the full head scrolls away.
    pinTop is the height of all that stays at the top of the panel; on a phone the search scrolls away to leave room for it */
@@ -192,6 +192,7 @@ function renderPanel(){if(!AREA)computeArea();const mb=$('#mbody');let h=areaTit
     if(S.lens)h+='<div class="crs">'+lensComps(S.lens).map(c=>{const cv=meanN(ed,e=>CF[c.k][e]);return '<div class="cr sub n3" data-tip="'+esc(c.tip)+'"><span class="cn">'+c.label+(c.w?' <small class="w">'+c.w+'</small>':'')+(S.future?dlt(cv,meanN(ed,e=>CFT[c.k][e])):'')+'</span>'+bar(cv,CITY.comp[c.k])+'<span class="cv num">'+(cv===cv?Math.round(cv*100):'—')+'</span></div>';}).join('')+'</div>';
     else h+='<div class="crs">'+urbanRows(ed)+'</div>';
     h+='</section>';
+    if(!pkH&&(hd>=0||city))try{h+=STRONG.cityHTML(hd>=0?ed:null);}catch(e){console.error(e);}
     if(hd>=0&&!pkH)try{h+=ARG.html('h'+hd+YK()+(S.lens||''),ARG.hoodClaims(hd));}catch(e){console.error(e);}
     else if(city)try{h+=ARG.html('city'+YK()+(S.lens||''),ARG.cityClaims());}catch(e){console.error(e);}
     if(S.future)h+=futureSection(ed);if(S.scen)h+=SCN.panel(ed);
@@ -259,7 +260,7 @@ function renderLayers(){const lb=$('#lbody');if(!AREA)computeArea();
   lb.innerHTML=h;
   $('#l-hood').onchange=e=>{S.hoodLines=e.target.checked;bump();};$('#l-can').onchange=e=>{S.canopy=e.target.checked;bump();};{const q=$('#l-insp');if(q)q.onchange=()=>{S.inspect=q.checked;updateHint();if(!S.inspect){S.hover=null;hideTip();dirty=true;}};}
   lb.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const k=b.dataset.p;S.pois.has(k)?S.pois.delete(k):S.pois.add(k);bump();renderLayers();});}
-function bindPanel(mb){const x=$('#hood-x');if(x)x.onclick=()=>selectHood(-1);if(typeof FIX!=='undefined'&&FIX.hoodSection)FIX.hoodSection(mb);
+function bindPanel(mb){STRONG.bind(mb);const x=$('#hood-x');if(x)x.onclick=()=>selectHood(-1);if(typeof FIX!=='undefined'&&FIX.hoodSection)FIX.hoodSection(mb);
   mb.querySelectorAll('.sx-l').forEach(el=>el.onclick=()=>{setLens(el.dataset.lens);renderPanel();cardLens();});
   bindStreetList(mb);bindSky(mb);
   mb.querySelectorAll('[data-svc]').forEach(b=>b.onclick=()=>{S.svc=b.dataset.svc;recolor();updateLegend();renderPanel();});
