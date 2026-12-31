@@ -64,12 +64,13 @@
 
   /* ---------- the block ---------- */
   const score100=v=>Math.round(v*100);
-  function numbers(ed){if(!ed.length)return '';const t=[['score','ציון'],['walk','הליכה'],['bike','אופניים'],['transit','תח״צ']].map(([k,l])=>{const a=meanN(ed,e=>LST[k][e]),b=meanN(ed,e=>LS[k][e]);return a===a&&b===b?[score100(b)+dlt(b,a),l,'ממוצע לפי אורך הרחובות כאן. היום: '+score100(a)]:null;});
+  function numbers(ed){if(!ed.length)return '';const t=[['walk','הליכה'],['bike','אופניים'],['transit','תח״צ']].map(([k,l])=>{const a=meanN(ed,e=>LST[k][e]),b=meanN(ed,e=>LS[k][e]);return a===a&&b===b?[score100(b)+dlt(b,a),l,'ממוצע לפי אורך הרחובות כאן. היום: '+score100(a)]:null;});
     return tiles(t);}
+  const head_=ed=>{if(!ed.length)return '';const a=meanN(ed,e=>LST.score[e]),b=meanN(ed,e=>LS.score[e]);return a===a&&b===b?CHG.headline(score100(a),score100(b),'ציון הרחובות כאן'):'';};
   function block(sb,L){const lab=lbl('מה משתנה '+(sb.word||'כאן'),altName());
     if(!L.length)return '<section class="sc-here sc-x">'+lab+'<p class="pf-none">ההצעות לא משנות כאן דבר; המספרים והתיאור בכרטיס הם של היום.</p></section>';
     const first=L.slice(0,3),rest=L.slice(3,43);
-    return '<section class="sc-here sc-x">'+lab+numbers(sb.ed)+'<div>'+first.map(row).join('')+'</div>'+
+    return '<section class="sc-here sc-x">'+lab+head_(sb.ed)+numbers(sb.ed)+'<div>'+first.map(row).join('')+'</div>'+
       (rest.length?'<details class="fold"><summary><span>עוד שינויים כאן</span><b class="num">'+fmt.format(L.length-3)+'</b></summary><div>'+rest.map(row).join('')+(L.length>43?'<p class="note">ועוד '+fmt.format(L.length-43)+' ברשימת כל השינויים בעיר.</p>':'')+'</div></details>':'')+
       netPart(L,3)+example(L)+'<button type="button" class="ax-f" data-sc-show>להראות על המפה</button><button type="button" class="ax-f" data-scn-all>כל השינויים בעיר</button></section>';}
 
@@ -85,8 +86,8 @@
     let sb,L,html;
     try{if(n.t==='fix'){const f=FIXES[n.i];if(!f)return;const c=SCN.byId(f.id);L=c?[{k:'c',o:c}]:[];sb={ed:c?Array.from(c.ea):[],x:c?c.x:f.x,y:c?c.y:f.y,r:100};
         const e=c&&c.eff,why=c&&!c.eff&&c.why,t=c?tags(c):[];
-        html='<section class="sc-here sc-x">'+lbl('בתמונה של כל ההצעות',altName())+(!c?'<p class="pf-none">ההצעה הזאת לא נכללת ב'+altName()+', והמספרים כאן לא כוללים אותה.</p>':(e?'<p class="sc-score">לבדה, על העיר של היום: <b class="num">'+(effLine(e)||'פחות מ-0.05 נקודה')+'</b></p>':'<p class="sc-no">ההשפעה לא מחושבת: '+esc(why||'')+'</p>')+(sb.ed.length?numbers(sb.ed):'')+(t.length?'<p class="sc-no">'+t.map(esc).join(' · ')+'</p>':'')+(c.note?'<p class="sc-no">'+esc(c.note)+'</p>':'')+netPart(L,4)+example(L)+'<button type="button" class="ax-f" data-sc-show>להראות על המפה</button>')+'</section>';}
-      else{sb=subject();if(!sb)return;L=touching(sb);html=block(sb,L);}}catch(e){console.error(e);return;}
+        html='<section class="sc-here sc-x">'+lbl('בתמונה של כל ההצעות',altName())+(!c?'<p class="pf-none">ההצעה הזאת לא נכללת ב'+altName()+', והמספרים כאן לא כוללים אותה.</p>':(e?'<p class="sc-score">לבדה, על העיר של היום: <b class="num">'+(effLine(e)||'פחות מ-0.05 נקודה')+'</b></p>':'<p class="sc-no">ההשפעה לא מחושבת: '+esc(why||'')+'</p>')+(sb.ed.length?head_(sb.ed)+numbers(sb.ed):'')+(t.length?'<p class="sc-no">'+t.map(esc).join(' · ')+'</p>':'')+(c.note?'<p class="sc-no">'+esc(c.note)+'</p>':'')+netPart(L,4)+example(L)+'<button type="button" class="ax-f" data-sc-show>להראות על המפה</button>')+'</section>';}
+      else{sb=subject();if(!sb)return;L=touching(sb);html=block(sb,L);if(n.t==='road'&&card_.querySelector(':scope>.sct'))html=html.replace(head_(sb.ed),'');}}catch(e){console.error(e);return;}
     here={sb,L};const w=document.createElement('div');w.innerHTML=html;const el=w.firstChild;
     /* after the head and the card's first part (its drawing or its scores), so the place is introduced first */
     let at=card_.querySelector(':scope>.sct')||ch;const nx=at.nextElementSibling;if(nx&&nx.matches('.illthumb,.tflex,.sc-lead,section:not(.foot):not(.pf-fix)'))at=nx;at.after(el);

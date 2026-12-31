@@ -135,6 +135,6 @@ const SCN=(()=>{
     if(c.ea.length)fitEdges(c.ea,220);else flyTo(c.x,c.y,Math.max(V.s,1.2));}
   const byId=id=>changes().find(c=>c.id===id);
 
-  return{load,on,off,today,setAlt,get alt(){return ALT;},alternative:alt,lanes,lit,parks,links,newAt,open,ensure,byId,changes,list,ranked,residents,effort,plans,cats,F,on_,get data(){return D;},
+  return{load,on,off,today,setAlt,get news(){return NEW;},extra,get alt(){return ALT;},alternative:alt,lanes,lit,parks,links,newAt,open,ensure,byId,changes,list,ranked,residents,effort,plans,cats,F,on_,get data(){return D;},
     card:()=>SCN.showCard(),get pending(){return !!loading;}};})();
 /* scenario: end */
