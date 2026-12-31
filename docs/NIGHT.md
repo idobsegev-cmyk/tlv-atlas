@@ -14,3 +14,5 @@ Each part ends with: build, screenshots looked at, commit, push, PR 5 updated.
 
 Ido's notes this night: paths are shown as a few groups per place, never one by one (walk and bike, what is good and bad in the group together).
 Bus network and its flow to the centre matter a lot.
+
+Quota: no subagents, commit after each step. 07:30 UTC (10:00 Israel): one morning report with screenshots and one question, publish all together or not.
