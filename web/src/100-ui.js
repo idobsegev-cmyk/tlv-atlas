@@ -88,6 +88,7 @@ let hintT=null;
 
 /* ================= legend: one small fixed key ================= */
 function updateLegend(){const L=$('#legend'),k=streetKind();let h='';
+  if(!S.arg&&typeof STRONG!=='undefined'){const g=STRONG.legend();if(g){L.style.display='';L.classList.remove('more');L.innerHTML=g;return;}}
   /* while a claim is on the map the key explains the claim, or steps aside */
   const fxo=S.arg?null:openFix(),fxl=fxo?FIX.leg(fxo):null;
   if(S.arg||fxl){const g=fxl||S.arg.leg;L.style.display=g?'':'none';L.classList.remove('more');L.innerHTML=g?'<div class="lg-a">'+g.map(([q,l])=>q==='h'?'<b>'+esc(l)+'</b>':q==='ramp'?'<div class="lg-bar" style="background:linear-gradient(to left,'+[0,.2,.4,.55,.7,.85,1].map(colRG).join(',')+')"></div><div class="lg-t"><span>'+l[0]+'</span><span>'+l[1]+'</span></div>':'<span><i '+(q==='ring'?'class="rg"':'style="background:'+(q==='#121212'?'linear-gradient(to left,'+colRG(.2)+','+colRG(.9)+')':q)+'"')+'></i>'+esc(l)+'</span>').join('')+'</div>':'';return;}L.style.display='';
@@ -189,10 +190,11 @@ function renderPanel(){if(!AREA)computeArea();const mb=$('#mbody');let h=areaTit
     if(hd>=0)h+=hoodProfileHTML(hd);else if(city)h+='<section class="hp"><div class="hp-txt"><div class="hp-lead"><p><b class="k1">את מי הרחוב הזה משרת, ואת מי הוא מעכב?</b> זו השאלה שלפיה קיבל כאן ציון כל רחוב בתל אביב-יפו. אפשר לבחור רחוב או שכונה, או להתחיל מכאן:</p></div></div></section>';
     const pkH=hd>=0&&HP.isPark(hd);if(pkH)try{h+=HP.parkHTML(hd);}catch(e){console.error(e);}
     h+='<section'+(pkH?' hidden':'')+'>'+(()=>{const u=urbanLine(ed);return u?'<p class="uline">'+u.trim()+'</p>':'';})()+scoreStrip({tot:meanN(ed,e=>LS.score[e]),tot0:S.future||S.scen?meanN(ed,e=>LST.score[e]):null,val:k=>meanN(ed,e=>LS[k][e]),val0:S.future?k=>meanN(ed,e=>LST[k][e]):null,ref:city?null:k=>CITY.lens[k],city:city?null:CITY.lens.score});
+    if(!pkH&&(hd>=0||city))try{h+=STRONG.cityHTML(hd>=0?ed:null);}catch(e){console.error(e);}
     if(S.lens)h+='<div class="crs">'+lensComps(S.lens).map(c=>{const cv=meanN(ed,e=>CF[c.k][e]);return '<div class="cr sub n3" data-tip="'+esc(c.tip)+'"><span class="cn">'+c.label+(c.w?' <small class="w">'+c.w+'</small>':'')+(S.future?dlt(cv,meanN(ed,e=>CFT[c.k][e])):'')+'</span>'+bar(cv,CITY.comp[c.k])+'<span class="cv num">'+(cv===cv?Math.round(cv*100):'—')+'</span></div>';}).join('')+'</div>';
     else h+='<div class="crs">'+urbanRows(ed)+'</div>';
     h+='</section>';
-    if(!pkH&&(hd>=0||city))try{h+=STRONG.cityHTML(hd>=0?ed:null);}catch(e){console.error(e);}
+    if(!pkH&&PATHMAP&&(hd>=0||city))try{h+=PATHMAP.cityHTML(hd>=0?hd:-1);}catch(e){console.error(e);}
     if(hd>=0&&!pkH)try{h+=ARG.html('h'+hd+YK()+(S.lens||''),ARG.hoodClaims(hd));}catch(e){console.error(e);}
     else if(city)try{h+=ARG.html('city'+YK()+(S.lens||''),ARG.cityClaims());}catch(e){console.error(e);}
     if(S.future)h+=futureSection(ed);if(S.scen)h+=SCN.panel(ed);
@@ -260,7 +262,7 @@ function renderLayers(){const lb=$('#lbody');if(!AREA)computeArea();
   lb.innerHTML=h;
   $('#l-hood').onchange=e=>{S.hoodLines=e.target.checked;bump();};$('#l-can').onchange=e=>{S.canopy=e.target.checked;bump();};{const q=$('#l-insp');if(q)q.onchange=()=>{S.inspect=q.checked;updateHint();if(!S.inspect){S.hover=null;hideTip();dirty=true;}};}
   lb.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const k=b.dataset.p;S.pois.has(k)?S.pois.delete(k):S.pois.add(k);bump();renderLayers();});}
-function bindPanel(mb){STRONG.bind(mb);const x=$('#hood-x');if(x)x.onclick=()=>selectHood(-1);if(typeof FIX!=='undefined'&&FIX.hoodSection)FIX.hoodSection(mb);
+function bindPanel(mb){STRONG.bind(mb);if(PATHMAP)PATHMAP.bindRows(mb);const x=$('#hood-x');if(x)x.onclick=()=>selectHood(-1);if(typeof FIX!=='undefined'&&FIX.hoodSection)FIX.hoodSection(mb);
   mb.querySelectorAll('.sx-l').forEach(el=>el.onclick=()=>{setLens(el.dataset.lens);renderPanel();cardLens();});
   bindStreetList(mb);bindSky(mb);
   mb.querySelectorAll('[data-svc]').forEach(b=>b.onclick=()=>{S.svc=b.dataset.svc;recolor();updateLegend();renderPanel();});

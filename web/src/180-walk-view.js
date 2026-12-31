@@ -55,9 +55,9 @@ const WPLAN=(()=>{
     const seen=[];for(const j of W.J){if(!j.name||j.path||j.s<a||j.s>z)continue;const c=P(j.s,0);const y=j.side>0?14:h-7,tw=j.name.length*6.6+10;if(c[0]<tw/2||c[0]>w-tw/2||(y>20&&c[0]-tw/2<20*k+22)||seen.some(q=>q[1]===y&&Math.abs(q[0]-c[0])<(q[2]+tw)/2))continue;seen.push([c[0],y,tw]);g+='<text x="'+f1(c[0])+'" y="'+y+'" font-size="12" font-weight="600" fill="#44423d" text-anchor="middle" stroke="#fff" stroke-width="3.5" paint-order="stroke">'+esc(j.name)+'</text>';}
     /* north and scale */
     const na=Math.atan2(dx,-dy)*180/Math.PI+90,m20=20*k;
-    g+='<g transform="translate(16 '+(h/2)+')"><circle r="11" fill="#fff" stroke="#dad7cf"/><path d="M0 -8 4 5 0 2.4 -4 5Z" fill="#121212" transform="rotate('+f1(na)+')"><title>צפון</title></path></g>';
+    g+='<g transform="translate(16 '+(h/2)+')"><circle r="11" fill="#fff" stroke="#dad7cf"/><path d="M0 -8 4 5 0 2.4 -4 5Z" fill="#57534e" transform="rotate('+f1(na)+')"><title>צפון</title></path></g>';
     g+='<g transform="translate(10 '+(h-10)+')"><rect x="-4" y="-16" width="'+f1(m20+8)+'" height="21" fill="#fff" opacity=".85"/><path d="M0 0H'+f1(m20)+'M0 -3V3M'+f1(m20)+' -3V3" stroke="#44423d" fill="none"/><text x="'+f1(m20/2)+'" y="-5" font-size="12" text-anchor="middle" fill="#44423d" style="direction:rtl">20 מ׳</text></g>';
-    g+='<g id="wk-you" style="display:none"><path d="M0 0 50 -29A58 58 0 0 1 50 29Z" fill="#121212" opacity=".2"/><circle r="7" fill="#121212" stroke="#fff" stroke-width="2.5"/></g>';
+    g+='<g id="wk-you" style="display:none"><path d="M0 0 50 -29A58 58 0 0 1 50 29Z" fill="#57534e" opacity=".2"/><circle r="7" fill="#57534e" stroke="#fff" stroke-width="2.5"/></g>';
     return{svg:'<svg class="wk-plan" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc('הבלוק '+b.b.where+' במבט מלמעלה. לחיצה מעבירה לנקודה')+'" style="direction:ltr">'+ILL_DEFS+'<rect width="'+w+'" height="'+h+'" fill="'+C.paper+'"/>'+g+'</svg>',
       /* a point of the drawing back to a place along the street */
       sAt:(px,py)=>{let bs=b.s0,bd=1e9;for(let s=a;s<=z;s+=2){const c=P(s,0),d=Math.abs(c[0]-px)+Math.abs(c[1]-py)*0.1;if(d<bd){bd=d;bs=s;}}return bs;},
