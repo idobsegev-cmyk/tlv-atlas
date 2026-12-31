@@ -32,7 +32,7 @@ const lensOn=k=>S.mode==='score'&&S.lens===k&&!S.origin;
 const crossOn=()=>lensOn('walk');
 const bikeLinksOn=()=>S.mode==='bike'||lensOn('bike');
 const laneCandOn=()=>S.mode==='bus'||lensOn('transit');
-function drawEntLink(c){const t=S.ent&&S.ent.t;if(t!=='bcand'&&t!=='xcand'&&t!=='nbcand'&&t!=='nwcand'||t==='xcand'&&S.arg)return;const k=(t==='bcand'?BCAND:t==='nbcand'?NBCAND:t==='nwcand'?NWCAND:XCAND)[S.ent.i];if(!k)return;
+function drawEntLink(c){const t=S.ent&&S.ent.t;if(S.scen&&(t==='bcand'||t==='nbcand'||t==='nwcand')){const k=(t==='bcand'?BCAND:t==='nbcand'?NBCAND:NWCAND)[S.ent.i];if(k)SCN.lit(c,k.ed,Math.max(5,V.s*9));return;}if(t!=='bcand'&&t!=='xcand'&&t!=='nbcand'&&t!=='nwcand'||t==='xcand'&&S.arg)return;const k=(t==='bcand'?BCAND:t==='nbcand'?NBCAND:t==='nwcand'?NWCAND:XCAND)[S.ent.i];if(!k)return;
   c.beginPath();for(const e of k.ed){const a=E[2*e],b=E[2*e+1];c.moveTo(sx(NXY[2*a]),sy(NXY[2*a+1]));c.lineTo(sx(NXY[2*b]),sy(NXY[2*b+1]));}
   c.strokeStyle='#fff';c.lineWidth=Math.max(9,V.s*17);c.stroke();c.strokeStyle=t==='xcand'?'#121212':CAND_COL;c.lineWidth=Math.max(5,V.s*10);c.stroke();
   if(t==='xcand'){dot(c,sx(k.x),sy(k.y),10,'#fff',CAND_COL,3);c.fillStyle=CAND_COL;c.font='700 14px '+SANS();c.textAlign='center';c.textBaseline='middle';c.fillText('+',sx(k.x),sy(k.y)+0.5);}}
@@ -50,7 +50,7 @@ function hitInterventions(px,py,test){
   if(!S.showCand)return;
   if(bikeLinksOn())BCAND.forEach((o,i)=>test('bcand',i,o.x,o.y));
   if(crossOn())XCAND.forEach((o,i)=>test('xcand',i,o.x,o.y));}
-function hitLinkEdge(x,y){const b=bikeLinksOn(),w=crossOn();if(!(b&&(S.showCand||S.showNbr))&&!(w&&S.showNwk))return null;const e=nearestEdgeAt(x,y,Math.max(10,9/V.s));if(e<0)return null;
+function hitLinkEdge(x,y){if(S.scen)return null;const b=bikeLinksOn(),w=crossOn();if(!(b&&(S.showCand||S.showNbr))&&!(w&&S.showNwk))return null;const e=nearestEdgeAt(x,y,Math.max(10,9/V.s));if(e<0)return null;
   if(b&&S.showCand){const i=BCAND.findIndex(k=>k.ed.includes(e));if(i>=0)return{t:'bcand',i};}
   if(b&&S.showNbr){const i=NBCAND.findIndex(k=>k.ed.includes(e));if(i>=0)return{t:'nbcand',i};}
   if(w&&S.showNwk){const i=NWCAND.findIndex(k=>k.ed.includes(e));if(i>=0)return{t:'nwcand',i};}
@@ -209,6 +209,7 @@ function drawBikeMap(c,lw){const lane=V.s>=LANE_S;if(lane!==laneWas){laneWas=lan
     if(d===2){one(BLN.xy,a,b,-o/2,col);one(BLN.xy,a,b,o/2,col);}else one(BLN.xy,a,b,0,col,d===0?[4,3]:null);}
   if(S.future){const L=BL.futBike;for(let i=0;i<L.n;i++){const m=FUT.bike_committed.meta[i];if(m[0]!==1&&m[0]!==2)continue;const a=L.st[i],b=L.st[i+1];
     if(m[0]===2){one(L.xy,a,b,-o/2,TOK.fut);one(L.xy,a,b,o/2,TOK.fut);}else one(L.xy,a,b,0,TOK.fut);}}
+  if(S.scen){c.setLineDash([]);SCN.lanes(c,w,o);}
   c.setLineDash([]);c.lineCap='round';}
 // a polyline drawn `o` px to its left, each vertex moved along the local normal
 function offLine(c,xy,a,b,o){for(let k=a;k<b;k+=2){const k0=Math.max(a,k-2),k1=Math.min(b-2,k+2);const dx=sx(xy[k1])-sx(xy[k0]),dy=sy(xy[k1+1])-sy(xy[k0+1]),L=Math.hypot(dx,dy)||1;
@@ -237,11 +238,11 @@ function drawNet(c,k){const L=nwList(k),w=Math.max(3,Math.min(9,V.s*9));const se
     L.forEach((r,i)=>{if(!show(r,i))return;for(const x of r.cross)if(xBad(x)&&(k==='bike'||!x[3]||x[6]>=2)){c.beginPath();c.arc(sx(x[0]),sy(x[1]),rr+3.5,0,7);c.strokeStyle='#fff';c.lineWidth=4;c.stroke();c.strokeStyle=DANGER;c.lineWidth=2.2;c.stroke();}});}
   drawGates(c,k);
   if(sel<0&&rsel<0&&ZB()>=1)labelNw(c,L,cols[2]);}
-function drawNwSel(c,r,w){c.beginPath();edgesPath(c,r.ed);c.strokeStyle='#fff';c.lineWidth=w+5;c.stroke();c.strokeStyle='#121212';c.lineWidth=w+2.5;c.stroke();
+function drawNwSel(c,r,w){c.beginPath();edgesPath(c,r.ed);c.strokeStyle='#fff';c.lineWidth=w+5;c.stroke();c.strokeStyle=S.scen?'#8d8980':'#121212';c.lineWidth=w+2.5;c.stroke();
   r.ed.forEach((e,j)=>{c.beginPath();edgesPath(c,[e]);if(r.kd[j]===0)c.setLineDash([5,4]);c.strokeStyle=colRG(r.sc[j]/100);c.lineWidth=w;c.stroke();c.setLineDash([]);});}
 // the open route: each 100 m piece in the colour of its score
 function netBins(r){if(r._eb)return r._eb;const nb=r.bins.length,L=r.st.len,eb=new Int16Array(r.ed.length);let cum=0;r.ed.forEach((e,j)=>{const mid=cum+EW[e]/2;cum+=EW[e];eb[j]=Math.min(nb-1,Math.floor(mid/L*nb));});return r._eb=eb;}
-function drawNetSel(c,r,w){if(r.pl)return routeLine(c,r,'#121212',w,true);const eb=netBins(r);c.beginPath();edgesPath(c,r.ed);c.strokeStyle='#fff';c.lineWidth=w+6;c.stroke();c.strokeStyle='#121212';c.lineWidth=w+3;c.stroke();
+function drawNetSel(c,r,w){if(r.pl)return routeLine(c,r,'#121212',w,true);const eb=netBins(r);c.beginPath();edgesPath(c,r.ed);c.strokeStyle='#fff';c.lineWidth=w+6;c.stroke();c.strokeStyle=S.scen?'#8d8980':'#121212';c.lineWidth=w+3;c.stroke();
   r.ed.forEach((e,j)=>{const b=r.bins[eb[j]];const v=b&&b.v!=null?b.v/100:0.5;c.beginPath();edgesPath(c,[e]);c.strokeStyle=colRG(v);c.lineWidth=w;c.stroke();});}
 function labelNw(c,L,col){if(V.s<0.11)return;c.font='700 12px '+SANS();c.textAlign='center';c.textBaseline='middle';
   L.forEach(r=>{if(!bbIn(r.bb)||r.st.len*V.s<220)return;const x=sx(r.c[0]),y=sy(r.c[1]);if(x<20||y<20||x>W-20||y>H-20)return;

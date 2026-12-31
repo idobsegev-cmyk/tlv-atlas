@@ -164,4 +164,4 @@ leave any other step (Esc: card, then neighbourhood, then the state).
 - With every kind shown, a press on a chip shows that kind alone; further presses add and remove; "להציג הכול" brings all back.
 - In a street card, a proposal whose effect is already in the numbers is not offered again. Changes of one street with the same title are told
   apart in the lists by their stretch.
-- Filters change the map's ink, the list and the counts. Scores always include all changes; none is computed for a subset.
+- The map is today's map with the after-state arrays in it, per lens (`385-scenario.js`): nothing in ink and no legend of its own. Car-free streets and bus lanes are swapped into `WALKONLY` and `EBL`, new or upgraded bike paths are drawn as lanes close up, the lens's proposal layers are off, a chosen stretch is lit in its score colours, and pointing at an addition says it does not exist yet. `new_links` and `new_parks` are drawn like existing paths and parks. `SCN.setAlt('careful'|'balanced'|'ideal')` makes the map and the numbers follow an alternative. Filters change the list and the counts. Scores always include all changes; none is computed for a subset.
