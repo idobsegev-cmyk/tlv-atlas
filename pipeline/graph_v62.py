@@ -86,7 +86,7 @@ class Net:
 
     def places(self, shops):
         """what stands at each node (urban_v58: businesses by kind 0-6, public places 7, bike-share stations 8), with the new ones added"""
-        W = self.T['W'].copy()
+        W = self.T['W'].astype(float)
         for q in shops: W[int(q['node']), :len(q['counts'])] += q['counts']
         return W
 
