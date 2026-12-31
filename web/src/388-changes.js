@@ -49,11 +49,13 @@ const CHG=(()=>{
   const veil=c=>{c.save();c.fillStyle='rgba(251,250,247,.42)';c.fillRect(0,0,W,H);c.restore();};
   const changed=()=>Array.from(SET,([e,t])=>[e,width(t),1]);
   function onScene(c){if(busy){/* the today side: the same streets, in the colour of today */if(focus&&SET&&!netOn()&&!S.arg){veil(c);paint(c,changed(),LS[lens()]);}return;}
-    if(!on())return;set();veil(c);if(ANIM)return;paint(c,changed(),LS[lens()]);extras(c,1);}
+    if(!on())return;set();veil(c);
+    /* while an alternative or a lens changes, what stays is part of the scene and only what enters or leaves is drawn frame by frame */
+    if(ANIM){paint(c,changed().filter(([e])=>ANIM.from.has(e)),LS[lens()]);return;}paint(c,changed(),LS[lens()]);extras(c,1);}
   /* while the change of alternative or lens is moving, the changes are drawn over the scene, frame by frame */
   function moving(c){if(!ANIM||!on()){if(ANIM){ANIM=null;bump();}return;}
     const p=Math.min(1,(performance.now()-ANIM.t0)/1100),u=1-Math.pow(1-p,3),pop=Math.sin(Math.PI*p),L=[];
-    for(const[e,t] of SET){const t0=ANIM.from.get(e);L.push([e,t0?width(t0)+(width(t)-width(t0))*u:width(t)*u+pop*base()*1.6,1]);}
+    for(const[e,t] of SET)if(!ANIM.from.has(e))L.push([e,width(t)*u+pop*base()*1.6,1]);
     for(const[e,t] of ANIM.from)if(!SET.has(e))L.push([e,width(t)*(1-u),1-u]);
     paint(c,L,LS[lens()]);extras(c,u);dirty=true;if(p>=1){ANIM=null;bump();}}
 
@@ -142,5 +144,5 @@ const CHG=(()=>{
   new MutationObserver(()=>{if(!S.scen)return;const el=document.querySelector('#card>.sc-x,#card>#sc-prec');if(!el)return;const cats=new Set();if(el.id!=='sc-prec')for(const b of el.querySelectorAll('[data-sc]')){const c=SCN.byId(b.dataset.sc);if(c)cats.add(c.cat);}
     precedents(el,el.id==='sc-prec'?[]:cats);}).observe(document.getElementById('card'),{childList:true});
 
-  return{scene:onScene,moving,compare,comparing,quiet,on,sync,tail,read,headline,get focus(){return focus;},get swipe(){return swipe;},setFocus,setSwipe,residents,set};})();
+  return{scene:onScene,moving,compare,comparing,quiet,on,sync,tail,read,headline,get focus(){return focus;},get swipe(){return swipe;},get animating(){return !!ANIM;},setFocus,setSwipe,residents,set};})();
 /* changes view: end */
