@@ -1025,6 +1025,41 @@ html.mh #ptabs button[data-tab="sel"]{--ic:url("data:image/svg+xml,%3Csvg xmlns=
 .stt{width:100%;border-collapse:collapse;font-size:13px}.stt th,.stt td{padding:6px 2px;text-align:center;border-bottom:1px solid #e7e4dc}.stt td:first-child{text-align:start}.stt .on{background:#f0eee8;font-weight:700}
 .rs{margin-top:8px}.rs-ends{display:flex;justify-content:space-between;gap:12px;font-size:12px;font-weight:700}.rs-b{margin-top:10px}.rs-b h5{margin:0 0 4px;font-size:13px}.rs-b p{margin:4px 0 0;font-size:13px;line-height:1.45}
 .rs-lane{position:relative;display:flex;height:8px;margin:2px 0}.rs-lane i{display:block;min-width:0}.rs-lane b{position:absolute;top:-2px;width:8px;height:8px;margin-right:-4px;border-radius:50%;background:#fff;border:2px solid #77746c}
+
+/* the street card in brief (396-brief.js) */
+#card.brief .br-tabs{display:flex;gap:24px;padding:0 16px;border-bottom:1px solid var(--line,#e4e0d5)}
+#card.brief .br-tabs button{border:0;background:none;padding:12px 0 10px;font:600 15px/1 var(--sans);color:var(--ink-3);border-bottom:2px solid transparent;cursor:pointer}
+#card.brief .br-tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+#card.brief[data-brt=a] :is(.st-main,.stcon,.stcity,.br-walk){display:none}
+#card.brief[data-brt=b] :is(.ax,.br-con,.br-rest,.pf-fix,.vs-ask){display:none}
+#card.brief:not(.br-more) .br-fx .pf-it:nth-of-type(n+4),#card.brief:not(.br-more) .br-fx :is(.lbl,details){display:none}
+#card.brief .ax.br .br-fx{display:block;padding:0 16px 8px;border:0}
+#card.brief:not(.br-more)[data-brt=a] :is(.pf-fix:not(.br-fx),.vs-ask,.foot,.uline,.hp-src){display:none}
+#card.brief[data-brt=a] .illthumb{display:none}
+#card.brief:not(.br-more)[data-brt=b] :is(.verdict,.hp-src,.uline){display:none}
+#card.brief .verdict{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#card.brief.br-more .verdict{display:block}
+#card.brief .br-con{padding-bottom:8px}
+#card.brief .br-h{margin:0;padding:12px 16px 4px;font:600 12px/1.3 var(--sans);color:var(--ink-3)}
+#card.brief .br-row{display:flex;gap:10px;align-items:baseline;width:100%;padding:4px 16px;border:0;background:none;text-align:start;font:inherit;cursor:pointer}
+#card.brief .br-row i{flex:none;width:9px;height:9px;border-radius:50%}
+#card.brief .br-row b{margin-inline-end:8px}
+#card.brief .br-row small{display:inline;font-size:12.5px;color:var(--ink-3)}
+#card.brief .br-row:hover,#card.brief .br-row.on{background:rgba(18,18,18,.05)}
+#card.brief .br-walk{padding-top:14px}
+#card.brief[data-brt=a] .ax.br{display:block;padding:0}
+#card.brief .ax.br .ax-cs{width:100%;box-sizing:border-box}
+#card.brief .ax.br :is(.ax-z,.ax-nav,.ax-more){display:none}
+#card.brief .ax.br .ax-cs{display:flex;flex-direction:column;padding:0}
+#card.brief .ax.br .ax-cs>.ax-c{margin:0;width:100%;align-self:stretch;box-sizing:border-box;display:block;padding:10px 16px;min-height:0;background:none;border-bottom:1px solid var(--line,#e4e0d5);overflow:visible}
+#card.brief .ax.br .ax-c>.cg,#card.brief .ax.br .ax-c>.ax-k{display:none}
+#card.brief .ax.br .ax-h{min-height:0;display:block;width:auto;padding:0;margin:0;font:700 16px/1.35 var(--sans);cursor:pointer}
+#card.brief .ax.br .ax-c:not(.br-open)>*:not(.ax-h){display:none}
+#card.brief .ax.br .ax-v svg{max-height:96px}
+#card.brief .ax.br .ax-c.br-open{background:rgba(18,18,18,.035)}
+#card.brief .ax.br .ax-c.br-open>.ax-h{margin-bottom:10px}
+#card.brief:not(.br-more) .ax.br .br-x{display:none}
+#card.brief .br-rest{display:block;width:calc(100% - 32px);margin:14px 16px;padding:11px;border:1px solid var(--line,#d8d3c8);border-radius:22px;background:none;font:600 14px/1 var(--sans);cursor:pointer}
 </style>
 <style>
 /* the view with every proposal (385-scenario.js) */
