@@ -55,7 +55,7 @@ const SCN=(()=>{
 
   /* ---------- the map: today's map with the after-state in it. Additions are drawn with the symbols today's map has for what exists; nothing in ink ---------- */
   const cats=()=>ORDER.filter(k=>k==='plans'||D.categories[k]);
-  const ORDER=['pedestrian_street','bike_path','contraflow','new_bike','bus_corridor','bus_lane','bus_gate','lane_removal','sidewalk','crossing','trees_shade','calming','lot_front','corner','stop','signal','bike_street','square','part_time','modal_filter','plans'];
+  const ORDER=['new_path','new_bridge','new_park','new_bike','bus_corridor','pedestrian_street','bike_path','contraflow','bus_lane','bus_gate','lane_removal','sidewalk','crossing','trees_shade','calming','lot_front','corner','stop','signal','bike_street','square','part_time','modal_filter','plans'];
   const F={off:new Set()};
   const on_=k=>!F.off.has(k);
   /* the chosen alternative (scenario.json v2, docs/scenario-v60.md "Contract v2"): the top-level fields are the balanced one, and careful and ideal carry
@@ -65,9 +65,18 @@ const SCN=(()=>{
   const inAlt=(q,ids)=>{const a=alt();if(!a)return true;return a[ids]?a[ids].includes(q.id):!q.alts||q.alts.includes(ALT);};
   function changes(){if(!D.__ready){for(const c of D.changes)c.ea=c.ed?dec(c.ed,Int32Array):new Int32Array(0);D.__ready=1;}
     return CH||(CH=D.changes.filter(c=>inAlt(c,'change_ids')));}
-  function setAlt(name){if(name===ALT)return true;if(!D||!D.alternatives||!D.alternatives[name])return false;const was=S.scen;
-    if(was){wipe();swap(false);S.scen=0;S.mlHi=null;}
-    ALT=name;A=B=NEW=CH=EXTRA=RANKED=null;
+  /* another alternative brings its own city, neighbourhoods, edge arrays and ids; changes() filters by them, and the categories are counted again */
+  let TOP=null;
+  function setAlt(name){if(name===ALT)return true;const Q=D&&D.alternatives&&D.alternatives[name];if(!Q)return false;
+    changes();if(!TOP)TOP={city:D.city,hoods:D.hoods,categories:D.categories};
+    const was=S.scen;if(was){wipe();swap(false);S.scen=0;S.mlHi=null;}
+    ALT=name;A=B=NEW=CH=EXTRA=RANKED=null;const top=name==='balanced';
+    D.city=top?TOP.city:Object.assign({},TOP.city,Q.city);D.hoods=top?TOP.hoods:Q.hoods||TOP.hoods;
+    const cs=changes();D.categories={};
+    for(const q in TOP.categories){const L=cs.filter(c=>c.cat===q),set=new Set();let m=0;for(const c of L)for(const e of c.ea)set.add(e);for(const e of set)m+=EW[e];
+      const nw=/^new_(path|bridge|park)$/.test(q),ids=nw&&(q==='new_park'?Q.park_ids:Q.link_ids),
+        n=!nw?L.length:(q==='new_park'?D.new_parks||[]:(D.new_links||[]).filter(l=>l.cat===q)).filter(o=>!ids||ids.includes(o.id)).length;
+      if(n)D.categories[q]=Object.assign({},TOP.categories[q],{n},nw?{}:{km:m/1000,scored:L.filter(c=>c.eff).length});}
     if(was){prepare();S.scen=1;swap(true);refresh();redraw();}return true;}
   const plans=()=>CITYP.L.filter(p=>p.k==='lane'||p.k==='swap'||p.k==='sea');
   const list=()=>changes().filter(c=>on_(c.cat));

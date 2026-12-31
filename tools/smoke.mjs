@@ -470,7 +470,20 @@ const pr = T.GATES.find(g => g.mode === 'bike' && g.fix.some(id => !/pair/.test(
       for (const b of all('#sublayers button[data-sm]').map(x => x.dataset.sm)) { q('#sublayers [data-sm="' + b + '"]').click(); await sleep(30); q('#sublayers [data-sm="' + b + '"]').click(); await sleep(10); } }
     T.setLens(null); [D.new_links, D.new_parks, D.alternatives] = keep;
     T.setFuture(true); if (T.S.scen || !T.S.future) throw new Error('2031 did not replace it'); T.setFuture(false);
-    await T.SCN.on(); T.SCN.off(); if (T.S.scen || Math.abs(sum() - today) > 1e-6) throw new Error('today did not come back: ' + (sum() - today));
+    await T.SCN.on();
+    /* what changes here (387): first in the card, and said in one line where nothing does */
+    T.openEntity({ t: 'station', i: 0 }); await sleep(60); if (!q('#card .sc-x')) throw new Error('no change block on a station');
+    T.openEntity({ t: 'dest', i: 0 }); await sleep(60); if (!q('#card .sc-x')) throw new Error('no change block on a destination');
+    if (T.SCN.data.alternatives) {
+      T.SCN.showCard(); await sleep(30); const count = () => T.SCN.changes().length, was = count(), mid = sum();
+      for (const k of ['careful', 'ideal', 'balanced']) { const b = q('#card [data-alt="' + k + '"]'); if (!b) throw new Error('no switch ' + k); b.click(); await sleep(30);
+        if (T.SCN.alt !== k || /NaN|undefined/.test(q('#card').textContent)) throw new Error('alternative ' + k);
+        if (/a=/.test(T.PROTO_ROUTE.address()) !== (k !== 'balanced')) throw new Error('address ' + T.PROTO_ROUTE.address()); }
+      if (count() !== was || Math.abs(sum() - mid) > 1e-6) throw new Error('balanced did not come back');
+      for (const [t, key] of [['nlink', 'new_links'], ['npark', 'new_parks']]) if ((T.SCN.data[key] || []).length) { T.openEntity({ t, i: 0 }); await sleep(30);
+        if (!q('#card .sc-x') || /NaN|undefined/.test(q('#card').textContent)) throw new Error('card ' + t); }
+    }
+    T.SCN.off(); if (T.S.scen || Math.abs(sum() - today) > 1e-6) throw new Error('today did not come back: ' + (sum() - today));
     if (/y=/.test(T.PROTO_ROUTE.address())) throw new Error('address ' + T.PROTO_ROUTE.address());
   });
   await step('close card', () => T.closeCard());

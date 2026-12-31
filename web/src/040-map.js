@@ -71,6 +71,7 @@ let sceneMs=999;function renderScene(){const _t0=performance.now();
       c.stroke();}
       c.globalAlpha=1;}}
   if(WAYS)WAYS.onStreets(c,lw);
+  if(S.scen&&SCN.drawNew&&!S.origin&&!netOn()&&!S.arg)SCN.drawNew(c); /* only the chosen link or park, over the rest */
   drawModeOverlays(c,lw);
   if(!t3&&!muted&&!S.origin)drawDirs(c);
   if(t3)draw3D(c);

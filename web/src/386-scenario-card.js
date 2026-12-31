@@ -31,7 +31,7 @@
       '<button type="button" class="linkish" data-how="העיר עם כל ההצעות">איך זה חושב</button></p></section>';}
   /* ---------- the ten that give the most ---------- */
   function top(){const L=SCN.ranked().slice(0,10);
-    return lbl('עשרת השינויים שנותנים הכי הרבה','שיפור × תושבים')+(L.length?'<ol class="sc-top">'+L.map(({c})=>'<li>'+row(c,'<br>כ-'+nice(SCN.residents(c))+' תושבים עד 60 מ׳ · מאמץ (אומדן): '+SCN.effort(c))+'</li>').join('')+'</ol>'+
+    return lbl('עשרת השינויים שנותנים הכי הרבה','שיפור × תושבים')+(L.length?'<ol class="sc-top">'+L.map(({c})=>'<li>'+row(c,'<br>כ-'+nice(SCN.residents(c))+' תושבים עד 60 מ׳ · מאמץ (אומדן): '+(SCN.execText&&c.exec?SCN.execText(c):SCN.effort(c)))+'</li>').join('')+'</ol>'+
       '<p class="note">מדורג לפי השיפור בציון המשולב של הרחוב כשהשינוי נעשה לבדו, כפול מספר התושבים לאורכו. רמת המאמץ היא הערכה לפי סוג העבודה, בלי מחיר.</p>':'<p class="note">בסוגים שנבחרו אין שינוי שמעלה את הציון המשולב.</p>');}
   /* ---------- filters and counts ---------- */
   const counts=k=>k==='plans'?[SCN.plans().length,SCN.plans().reduce((s,p)=>s+Array.from(p.ed).reduce((a,e)=>a+EW[e],0),0)]:[SCN.data.categories[k].n,SCN.data.categories[k].km*1000];
@@ -40,13 +40,14 @@
     return '<b class="num">'+fmt.format(L.length)+'</b> שינויים על <b class="num">'+km(len)+'</b> ק״מ רחוב'+(none?' · ב-'+fmt.format(none)+' מהם ההשפעה לא מחושבת':'')+(np?' · ועוד '+np+' תוכניות של העירייה':'');}
   /* ---------- every change, by kind; a group is filled when it is opened ---------- */
   function items(k){const n=shown.get(k)||30;
+    if(SCN.newRows&&/^new_(path|bridge|park)$/.test(k))return SCN.newRows(k);
     if(k==='plans')return SCN.plans().map(planRow).join('')+'<p class="note">גם הקו הסגול, הקו הירוק ושבילי האופניים שבתוכנית העבודה הם הודעות של העירייה. הם מוצגים בתצוגה נפרדת, <button type="button" class="linkish" data-to2031>2031</button>, ולא נכנסים לתרחיש הזה.</p>';
     const L=SCN.changes().filter(c=>c.cat===k).sort((a,b)=>(b.eff?b.eff.score:-1)-(a.eff?a.eff.score:-1));
     return L.slice(0,n).map(c=>row(c)).join('')+(L.length>n?'<button type="button" class="ax-f" data-more="'+k+'">עוד '+Math.min(50,L.length-n)+' מתוך '+fmt.format(L.length)+'</button>':'');}
   function groups(){const L=SCN.cats().filter(SCN.on_);if(!L.length)return '<p class="note">לא נבחר אף סוג. לחיצה על סוג למעלה מחזירה אותו.</p>';
     return L.map(k=>{const[n,m]=counts(k),o=openGroups.has(k);return '<details class="fold sc-g" data-g="'+k+'"'+(o?' open':'')+'><summary><span>'+esc(label(k))+' <small class="num">'+km(m)+' ק״מ</small></span><b class="num">'+fmt.format(n)+'</b></summary><div>'+(o?items(k):'')+'</div></details>';}).join('');}
   function card(){S.ent={t:'scn',i:0};bump();
-    showCard(head('העיר עם כל ההצעות','אומדן: אם כל ההצעות של האתר היו מבוצעות')+score()+'<section id="sc-top">'+top()+'</section>'+
+    showCard(head('העיר עם כל ההצעות','אומדן: אם כל ההצעות של האתר היו מבוצעות')+(SCN.cityAlt?SCN.cityAlt():'')+score()+(SCN.cityNew?SCN.cityNew():'')+'<section id="sc-top">'+top()+'</section>'+
       '<section>'+lbl('סינון לפי סוג','לחיצה על סוג מציגה רק אותו')+'<div class="chips" id="sc-chips" role="group" aria-label="סוגי שינויים">'+chips()+'</div><div class="chips sc-all"><button type="button" class="chip" data-all="1">להציג הכול</button><button type="button" class="chip" data-all="0">להסתיר הכול</button></div><p class="note" id="sc-sum" role="status">'+summary()+'</p></section>'+
       '<section>'+lbl('כל השינויים','לפי סוג')+'<div id="sc-list">'+groups()+'</div></section>'+
       '<section class="foot">'+src('הצעות האתר, וציון שחושב על המצב אחרי לפי כללי המדד. ההשפעה של כל שינוי חושבה כשהוא נעשה לבדו, ולכן הסכום שלהן אינו ההפרש של העיר. אוכלוסייה: אומדן לפי אזורים סטטיסטיים 2022.')+'</section>',p=>bind(p));}

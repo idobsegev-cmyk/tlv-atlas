@@ -58,7 +58,7 @@ const PROTO_ROUTE=(()=>{let applying=false,last=null,tail='';const TITLE='כל �
     const ni=n&&(n.t==='seg'?n.e:n.i);if(n&&n.t!=='road'&&Number.isInteger(ni)&&$('#card').innerHTML)return 'c='+n.t+'.'+ni+'&n='+encodeURIComponent(title());
     const b=NAV.stack[0],hb=S.selHood>=0?S.selHood:b&&b.hood!=null?b.hood:-1;return hb>=0?'h='+encodeURIComponent(HOODS[hb].name):'';};
   /* the lens and the year belong to the address of a card, not to a story, which sets its own */
-  const tailNow=()=>inStory()?'':(S.lens?'&l='+S.lens:'')+(S.scen?'&y=all':S.future?'&y=2031':''),address=()=>(cur()+tailNow()).replace(/^&/,'');
+  const tailNow=()=>inStory()?'':(S.lens?'&l='+S.lens:'')+(S.scen?'&y=all'+(SCN.alt!=='balanced'?'&a='+SCN.alt:''):S.future?'&y=2031':''),address=()=>(cur()+tailNow()).replace(/^&/,'');
   const mark=()=>cur()+'|'+(S.ent&&$('#card').innerHTML?navKey():'');
   const name=T=>{document.title=(T?T+' · ':'')+TITLE+(T?'':' · תל אביב-יפו');if(T)START.seen(cur(),T);};
   const here=()=>{const u=address();return location.pathname+location.search+(u?'#'+u:'');},set=()=>{if(here()!==location.pathname+location.search+location.hash)history.replaceState(history.state,'',here());last=mark();tail=tailNow();name(title());};
@@ -69,6 +69,7 @@ const PROTO_ROUTE=(()=>{let applying=false,last=null,tail='';const TITLE='כל �
   const apply=first=>{/* the view with every proposal has its data fetched first, and then the address is read again */
     if(!S.scen&&new URLSearchParams(location.hash.slice(1)).get('y')==='all'){if(!waiting){waiting=true;SCN.on({card:false}).then(ok=>{waiting=false;if(ok)apply(first);});}return;}
     applying=true;NAV.src='map';try{const q=new URLSearchParams(location.hash.slice(1));
+      if(S.scen)SCN.setAlt(q.get('a')||'balanced');
       if(first===true){const l=q.get('l');if(q.get('y')==='2031'&&!S.future)setFuture(true);if(PROTO_LENSES.some(([k])=>k===l)&&S.lens!==l)setLens(l);protoLensSync();}
       if(q.has('st')){const i=STORY.LIB.findIndex(x=>x.id===q.get('st'));if(i>=0){setTab('story');STORY.open(i);}return;}
       if(q.has('o')){const[x,y]=q.get('o').split(',').map(Number);if(Number.isFinite(x)&&Number.isFinite(y)){/* the name comes from outside: words only */setOrigin(x,y,(q.get('n')||'').replace(/"/g,'״').replace(/'/g,'׳').replace(/[<>&`]/g,'').slice(0,60)||null);if(S.origin)flyTo(x,y,Math.max(V.s,0.45));}return;}
