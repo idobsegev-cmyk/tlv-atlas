@@ -49,6 +49,7 @@ number. Add a module with a free number; the build picks it up.
 | 350-mobile, 360-guide, 365-versus, 370-share, 374-table, 375-how | The phone (`MOB`); the first visit (`GUIDE`); two streets side by side (`VS`); the address of a card and the button that passes it on; all streets as a CSV (`TABLE`); the methods page from anywhere |
 | 376-ux | The loading state (`html.ready`), the map by keyboard, the reading place when tabs are switched, thumbs by tap on touch, drawings held still while the map moves |
 | 385-scenario, 386-scenario-card | The state "עם כל ההצעות" (`SCN`): loads `scenario.json`, swaps the arrays, the ink on the map; its card, filters, and its lists in the panel, a neighbourhood and a street (`docs/scenario-v60.md`) |
+| 387-scenario-here | In that state every card says first what changes in its place (`SCN.decorate` by a `MutationObserver`): changes, new links and parks that touch it, scores today and after, what they connect, for and against, an example. Cards `nlink.N` and `npark.N`, the switch of the three alternatives (`SCN.setAlt` in 385, address `&a=`), and the drawing and hit test of the new links and parks (`SCN.drawNew`; set `SCN.drawsNew` if 385 draws them itself) |
 | 900-end | `window.__T`, what the tests may touch |
 
 ### How the index reaches the screen
