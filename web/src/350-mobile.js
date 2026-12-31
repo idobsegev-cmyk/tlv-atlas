@@ -213,7 +213,7 @@ const MOB=(()=>{
     e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{e.hidden=true;},Math.min(9000,2500+t.length*45));}
   /* the claim on the map: the story shrinks to a bar and the map shows what the slide says */
   /* what the card itself shows on the map, on the slides that are not a claim: a crossing and an idea have a scene of their own, any other proposal is framed */
-  function ownScene(){const n=S.ent,f=n&&n.t==='fix'?FIXES[n.i]:null;if(f&&f.proof){ARG.show(IDEA.scene(f));return;}if(n&&n.t==='xcand'){ARG.show(XC.scene(XCAND[n.i]));return;}ARG.drop();const o=openFix();if(o&&o.ed.length)fitEdges(o.ed,o.ed.length>12?160:120);}
+  function ownScene(){const n=S.ent,f=n&&n.t==='fix'?FIXES[n.i]:null;if(n&&n.t==='strong'){const t=fitBB(FIT,12);flyTo(t.cx,t.cy,t.s,400);return;}if(f&&f.proof){ARG.show(IDEA.scene(f));return;}if(n&&n.t==='xcand'){ARG.show(XC.scene(XCAND[n.i]));return;}ARG.drop();const o=openFix();if(o&&o.ed.length)fitEdges(o.ed,o.ed.length>12?160:120);}
   function showOnMap(){const s=st.slides[st.i];if(s.k==='claim'&&s.b){busy++;s.b.click();flush();busy--;}else{if(st.pk)occ(box.querySelector('.ms-peek').offsetHeight+16+NAVH());ownScene();}
     box.querySelector('.ms-pb b').textContent=s.k==='cover'?st.title:s.t;
     /* what the lines and the marks on the map are: the map's own key, inside the bar */
