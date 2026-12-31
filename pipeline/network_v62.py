@@ -352,13 +352,15 @@ def centre_rows(city, land, net):
         needs = ['food', 'pharmacy', 'cafe'] + ([] if lot else ['clinic', 'kinder'])
         cand.append(dict(node=n, needs=needs, counts=[0, 4, 5, 8, 8, 1, 0, 2], lot=lot, area=area))
     rows = []
-    for i, c in enumerate(greedy(cand, 'centres')):
+    chosen = greedy(cand, 'centres')
+    in_balanced = round(0.6 * len(chosen))      # the order is by value, low-scoring streets counted more: the first 60% are in the balanced alternative
+    for i, c in enumerate(chosen):
         n = c['node']; h = hood_of(city, n); street = end_name(city, n).replace('ליד ', ''); p = N[n]
         r = figures(net.adj, [], [n], 400)[1]['residents']
         what = 'מסחר ושירותים (כ-25 עסקים ושני מוקדים ציבוריים)' + ('' if c['lot'] else ', מרפאה וגן ילדים') + (' במקום חניון עילי.' if c['lot'] else ' על מגרש ריק בייעוד ציבורי.')
         rows.append(dict(
             id='nv-centre-%03d' % i, node=n, needs=c['needs'], counts=c['counts'], x=int(round(p[0])), y=int(round(p[1])), len=0, hood=h[0],
-            cat='new_centre', exec='build', alts=['balanced', 'ideal'] if c['lot'] else ['ideal'], site='lot' if c['lot'] else 'civic_land', area_m2=c['area'],
+            cat='new_centre', exec='build', alts=['balanced', 'ideal'] if c['lot'] or i < in_balanced else ['ideal'], site='lot' if c['lot'] else 'civic_land', area_m2=c['area'],
             title='מרכז שכונתי ליד %s' % street, what=what, why='סביבה דלה ביעדים. כ-%s תושבים במרחק 400 מ׳.' % thousands(r),
             net={'joins': 'מוקד חדש ב%s, על %s' % (h[1] or 'שכונה', street), 'by': 'walk',
                  'pros': ['יעדים יומיים בהליכה לכ-%s תושבים' % thousands(r), 'סיבה ללכת ברחובות שמסביב'],
@@ -396,6 +398,31 @@ def job_centres(city):
         if all(math.dist(N[node], N[k]) > 1500 for k, _ in centres): centres.append((node, tot[c]))
         if len(centres) == 5: break
     return centres
+
+
+def terrace_rows(city, net, changes):
+    """cafe terraces and kiosks on a street closed to cars that already has businesses along it: one place for every 100 m, 2 at least and 6 at
+    most. Whether they open depends on the market, so the score is also given without them"""
+    T = city.T; N = T['N']; rows = []
+    for c in changes:
+        if c['type'] != 'pedestrian': continue
+        nodes = sorted({int(x) for e in (dec(c['ed'], np.int32) if isinstance(c['ed'], str) else c['ed']) for x in T['E'][e]})
+        have = T['W'][nodes, 1:6].sum(1)
+        if have.sum() < 5: continue
+        ed = dec(c['ed'], np.int32) if isinstance(c['ed'], str) else np.array(c['ed'])
+        n = nodes[int(have.argmax())]; h = hood_of(city, n); k = int(min(6, max(2, city.ew[ed].sum() // 100))); p = N[n]
+        r = figures(net.adj, [], [n], 400)[1]['residents']
+        rows.append(dict(
+            id='nv-terrace-%03d' % len(rows), node=n, needs=['cafe'], counts=[0, 0, k, 0, 0, 0, 0], x=int(round(p[0])), y=int(round(p[1])), len=0,
+            hood=h[0], cat='new_shops', exec='paint', alts=c['alts'], site='terrace', example='shade', change=c['id'],
+            title='בתי קפה ודוכנים ברחוב הסגור ליד %s' % end_name(city, n).replace('ליד ', ''),
+            what='במקום שהמכוניות מפנות: כ-%d מקומות ישיבה ודוכנים בחזית עסקים קיימים, עם עצים, סוככים ופרגולות.' % k,
+            why='יש כאן כבר עסקים. כ-%s תושבים במרחק 400 מ׳.' % thousands(r),
+            net={'joins': 'חלק מהסגירה של הרחוב', 'by': 'walk', 'pros': ['מקום לשבת בצל', 'יותר סיבות לבוא ברגל'],
+                 'cons': ['פתיחה תלויה במפעילים ובשוק', 'קולות אנשים בשעות הערב']},
+            checks={'passed': ['עסקים קיימים לאורך הקטע'], 'unknown': ['ביקוש', 'היתרים', 'מקום לעצים מעל תשתיות']},
+            ownership='רחוב ציבורי', value=0))
+    return rows
 
 
 def station_rows(city, net):
@@ -547,7 +574,7 @@ def main():
     if again:
         with open(OUT, encoding='utf-8') as f: old = json.load(f)
         changes, bike_nets = street_changes(city, land, net)
-        old.update(changes=changes, bike_net=bike_nets, shops=centre_rows(city, land, net) + shop_rows(city, land, net) + station_rows(city, net), examples=EXAMPLES,
+        old.update(changes=changes, bike_net=bike_nets, shops=centre_rows(city, land, net) + shop_rows(city, land, net) + terrace_rows(city, net, changes) + station_rows(city, net), examples=EXAMPLES,
                    areas=area_of_hoods(city, land), centres=[int(k) for k, _ in job_centres(city)])
         with open(OUT, 'w', encoding='utf-8') as f: json.dump(old, f, ensure_ascii=False, separators=(',', ':'))
         return
@@ -624,8 +651,8 @@ def main():
             ownership=c['ownership'], value=round(c['value']),
             alts=['careful', 'balanced', 'ideal'] if c['area_m2'] < 3000 else ['balanced', 'ideal']))
 
-    shops = centre_rows(city, land, net) + shop_rows(city, land, net) + station_rows(city, net)
     changes, bike_nets = street_changes(city, land, net)
+    shops = centre_rows(city, land, net) + shop_rows(city, land, net) + terrace_rows(city, net, changes) + station_rows(city, net)
     examples = EXAMPLES
     with open(OUT, 'w', encoding='utf-8') as f:
         json.dump({'v': 1, 'links': links, 'parks': out_parks, 'shops': shops, 'areas': area_of_hoods(city, land), 'centres': [int(k) for k, _ in job_centres(city)], 'changes': changes, 'bike_net': bike_nets, 'examples': examples}, f, ensure_ascii=False, separators=(',', ':'))
@@ -702,11 +729,12 @@ def programmes(city, out, bus_taken):
             'new_bike', ID, 'bike', ['רכיבה מופרדת מכל בית'], ['שורת חניה מתבטלת'] + unsure, 'ppw', 'curb')
         # the heart of the neighbourhood: the local streets around its busiest corner
         nodes = np.nonzero(nh == h)[0]
-        if len(nodes) and shops[nodes].sum() >= 20:
+        if len(nodes) and shops[nodes].sum() >= 20:     # closed only around a real focal point: 20 businesses or institutions within 150 m
             P = T['N'][nodes]; tree = cKDTree(P); score = np.array([shops[nodes[q]].sum() for q in tree.query_ball_point(P, 150)])
             mid = P[int(score.argmax())]
-            near = (np.hypot(*((T['N'][E[:, 0]] + T['N'][E[:, 1]]) / 2 - mid).T) <= 300)
-            add('core', h, 'pedestrian', {}, near & open_ & (city.bph == 0) & (S0['bclass'] <= 1), 'לב השכונה בלי מכוניות: %s', '%s מ׳ רחובות סביב מרכז השכונה נסגרים לתנועה פרטית, עם גישה לדיירים, לפריקה ולחירום.',
+            focal = score.max() >= 20
+            near = (np.hypot(*((T['N'][E[:, 0]] + T['N'][E[:, 1]]) / 2 - mid).T) <= 120) & focal
+            add('core', h, 'pedestrian', {}, near & open_ & (city.bph == 0) & (S0['bclass'] <= 1), 'לב השכונה בלי מכוניות: %s', '%s מ׳ רחובות סביב מוקד העסקים והמוסדות של השכונה נסגרים לתנועה פרטית, עם גישה לדיירים, לפריקה ולחירום.',
                 'pedestrian_street', ID, 'walk', ['מקום מפגש וקניות במרכז השכונה', 'כל הדרכים אליו נפגשות בלי רכב'],
                 ['חניה במרכז מתבטלת', 'תנועה עוברת לרחובות סמוכים, וההשפעה לא חושבה'], 'levinsky', 'build')
     # ---- the far-reaching alternative: priority for the smaller bus streets too
@@ -753,7 +781,7 @@ def street_changes(city, land, net):
                               'עדיפות לאוטובוסים לאורך %s מ׳, %s, עם עדיפות ברמזורים ותחנות מותאמות. התשתית מאפשרת להעלות את תדירות הקווים.' % (thousands(round(L, -1)), 'במקום חניה' if one else 'בנתיב קיים'),
                               'bus_corridor', ['balanced', 'ideal'] if one else ['careful', 'balanced', 'ideal'], net_, 'kaplan', 'paint'))
             # ---- far-reaching: the same line with private through traffic out
-            if bph[ed].mean() >= 12 and u_shop[ed].mean() >= 50:
+            if bph[ed].mean() >= 12 and u_shop[ed].mean() >= 70 and L <= 500:
                 out.append(change(city, 'nv-gate-%d-%d' % (int(ES[ed[0]]), k), 'busgate', {}, ed, 'רחוב לאוטובוסים, להולכים ולאופניים: %s' % nm,
                                   'תנועת מעבר פרטית יוצאת מהרחוב; נשמרת גישה לבתים, לפריקה ולחירום.', 'bus_gate', ['ideal'],
                                   {'joins': joins, 'by': 'bus', 'pros': ['אוטובוסים בלי פקקי מעבר', 'פחות רכב ברחוב מסחרי'],
@@ -854,6 +882,9 @@ def street_changes(city, land, net):
 
 
 EXAMPLES = {
+    'shade': {'title': 'מוסד נאמן: מדריך לשימוש במדדים כמותיים להצללה בתכנון עירוני בישראל (2024)',
+              'url': 'https://neaman.org.il/wp-content/uploads/2025/01/Report_Guidelines-for-Applying-Quantitative-Shade-Indicators-in-Urban-Planning_V2.pdf',
+              'text': 'לפי המדריך, מדרכה מוצלת במידה מספקת כאשר לפחות 50% משטחה בצל.'},
     'waltham': {'title': 'TfL: The impacts of Low Traffic Neighbourhoods in London', 'url': 'https://content.tfl.gov.uk/tfl-impacts-of-low-traffic-neighbourhoods-feb-2024-acc.pdf',
                 'text': 'בשכונות ממותנות תנועה בלונדון נרשמו 50% פחות נפגעי דרכים בתוך השכונה, בלי עלייה ברחובות שבגבולה.'},
     'barcelona': {'title': 'ASPB Barcelona: Superblocks results report', 'url': 'https://www.aspb.cat/wp-content/uploads/2021/10/English-ASPB_salut-carrers-resultsreport-Superblocks.pdf',
