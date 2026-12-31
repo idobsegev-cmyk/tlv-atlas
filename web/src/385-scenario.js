@@ -128,7 +128,7 @@ const SCN=(()=>{
   function ranked(){if(!RANKED)RANKED=changes().filter(c=>c.eff&&c.eff.score>0).map(c=>({c,v:c.eff.score*residents(c)})).sort((a,b)=>b.v-a.v);return RANKED.filter(o=>on_(o.c.cat));}
 
   /* ---------- opening a change: the site's own card of that proposal ---------- */
-  function ensure(c){if(FIXID.has(c.id))return true;fixesFor(new Set());if(FIXID.has(c.id))return true;
+  function ensure(c){/* a neighbourhood proposal has its own card (387) */if(String(c.id).startsWith('nv-'))return true;if(FIXID.has(c.id))return true;fixesFor(new Set());if(FIXID.has(c.id))return true;
     if(c.id.startsWith('cn-'))IDEA.corner(+c.id.slice(3));
     else{const sids=new Set();for(const e of c.ea||[])if(goodName(SNAMES[ES[e]]))sids.add(ES[e]);for(const sid of sids){const r=ROADS.find(q=>q.sid===sid)||IDEA.rOf(sid);if(r&&r.edges&&r.edges.length)FIX.onStreet(r);if(FIXID.has(c.id))break;}}
     return FIXID.has(c.id);}
