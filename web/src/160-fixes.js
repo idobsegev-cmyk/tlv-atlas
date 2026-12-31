@@ -260,7 +260,7 @@ function openFix(){const n=S.ent;if(!n||S.story)return null;const f=n.t==='fix'?
 function fixOverlay(c){const f=openFix();if(!f||S.arg)return;const lw=Math.max(5,V.s*12);
   const path=(ed)=>{c.beginPath();for(const e of ed){const a=E[2*e],b=E[2*e+1];c.moveTo(sx(NXY[2*a]),sy(NXY[2*a+1]));c.lineTo(sx(NXY[2*b]),sy(NXY[2*b+1]));}};
   if(f.lt&&f.lt.length){path(f.lt);c.strokeStyle='#fff';c.lineWidth=lw*0.7+3;c.stroke();c.strokeStyle=colRG(0.95);c.lineWidth=lw*0.7;c.stroke();}
-  if(S.scen)SCN.lit(c,f.ed,lw);else{path(f.ed);c.strokeStyle='#fff';c.lineWidth=lw+5;c.stroke();c.strokeStyle='#121212';c.lineWidth=lw;c.stroke();}
+  SCN.lit(c,f.ed,lw);
   /* a stop that moves: where it is today in red, the signal, and the place beside the signal in green, with the walk saved between them */
   if(f.stop!=null){const P_=FIX.stopAt(f),x=sx(P_.x),y=sy(P_.y);
     if(f.sig){const nx=sx(P_.nx),ny=sy(P_.ny),gx=sx(P_.sx),gy=sy(P_.sy);
@@ -269,5 +269,5 @@ function fixOverlay(c){const f=openFix();if(!f||S.arg)return;const lw=Math.max(5
       const lab=(t,px,py,col)=>{c.font='700 12px '+SANS();c.textAlign='center';c.textBaseline='bottom';c.lineWidth=3.5;c.strokeStyle='#fff';c.strokeText(t,px,py-11);c.fillStyle=col;c.fillText(t,px,py-11);};
       lab('התחנה היום',x,y,'#b01c0c');lab('המקום המוצע',nx,ny,'#1f6b40');c.font='600 12px '+SANS();c.textBaseline='top';c.lineWidth=3;c.strokeStyle='#fff';c.strokeText('רמזור',gx,gy+8);c.fillStyle='#121212';c.fillText('רמזור',gx,gy+8);}
     else dot(c,x,y,7,'#fff','#121212',2.5);return;}
-  /* what the black line is, written beside it */
+  /* what the lit line is, written beside it */
   const t=WORDS.act(f),x=sx(f.x),y=sy(f.y)-Math.max(26,lw+18);c.font='700 14px '+SANS();c.textAlign='center';c.textBaseline='middle';const w=c.measureText(t).width+12;c.fillStyle='#fff';c.fillRect(x-w/2,y-11,w,22);c.strokeStyle='#121212';c.lineWidth=1;c.strokeRect(x-w/2,y-11,w,22);c.fillStyle='#121212';c.fillText(t,x,y+1);}

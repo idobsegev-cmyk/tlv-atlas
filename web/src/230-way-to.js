@@ -103,7 +103,7 @@ const WAYTO=(()=>{
 
   /* ---------- in the card: the way as a strip, read from right to left ---------- */
   function strip(R){const Wd=312,X=m=>Wd-10-(Wd-20)*cl(m/R.len,0,1),lk=R.md==='bike'?LS.bike:LS.walk,y=46,h=13;let g='';
-    g+='<rect x="10" y="'+(y-1.5)+'" width="'+(Wd-20)+'" height="'+(h+3)+'" rx="4" fill="#121212"/>';
+    g+='<rect x="10" y="'+(y-1.5)+'" width="'+(Wd-20)+'" height="'+(h+3)+'" rx="4" fill="#d6d3cb"/>';
     const bit=s=>s.e>=0?colRG(Math.round(lk[s.e]*20)/20):s.ps>=0?colRG(.95):'#8fbf78';for(let i=0,j;i<R.segs.length;i=j){const c=bit(R.segs[i]);j=i+1;while(j<R.segs.length&&bit(R.segs[j])===c)j++;const a=X(R.segs[i].at),b=X(R.segs[j-1].at+R.segs[j-1].w);g+='<rect x="'+b.toFixed(1)+'" y="'+y+'" width="'+Math.max(.8,a-b+.3).toFixed(1)+'" height="'+h+'" fill="'+c+'"/>';}
     /* trees stand where the pavement is shaded, a sun where it is bare */
     for(let x=24,i=0;x<Wd-20;x+=15,i++){const m=(Wd-10-x)/(Wd-20)*R.len,s=R.segs.find(q=>q.at<=m&&q.at+q.w>m);if(!s||s.e<0)continue;if(SH[s.e]>=45)g+='<use href="#tr'+(i%3)+'" x="'+(x-7)+'" y="'+(y-19)+'" width="14" height="14"/>';}

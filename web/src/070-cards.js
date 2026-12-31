@@ -1,6 +1,7 @@
 /* cards: hit testing, card shell and helpers, every entity card */
 /* ---------- hit testing ---------- */
 function hitTest(px,py){const x=wx(px),y=wy(py),R=11;let best=null,bd=R;const m=S.mode;
+  {const h=STRONG.hit(px,py);if(h)return h;}/* what is highlighted on the screen is picked first */
   const test=(t,i,xx,yy)=>{const d=Math.hypot(sx(xx)-px,sy(yy)-py);if(d<bd){bd=d;best={t,i};}};
   for(const c of CLUSTERS){if(Math.hypot(sx(c.x)-px,sy(c.y)-py)<=c.r+2)return{t:'cluster',c};}
   const st=P.rail_future;for(let i=0;i<st.n.length;i++){if(stationOn(i)&&PLACED.st.has(i))test('station',i,st.xy[2*i],st.xy[2*i+1]);}
@@ -29,7 +30,7 @@ function hitTest(px,py){const x=wx(px),y=wy(py),R=11;let best=null,bd=R;const m=
   return null;}
 function entXY(en){const{t,i}=en;if(t==='station')return[P.rail_future.xy[2*i],P.rail_future.xy[2*i+1]];if(t==='stop')return[BUSSTOPS.xy[2*i],BUSSTOPS.xy[2*i+1]];if(t==='lot')return[LOTS[i].x,LOTS[i].y];if(t==='ahz')return[AHZ[i].x,AHZ[i].y];if(t==='way')return WAYS.mid(i);if(t==='path')return PATHS.list[i].c;return null;}
 /* short hover label for clickable objects */
-function hitLabel(h){const{t,i}=h;const st=P.rail_future;{const r=labelInterventions(t,i)||labelFuture(t,i)||labelNetHit(t,i)||labelGate(t,i);if(r)return r;}
+function hitLabel(h){const{t,i}=h;if(t==='hl')return h.label;if(t==='strong')return STRONG.label(i);const st=P.rail_future;{const r=labelInterventions(t,i)||labelFuture(t,i)||labelNetHit(t,i)||labelGate(t,i);if(r)return r;}
   if(t==='cluster')return[nice(h.c.n)+' '+h.c.label,'לחצו כדי להתקרב'];
   if(t==='hood')return[HOODS[i].name,'לחצו כדי להתמקד בשכונה'];
   if(t==='station'){const l=st.l[i];return['תחנת '+st.n[i],(l==='rail'?'רכבת ישראל':'הקו '+l+(l==='אדום'?'':' · עתידי'))+' · לחצו לכרטיס התחנה'];}
@@ -78,7 +79,7 @@ function showCard(html,after){const t=S.ent&&S.ent.t,key=navKey(),open=!!$('#car
   if(S.origin&&t!=='point'){S.origin=null;S.odist=null;S.nearest=null;recolor();updateLegend();renderPanel();updateHint();}
   hoodRelease();const p=$('#card');p.innerHTML=html;const h3=p.querySelector('.ch h3');NAV.cur={key,ent:{...S.ent},prof:t==='road'?S.prof:null,o:t==='point'?{...S.origin}:null,title:h3?h3.textContent:''};
   if(NAV.stack.length){const b=document.createElement('button');b.type='button';b.className='navb';const q=NAV.stack[NAV.stack.length-1];b.textContent=(q.hood!=null?'→ חזרה לשכונה: ':'→ חזרה אל ')+q.title;b.onclick=()=>navBack();p.prepend(b);}
-  GROUND.head(p);if(!same||!NAV.quiet)setTab('sel');keepTop(top);const x=$('#c-close');if(x)x.onclick=()=>closeCard();if(after)after(p);updateLegend();if(isMobile()&&sheetLevel()===0)setSheet(1);}
+  GROUND.head(p);STRONG.attach(p);if(!same||!NAV.quiet)setTab('sel');keepTop(top);const x=$('#c-close');if(x)x.onclick=()=>closeCard();if(after)after(p);updateLegend();if(isMobile()&&sheetLevel()===0)setSheet(1);}
 function closeCard(silent){const wasRoad=S.ent&&S.ent.t==='road';S.ent=null;S.dest=-1;if(S.selRoutes){S.selRoutes=null;S.routeFocus=-1;}$('#card').innerHTML='';NAV.stack.length=0;NAV.cur=null;if(wasRoad)closeRoad(true);bump();if(!silent||$('#panel').dataset.tab==='sel')setTab('area');modeBack();updateLegend();}
 const head=(t,sub,col)=>'<div class="ch'+(t.length<=12?' hx':'')+'"'+(col?' style="--c:'+col+'"':'')+'><div><h3>'+esc(t)+'</h3>'+(sub?'<div class="sub">'+sub+'</div>':'')+'</div><button class="x" id="c-close" aria-label="סגירה" data-tip="סגירת הכרטיס וחזרה לנתוני האזור">×</button></div>';
 const onCol=c=>{const m=(String(c).match(/[\d.]+/g)||[0,0,0]).slice(0,3).map(v=>{v=+v/255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4;}),L=.2126*m[0]+.7152*m[1]+.0722*m[2];/* whichever of the two reads better: 4.5:1 or more on every colour of the ramp */return 'background:'+c+';color:'+(L>.26?'#121212;text-shadow:none':L>.179?'#000;text-shadow:none':'#fff');};
@@ -272,6 +273,8 @@ function gardenCard(i){const g=GARDENS[i];S.ent={t:'garden',i};bump();
   walkPlaceCard(g.n,esc(g.t),'#2f7d4f',g.x,g.y,null,'מקור: שכבת השטחים הירוקים והגנים הציבוריים, עיריית תל אביב-יפו; תושבים: אומדן לפי אזורים סטטיסטיים 2022.',{kind:'garden',a:g.a,t:g.t,n:g.n,gi:i,acc:g.acc});}
 function placeCard(i){const o=PLACES[i];S.ent={t:'place',i};bump();walkPlaceCard(o.n,kindOf(o.c,o.n),'#57534e',o.x,o.y,null,'מקור: שכבת שמות המקומות, עיריית תל אביב-יפו; תושבים: אומדן לפי אזורים סטטיסטיים 2022.',{kind:'place',lbl:kindOf(o.c,o.n),a:0});}
 function openEntity(hit){const{t,i}=hit;hideTip();
+  if(t==='hl')return STRONG.tap(hit);
+  if(t==='strong')return STRONG.card(i);
   if(t==='cluster'){flyTo(hit.c.x,hit.c.y,Math.min(8,Math.max(V.s*2.4,0.55)));return;}
   if(t==='hood')return HOODS[i]?pickHood(i):void(S.ent=null);
   S.ent={t,i};

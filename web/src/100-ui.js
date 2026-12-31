@@ -51,13 +51,13 @@ function hoverAt0(px,py){const hit=hitTest(px,py);
   setHover(null);hideTip();}
 function pickHood(i){if(S.origin)clearOrigin();else if($('#card').innerHTML)closeCard(true);selectHood(i,true);}
 /* a click always replaces whatever card is open: no need to close it first */
-function clickAt(px,py){const hit=hitTest(px,py);if(hit){openEntity(hit);return;}const x=wx(px),y=wy(py);
+function clickAt(px,py){const hit=hitTest(px,py),held=STRONG.holds();if(hit){if(!(held&&hit.t==='hood'))openEntity(hit);return;}const x=wx(px),y=wy(py);
   if(S.origin){const nn=nearestNode(x,y,Math.max(25,14/V.s));if(nn)setOrigin(x,y,null,nn.n,nn.d);return;}
-  if(macro()&&!S.inspect){const h=hoodAt(x,y);if(h)pickHood(h.i);return;}
+  if(macro()&&!S.inspect){const h=hoodAt(x,y);if(h&&!held)pickHood(h.i);return;}
   const e=nearestEdgeAt(x,y,Math.max(10,9/V.s));
   if(e>=0){if(S.inspect||(S.mode==='bus'&&EBUSP[e]>0)){segmentCard(e);return;}
     if(roadOn()&&(EROAD[e]>=0||ZB()>=2&&goodName(SNAMES[ES[e]]))){openStreetAt(e);return;}}
-  if(ZB()<=1&&!S.inspect){const h=hoodAt(x,y);if(h)pickHood(h.i);}}
+  if(ZB()<=1&&!S.inspect&&!held){const h=hoodAt(x,y);if(h)pickHood(h.i);}}
 
 /* ================= modes ================= */
 const PROTO_LENSES=[[null,'משולב','הרחוב עצמו ומה שמגיעים אליו ברגל'],['walk','הליכה','נוח ובטוח ללכת כאן?'],['bike','אופניים','הרשת רציפה ובטוחה?'],['transit','תחבורה ציבורית','כמה מהר ותכוף?']];
@@ -90,7 +90,7 @@ let hintT=null;
 function updateLegend(){const L=$('#legend'),k=streetKind();let h='';
   /* while a claim is on the map the key explains the claim, or steps aside */
   const fxo=S.arg?null:openFix(),fxl=fxo?FIX.leg(fxo):null;
-  if(S.arg||fxl){const g=fxl||S.arg.leg;L.style.display=g?'':'none';L.classList.remove('more');L.innerHTML=g?'<div class="lg-a">'+g.map(([q,l])=>q==='h'?'<b>'+esc(l)+'</b>':q==='ramp'?'<div class="lg-bar" style="background:linear-gradient(to left,'+[0,.2,.4,.55,.7,.85,1].map(colRG).join(',')+')"></div><div class="lg-t"><span>'+l[0]+'</span><span>'+l[1]+'</span></div>':'<span><i '+(q==='ring'?'class="rg"':'style="background:'+(S.scen&&q==='#121212'?'linear-gradient(to left,'+colRG(.2)+','+colRG(.9)+')':q)+'"')+'></i>'+esc(l)+'</span>').join('')+'</div>':'';return;}L.style.display='';
+  if(S.arg||fxl){const g=fxl||S.arg.leg;L.style.display=g?'':'none';L.classList.remove('more');L.innerHTML=g?'<div class="lg-a">'+g.map(([q,l])=>q==='h'?'<b>'+esc(l)+'</b>':q==='ramp'?'<div class="lg-bar" style="background:linear-gradient(to left,'+[0,.2,.4,.55,.7,.85,1].map(colRG).join(',')+')"></div><div class="lg-t"><span>'+l[0]+'</span><span>'+l[1]+'</span></div>':'<span><i '+(q==='ring'?'class="rg"':'style="background:'+(q==='#121212'?'linear-gradient(to left,'+colRG(.2)+','+colRG(.9)+')':q)+'"')+'></i>'+esc(l)+'</span>').join('')+'</div>':'';return;}L.style.display='';
   const grad=f=>'<div class="lg-bar" style="background:linear-gradient(to left,'+[0,.2,.4,.55,.7,.85,1].map(f).join(',')+')"></div>';
   const RGk=(a,b,c)=>grad(colRG)+'<div class="lg-t"><span>'+a+'</span><span>'+b+'</span><span>'+c+'</span></div>';
   const MINk=(t)=>'<b>'+t+'</b>'+grad(t=>colMin(t*20))+'<div class="lg-t"><span>0 דק׳</span><span>10</span><span>20+</span></div>';
@@ -192,6 +192,7 @@ function renderPanel(){if(!AREA)computeArea();const mb=$('#mbody');let h=areaTit
     if(S.lens)h+='<div class="crs">'+lensComps(S.lens).map(c=>{const cv=meanN(ed,e=>CF[c.k][e]);return '<div class="cr sub n3" data-tip="'+esc(c.tip)+'"><span class="cn">'+c.label+(c.w?' <small class="w">'+c.w+'</small>':'')+(S.future?dlt(cv,meanN(ed,e=>CFT[c.k][e])):'')+'</span>'+bar(cv,CITY.comp[c.k])+'<span class="cv num">'+(cv===cv?Math.round(cv*100):'—')+'</span></div>';}).join('')+'</div>';
     else h+='<div class="crs">'+urbanRows(ed)+'</div>';
     h+='</section>';
+    if(!pkH&&(hd>=0||city))try{h+=STRONG.cityHTML(hd>=0?ed:null);}catch(e){console.error(e);}
     if(hd>=0&&!pkH)try{h+=ARG.html('h'+hd+YK()+(S.lens||''),ARG.hoodClaims(hd));}catch(e){console.error(e);}
     else if(city)try{h+=ARG.html('city'+YK()+(S.lens||''),ARG.cityClaims());}catch(e){console.error(e);}
     if(S.future)h+=futureSection(ed);if(S.scen)h+=SCN.panel(ed);
@@ -259,7 +260,7 @@ function renderLayers(){const lb=$('#lbody');if(!AREA)computeArea();
   lb.innerHTML=h;
   $('#l-hood').onchange=e=>{S.hoodLines=e.target.checked;bump();};$('#l-can').onchange=e=>{S.canopy=e.target.checked;bump();};{const q=$('#l-insp');if(q)q.onchange=()=>{S.inspect=q.checked;updateHint();if(!S.inspect){S.hover=null;hideTip();dirty=true;}};}
   lb.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const k=b.dataset.p;S.pois.has(k)?S.pois.delete(k):S.pois.add(k);bump();renderLayers();});}
-function bindPanel(mb){const x=$('#hood-x');if(x)x.onclick=()=>selectHood(-1);if(typeof FIX!=='undefined'&&FIX.hoodSection)FIX.hoodSection(mb);
+function bindPanel(mb){STRONG.bind(mb);const x=$('#hood-x');if(x)x.onclick=()=>selectHood(-1);if(typeof FIX!=='undefined'&&FIX.hoodSection)FIX.hoodSection(mb);
   mb.querySelectorAll('.sx-l').forEach(el=>el.onclick=()=>{setLens(el.dataset.lens);renderPanel();cardLens();});
   bindStreetList(mb);bindSky(mb);
   mb.querySelectorAll('[data-svc]').forEach(b=>b.onclick=()=>{S.svc=b.dataset.svc;recolor();updateLegend();renderPanel();});

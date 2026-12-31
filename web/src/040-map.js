@@ -77,7 +77,7 @@ let sceneMs=999;function renderScene(){const _t0=performance.now();
   if(S.scen||CHG.comparing())CHG.scene(c);
   if(t3)draw3D(c);
   if(S.hoodLines&&!S.origin){c.beginPath();for(const h of HOODS)hoodPath(c,h);c.strokeStyle='rgba(18,18,18,.22)';c.lineWidth=0.8;c.setLineDash([3,3]);c.stroke();c.setLineDash([]);}
-  if(S.selHood>=0){const h=HOODS[S.selHood];c.beginPath();c.rect(0,0,W,H);hoodPath(c,h);c.fillStyle='rgba(251,250,247,.66)';c.fill('evenodd');c.beginPath();hoodPath(c,h);c.strokeStyle=S.scen?'#8d8980':'#121212';c.lineWidth=2.2;c.stroke();}
+  if(S.selHood>=0){const h=HOODS[S.selHood];c.beginPath();c.rect(0,0,W,H);hoodPath(c,h);c.fillStyle='rgba(251,250,247,.66)';c.fill('evenodd');c.beginPath();hoodPath(c,h);c.strokeStyle=S.scen?'#8d8980':'#77746c';c.lineWidth=2.2;c.stroke();}
   drawModePoints(c);
   drawPOIs(c);
   drawLabels(c,t3);
@@ -105,7 +105,7 @@ function drawModeOverlays(c,lw){const m=S.mode;
     if(S.showCand&&!S.scen&&!(S.selRoutes&&S.selRoutes.length))drawCandidates(c,lw);
     if(S.weekend){c.setLineDash([6,4]);for(const l of V3.weekend.lines){c.beginPath();for(const s of l.s){c.moveTo(sx(s[0]),sy(s[1]));for(let k=2;k<s.length;k+=2)c.lineTo(sx(s[k]),sy(s[k+1]));}c.strokeStyle=l.c;c.lineWidth=2.4;c.stroke();}c.setLineDash([]);}
     if(S.selRoutes&&S.selRoutes.length){c.fillStyle='rgba(251,250,247,.55)';c.fillRect(0,0,W,H);
-      S.selRoutes.forEach((ri,k)=>{if(S.routeFocus>=0&&S.routeFocus!==ri)return;c.beginPath();routePath(c,ri);c.strokeStyle='#fff';c.lineWidth=7;c.stroke();c.strokeStyle=S.routeFocus===ri?'#121212':'#77746c';c.lineWidth=S.routeFocus===ri?4:2.6;c.stroke();});}
+      S.selRoutes.forEach((ri,k)=>{if(S.routeFocus>=0&&S.routeFocus!==ri)return;c.beginPath();routePath(c,ri);c.strokeStyle='#fff';c.lineWidth=7;c.stroke();if(S.routeFocus===ri){for(let p=RFIRST[ri];p<RFIRST[ri+1];p++)STRONG.paint(c,RXY.subarray(RPST[p],RPST[p+1]),4);}else{c.strokeStyle='#77746c';c.lineWidth=2.6;c.stroke();}});}
   } else if(m==='rail'){drawRail(c,true);}
   else if(m==='bike'){if(netOn())drawNet(c,'bike');else{if(!S.bscore)drawBikeMap(c,lw);if(!S.scen)drawBikeCand(c,lw);}} else if(m==='walk'&&netOn())drawNet(c,'walk'); else if(m==='walk'&&S.access){
     strokeEdges(c,e=>EPED[e]===1,'#1f8a4c',Math.max(3,lw*1.8));
@@ -241,25 +241,20 @@ function render(){if(!W)return;ctx.setTransform(DPR,0,0,DPR,0,0);
   drawOverlay(ctx);if((S.prof||S.ent)&&!(S.ent&&S.ent.t==='station')&&!S.arg&&sceneKey.cx===V.cx&&sceneKey.cy===V.cy&&sceneKey.s===V.s){const k=scene.width/W;for(const q of PLACED.hood.values()){const[x0,y0,x1,y1]=q;if(x0>=0&&y0>=0&&x1<=W&&y1<=H)ctx.drawImage(scene,(x0+4)*k,y0*k,(x1-x0-8)*k,(y1-y0)*k,x0+4,y0,x1-x0-8,y1-y0);}}drawScale();}
 window.__sceneMs=()=>sceneMs;function scheduleScene(){if(sceneTimer)return;const snap=V.cx+','+V.cy+','+V.s;sceneTimer=setTimeout(()=>{sceneTimer=null;if(snap!==V.cx+','+V.cy+','+V.s){scheduleScene();return;}sceneKey=null;renderScene();dirty=true;},130);}
 function drawOverlay(c){CHG.compare(c);CHG.moving(c);CHG.sync();c.lineCap='round';c.lineJoin='round';storyOverlay(c);LINE.draw(c);focusWash(c);const argOn=typeof ARG!=='undefined'&&!!ARG.live();
-  if(S.hover&&S.hover.hood&&S.hover.hood.i!==S.selHood){c.beginPath();hoodPath(c,S.hover.hood);c.strokeStyle=S.scen?'#8d8980':'rgba(18,18,18,.7)';c.lineWidth=1.6;c.stroke();}
+  if(S.hover&&S.hover.hood&&S.hover.hood.i!==S.selHood){c.beginPath();hoodPath(c,S.hover.hood);c.strokeStyle=S.scen?'#8d8980':'#77746c';c.lineWidth=1.6;c.stroke();}
   if(S.hover&&S.hover.way!=null&&!(S.ent&&S.ent.t==='way'&&S.ent.i===S.hover.way))WAYS.mark(c,S.hover.way,false);if(S.ent&&S.ent.t==='way')WAYS.mark(c,S.ent.i,true);
   if(PATHS){if(S.hover&&S.hover.path!=null&&!(S.ent&&S.ent.t==='path'&&S.ent.i===S.hover.path))PATHS.mark(c,S.hover.path,false);if(S.ent&&S.ent.t==='path')PATHS.mark(c,S.ent.i,true);}
-  if(S.scen&&S.hover&&S.hover.e!=null)SCN.lit(c,[S.hover.e],Math.max(4,V.s*8));
-  else if(S.hover&&S.hover.e!=null){const e=S.hover.e,a=E[2*e],b=E[2*e+1];c.beginPath();c.moveTo(sx(NXY[2*a]),sy(NXY[2*a+1]));c.lineTo(sx(NXY[2*b]),sy(NXY[2*b+1]));c.strokeStyle='rgba(18,18,18,.85)';c.lineWidth=Math.max(5,V.s*10);c.stroke();}
+  STRONG.draw(c);
+  if(S.hover&&S.hover.e!=null)SCN.lit(c,[S.hover.e],Math.max(4,V.s*8));
   const roadPath=r=>{c.beginPath();for(const arr of [r.edges,r.link])for(const e of arr){const a=E[2*e],b=E[2*e+1];c.moveTo(sx(NXY[2*a]),sy(NXY[2*a+1]));c.lineTo(sx(NXY[2*b]),sy(NXY[2*b+1]));}};
-  if(S.scen&&S.hover&&S.hover.road!=null&&S.hover.road!==S.road)SCN.lit(c,ROADS[S.hover.road].edges,Math.max(4,V.s*8));
-  else if(S.hover&&S.hover.road!=null&&S.hover.road!==S.road){roadPath(ROADS[S.hover.road]);c.strokeStyle='rgba(18,18,18,.55)';c.lineWidth=Math.max(4,V.s*10);c.stroke();}
+  if(S.hover&&S.hover.road!=null&&S.hover.road!==S.road)SCN.lit(c,ROADS[S.hover.road].edges,Math.max(4,V.s*8));
   const streetPath=sid=>{c.beginPath();for(const e of streetEdges(sid)){const a=E[2*e],b=E[2*e+1];c.moveTo(sx(NXY[2*a]),sy(NXY[2*a+1]));c.lineTo(sx(NXY[2*b]),sy(NXY[2*b+1]));}};
-  if(S.scen&&S.hover&&S.hover.street!=null&&!(S.prof&&S.prof.sid===S.hover.street))SCN.lit(c,streetEdges(S.hover.street),Math.max(4,V.s*8));
-  else if(S.hover&&S.hover.street!=null&&!(S.prof&&S.prof.sid===S.hover.street)){streetPath(S.hover.street);c.strokeStyle='rgba(18,18,18,.5)';c.lineWidth=Math.max(4,V.s*9);c.stroke();}
+  if(S.hover&&S.hover.street!=null&&!(S.prof&&S.prof.sid===S.hover.street))SCN.lit(c,streetEdges(S.hover.street),Math.max(4,V.s*8));
   if(argOn)ARG.draw(c);
-  if(S.scen&&S.prof&&!S.cfocus&&!argOn)SCN.lit(c,[...S.prof.edges,...S.prof.link],Math.max(4,V.s*9));
-  else if(S.prof&&!S.cfocus&&!argOn){roadPath(S.prof);c.strokeStyle='#fff';c.lineWidth=Math.max(6,V.s*16);c.stroke();c.strokeStyle='#121212';c.lineWidth=Math.max(3,V.s*9);c.stroke();}
-  if(S.scen&&S.ent&&S.ent.t==='cand')SCN.lit(c,CAND[S.ent.i].ed,Math.max(4,V.s*9));
-  else if(S.ent&&S.ent.t==='cand'){const k=CAND[S.ent.i];c.beginPath();for(const e of k.ed){const a=E[2*e],b=E[2*e+1];c.moveTo(sx(NXY[2*a]),sy(NXY[2*a+1]));c.lineTo(sx(NXY[2*b]),sy(NXY[2*b+1]));}c.strokeStyle='#fff';c.lineWidth=Math.max(8,V.s*16);c.stroke();c.strokeStyle='#121212';c.lineWidth=Math.max(4,V.s*9);c.stroke();}
+  if(S.prof&&!S.cfocus&&!argOn)SCN.lit(c,[...S.prof.edges,...S.prof.link],Math.max(4,V.s*9));
+  if(S.ent&&S.ent.t==='cand')SCN.lit(c,CAND[S.ent.i].ed,Math.max(4,V.s*9));
   drawEntLink(c);drawEntFuture(c);
-  if(S.scen&&S.ent&&S.ent.t==='seg')SCN.lit(c,[S.ent.e],Math.max(7,V.s*12));
-  else if(S.ent&&S.ent.t==='seg'){const e=S.ent.e,a=E[2*e],b=E[2*e+1];c.beginPath();c.moveTo(sx(NXY[2*a]),sy(NXY[2*a+1]));c.lineTo(sx(NXY[2*b]),sy(NXY[2*b+1]));c.strokeStyle='#121212';c.lineWidth=Math.max(7,V.s*14);c.stroke();c.strokeStyle='#fff';c.lineWidth=Math.max(3,V.s*6);c.stroke();}
+  if(S.ent&&S.ent.t==='seg')SCN.lit(c,[S.ent.e],Math.max(7,V.s*12));
   if(S.ent&&(S.ent.t==='station'||S.ent.t==='stop'||S.ent.t==='lot'||S.ent.t==='ahz')){const p=entXY(S.ent);if(p){c.beginPath();c.arc(sx(p[0]),sy(p[1]),12,0,7);c.strokeStyle='#121212';c.lineWidth=2.5;c.stroke();}}
   if(S.cfocus&&S.prof)drawCompFocus(c);
   fixOverlay(c);if(typeof walkOverlay==='function')walkOverlay(c);mlOverlay(c);nbArrows(c);

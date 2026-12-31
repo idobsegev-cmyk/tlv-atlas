@@ -20,13 +20,13 @@ const chainSel=()=>S.ent&&S.ent.t==='gchain'?S.ent.i:-1;
 const gateSel=()=>S.ent&&S.ent.t==='gate'?S.ent.i:-1;
 
 /* the car-free chains: their network edges and their own path lines (park paths that are not streets) */
-function drawChainLines(c,ch,col,w){if(ch.ed.length){c.beginPath();edgesPath(c,ch.ed);c.strokeStyle='#fff';c.lineWidth=w+2.5;c.stroke();c.strokeStyle=col;c.lineWidth=w;c.stroke();}
-  if(ch.pl){c.beginPath();for(let i=0;i<ch.pl.n;i++)polyline(c,ch.pl,i);c.strokeStyle='#fff';c.lineWidth=w+2.5;c.stroke();c.strokeStyle=col;c.lineWidth=w;c.stroke();}}
+function drawChainLines(c,ch,col,w){if(ch.ed.length){c.beginPath();edgesPath(c,ch.ed);c.strokeStyle='#fff';c.lineWidth=w+2.5;c.stroke();if(col)c.strokeStyle=col,c.lineWidth=w,c.stroke();else for(const e of ch.ed){c.beginPath();edgesPath(c,[e]);c.strokeStyle=STRONG.scoreCol(e);c.lineWidth=w;c.stroke();}}
+  if(ch.pl&&!col){for(let i=0;i<ch.pl.n;i++)STRONG.paint(c,ch.pl.xy.subarray(ch.pl.st[i],ch.pl.st[i+1]),w);}else if(ch.pl){c.beginPath();for(let i=0;i<ch.pl.n;i++)polyline(c,ch.pl,i);c.strokeStyle='#fff';c.lineWidth=w+2.5;c.stroke();c.strokeStyle=col;c.lineWidth=w;c.stroke();}}
 function drawGates(c,k){const w=Math.max(3,Math.min(9,V.s*9)),gs=gateSel(),cs=chainSel(),G=GCH[k];
   // free chains (not in the environments or networks drawn by drawNet)
   G.forEach(ch=>{if(ch.kind!=='free'||!bbIn(ch.bb))return;c.globalAlpha=(gs>=0||cs>=0)&&cs!==ch.i?0.35:1;drawChainLines(c,ch,NWCOL[k][2],w*0.85);c.globalAlpha=1;});
-  if(gs>=0&&GATES[gs].mode===k){const g=GATES[gs];for(const j of [g.a,g.b])if(j>=0){const ch=G[j];drawChainLines(c,ch,'#121212',w*0.9);}}
-  if(cs>=0){drawChainLines(c,G[cs],'#121212',w*0.9);}
+  if(gs>=0&&GATES[gs].mode===k){const g=GATES[gs];for(const j of [g.a,g.b])if(j>=0){const ch=G[j];drawChainLines(c,ch,null,w*0.9);}}
+  if(cs>=0){drawChainLines(c,G[cs],null,w*0.9);}
   // gateways: the way itself in the colour of its score, and a marker where it hurts most
   const show=g=>gateVisible(g,k)&&(cs<0||g.a===cs||g.b===cs)&&(gs<0||g.i===gs);
   const lw=Math.max(2.4,Math.min(7,V.s*7));
