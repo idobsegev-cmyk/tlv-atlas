@@ -47,9 +47,9 @@ const SCN=(()=>{
     const mine=S.ent&&S.ent.t==='scn';if(mine)closeCard();refresh();if(!mine&&!keep)redraw();}
 
   /* ---------- the map: what changes, in ink, by line style. Colour stays the score of the after-state ---------- */
-  const KIND={pedestrian_street:'ped',bike_path:'bike',contraflow:'bike',bus_lane:'bus',bus_gate:'bus',trees_shade:'other',calming:'other',sidewalk:'other',lane_removal:'other',crossing:'other',lot_front:'other'};
+  const KIND={new_bike:'bike',bus_corridor:'bus',pedestrian_street:'ped',bike_path:'bike',contraflow:'bike',bus_lane:'bus',bus_gate:'bus',trees_shade:'other',calming:'other',sidewalk:'other',lane_removal:'other',crossing:'other',lot_front:'other'};
   const cats=()=>ORDER.filter(k=>k==='plans'||D.categories[k]);
-  const ORDER=['pedestrian_street','bike_path','contraflow','bus_lane','bus_gate','lane_removal','sidewalk','crossing','trees_shade','calming','lot_front','corner','stop','signal','bike_street','square','part_time','modal_filter','plans'];
+  const ORDER=['new_path','new_bridge','new_park','new_bike','bus_corridor','pedestrian_street','bike_path','contraflow','bus_lane','bus_gate','lane_removal','sidewalk','crossing','trees_shade','calming','lot_front','corner','stop','signal','bike_street','square','part_time','modal_filter','plans'];
   const F={off:new Set()};
   const on_=k=>!F.off.has(k);
   let GEO=null;
@@ -117,6 +117,20 @@ const SCN=(()=>{
     if(c.ea.length)fitEdges(c.ea,220);else flyTo(c.x,c.y,Math.max(V.s,1.2));}
   const byId=id=>changes().find(c=>c.id===id);
 
-  return{load,on,off,today,under,over,legend,open,ensure,byId,changes,list,ranked,residents,effort,plans,cats,F,on_,get data(){return D;},
+  /* the three alternatives of contract v2 (docs/scenario-v60.md). The top level of the file is the balanced one; another alternative brings its own city,
+     neighbourhoods, list of changes and the arrays that differ. The catalogue and today's arrays are untouched */
+  let alt='balanced',TOP=null;
+  function setAlt(k){const Q=D&&D.alternatives&&D.alternatives[k];if(!Q||k===alt)return false;
+    changes();if(!TOP)TOP={city:D.city,hoods:D.hoods,edges:D.edges,categories:D.categories,changes:D.changes};
+    const live=S.scen===1;if(live){wipe();swap(false);}A=null;alt=k;const top=k==='balanced';
+    D.edges=top?TOP.edges:Object.assign({},TOP.edges,Q.edges||{});D.city=top?TOP.city:Object.assign({},TOP.city,Q.city);D.hoods=Q.hoods||TOP.hoods;
+    const ids=Q.change_ids&&new Set(Q.change_ids);D.changes=ids?TOP.changes.filter(c=>ids.has(c.id)):TOP.changes.filter(c=>!c.alts||c.alts.includes(k));
+    D.categories={};for(const q in TOP.categories){const L=D.changes.filter(c=>c.cat===q),set=new Set();let m=0;for(const c of L)for(const e of c.ea)set.add(e);for(const e of set)m+=EW[e];
+      const nw=/^new_(path|bridge|park)$/.test(q),n=nw?((q==='new_park'?Q.park_ids:Q.link_ids)||[]).length&&(q==='new_park'?Q.park_ids.length:(D.new_links||[]).filter(l=>Q.link_ids.includes(l.id)&&l.cat===q).length):L.length;
+      if(n)D.categories[q]=Object.assign({},TOP.categories[q],{n},nw?{}:{km:m/1000,scored:L.filter(c=>c.eff).length});}
+    GEO=null;RANKED=null;
+    if(live){prepare();swap(true);refresh();}return true;}
+
+  return{setAlt,get alt(){return alt;},load,on,off,today,under,over,legend,open,ensure,byId,changes,list,ranked,residents,effort,plans,cats,F,on_,get data(){return D;},
     card:()=>SCN.showCard(),get pending(){return !!loading;}};})();
 /* scenario: end */

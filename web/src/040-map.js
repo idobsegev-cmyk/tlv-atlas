@@ -71,6 +71,7 @@ let sceneMs=999;function renderScene(){const _t0=performance.now();
       c.globalAlpha=1;}}
   if(WAYS)WAYS.onStreets(c,lw);
   if(S.scen&&!S.origin&&!netOn()&&!S.arg&&!(S.mode==='bike'&&V.s>=LANE_S))SCN.over(c,lw);
+  if(S.scen&&SCN.drawNew&&!SCN.drawsNew&&!S.origin&&!netOn()&&!S.arg)SCN.drawNew(c);
   drawModeOverlays(c,lw);
   if(!t3&&!muted&&!S.origin)drawDirs(c);
   if(t3)draw3D(c);
