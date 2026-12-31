@@ -20,7 +20,7 @@ const svgArrow=(x,y,l,ang,col,op)=>'<path class="dir" transform="translate('+x.t
 /* the map close up: quiet ink chevrons on the streets. One where a street is one-way, a pair keeping right where it is two-way, none where not known */
 const DIR_Z=1.4;
 function drawDirs(c){if(V.s<DIR_Z)return;const[X0,Y0,X1,Y1]=viewRect(20/V.s),cell=88,seen=new Set();c.save();c.lineCap='round';c.lineJoin='round';
-  const chev=(x,y,ux,uy,L)=>{c.beginPath();c.moveTo(x-ux*L+uy*L*.8,y-uy*L-ux*L*.8);c.lineTo(x,y);c.lineTo(x-ux*L-uy*L*.8,y-uy*L+ux*L*.8);c.strokeStyle='rgba(255,255,255,.95)';c.lineWidth=4;c.stroke();c.strokeStyle='rgba(18,18,18,.7)';c.lineWidth=1.5;c.stroke();};
+  const chev=(x,y,ux,uy,L)=>{c.beginPath();c.moveTo(x-ux*L+uy*L*.8,y-uy*L-ux*L*.8);c.lineTo(x,y);c.lineTo(x-ux*L-uy*L*.8,y-uy*L+ux*L*.8);c.strokeStyle='rgba(255,255,255,.95)';c.lineWidth=4;c.stroke();c.strokeStyle='rgba(87,83,78,.75)';c.lineWidth=1.5;c.stroke();};
   for(let e=0;e<M;e++){const v=EFLOW[e];if(!v||v===4||S.scen&&EPED[e]===1)continue;/* a street the scenario closes to cars has no direction to show */const x=EMX[e],y=EMY[e];if(x<X0||x>X1||y<Y0||y>Y1)continue;if(v===3&&V.s<2.4&&!PROTO_MAIN[e])continue;
     const a=E[2*e],b=E[2*e+1],x0=sx(NXY[2*a]),y0=sy(NXY[2*a+1]),x1=sx(NXY[2*b]),y1=sy(NXY[2*b+1]),l=Math.hypot(x1-x0,y1-y0);if(l<22)continue;
     const mx=(x0+x1)/2,my=(y0+y1)/2,k=Math.floor(mx/cell)+','+Math.floor(my/cell)+(v===3?'t':'');if(seen.has(k))continue;seen.add(k);

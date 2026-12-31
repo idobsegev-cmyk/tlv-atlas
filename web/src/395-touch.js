@@ -29,7 +29,7 @@ const TAPS=(()=>{
     return out.sort((a,b)=>a.d-b.d);}
   /* the nearest street that opens a card; "lit" looks only among the streets the screen highlights */
   function street(px,py,lit){let best=-1,bd=R;const openable=e=>EROAD[e]>=0||goodName(SNAMES[ES[e]]);
-    const look=e=>{const d=edgeD(e,px,py);if(d<bd&&openable(e)){bd=d;best=e;}};
+    const look=e=>{const d=edgeD(e,px,py);if(d<bd&&(lit||openable(e))){bd=d;best=e;}};
     if(lit)for(const e of lit)look(e);else for(let e=0;e<M;e++)if(V.s>=0.17||EROAD[e]>=0)look(e);
     return best<0?null:{e:best,d:bd};}
   const litEdges=()=>CHG.on()?CHG.edges():S.prof&&S.ent&&S.ent.t==='road'?S.prof.edges:null;
@@ -40,7 +40,7 @@ const TAPS=(()=>{
   function tap(px,py){if(!touch||S.origin||S.inspect)return false;
     const M_=marks(px,py),L=layer(px,py),streets=roadOn(),lit=streets&&litEdges(),hot=lit?street(px,py,lit):null;
     const name=M_[0],mark=L[0]||(hot&&{d:hot.d,e:hot.e});
-    if(name&&name.d===0&&!(mark&&mark.d<=6)){open(name,px,py);return true;}
+    if(name&&name.d===0&&!(mark&&mark.d<=3)){open(name,px,py);return true;}
     if(mark){if(mark.e!=null)openStreetAt(mark.e);else open(mark,px,py);return true;}
     const near=M_.find(m=>m.h.t!=='hood'),road=streets&&V.s>=0.11?street(px,py):null;
     if(near&&(!road||near.d<=road.d+8)){open(near,px,py);return true;}

@@ -36,11 +36,11 @@ const WALK=(()=>{let cur=null,lastWheel=0;
   /* the ribbon: the whole street as blocks in the colour of the score, the start on the right like the drawing above */
   function ribbon(r,w){const B=cur.B,L=r.len,h=46,pad=10,k=(w-2*pad)/L;let s='<svg class="wk-rib" viewBox="0 0 '+w+' '+h+'" style="direction:ltr" role="group" aria-label="הבלוקים לאורך הרחוב">';
     B.forEach((b,i)=>{const sc=meanN(b.ed,e=>LS[S.lens||'score'][e]);const x1=w-pad-b.a*k,x0=w-pad-b.b*k;const on=i===cur.i;
-      s+='<rect data-i="'+i+'" x="'+(x0+0.5).toFixed(1)+'" y="'+(on?6:10)+'" width="'+Math.max(2,x1-x0-1).toFixed(1)+'" height="'+(on?22:14)+'" fill="'+(sc===sc?colRG(sc):MUTED)+'" stroke="'+(on?'#121212':'none')+'" stroke-width="2" style="cursor:pointer"><title>'+esc(b.where)+'</title></rect>';});
+      s+='<rect data-i="'+i+'" x="'+(x0+0.5).toFixed(1)+'" y="'+(on?6:10)+'" width="'+Math.max(2,x1-x0-1).toFixed(1)+'" height="'+(on?22:14)+'" fill="'+(sc===sc?colRG(sc):MUTED)+'" stroke="'+(on?'#57534e':'none')+'" stroke-width="2" style="cursor:pointer"><title>'+esc(b.where)+'</title></rect>';});
     const ends=r.dir==='ns'?['דרום','צפון']:['מערב','מזרח'];
     s+='<text x="'+(w-pad)+'" y="'+(h-4)+'" font-size="12" fill="#77746c" text-anchor="end">'+ends[0]+'</text><text x="'+pad+'" y="'+(h-4)+'" font-size="12" fill="#77746c" text-anchor="start">'+ends[1]+'</text>';
     const b=B[cur.i];s+='<text x="'+Math.min(w-84,Math.max(84,w-pad-(b.a+b.b)/2*k))+'" y="'+(h-4)+'" font-size="12" font-weight="700" fill="#121212" text-anchor="middle" style="direction:rtl">'+(cur.i+1)+' מתוך '+B.length+'</text>';
-    s+='<g id="wk-rx" data-w="'+w+'" style="display:none"><path d="M0 8 -5 0H5Z" fill="#121212"/><path d="M0 6V29" stroke="#121212" stroke-width="2"/></g>';return s+'</svg>';}
+    s+='<g id="wk-rx" data-w="'+w+'" style="display:none"><path d="M0 8 -5 0H5Z" fill="#121212"/><path d="M0 6V29" stroke="#77746c" stroke-width="2"/></g>';return s+'</svg>';}
   const seg=()=>'<div class="seg2" role="group" aria-label="סוג התצוגה"><button data-v="chart" aria-pressed="false" data-tip="כל נתון בשורה משלו, לאורך הרחוב">גרפים</button><button data-v="ill" aria-pressed="false" data-tip="מבט מלמעלה על הרחוב כולו">איור</button><button data-v="walk" aria-pressed="true" data-tip="הליכה או רכיבה ברחוב, מגובה העיניים">הליכה</button></div>';
   /* the drawer under the street: the ribbon of the whole street, and the block you are in from above with what there is to say about it.
      Without WebGL there is no street view, and the drawer keeps the section at eye level */
@@ -95,5 +95,5 @@ const WALK=(()=>{let cur=null,lastWheel=0;
 /* the map while walking: the block you are in, outlined like a chosen segment */
 function walkOverlay(c){if(S.dview!=='walk'||!drawerOpen()||!WALK.cur||WALK.cur.r!==S.prof)return;const b=WALK.cur.B[WALK.cur.i];if(!b)return;
   c.beginPath();for(const e of b.ed){const a=E[2*e],q=E[2*e+1];c.moveTo(sx(NXY[2*a]),sy(NXY[2*a+1]));c.lineTo(sx(NXY[2*q]),sy(NXY[2*q+1]));}
-  c.strokeStyle='#121212';c.lineWidth=Math.max(9,V.s*18);c.stroke();c.strokeStyle='#fff';c.lineWidth=Math.max(4,V.s*8);c.stroke();
+  rampStroke(c,b.ed,Math.max(6,V.s*12));
   const m=b.mid,at=WALK.cur.at,x=sx(at?at.x:EMX[m]),y=sy(at?at.y:EMY[m]);dot(c,x,y,7,'#d4220f','#fff',2.5);}
