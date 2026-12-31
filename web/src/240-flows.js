@@ -20,8 +20,8 @@ const chainSel=()=>S.ent&&S.ent.t==='gchain'?S.ent.i:-1;
 const gateSel=()=>S.ent&&S.ent.t==='gate'?S.ent.i:-1;
 
 /* the car-free chains: their network edges and their own path lines (park paths that are not streets) */
-function drawChainLines(c,ch,col,w){if(ch.ed.length){c.beginPath();edgesPath(c,ch.ed);c.strokeStyle='#fff';c.lineWidth=w+2.5;c.stroke();if(col)c.strokeStyle=col,c.lineWidth=w,c.stroke();else for(const e of ch.ed){c.beginPath();edgesPath(c,[e]);c.strokeStyle=STRONG.scoreCol(e);c.lineWidth=w;c.stroke();}}
-  if(ch.pl&&!col){for(let i=0;i<ch.pl.n;i++)STRONG.paint(c,ch.pl.xy.subarray(ch.pl.st[i],ch.pl.st[i+1]),w);}else if(ch.pl){c.beginPath();for(let i=0;i<ch.pl.n;i++)polyline(c,ch.pl,i);c.strokeStyle='#fff';c.lineWidth=w+2.5;c.stroke();c.strokeStyle=col;c.lineWidth=w;c.stroke();}}
+function drawChainLines(c,ch,col,w){if(col==='#121212'){if(ch.ed.length)rampStroke(c,ch.ed,w);if(ch.pl)for(let i=0;i<ch.pl.n;i++)rampXY(c,ch.pl.xy.slice(ch.pl.st[i],ch.pl.st[i+1]),w);return;}if(ch.ed.length){c.beginPath();edgesPath(c,ch.ed);c.strokeStyle='#fff';c.lineWidth=w+2.5;c.stroke();c.strokeStyle=col;c.lineWidth=w;c.stroke();}
+  if(ch.pl){c.beginPath();for(let i=0;i<ch.pl.n;i++)polyline(c,ch.pl,i);c.strokeStyle='#fff';c.lineWidth=w+2.5;c.stroke();c.strokeStyle=col;c.lineWidth=w;c.stroke();}}
 function drawGates(c,k){const w=Math.max(3,Math.min(9,V.s*9)),gs=gateSel(),cs=chainSel(),G=GCH[k];
   // free chains (not in the environments or networks drawn by drawNet)
   G.forEach(ch=>{if(ch.kind!=='free'||!bbIn(ch.bb))return;c.globalAlpha=(gs>=0||cs>=0)&&cs!==ch.i?0.35:1;drawChainLines(c,ch,NWCOL[k][2],w*0.85);c.globalAlpha=1;});
@@ -33,9 +33,9 @@ function drawGates(c,k){const w=Math.max(3,Math.min(9,V.s*9)),gs=gateSel(),cs=ch
   GATES.forEach(g=>{if(!show(g)||!g.pl)return;c.beginPath();polyline(c,g.pl,0);c.strokeStyle='#fff';c.lineWidth=lw+3;c.stroke();c.strokeStyle=colRG(g.score/100);c.lineWidth=lw;c.setLineDash(g.score<50?[]:[6,4]);c.stroke();c.setLineDash([]);});
   const r=Math.max(5,Math.min(11,V.s*11));c.font='700 '+Math.round(r*1.05)+'px '+SANS();c.textAlign='center';c.textBaseline='middle';
   GATES.forEach(g=>{if(!show(g))return;if(ZB()<1&&g.score>=50&&gs!==g.i)return;const x=sx(g.mx),y=sy(g.my);
-    dot(c,x,y,r+(g.i===gs?2:0),colRG(g.score/100),g.i===gs?'#121212':'#fff',g.i===gs?2.5:2);
+    dot(c,x,y,r+(g.i===gs?2:0),colRG(g.score/100),g.i===gs?'#57534e':'#fff',g.i===gs?2.5:2);
     if(r>=8){c.fillStyle=onCol(colRG(g.score/100)).includes('color:#fff')?'#fff':'#121212';c.fillText(String(g.score),x,y+0.5);}});}
-function hitGate(x,y){const k=gateKindOn();if(!k)return null;const tol=Math.max(10,11/V.s);let best=null,bd=tol;
+function hitGate(x,y){const k=gateKindOn();if(!k)return null;const tol=Math.max(10,(HITPX+2)/V.s);let best=null,bd=tol;
   GATES.forEach(g=>{if(g.mode!==k)return;const d=Math.hypot(x-g.mx,y-g.my);if(d<bd){bd=d;best={t:'gate',i:g.i};}
     if(g.pl&&!best)for(let j=0;j<g.pl.xy.length-2;j+=2){const dd=segDistW(x,y,g.pl.xy[j],g.pl.xy[j+1],g.pl.xy[j+2],g.pl.xy[j+3]);if(dd<tol*0.6&&dd<bd){bd=dd;best={t:'gate',i:g.i};}}});
   if(best)return best;

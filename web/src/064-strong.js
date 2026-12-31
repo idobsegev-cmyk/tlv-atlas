@@ -57,13 +57,7 @@ const STRONG=(()=>{
     out=[...best.values()].map(o=>{const ed=trace(T,o.a).concat([o.e],trace(T,o.b).reverse());return{d:o.d,ed,gain:Math.min(R.comps[o.ca].len,R.comps[o.cb].len),v:meanOf(ed,k),names:names(ed).slice(0,2),x:EMX[o.e],y:EMY[o.e]};})
       .filter(o=>o.d>=15).sort((a,b)=>b.gain/(b.d+100)-a.gain/(a.d+100)).slice(0,8);
     BR.set(key,out);return out;}
-  /* ---------- no black lines (Ido, 31.12.2026): a way drawn as a line of points takes, stretch by stretch, the score of the street it runs on ---------- */
-  const PC_=new Map();
   const scoreCol=e=>e>=0&&SCORE[e]===SCORE[e]?colRG(scoreT(SCORE[e])):'#8d8980';
-  function segCols(xy){const key=xy.length+':'+xy[0]+','+xy[1]+','+xy[xy.length-2]+','+xy[xy.length-1];let a=PC_.get(key);if(!a){a=[];for(let k=0;k+3<xy.length;k+=2)a.push(nearestEdgeAt((xy[k]+xy[k+2])/2,(xy[k+1]+xy[k+3])/2,30));PC_.set(key,a);}return a.map(scoreCol);}
-  /* one polyline on a white casing; `to` = how much of its length is drawn (the drawing-in of a claim) */
-  function paint(c,xy,w,to,cum){const cols=segCols(xy);const seg=(i)=>{let x=xy[2*i+2],y=xy[2*i+3];if(to!=null&&cum&&cum[i+1]>to){const u=(to-cum[i])/((cum[i+1]-cum[i])||1);x=xy[2*i]+(x-xy[2*i])*u;y=xy[2*i+1]+(y-xy[2*i+1])*u;}c.beginPath();c.moveTo(sx(xy[2*i]),sy(xy[2*i+1]));c.lineTo(sx(x),sy(y));c.stroke();};
-    const n=cols.length;c.save();c.lineCap='round';c.lineJoin='round';for(const pass of[0,1])for(let i=0;i<n;i++){if(to!=null&&cum&&cum[i]>=to)break;c.strokeStyle=pass?cols[i]:'#fff';c.lineWidth=pass?w:w+3;seg(i);}c.restore();}
   /* ---------- on the map ---------- */
   let SHOW=null,ROUTE=null;/* a network drawn over the dimmed map {k, gap}; one connection of the open card */
   const entKey=()=>{const e=S.ent;return e?e.t+':'+(e.i!=null?e.i:e.e!=null?e.e:''):'h'+S.selHood;};
@@ -191,5 +185,5 @@ const STRONG=(()=>{
   function attach(p){try{const O=where();if(!O||!O.seeds.length)return;const Z=sectionFor(O),d=document.createElement('div');d.innerHTML=Z.html;const sec=d.firstChild,foot=p.querySelector('section.foot');
       if(foot)foot.parentNode.insertBefore(sec,foot);else p.appendChild(sec);bindCon(sec,O,Z);if(S.ent.t==='path'){const q=document.createElement('section');q.innerHTML=lbl('איך הדרך מרגישה','לא נכנס לציון')+STRIP.path(PATHS.list[S.ent.i]);sec.parentNode.insertBefore(q,sec);}}catch(e){console.error(e);}}
   const label=i=>[NET_[KEYS[i]].l,'לחצו לכרטיס'];
-  return{paint,scoreCol,net,breaks,card,open,draw,hit,tap,holds,attach,cityHTML,bind,label,KEYS,NET:NET_,connections,where};})();
+  return{net,breaks,card,open,draw,hit,tap,holds,attach,cityHTML,bind,label,KEYS,NET:NET_,connections,where};})();
 /* strong: end */

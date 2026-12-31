@@ -55,7 +55,8 @@ function pick(g){$('#sugg').style.display='none';$('#q').value='';$('#q').blur()
   if(g.t==='d')destCard(g.i);else if(g.t==='p'||g.t==='g'||g.t==='b'){const o=g.t==='p'?PLACES[g.i]:g.t==='g'?GARDENS[g.i]:{x:BUSSTOPS.xy[2*g.i],y:BUSSTOPS.xy[2*g.i+1]};openEntity({t:g.t==='p'?'place':g.t==='g'?'garden':'stop',i:g.i});flyTo(o.x,o.y,Math.max(V.s,.6));}else if(g.t==='s'){const st=P.rail_future;flyTo(st.xy[2*g.i],st.xy[2*g.i+1],Math.max(V.s,0.7));stationCard(g.i);}
   else if(g.t==='path')PATHS.go(g.i);else if(g.t==='h')pickHood(g.i);else if(g.t==='r')openRoad(g.i);else if(g.t==='st'){const ed=streetEdges(g.i);openStreet(g.i,ed[ed.length>>1]);}
   else{const x=AXY[2*g.i],y=AXY[2*g.i+1];setOrigin(x,y,g.l,ANODE[g.i],AOFF[g.i]);flyTo(x,y,Math.max(V.s,0.45));}
-  if(window.innerWidth<=980)mapEl.scrollIntoView({behavior:'smooth',block:'start'});}
+  /* a tablet goes to the map; a phone already shows it, and scrolling the page would push the lens bar off the screen */
+  if(window.innerWidth<=760){if(document.activeElement)document.activeElement.blur();window.scrollTo(0,0);}else if(window.innerWidth<=980)mapEl.scrollIntoView({behavior:'smooth',block:'start'});}
 
 /* the methods page below the map: every subject folds, the question first */
 function method(){const R3=ARG.c3city();

@@ -120,7 +120,7 @@
       if(hot.t==='nshop'||hot.t==='nprop'&&!o.len){c.beginPath();c.arc(sx(o.x),sy(o.y),11,0,7);c.strokeStyle='#fff';c.lineWidth=6;c.stroke();c.strokeStyle=green;c.lineWidth=3;c.stroke();}}
     c.restore();}
   SCN.drawNew=drawNew;
-  function hitNew(x,y){if(!S.scen)return null;const tol=Math.max(9/V.s,6);let best=null,bd=tol;
+  function hitNew(x,y){if(!S.scen)return null;const tol=Math.max(HITPX/V.s,6);let best=null,bd=tol;
     for(const q of links()){const P_=q.o.pts;for(let k=1;k<P_.length;k++){const d=segDistW(x,y,P_[k-1][0],P_[k-1][1],P_[k][0],P_[k][1]);if(d<bd){bd=d;best={t:'nlink',i:q.i};}}}
     if(best)return best;for(const q of shops())if(Math.hypot(x-q.o.x,y-q.o.y)<tol)return{t:'nshop',i:q.i};for(const q of parks())if(inRing(Float32Array.from(q.o.polygon.flat()),x,y))return{t:'npark',i:q.i};return null;}
   SCN.hitNew=hitNew;

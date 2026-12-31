@@ -100,7 +100,7 @@ const STORY=(()=>{let on=null,io=null,act=-1,saved=null;
   return {list,open,exit:exitTo,LIB,step:k=>step(k),get on(){return on;},get act(){return act;}};})();
 /* the map in a story: everything washed out but the street of the step, drawn in the colour of the open lens */
 function storyOverlay(c){const s=S.story;if(!s||$('#panel').dataset.tab!=='story'||!s.hi)return;c.fillStyle='rgba(251,250,247,.62)';c.fillRect(0,0,W,H);
-  if(s.hi&&s.hi.length){const lw=Math.max(5,V.s*11);c.beginPath();for(const e of s.hi){const a=E[2*e],b=E[2*e+1];c.moveTo(sx(NXY[2*a]),sy(NXY[2*a+1]));c.lineTo(sx(NXY[2*b]),sy(NXY[2*b+1]));}c.strokeStyle='#121212';c.lineWidth=lw+4;c.stroke();
+  if(s.hi&&s.hi.length){const lw=Math.max(5,V.s*11);c.beginPath();for(const e of s.hi){const a=E[2*e],b=E[2*e+1];c.moveTo(sx(NXY[2*a]),sy(NXY[2*a+1]));c.lineTo(sx(NXY[2*b]),sy(NXY[2*b+1]));}c.strokeStyle='#fff';c.lineWidth=lw+4;c.stroke();
     for(const e of s.hi){const a=E[2*e],b=E[2*e+1];c.beginPath();c.moveTo(sx(NXY[2*a]),sy(NXY[2*a+1]));c.lineTo(sx(NXY[2*b]),sy(NXY[2*b+1]));c.strokeStyle=colScore(SCORE[e]);c.lineWidth=lw;c.stroke();}}
   if(s.st)for(const i of s.st){const SP=P.rail_future,x=sx(SP.xy[2*i]),y=sy(SP.xy[2*i+1]);dot(c,x,y,8,'#fff',LINECOL[SP.l[i]]||'#121212',3);}}
 /* story-modules: end */

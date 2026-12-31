@@ -46,12 +46,12 @@ const NEU=[[0,[236,233,226]],[0.25,[196,205,214]],[0.5,[136,156,180]],[0.75,[71,
 const colNeu=t=>rgb(ramp(clamp(t,0,1),NEU));
 const MUTED='#dcd7cc';
 const BLD_COL=['#ebe7de','#e3ded3','#d8d2c5','#c9c1b0'];
-const LINECOL={'אדום':'#d1253a','סגול':'#7c4ea6','ירוק':'#24995a','rail':'#3b3935'};
+const LINECOL={'אדום':'#d1253a','סגול':'#7c4ea6','ירוק':'#24995a','rail':'#8d8980'};
 const PSTG_COL=['#c9c4b8','#8d8980','#121212','#e4e0d6','#4a4742'];/* the later the stage, the darker */
 const GRPC=['#a8a49a','#121212','#44423d','#77746c','#8d8980','#a8a49a','#d9d5cb'];/* kinds of business, in ink */
 const colShade=v=>colRG(Math.min(1,v/60));const NCOL=['#cfcac0'].concat([1,0.8,0.55,0.3,0.1,0].map(colRG));
 /* named colours used by the illustration and the bus-lane layer */
 const DELTA_COL=f=>rgb(ramp(f,[[0,[205,232,211]],[0.5,[64,160,98]],[1,[10,92,52]]]));
-const TOK={ink:'#121212',fut:'#0f8a5f',sea:'#d3e2ea',neigh:'#f1eee7',neighEdge:'#d3ccbd',busLaneCand:'#121212',
+const TOK={ink:'#121212',fut:'#0f8a5f',sea:'#d3e2ea',neigh:'#f1eee7',neighEdge:'#d3ccbd',busLaneCand:'#57534e',
   ill:{side:'#ece7dc',road:'#b8b3a9',green:'#cfe3c3',bike:'#a2604f',bus:'#1f4fa8',yel:'#f2c230',median:'#ddd6c6',medianEdge:'#c9c1ae',bld:'#dcd5c7',walkway:'#efe6d2',bldEdge:'#cdc5b4',paper:'#f3efe6'}};
 

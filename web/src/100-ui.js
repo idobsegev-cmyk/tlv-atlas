@@ -51,7 +51,7 @@ function hoverAt0(px,py){const hit=hitTest(px,py);
   setHover(null);hideTip();}
 function pickHood(i){if(S.origin)clearOrigin();else if($('#card').innerHTML)closeCard(true);selectHood(i,true);}
 /* a click always replaces whatever card is open: no need to close it first */
-function clickAt(px,py){const hit=hitTest(px,py),held=STRONG.holds();if(hit){if(!(held&&hit.t==='hood'))openEntity(hit);return;}const x=wx(px),y=wy(py);
+function clickAt(px,py){{const h=STRONG.hit(px,py);if(h){openEntity(h);return;}}if(TAPS.tap(px,py))return;const hit=hitTest(px,py),held=STRONG.holds();if(hit){if(!(held&&hit.t==='hood'))openEntity(hit);return;}const x=wx(px),y=wy(py);
   if(S.origin){const nn=nearestNode(x,y,Math.max(25,14/V.s));if(nn)setOrigin(x,y,null,nn.n,nn.d);return;}
   if(macro()&&!S.inspect){const h=hoodAt(x,y);if(h&&!held)pickHood(h.i);return;}
   const e=nearestEdgeAt(x,y,Math.max(10,9/V.s));
@@ -105,8 +105,8 @@ function updateLegend(){const L=$('#legend'),k=streetKind();let h='';
   else if(k==='pspace')h='<b>מקומות חניה ציבוריים עד 400 מ׳</b>'+grad(colNeu)+'<div class="lg-t"><span>0</span><span>50</span><span>3,000+</span></div>';
   const keys=a=>'<div class="lg-k">'+a.map(([c,t,sq])=>'<span><i style="background:'+c+(sq?';border-radius:1px':'')+'"></i>'+t+'</span>').join('')+'</div>';
   if(S.origin){}
-  else if(S.mode==='bus')h=(S.busSpeed&&OB?'<b data-tip="מהירות ממוצעת בפועל, כולל עצירות בתחנות וברמזורים. רוחב הקו = מספר האוטובוסים">מהירות אוטובוסים בפועל, 7–9</b>'+grad(colRG)+'<div class="lg-t"><span>5 קמ״ש</span><span>15</span><span>25+</span></div>':'<b>אוטובוסים בשעה, בשעת שיא</b><div class="lg-w">'+[[5,1],[20,1.6],[45,2.6],[80,3.6],[130,4.8]].map(([v,w])=>'<span><i style="height:'+(w*1.6)+'px;background:#77746c"></i>'+v+'</span>').join('')+'</div>')+keys([[TOK.ill.yel,'נת״צ']].concat(CAND.length&&S.showCand&&!S.scen?[['#121212','הצעה לנת״צ']]:[]));
-  else if(S.mode==='rail')h=(S.railIso?h:'<b>קווי מסילה</b>')+keys([['#d1253a','הקו האדום'],['#3b3935','רכבת ישראל'],['#7c4ea6','הקו הסגול'+(S.future?'':' (בביצוע)')],['#24995a','הקו הירוק'+(S.future?'':' (בביצוע)')]]);
+  else if(S.mode==='bus')h=(S.busSpeed&&OB?'<b data-tip="מהירות ממוצעת בפועל, כולל עצירות בתחנות וברמזורים. רוחב הקו = מספר האוטובוסים">מהירות אוטובוסים בפועל, 7–9</b>'+grad(colRG)+'<div class="lg-t"><span>5 קמ״ש</span><span>15</span><span>25+</span></div>':'<b>אוטובוסים בשעה, בשעת שיא</b><div class="lg-w">'+[[5,1],[20,1.6],[45,2.6],[80,3.6],[130,4.8]].map(([v,w])=>'<span><i style="height:'+(w*1.6)+'px;background:#77746c"></i>'+v+'</span>').join('')+'</div>')+keys([[TOK.ill.yel,'נת״צ']].concat(CAND.length&&S.showCand&&!S.scen?[['#57534e','הצעה לנת״צ']]:[]));
+  else if(S.mode==='rail')h=(S.railIso?h:'<b>קווי מסילה</b>')+keys([['#d1253a','הקו האדום'],['#8d8980','רכבת ישראל'],['#7c4ea6','הקו הסגול'+(S.future?'':' (בביצוע)')],['#24995a','הקו הירוק'+(S.future?'':' (בביצוע)')]]);
   else if(netOn())h=netLegend();
   else if(S.mode==='bike'&&S.bscore)h='<b data-tip="'+esc(LENS.bike.tip)+' ברחוב בלי שביל הרחוב עצמו שווה עד 55, ועוד עד 10 על נוחות. חד-סטרי שאפשר לרכוב בו נגד הכיוון שווה כמו רחוב שקט דו-סטרי.">ציון אופניים'+(S.future?' ב-2031':S.scen?' עם כל ההצעות':'')+', מול תקן</b>'+RGk('0','50','100')+keys([].concat(S.showCand&&!S.scen?[[CAND_COL,'חוליה חסרה']]:[]).concat(S.showNbr&&!S.scen?[['repeating-linear-gradient(90deg,'+CAND_COL+' 0 3px,transparent 3px 6px)','חיבור שכונה לאופניים']]:[]));
   else if(S.mode==='bike')h=netLegend()+keys([].concat(S.showCand&&!S.scen?[[CAND_COL,'חוליה חסרה']]:[]).concat(S.showNbr&&!S.scen?[['repeating-linear-gradient(90deg,'+CAND_COL+' 0 3px,transparent 3px 6px)','חיבור שכונה לאופניים']]:[]));
