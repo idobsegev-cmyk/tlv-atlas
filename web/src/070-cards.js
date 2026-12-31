@@ -30,7 +30,7 @@ function hitTest(px,py,o){const x=wx(px),y=wy(py),R=o&&o.R||11;let best=null,bd=
   if(m==='build'){if(S.build.has('constr'))for(let i=0;i<CONSTR.length;i++){for(const r of CONSTR[i].r)if(inRing(r,x,y))return{t:'constr',i};}
     if(S.build.has('taba')){let bi=-1,ba=1e18;TABA.forEach((t,i)=>{for(const r of t.r)if(inRing(r,x,y)&&t.area<ba){ba=t.area;bi=i;}});if(bi>=0)return{t:'taba',i:bi};}}
   return null;}
-function entXY(en){const{t,i}=en;if(t==='station')return[P.rail_future.xy[2*i],P.rail_future.xy[2*i+1]];if(t==='stop')return[BUSSTOPS.xy[2*i],BUSSTOPS.xy[2*i+1]];if(t==='lot')return[LOTS[i].x,LOTS[i].y];if(t==='ahz')return[AHZ[i].x,AHZ[i].y];if(t==='way')return WAYS.mid(i);if(t==='path')return PATHS.list[i].c;return null;}
+function entXY(en){const{t,i}=en;if(t==='station')return[P.rail_future.xy[2*i],P.rail_future.xy[2*i+1]];if(t==='stop')return[BUSSTOPS.xy[2*i],BUSSTOPS.xy[2*i+1]];if(t==='lot')return[LOTS[i].x,LOTS[i].y];if(t==='ahz')return[AHZ[i].x,AHZ[i].y];if(t==='way')return WAYS.mid(i);if(t==='path')return PATHS.list[i].c;if(t==='pgroup')return PGROUPS.center(i);return null;}
 /* short hover label for clickable objects */
 function hitLabel(h){const{t,i}=h;if(t==='hl')return h.label;if(t==='strong')return STRONG.label(i);const st=P.rail_future;{const r=labelInterventions(t,i)||labelFuture(t,i)||labelNetHit(t,i)||labelGate(t,i);if(r)return r;}
   if(t==='cluster')return[nice(h.c.n)+' '+h.c.label,'לחצו כדי להתקרב'];
@@ -45,7 +45,7 @@ function hitLabel(h){const{t,i}=h;if(t==='hl')return h.label;if(t==='strong')ret
   if(t==='cand'){const k=CAND[i];return['הצעה לנת״צ: '+k.n,k.bph+' אוטובוסים לשעה · עד '+fmtSec(k.dps)+' לכל אוטובוס · לחצו לפרטים'];}
   if(t==='place')return[PLACES[i].n,kindOf(PLACES[i].c,PLACES[i].n)+' · לחצו לטווח ההליכה'];
   if(t==='art'){const o=ARTW[i];return[o.n,[o.a,o.yr].filter(Boolean).join(', ')+' · לחצו לפרטים'];}
-  if(t==='paths')return['שבילים בלי מכוניות','הרשימה העירונית'];if(t==='way')return WAYS.label(i);if(t==='path')return PATHS.label(i);
+  if(t==='paths')return['שבילים בלי מכוניות','הרשימה העירונית'];if(t==='way')return WAYS.label(i);if(t==='path')return PGROUPS&&PGROUPS.takes(i)?PGROUPS.label(i):PATHS.label(i);
   if(/^n(link|park|prop|shop)$/.test(t)&&SCN.newTip)return SCN.newTip(t,i);
   if(t==='garden'){const g=GARDENS[i],cn=connOn()&&connText(i);return[g.n,g.t+' · '+nice(g.a)+' מ״ר'+(g.hrs?' · '+g.hrs:'')+(cn?' · מקצרת הליכה ב-'+nice(cn.save)+' מ׳':'')+' · לחצו לפרטים'];}
   if(t==='dest')return[DEST[i].n,kindOf(DCAT[i],DEST[i].n)+' · לחצו לנגישות ברגל, באופניים, בתחבורה ציבורית וברכב'];
@@ -293,7 +293,7 @@ function openEntity(hit){const{t,i}=hit;hideTip();
   if(t==='fbike')return futBikeCard(i,false);
   if(t==='pbike')return futBikeCard(i,true);
   if(t==='xcand')return crossCard(i);
-  if(t==='garden')return gardenCard(i);if(t==='paths')return PATHMAP.card();if(t==='way')return WAYS.card(i);if(t==='path')return PATHS.card(i);if(t==='place')return placeCard(i);if(t==='art')return artCard(i);
+  if(t==='garden')return gardenCard(i);if(t==='paths')return PATHMAP.card();if(t==='way')return WAYS.card(i);if(t==='path')return PGROUPS&&PGROUPS.takes(i)?PGROUPS.card(PGROUPS.of(i)):PATHS.card(i);if(t==='pgroup')return PGROUPS.card(i);if(t==='place')return placeCard(i);if(t==='art')return artCard(i);
   if(t==='station')return stationCard(i);if(t==='stop')return stopCard(i);if(t==='lot')return lotCard(i);if(t==='ahz')return ahzCard(i);if(t==='dest')return destCard(i);
   if(t==='constr')return constrCard(i);if(t==='permits')return permitCard(i);if(t==='taba')return tabaCard(i);if(t==='afford')return affCard(i);if(t==='toilet')return toiletCard(i);
   if(t==='play'){const o=ACC.play[i];return simpleCard(o.n||'גן משחקים','גן משחקים המסומן כנגיש','#f59e0b',o.x,o.y,'מקור: שכבת גני המשחקים, עיריית תל אביב-יפו (שדה נגישות).');}

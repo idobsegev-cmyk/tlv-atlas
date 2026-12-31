@@ -257,7 +257,7 @@ window.__sceneMs=()=>sceneMs;function scheduleScene(){if(sceneTimer)return;const
 function drawOverlay(c){CHG.compare(c);CHG.moving(c);CHG.sync();{const far3=V.s<0.6&&!S.tilt;if(mapEl.classList.contains('t3far')!==far3)mapEl.classList.toggle('t3far',far3);/* only on a change: the class list is watched */}c.lineCap='round';c.lineJoin='round';storyOverlay(c);LINE.draw(c);focusWash(c);const argOn=typeof ARG!=='undefined'&&!!ARG.live();
   if(S.hover&&S.hover.hood&&S.hover.hood.i!==S.selHood){c.beginPath();hoodPath(c,S.hover.hood);c.strokeStyle=S.scen?'#8d8980':'#8d8980';c.lineWidth=1.6;c.stroke();}
   if(S.hover&&S.hover.way!=null&&!(S.ent&&S.ent.t==='way'&&S.ent.i===S.hover.way))WAYS.mark(c,S.hover.way,false);if(S.ent&&S.ent.t==='way')WAYS.mark(c,S.ent.i,true);
-  if(PATHS){if(S.hover&&S.hover.path!=null&&!(S.ent&&S.ent.t==='path'&&S.ent.i===S.hover.path))PATHS.mark(c,S.hover.path,false);if(S.ent&&S.ent.t==='path')PATHS.mark(c,S.ent.i,true);}
+  if(PATHS){if(S.hover&&S.hover.path!=null&&!(S.ent&&S.ent.t==='path'&&S.ent.i===S.hover.path))PATHS.mark(c,S.hover.path,false);if(S.ent&&S.ent.t==='path')PATHS.mark(c,S.ent.i,true);if(S.ent&&S.ent.t==='pgroup')PGROUPS.mark(c,S.ent.i);}
   STRONG.draw(c);if(PATHMAP)PATHMAP.overlay(c);
   if(S.scen&&S.hover&&S.hover.e!=null)SCN.lit(c,[S.hover.e],Math.max(4,V.s*8));
   else if(S.hover&&S.hover.e!=null){const e=S.hover.e,a=E[2*e],b=E[2*e+1];rampStroke(c,[e],Math.max(5,V.s*10));}
