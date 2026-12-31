@@ -269,7 +269,7 @@ const pr = T.GATES.find(g => g.mode === 'bike' && g.fix.some(id => !/pair/.test(
   await step('ways without cars: what is good, weak and to mend on every card, and the city list', async () => {
     const PM = T.PATHMAP; let fixes = 0; for (let i = 0; i < T.PATHS.list.length; i++) { const p = T.PATHS.list[i], r = PM.analyse(i); if (p.score != null && !(r.after.score >= p.score)) throw new Error('estimate ' + p.n); if (/undefined|NaN|null/.test(r.good.concat(r.bad, r.fix).map(o => o.t + (o.why || '')).join(' '))) throw new Error('words ' + p.n); fixes += r.fix.length; }
     for (let i = 0; i < T.PATHS.list.length; i += 20) { T.PATHS.card(i); const b = [...w.document.querySelectorAll('#card .pfix [data-pf]')]; if (!b.length) throw new Error('no list ' + i); b.forEach(x => x.click()); }
-    T.openEntity({ t: 'paths', i: 0 }); const h = w.document.querySelector('#card'); if (/undefined|NaN|null/.test(h.textContent) || h.querySelectorAll('[data-pm]').length < 12) throw new Error('list'); h.querySelector('[data-pm]').click(); if (!/^#c=path\./.test(w.location.hash)) throw new Error('row ' + w.location.hash);
+    T.openEntity({ t: 'paths', i: 0 }); const h = w.document.querySelector('#card'); if (/undefined|NaN|null/.test(h.textContent) || h.querySelectorAll('[data-pm]').length < 12) throw new Error('list'); h.querySelector('[data-pm]').click(); if (T.S.ent.t !== 'path') throw new Error('row ' + T.S.ent.t);
     T.closeCard(); console.log('    ways ' + T.PATHS.list.length + ', fixes ' + fixes);
   });
   await step('whole ways to walk and ride: every way becomes streets one after the other', async () => {
