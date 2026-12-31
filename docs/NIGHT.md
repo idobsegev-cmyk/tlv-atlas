@@ -18,3 +18,13 @@ Bus network and its flow to the centre matter a lot.
 Quota: no subagents, commit after each step. 07:30 UTC (10:00 Israel): one morning report with screenshots and one question, publish all together or not.
 
 Added by Ido 23:28: a wider colour ramp (orange around 50, green only from about 70): done in 010-util.js.
+
+## Ido's edits to the new spec doc (read 31.12, "I approve everything")
+https://claude.ai/artifact/FfEUEqncCr1r97GpkMK9n9
+- [ ] A station or a bus stop card: where it is useful for. A reach map by walk, ride and transit: green near, red hard even by transit.
+- [ ] The search shows in full only on the main screen; inside a card it is a small icon.
+- [ ] Proposals mode: cards, presses and the map are all about the changes, simple to read and clean.
+- [ ] Live mode: fill the empty parts of the scene.
+- [ ] A connection sentence says what lowers it, not only the weak stretch's score.
+- [ ] Paths that cross or continue one another are one group.
+- Ask in the morning: the table row "scores and index: re-examine by the old parameters". No index change until answered.

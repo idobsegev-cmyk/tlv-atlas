@@ -10,6 +10,8 @@ people on foot, on bikes and on public transport, against the private car. Main 
 screen serves: search or click a street or neighbourhood → see a score → understand why → see what
 would fix it → share.
 
+**New focus (approved by Ido in the doc, 31.12.2026):** https://claude.ai/artifact/FfEUEqncCr1r97GpkMK9n9 comes before the spec Doc where they differ.
+
 **Order of authority:** the spec Doc
 (https://claude.ai/artifact/KyqjWcRT2RtufCXK5k4Bgt, "אפיון: האטלס העירוני של תל אביב-יפו") >
 this file > `.claude/skills/`. The urban index (section 58) has its own Doc:

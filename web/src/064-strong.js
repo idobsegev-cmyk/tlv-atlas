@@ -107,9 +107,14 @@ const STRONG=(()=>{
     const e=S.ent;if(!e)return null;
     if(e.t==='path'&&PATHS){const p=PATHS.list[e.i],L=WAYS.L;for(const w of p.w){for(let j=L.st[w];j<L.st[w+1]-2;j+=2)if(segDistW(px,py,sx(L.xy[j]),sy(L.xy[j+1]),sx(L.xy[j+2]),sy(L.xy[j+3]))<R)return{t:'hl',i:e.i,keep:true,label:[p.n,'']};}
       for(const q of p.ent)if(Math.hypot(sx(q[0])-px,sy(q[1])-py)<R)return{t:'hl',i:e.i,keep:true,label:[p.n,'כניסה']};}
+    /* the card's own lines take the press first: a path of the open group, a bus line of the open stop (another stop beside it still wins) */
+    if(e.t==='pgroup'){const L=WAYS.L;for(const i of PGROUPS.list[e.i].ids){const p=PATHS.list[i];for(const w of p.w)for(let j=L.st[w];j<L.st[w+1]-2;j+=2)if(segDistW(px,py,sx(L.xy[j]),sy(L.xy[j+1]),sx(L.xy[j+2]),sy(L.xy[j+3]))<R)return{t:'path',i};}}
+    if(e.t==='stop'&&S.selRoutes&&!isMobile()){for(let i=0;i<NSTOP;i++)if(i!==e.i&&V.s>=0.42&&Math.hypot(sx(BUSSTOPS.xy[2*i])-px,sy(BUSSTOPS.xy[2*i+1])-py)<9)return null;
+      let ri=-1,bd=10;for(const r of S.selRoutes)for(let p=RFIRST[r];p<RFIRST[r+1];p++)for(let k=RPST[p];k<RPST[p+1]-2;k+=2){const d=segDistW(px,py,sx(RXY[k]),sy(RXY[k+1]),sx(RXY[k+2]),sy(RXY[k+3]));if(d<bd){bd=d;ri=r;}}
+      if(ri>=0)return{t:'hl',i:0,ri,label:['קו '+RT.routes[ri].s+' אל '+RT.routes[ri].d,'לחצו להבליט את הקו']};}
     if(e.t==='road'&&S.prof){const o=edgeDist(px,py,S.prof.edges);if(o.d<R){const n=sname(ES[o.e]);return{t:'hl',i:0,keep:true,label:[n||'הרחוב הפתוח','']};}}
     return null;}
-  function tap(h){if(h.keep)return;if(h.gap!=null){const b=$('#card [data-gap="'+h.gap+'"]');if(b)b.click();return;}openStreetAt(h.e);}
+  function tap(h){if(h.keep)return;if(h.ri!=null){const s=RT.routes[h.ri].s,b=[...document.querySelectorAll('#card .bn-l')].find(z=>+z.dataset.ri===h.ri||RT.routes[+z.dataset.ri].s===s);if(b){b.click();b.scrollIntoView({block:'nearest'});}return;}if(h.gap!=null){const b=$('#card [data-gap="'+h.gap+'"]');if(b)b.click();return;}openStreetAt(h.e);}
   /* with a highlight on the map, a tap beside it does not jump to a neighbourhood */
   const holds=()=>{const o=lit();return !!(o.k||o.route);};
   /* ---------- the card of one network: #c=strong.0 walk, .1 bike, .2 transit ---------- */
