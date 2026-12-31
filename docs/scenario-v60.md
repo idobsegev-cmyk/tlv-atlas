@@ -20,29 +20,46 @@ The score is computed by the pipeline's own rules on the changed attributes, and
 
 ## Today against the three alternatives
 
+Expected values (see "Expected and potential"); "potential" rows are everything at full.
+
 | | today | careful | balanced | ideal |
 |---|---|---|---|---|
-| Combined | 55.0 | 58.2 | 62.3 | 65.3 |
-| Walk | 71.7 | 78.6 | 79.4 | 80.9 |
-| Bike | 46.9 | 54.3 | 65.3 | 66.1 |
+| Combined | 55.0 | 58.2 | 62.6 | 64.2 |
+| Combined, potential |  | 58.2 | 63.0 | 65.4 |
+| Walk | 71.7 | 78.5 | 79.4 | 80.0 |
+| Walk, potential |  | 78.6 | 79.6 | 80.6 |
+| Bike | 46.9 | 54.3 | 65.3 | 66.5 |
+| Bike, potential |  | 54.3 | 65.3 | 66.5 |
 | Transit | 70.5 | 71.5 | 72.4 | 72.8 |
-| Combined, without new businesses and extra bus trips | 55.0 | 58.1 | 62.1 | 63.1 |
-| Km below 30, combined | 71.1 | 41.2 | 17.2 | 8.8 |
-| Km below 30, bike | 191.9 | 149.3 | 23.6 | 22.7 |
-| Arterials and main streets with a bike path, km of 298 | 128.4 | 153.0 | 281.2 | 282.1 |
-| Lane-km taken from cars | 0 | 133.5 | 184.8 | 444.8 |
-| Parking spaces removed (estimate) | 0 | 13120 | 43710 | 104060 |
-| Km closed to private cars | 0 | 0.0 | 0.0 | 127.4 |
-| % who reach a station in 15 min on low-stress cycling, city | 46.7 | 84.1 | 85.2 | 88.6 |
-| % who reach a station in 15 min on low-stress cycling, north of the Yarkon | 21.4 | 63.0 | 65.1 | 73.4 |
+| Transit, potential |  | 71.5 | 72.4 | 72.8 |
+| Combined, none of the three uncertain parts |  | 58.1 | 62.1 | 63.0 |
+| Km below 30, combined | 71.1 | 41.7 | 16.1 | 10.2 |
+| Km below 30, walk | 21.3 | 3.7 | 1.3 | 1.1 |
+| Km below 30, bike | 191.9 | 149.3 | 23.6 | 23.5 |
+| Km below 30, transit | 49.4 | 49.2 | 47.8 | 46.7 |
+| Arterials and main streets with a bike path, km of 298 | 128.4 | 153.0 | 281.2 | 281.2 |
+| Lane-km taken from cars | 0 | 133.5 | 184.8 | 268.4 |
+| Parking spaces removed (estimate) | 0 | 13120 | 43710 | 86950 |
+| Km closed to private cars | 0 | 0.0 | 0.0 | 35.1 |
+| Km left to buses | 0 | 0.0 | 0.0 | 21.5 |
+| % a station in 15 min, low-stress cycling, city | 46.7 | 84.1 | 85.2 | 88.6 |
+| % a station in 15 min, low-stress cycling, north | 21.4 | 63.0 | 65.1 | 73.4 |
 | % on the main low-stress cycling network, city | 52.3 | 97.8 | 98.5 | 98.5 |
-| % on the main low-stress cycling network, north of the Yarkon | 35.0 | 96.8 | 98.0 | 98.0 |
-| % within 15 min walk of a large park or the sea, city | 64.2 | 64.2 | 68.1 | 68.1 |
-| % within 15 min walk of a large park or the sea, north of the Yarkon | 55.0 | 55.0 | 60.5 | 60.5 |
-| Score, north | 45.3 | 48.9 | 53.9 | 58.1 |
-| Score, centre | 66.2 | 69.0 | 72.7 | 73.7 |
-| Score, south | 57.5 | 60.8 | 64.5 | 67.3 |
-| Score, jaffa | 63.6 | 66.1 | 69.4 | 71.9 |
+| % on the main low-stress cycling network, north | 35.0 | 96.8 | 98.0 | 98.0 |
+| % a station in 15 min walk, city | 32.6 | 32.6 | 33.7 | 33.7 |
+| % a station in 15 min walk, north | 14.5 | 14.5 | 14.6 | 14.6 |
+| % the same with planned lines, city | 82.8 | 82.8 | 84.7 | 84.7 |
+| % the same with planned lines, north | 68.8 | 68.8 | 72.0 | 72.0 |
+| % a large park or the sea in 15 min walk, city | 64.2 | 64.2 | 68.1 | 68.1 |
+| % a large park or the sea in 15 min walk, north | 55.0 | 55.0 | 60.5 | 60.5 |
+| Score, north | 45.3 | 48.9 | 54.4 | 56.2 |
+| Score, north, potential |  | 48.9 | 55.2 | 58.1 |
+| Score, centre | 66.2 | 69.0 | 72.7 | 73.4 |
+| Score, centre, potential |  | 69.0 | 72.8 | 73.7 |
+| Score, south | 57.5 | 60.7 | 64.6 | 66.4 |
+| Score, south, potential |  | 60.8 | 64.9 | 67.5 |
+| Score, jaffa | 63.6 | 66.0 | 69.4 | 71.2 |
+| Score, jaffa, potential |  | 66.1 | 69.4 | 72.1 |
 
 The transit score and the walk to destinations move least: what limits them is land use, bus frequency (the operator) and where rail runs.
 
@@ -239,6 +256,26 @@ It needs shapely and the raw layers, so it is not run in CI; its output, `pipeli
 - New paths may partly exist on the ground and be missing from the atlas's network.
 - Bus frequency: the saving in running time (15%, ideal 25%, Kaplan bus lane) is turned into more trips with the same fleet. The operator
   decides whether to run them; `city.physical` is the score without this and without new businesses.
+
+### Expected and potential (the owner's decision)
+
+Every score and map colour of an alternative is the EXPECTED value. Works the city builds or paints count in full. Three parts also depend on
+others and are weighted by constants in `scenario_v60.py` (`LIKELY`), the site's own judgement, not a measurement: new businesses, terraces and
+centres 0.5; extra bus trips 0.6; shade from new planting 0.5. `city.potential` (and `areas.summary.*.potential`) has everything at full;
+`city.physical` has none of the three. The index formula and weights are unchanged. The weights are applied to the inputs of the index.
+
+`connectivity.*.walk15_rail_planned` / `bike15_rail_planned`: the same with the rail lines already planned (core.pois.rail_future). North of the
+Yarkon the walk to a station today is out of reach of any path (30.8% of residents live within 1,200 m in a straight line of one); the planned
+lines, not this scenario, are what change it. Their dates are not verified here.
+
+Centres: the first 60% by value (low-scoring streets counted more) and every one on a surface parking lot are in balanced, all in ideal.
+
+### Closed streets
+
+Closed only as short stretches at focal points (businesses, institutions, centres), never whole corridors; access for homes and loading is
+kept. The closure includes planting to 50% tree shade on the pavement (Neaman Institute, 2024); awnings and pergolas are not measured. Noise is
+motor traffic only: the street loses its own, a busy road nearby stays, people are never noise; horns, motorcycles and construction are not
+separately modelled; bus-only streets keep their noise. Terraces and kiosks are added where businesses already stand, and are market-dependent.
 
 ### How to run
 
