@@ -27,6 +27,13 @@ export class Lines {
     const at = []; for (let i = 1; i < n; i++) if (Math.abs(F[i].want - F[i - 1].want) > 0.5) at.push(i);
     for (const i of at) { const a = Math.max(0, i - open), z = Math.min(n - 1, i + open); let lo = 1e9, hi = -1e9; for (const q of [F[i - 1], F[i]]) { lo = Math.min(lo, q.LO); hi = Math.max(hi, q.HI); } for (let k = a; k <= z; k++) { F[k] = { ...F[k], LO: Math.min(F[k].LO, lo), HI: Math.max(F[k].HI, hi) }; } }
     for (let i = 0; i < n; i++) { const q = F[i]; if (q.HI < q.LO) q.LO = q.HI = (q.LO + q.HI) / 2; if (q.hi < q.lo) q.lo = q.hi = (q.lo + q.hi) / 2; q.lo = clamp(q.lo, q.LO, q.HI); q.hi = clamp(q.hi, q.LO, q.HI); q.want = clamp(q.want, q.lo, q.hi); if (q.off == null) q.off = 14; }
+    /* where a real house corner covers the whole strip, one may step round it, towards the middle of the street: the house stays where it stands */
+    for (let i = 0; i < n; i++) {
+      const q = F[i], H = []; for (let j = Math.max(0, i - 1); j <= Math.min(n - 1, i + 1); j++) for (const h of this.built[j] || []) H.push([h[0] - R, h[1] + R]);
+      H.sort((x, y) => x[0] - y[0]); let x = q.LO; for (const h of H) if (h[0] < x + 0.01 && h[1] > x) x = h[1]; if (x <= q.HI - 0.1) continue;
+      const up = q.want < 0; let e = up ? q.HI : q.LO; for (let more = true; more;) { more = false; for (const h of H) if (e > h[0] - 0.16 && e < h[1] + 0.16) { e = up ? h[1] + 0.2 : h[0] - 0.2; more = true; } }
+      F[i] = { ...q, LO: Math.min(q.LO, e), HI: Math.max(q.HI, e) };
+    }
     return way(this.W, this.T, this.built, i => F[i], { r: R, ...o });
   }
 

@@ -116,3 +116,14 @@ export const pole = () => merge([[cyl(0.035, 0.04, 3.0, 7), '#55534d', T(0, 1.5,
 export const unitBox = () => { const g = box(1, 1, 1); g.translate(0, 0.5, 0); return merge([[g, '#ffffff']]); };
 export const awning = () => merge([[profile([[0, 0], [0, 0.55], [0.06, 0.55], [1, 0.12], [1, 0], [0.96, 0]], 1, 0), '#ffffff']]);
 export const hedge = () => { const g = box(1, 1, 1, 6, 2, 1); g.translate(0, 0.5, 0); return merge([[g, (x, y) => col(y > 0.6 ? '#86ab66' : '#5f8a4c')]]); };
+
+/** A palm: a ringed trunk and a head of drooping fronds, about 9 metres. Where one stands comes from the city's tree survey */
+export function palm() {
+  const parts = [[cyl(0.16, 0.24, 7.6, 9), '#8a775e', T(0, 3.8, 0)]];
+  for (let y = 0.5; y < 7.4; y += 0.55) parts.push([cyl(0.2 - y * 0.008, 0.215 - y * 0.008, 0.08, 9), '#776650', T(0, y, 0)]);
+  parts.push([sph(0.36, 9, 7), '#7c6a48', T(0, 7.65, 0, 0, 0, 0, [1, 1.3, 1])]);
+  for (let i = 0; i < 11; i++) { const a = i * 0.571 + (i % 2) * 0.12, up = i % 3 === 0 ? 0.55 : 0.12, c = i % 2 ? '#6f8f46' : '#5f7f3d';
+    const seg = (r0, y0, r1, y1, w) => parts.push([box(Math.hypot(r1 - r0, y1 - y0) + 0.08, 0.04, w), c, T(Math.cos(a) * (r0 + r1) / 2, (y0 + y1) / 2, -Math.sin(a) * (r0 + r1) / 2, 0, a, Math.atan2(y1 - y0, r1 - r0))]);
+    seg(0.1, 7.8, 1.1, 7.95 + up, 0.6); seg(1.1, 7.95 + up, 2.1, 7.6 + up, 0.46); seg(2.1, 7.6 + up, 2.75, 6.9 + up, 0.24); }
+  return merge(parts);
+}

@@ -295,7 +295,7 @@ committed: `npm run build` only copies it, so CI needs no bundler. After a chang
 | `index.js` | Camera, light, sky, `STREET3D.mount(canvas, W, WSTREET, options)`, `still` (one picture), `sim` (a walk without a picture, for tests) |
 
 Nobody walks or rides through anything (section 56). `STREET3D.sim` runs a whole street without drawing and reports how near the body came to every thing; run it on many streets after a
-change in `street3d/src`. Where the drawn cross-section is wider than the street, a house corner that falls on the sidewalk stands back (`setback`, 170-walk-data: 0.4% of the sidewalks).
+change in `street3d/src`. Buildings are drawn at their real footprints and are never moved or removed; where the drawn sidewalk does not fit, the drawing narrows. The public ground, the property line, the seafront rail, the palms, the painted crossings and the shop names come from `pub.json` (`tools/sources/fetch_walk.py` then `tools/gis/merge_public.py`), loaded on first use of the view. The low wall on the property line and the rail are illustration.
 A rider is told when he is brought down to the road and why: no path, or a path that serves only those who come the other way (`RIDE_ON`, `rideAt(...).why`).
 
 From data: building outlines and floors, width between fronts, bike paths, bus lanes, parking, trees and crowns, stops, signals, open
@@ -420,6 +420,7 @@ All geometry is in a local projection in metres: `x=(lon-lon0)·kx`, `y=(lat-lat
 | fut.json, shade.json | 2031, and what the city has announced; canopy per edge and neighbourhood |
 | ideas.json | Section 41 |
 | scenario.json | Section 60: an estimate of the city with every proposal carried out (`scenario_v60.py`, contract in `docs/scenario-v60.md`). Copied to `dist/` but not preloaded; fetched when its state is first entered |
+| pub.json | Street view only, loaded on first use: parcels of public ground, seafront public space and promenade, sea-edge lines for the rail, palms (tree survey), painted crossings, ground-floor business names. City GIS; no index uses it |
 
 **Order of the index:** lens_v18 → bike_v19 → streets_v20 → width_v22 → stale_v23 → noise_v24 → noise_v27 → frontage_v30 → sidewalk_v31 → crossing_v39 → crosswalks_v40 → parkline_v44 → links_v55 → noise_v57 → urban_v58.
 CI reruns it from noise_v27 on and compares `lens.json` byte for byte. After it: crossings_v43, flows_v29, ideas_v41.
