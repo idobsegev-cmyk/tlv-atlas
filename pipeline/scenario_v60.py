@@ -18,7 +18,9 @@ import argparse, base64, hashlib, heapq, json, os, sys
 from collections import Counter
 from multiprocessing import Pool
 import numpy as np
+from scipy.spatial import cKDTree
 from scipy.sparse import csr_matrix
+from scipy.sparse.csgraph import connected_components, dijkstra
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lens_v18 import (ROOT, load, dec, u8, enc_u8, lin, wmean, RAPID_M, W_WALK_OLD, W_XING, W_LOT, W_TRANSIT, W_TRANSIT_BUSY, BUSY_BPH, XING_WID, PED_FLOOR,
                       WEAK_XING)
@@ -731,6 +733,54 @@ def area_report(city, area, today, kept):
     return out
 
 
+class Connect:
+    """can a resident get there? Cycling in 15 minutes (3,750 m) on low-stress ways only: a bike path, a car-free street, a quiet local street
+    or a street slowed to 30. Walking in 15 minutes (1,200 m) on any way. Destinations: a rail or light-rail station, a large park or the sea,
+    one of the five employment centres. Detour: the walk to the nearest station or park over the straight line to it"""
+    BIKE, WALK = 3750, 1200
+
+    def __init__(self, city, areas, centres):
+        T = city.T; self.city = city; self.N = T['N']; self.pop = T['pop']
+        nh = dec(T['X']['node_hood'], np.uint8)
+        self.area = np.array([areas[h] if h < len(areas) and areas[h] else '' for h in nh])
+        self.targets = {'rail': dec(load('core')['pois']['rail_now']['node'], np.int32),
+                        'park': np.nonzero(T['sea_n'] <= 0)[0], 'centre': np.array(centres)}
+
+    def graph(self, ok, links):
+        E = self.city.T['E'][ok]; w = self.city.ew[ok]; n = len(self.N)
+        if links:
+            E = np.vstack([E, [[q['u'], q['v']] for q in links]]); w = np.r_[w, [q['len'] for q in links]]
+        lo = E.min(1); hi = E.max(1); o = np.lexsort((w, hi, lo))
+        keep = o[np.r_[True, (lo[o][1:] != lo[o][:-1]) | (hi[o][1:] != hi[o][:-1])]]
+        return csr_matrix((np.maximum(w[keep], 0.1), (lo[keep], hi[keep])), shape=(n, n))
+
+    def of(self, S, links, parks):
+        c = self.city; spd = S['spd']
+        low = (~np.isnan(S['path'])) | S['no_cars'] | c.S0['ped'] | ((S['bclass'] == 0) & ~c.main) | ((spd != 255) & (spd <= 30))
+        bike = self.graph(low, [q for q in links if q['kind'] == 'bike'])
+        walk = self.graph(np.ones(c.m, bool), links)
+        far = {}
+        for k, t in self.targets.items():
+            if k == 'park' and parks:
+                t = np.r_[t, [p[0] for q in parks if q.get('area_m2', 0) >= 30000 for p in q['poi']]].astype(int)
+            far[('bike', k)] = dijkstra(bike, directed=False, indices=t, min_only=True, limit=self.BIKE)
+            far[('walk', k)] = dijkstra(walk, directed=False, indices=t, min_only=True, limit=10000)
+        ends = np.r_[self.targets['rail'], self.targets['park']]
+        d = np.minimum(far[('walk', 'rail')], far[('walk', 'park')]); line = cKDTree(self.N[ends]).query(self.N)[0]
+        ratio = np.where(np.isfinite(d) & (line >= 200) & (line <= 1200), d / np.maximum(line, 1), np.nan)
+        comp = connected_components(bike, directed=False)[1]
+        sizes = np.bincount(comp, weights=self.pop); giant = comp == sizes.argmax()
+        out = {}
+        for a in ('all', 'north', 'centre', 'south', 'jaffa'):
+            m = np.ones(len(self.N), bool) if a == 'all' else self.area == a
+            p = self.pop[m]; total = p.sum()
+            share = lambda v: round(100 * float(p[v[m]].sum() / total), 1)
+            r = ratio[m]; ok = ~np.isnan(r)
+            out[a] = {**{'%s15_%s' % (mode, k): share(far[(mode, k)] <= (self.BIKE if mode == 'bike' else self.WALK)) for mode, k in far},
+                      'low_stress_main_network': share(giant), 'detour': round(float((r[ok] * p[ok]).sum() / p[ok].sum()), 3) if p[ok].sum() else None}
+        return out
+
+
 def cross_streets(city, ed):
     """the names of the streets a stretch meets at its two ends: what it connects"""
     T = city.T; deg = Counter(T['E'][ed].ravel().tolist()); own = {T['ES'][e] for e in ed}
@@ -767,7 +817,7 @@ def main():
         o['bus_street'] = o['type'] == 'pedestrian' and bool((city.bph[o['ed']] > 0).any())
 
     today = dict(city.score(city.state(), city.R0))
-    around = Around(city, net, buses)
+    around = Around(city, net, buses); connect = Connect(city, NW['areas'], NW['centres'])
     assert np.nanmax(np.abs(today['score'] - city.base[0])) < 1e-9, 'an unchanged state must give today'
     base_city = {k: city.mean(today[k]) for k in ('score', 'walk', 'bike', 'transit')}
     nh = dec(load('extra')['node_hood'], np.uint8); hoodnames = [h['name'] for h in T['X']['hoods']]
@@ -806,6 +856,8 @@ def main():
         colour = {k: round(float(ew[bands(after[k]) != bands(today[k])].sum()) / 1000, 1) for k in base_city}
         kept[alt] = after
         roads = arterials(city, S, after, today)
+        link_up = connect.of(S, L, K)
+        print(alt, 'connectivity', json.dumps(link_up, ensure_ascii=False))
         print(alt, 'arterials', json.dumps(roads, ensure_ascii=False))
         cards = path_cards(city, net, L, after)
         for q, card in zip(L, cards): street_cards.setdefault(q['id'], {})[alt] = card
@@ -816,7 +868,8 @@ def main():
         alts[alt] = {
             'label': ALTS[alt][0], 'about': ALTS[alt][1],
             'city': {'scores': summary, 'km_share_0_30_50_70': [buckets(today['score']), buckets(after['score'])],
-                     'km_colour_changed': colour, 'arterials': roads,
+                     'km_colour_changed': colour, 'arterials': roads, 'connectivity': link_up,
+                     'bridges': dict(Counter(NW['areas'][q['hood']] if q.get('hood') is not None and q['hood'] < len(NW['areas']) else '' for q in L if q.get('bridge'))),
                      'physical': {'scores': {k: [round(base_city[k] * 100, 1), round(city.mean(built[k]) * 100, 1)] for k in base_city},
                                   'km_colour_changed': {k: round(float(ew[bands(built[k]) != bands(today[k])].sum()) / 1000, 1) for k in base_city}},
                      'score_with_new_paths': round(with_paths * 100, 1),
@@ -833,6 +886,7 @@ def main():
         print(b_, 'colour vs', a_, alts[b_]['city']['km_colour_from_' + a_])
     areas = area_report(city, NW['areas'], today, kept)
     print('areas', json.dumps(areas['summary'], ensure_ascii=False))
+    connect_today = connect.of(city.state(), [], [])
     main_edges = alts['balanced'].pop('edges')
     for alt in ('careful', 'ideal'): alts[alt]['edges'] = {k: v for k, v in alts[alt]['edges'].items() if v != main_edges[k]}
 
@@ -911,7 +965,7 @@ def main():
     for q in cats.values(): q['km'] = round((float(ew[list(q.pop('edges'))].sum()) + q.pop('m')) / 1000, 1)
     B = alts['balanced']
     out = {'v': 2, 'estimate': True, 'base_lens_md5': city.md5, 'edges_n': m, 'city': B['city'], 'hoods': B['hoods'], 'categories': cats, 'rules': RULES,
-           'alternatives': alts, 'examples': NW['examples'], 'changes': changes, 'new_links': out_links, 'new_parks': out_parks, 'new_shops': out_shops, 'unmeasured': UNMEASURED, 'areas': areas, 'principles': PRINCIPLES, 'edges': main_edges}
+           'alternatives': alts, 'examples': NW['examples'], 'changes': changes, 'new_links': out_links, 'new_parks': out_parks, 'new_shops': out_shops, 'unmeasured': UNMEASURED, 'connectivity_today': connect_today, 'areas': areas, 'principles': PRINCIPLES, 'edges': main_edges}
     with open(a.out, 'w', encoding='utf-8') as f: json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
     print(json.dumps({'changes': len(changes), 'with_effect': sum(c['eff'] is not None for c in changes), 'links': len(out_links), 'parks': len(out_parks),
                       'top_hoods': sorted([(hoodnames[h], Z['hoods'][h]['score'], q['score']) for h, q in enumerate(out['hoods']) if q], key=lambda t: t[1] - t[2])[:8]},

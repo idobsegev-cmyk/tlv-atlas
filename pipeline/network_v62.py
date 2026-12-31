@@ -385,6 +385,19 @@ def area_of_hoods(city, land):
     return out
 
 
+def job_centres(city):
+    """the five nodes with the most business floor area around them, 1.5 km apart at least"""
+    N = city.T['N']; jobs = CTX['jobs']; cell = {}
+    for i in np.nonzero(jobs)[0]: cell.setdefault((int(N[i, 0] // 250), int(N[i, 1] // 250)), []).append(int(i))
+    tot = {c: sum(jobs[i] for d in ((a, b) for a in (-1, 0, 1) for b in (-1, 0, 1)) for i in cell.get((c[0] + d[0], c[1] + d[1]), ())) for c in cell}
+    centres = []
+    for c in sorted(tot, key=lambda c: (-tot[c], c)):
+        node = max(cell[c], key=lambda i: (jobs[i], -i))
+        if all(math.dist(N[node], N[k]) > 1500 for k, _ in centres): centres.append((node, tot[c]))
+        if len(centres) == 5: break
+    return centres
+
+
 def station_rows(city, net):
     """bike-share stations where the city's network leaves a gap: NACTO's spacing is one every 300 m or so (examples.nacto). Set cover over
     residents: each time the street corner that serves the most residents still short of a station. The index counts up to 2 within 400 m"""
@@ -535,7 +548,7 @@ def main():
         with open(OUT, encoding='utf-8') as f: old = json.load(f)
         changes, bike_nets = street_changes(city, land, net)
         old.update(changes=changes, bike_net=bike_nets, shops=centre_rows(city, land, net) + shop_rows(city, land, net) + station_rows(city, net), examples=EXAMPLES,
-                   areas=area_of_hoods(city, land))
+                   areas=area_of_hoods(city, land), centres=[int(k) for k, _ in job_centres(city)])
         with open(OUT, 'w', encoding='utf-8') as f: json.dump(old, f, ensure_ascii=False, separators=(',', ':'))
         return
 
@@ -615,7 +628,7 @@ def main():
     changes, bike_nets = street_changes(city, land, net)
     examples = EXAMPLES
     with open(OUT, 'w', encoding='utf-8') as f:
-        json.dump({'v': 1, 'links': links, 'parks': out_parks, 'shops': shops, 'areas': area_of_hoods(city, land), 'changes': changes, 'bike_net': bike_nets, 'examples': examples}, f, ensure_ascii=False, separators=(',', ':'))
+        json.dump({'v': 1, 'links': links, 'parks': out_parks, 'shops': shops, 'areas': area_of_hoods(city, land), 'centres': [int(k) for k, _ in job_centres(city)], 'changes': changes, 'bike_net': bike_nets, 'examples': examples}, f, ensure_ascii=False, separators=(',', ':'))
     print('links', len(links), 'parks', len(out_parks), 'changes', len(changes), int(time.time() - t0), 's')
 
 
@@ -767,14 +780,8 @@ def street_changes(city, land, net):
                                'cons': ['חניה לאורך הרחוב מתבטלת', 'שעות הפריקה מוגבלות', 'תנועה עוברת לרחובות סמוכים, וההשפעה לא חושבה']}, 'levinsky', 'build'))
 
     # ---------------- bike routes from neighbourhoods to the employment areas
-    N = T['N']; jobs = CTX['jobs']; cell = {}
-    for i in np.nonzero(jobs)[0]: cell.setdefault((int(N[i, 0] // 250), int(N[i, 1] // 250)), []).append(int(i))
-    tot = {c: sum(jobs[i] for d in ((a, b) for a in (-1, 0, 1) for b in (-1, 0, 1)) for i in cell.get((c[0] + d[0], c[1] + d[1]), ())) for c in cell}
-    centres = []
-    for c in sorted(tot, key=lambda c: (-tot[c], c)):
-        node = max(cell[c], key=lambda i: (jobs[i], -i))
-        if all(math.dist(N[node], N[k]) > 1500 for k, _ in centres): centres.append((node, tot[c]))
-        if len(centres) == 5: break
+    N = T['N']; jobs = CTX['jobs']
+    centres = job_centres(city)
     has = (~np.isnan(S0['path'])) | S0['no_cars']; quiet = (S0['bclass'] == 0)
     cost = np.where(has, 1.0, np.where(quiet, 1.25, np.where(lanes >= 3, 2.0, 2.5))) * ew
     adjc = [[] for _ in range(len(N))]; low = [[] for _ in range(len(N))]
@@ -852,7 +859,7 @@ EXAMPLES = {
     'barcelona': {'title': 'ASPB Barcelona: Superblocks results report', 'url': 'https://www.aspb.cat/wp-content/uploads/2021/10/English-ASPB_salut-carrers-resultsreport-Superblocks.pdf',
                   'text': 'בסופרבלוק של סנט אנטוני בברצלונה ירדו ריכוזי חנקן דו-חמצני ב-25% וחלקיקים ב-17%.'},
     'paris': {'title': 'Ville de Paris: Deplacements en velo 2024', 'url': 'https://cdn.paris.fr/paris/2025/06/02/paris_ra2024-deplacements-en-velo-8-pages-26-05-copie-3dZs.pdf',
-              'text': 'פריז בנתה רשת ולא קטעים: 1,565 ק״מ של מסלולי אופניים בסוף 2024, מהם 78 ק״מ חדשים בשנה אחת.'},
+              'text': 'בפריז היו בסוף 2024 1,565 ק״מ של צירי אופניים (שבילים, נתיבים, נתיבי אוטובוס פתוחים לאופניים ורחובות דו-כיווניים לאופניים), 78 ק״מ יותר מבשנה הקודמת.'},
     'durham': {'title': 'Headwaters Economics: American Tobacco Trail bridge', 'url': 'https://headwaterseconomics.org/trail/107-nc-am-tobacco-trail-behavior-changes/',
                'text': 'בדרהאם בארצות הברית גשר להולכים ולאופניים מעל כביש מהיר חיבר שני חלקי שביל, והנסיעות בו עלו ב-133% בשנה (2013–2014).'},
     'nacto': {'title': 'Streetsblog NYC: NACTO, put stations close together', 'url': 'https://nyc.streetsblog.org/2015/04/29/nacto-if-you-want-bike-share-to-succeed-put-stations-close-together',
