@@ -597,13 +597,27 @@ def main():
         area = min((math.hypot(q[0] - x, q[1] - y), RT['stops']['n'][j].split('/')[0]) for j, q in enumerate(stops) if RT['stops']['n'][j].startswith('מתחם ')) if len(stops) else (1e9, '')
         if area[0] < 200:
             return area[1]
-        ad = min((d, v) for d, v in agrid.near((x, y), 60)) if any(True for _ in agrid.near((x, y), 60)) else None
-        if ad and goodname(ad[1][0]):
-            return road(ad[1][0]) + ' ' + str(ad[1][1])
         for _, e2 in [(0, e)] + sorted(egrid.near((x, y), 60)):
             s = SN[ES[e2]]
-            if goodname(s):
-                return road(s)
+            if readable(s):
+                return short(s)
+        return None
+
+    def readable(s):                    # a name people know: not an internal code (ס״א 31, 2040)
+        return goodname(s) and not s.startswith('ס״א') and any(c.isalpha() for c in s)
+
+    def short(s):                       # no "רחוב", no house number: the name is enough
+        for pre in ('רחוב ', 'שדרות ', 'שד\' ', 'סמטת '):
+            if s.startswith(pre) and len(s) > len(pre) + 2:
+                return ('שד׳ ' if pre.startswith('שד') else '') + s[len(pre):]
+        return s
+
+    def mid_street(p, taken):           # the named street closest to the middle of the path
+        x0, y0, x1, y1 = p['bb']
+        for _, e2 in sorted(egrid.near(((x0 + x1) / 2, (y0 + y1) / 2), 250)):
+            s = SN[ES[e2]]
+            if readable(s) and short(s) not in taken:
+                return short(s)
         return None
 
     for p in res:
@@ -613,22 +627,35 @@ def main():
         p['from'], p['to'] = a, b
         head = {1: 'שביל אופניים', 2: 'גשר', 3: 'גשר', 4: 'מעבר תת-קרקעי', 6: 'מעבר תת-קרקעי'}.get(p['k'], 'שביל')
         p['head'] = head
-        where = 'בין ' + a + ' ' + le(b) if a and b and a != b else 'ליד ' + (a or b) if (a or b) else ''
+        if a and b and a != b:
+            where = a + ' – ' + b
+        elif a or b:
+            where = ('לאורך ' if a and a == b else 'ליד ') + (a or b)
+        else:
+            where = ''
         nm = p.pop('named')
         p['n'] = nm if nm else (('שבילי ' if len(p['w']) > 1 else 'שביל ב') + p['park']) if p['park'] else head + (' ' + where if where else '')
-        p['_w'] = where
     res.sort(key=lambda p: (-p['len'], p['w'][0]))
-    seen = Counter(p['n'] for p in res)
-    for p in res:                       # the same name twice: say where each one is
-        if seen[p['n']] > 1 and p['_w'] and not p['n'].endswith(p['_w']):
-            p['n'] += ' · ' + p['_w']
-    seen, k = Counter(p['n'] for p in res), Counter()
+
+    def split(add):                     # the same name twice: add something that tells them apart
+        seen = Counter(p['n'] for p in res)
+        for p in res:
+            if seen[p['n']] > 1:
+                t = add(p)
+                if t and t not in p['n']:
+                    p['n'] += ' · ' + t
+
+    split(lambda p: C['hoods'][p['h'][0]]['name'] if p['h'] else None)
+    split(lambda p: (lambda m: 'ליד ' + m if m else None)(mid_street(p, p['n'])))
+    groups = defaultdict(list)          # still the same: by where they lie, north to south
     for p in res:
-        p.pop('_w')
-        if seen[p['n']] > 1:
-            k[p['n']] += 1
-            if k[p['n']] > 1:
-                p['n'] += ' (%d)' % k[p['n']]
+        groups[p['n']].append(p)
+    for n_, g in groups.items():
+        if len(g) > 1:
+            g.sort(key=lambda p: -(p['bb'][1] + p['bb'][3]))
+            words = ['צפון', 'דרום'] if len(g) == 2 else ['צפון'] + ['אמצע'] * (len(g) == 3) + ['דרום']
+            for j, p in enumerate(g):
+                p['n'] += ' · ' + (words[j] if len(words) == len(g) else 'קטע %d מצפון' % (j + 1))
     avg = {}
     for q in ('score', 'walk', 'bike', 'transit'):
         have = [p for p in res if p[q] is not None]
