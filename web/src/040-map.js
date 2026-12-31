@@ -15,10 +15,12 @@ function rampStroke(c,ed,w,halo){const g=new Map();for(const e of ed){const k=ra
   const path=a=>{c.beginPath();for(const e of a){const p=E[2*e],q=E[2*e+1];c.moveTo(sx(NXY[2*p]),sy(NXY[2*p+1]));c.lineTo(sx(NXY[2*q]),sy(NXY[2*q+1]));}};
   c.save();c.lineCap='round';c.lineJoin='round';path(ed);if(halo){c.strokeStyle='#8d8980';c.lineWidth=w+8;c.stroke();}c.strokeStyle='#fff';c.lineWidth=w+(halo?6:4);c.stroke();for(const[k,a] of g){path(a);c.strokeStyle=k;c.lineWidth=w;c.stroke();}c.restore();}
 /* the same for a line that has only its own points (a planned path, a walk drawn by coordinates): each piece takes the colour of the nearest street */
-const XYC=new WeakMap();
-function rampXY(c,xy,w,dash){const n=xy.length/2;if(n<2)return;let key=S.lens||'score',o=XYC.get(xy);if(!o||o.k!==key){o={k:key,col:[]};for(let i=1;i<n;i++){const e=nearestEdgeAt((xy[2*i]+xy[2*i-2])/2,(xy[2*i+1]+xy[2*i-1])/2,60);o.col.push(e<0?'#8d8980':rampOf(e));}XYC.set(xy,o);}
+/* the nearest street of a piece is looked up once: these lines are drawn every frame, some of them from fresh arrays */
+const XYC=new Map();
+function xyCol(x,y){const k=(S.lens||'score')+'|'+Math.round(x)+','+Math.round(y);let v=XYC.get(k);if(v===undefined){const e=nearestEdgeAt(x,y,60);v=e<0?'#8d8980':rampOf(e);if(XYC.size>20000)XYC.clear();XYC.set(k,v);}return v;}
+function rampXY(c,xy,w,dash){const n=xy.length/2;if(n<2)return;
   c.save();c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(sx(xy[0]),sy(xy[1]));for(let i=1;i<n;i++)c.lineTo(sx(xy[2*i]),sy(xy[2*i+1]));c.strokeStyle='#fff';c.lineWidth=w+4;c.stroke();
-  if(dash)c.setLineDash(dash);for(let i=1;i<n;i++){c.beginPath();c.moveTo(sx(xy[2*i-2]),sy(xy[2*i-1]));c.lineTo(sx(xy[2*i]),sy(xy[2*i+1]));c.strokeStyle=o.col[i-1];c.lineWidth=w;c.stroke();}c.restore();}
+  if(dash)c.setLineDash(dash);for(let i=1;i<n;i++){c.beginPath();c.moveTo(sx(xy[2*i-2]),sy(xy[2*i-1]));c.lineTo(sx(xy[2*i]),sy(xy[2*i+1]));c.strokeStyle=xyCol((xy[2*i]+xy[2*i-2])/2,(xy[2*i+1]+xy[2*i-1])/2);c.lineWidth=w;c.stroke();}c.restore();}
 let HITPX=9;/* how far from the pointer a line may be picked: wider for a finger (395-touch) */
 const viewRect=m=>{m=m||0;return[wx(0)-m,wy(H)-m,wx(W)+m,wy(0)+m];};
 
