@@ -1051,13 +1051,14 @@ html.mh #ptabs button[data-tab="sel"]{--ic:url("data:image/svg+xml,%3Csvg xmlns=
 html .ex-grid:has(#chgbar.on) .ctrl{top:60px}html .ex-grid:has(#chgbar.on) .legend{top:60px}
 html .ex-grid:has(#chgbar.on) .map .fb-gen{transform:translateY(48px)}
 html .ex-grid:has(#chgbar.on) .sublayers{top:60px}html .ex-grid:has(#chgbar.on) .sublayers:has(button) ~ .legend{top:108px}
-html.scn #legend:not(.open){width:auto;padding:6px 12px}html.scn #legend:not(.open)>*{display:none}html.scn #legend:not(.open)>b:first-of-type{display:block;font-size:0;margin:0}html.scn #legend:not(.open)>b:first-of-type::after{content:'מקרא ▾';font-size:12px;line-height:32px}
+#legend:not(.open){width:auto;padding:6px 12px}#legend:not(.open)>*{display:none}#legend:not(.open)::before{content:'מקרא ▾';display:block;font-size:12px;line-height:32px}
 #legend .chg-lg{display:none}#legend.open .chg-lg{display:block}}
 html.scn label.sw:has(#t-cand),html.scn label.sw:has(#t-nbr),html.scn label.sw:has(#t-nwk){display:none}
 html.scn .ax-c .ax-f[data-f]{display:none}
 html.mh.scn #ptabs button[data-tab="sel"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M4 7h16M4 12h16M4 17h10'/%3E%3C/svg%3E")}
 .yr button[aria-busy="true"]{cursor:progress;opacity:.6}
 @media (max-width:760px){.yr .y-all{display:none}}
+@media (max-width:760px){.chg-in{gap:10px;padding:4px 16px 4px 6px;min-height:44px;border-width:1px}.chg-in b{font-size:15px}.chg-in small{display:none}.chg-in i{width:30px;height:30px;border-width:2px}.map.t3far #t3d{display:none}}
 </style>
 </head>
 <body>

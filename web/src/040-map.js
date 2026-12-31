@@ -173,7 +173,7 @@ function drawLabels(c,t3){const z=ZB(),C=[],rl=S.mode==='rail';const font12=w=>w
   const tw=(t,f,sp)=>{c.font=f;try{c.letterSpacing=sp||'0px';}catch(e){}const w=c.measureText(t).width;try{c.letterSpacing='0px';}catch(e){}return w;};
   const on=(x,y,m)=>x>-m&&x<W+m&&y>-m&&y<H+m;
   // neighbourhood names: first priority on the city and district views, then they yield to destinations and stations
-  if(!t3&&V.s<1.6){const narrow=W<560,minPop=z===0?(narrow?9000:7000):z===1?600:150,maxN=z===0?(narrow?10:18):99;const order=[...HOODS].sort((a,b)=>HPOP[b.i]-HPOP[a.i]);let n=0;
+  if(!t3&&V.s<1.6){const narrow=W<560,minPop=z===0?(narrow?9000:7000):z===1?600:150,maxN=z===0?(narrow?7:18):99;const order=[...HOODS].sort((a,b)=>HPOP[b.i]-HPOP[a.i]);let n=0;
     const SERIF=getComputedStyle(document.body).getPropertyValue('--serif');
     order.forEach((h,rank)=>{if((HPOP[h.i]<minPop||n>=maxN)&&h.i!==S.selHood)return;const x=sx(h.c[0]),y=sy(h.c[1]);if(!on(x,y,0))return;const sel=h.i===S.selHood;n++;
       const f=(sel?'700':'600')+(narrow?' 12px ':' 14px ')+SERIF,w=tw(h.name,f),pad=z===0?8:4;if(!sel&&(x-w/2<4||x+w/2>W-4))return;const p=sel?0:(z<=1?10:z===2?40:60)+rank/1000;
@@ -187,7 +187,7 @@ function drawLabels(c,t3){const z=ZB(),C=[],rl=S.mode==='rail';const font12=w=>w
     const key=st.n[i];const prev=seen.get(key);if(prev&&Math.hypot(prev[0]-x,prev[1]-y)<60)continue;seen.set(key,[x,y]);
     const ox=z>=2?(rl?10:9)+5:rr+4;if((rl&&z>=1)||z===3&&V.s>0.9){const f=font12('600'),w=tw(key,f);C.push({p:rl?8:30,layer:3,of:['station',i],r:[x+ox-1,y-8,x+ox+2+w,y+8],draw:()=>{c.font=f;c.textAlign='left';c.textBaseline='middle';c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.92)';c.strokeText(key,x+ox,y);c.fillStyle=rl?col:'#121212';c.fillText(key,x+ox,y);}});}}
   // key destinations: on the city view only the best known ones, smaller; names from the neighbourhood view
-  if(destOn())DEST.forEach((o,i)=>{const x=sx(o.x),y=sy(o.y);if(!on(x,y,14))return;const sel=i===S.dest;if(z===0&&!sel&&!isTier1(o.n))return;
+  if(destOn())DEST.forEach((o,i)=>{const x=sx(o.x),y=sy(o.y);if(!on(x,y,14))return;const sel=i===S.dest;if(z===0&&!sel&&(W<560||!isTier1(o.n)))return;
     const r=sel?12:z===0?7:z===1?8.5:10;C.push({p:sel?0:z<=1?20+(isTier1(o.n)?0:1):5,force:sel,layer:2,r:[x-r-2,y-r-2,x+r+2,y+r+2],id:['dest',i],draw:()=>destBadge(c,x,y,DCAT[i],sel,r)});
     if(z>=2||sel){const f=font12('700'),w=tw(o.n,f);C.push({p:sel?0:z===2?25:6,force:sel,layer:4,of:['dest',i],r:[x-w/2-3,y+r+3,x+w/2+3,y+r+18],draw:()=>{c.font=f;c.textAlign='center';c.textBaseline='top';c.lineWidth=3.6;c.strokeStyle='rgba(255,255,255,.96)';c.strokeText(o.n,x,y+r+3);c.fillStyle='#121212';c.fillText(o.n,x,y+r+3);}});}});
   // places with an icon (hospitals, universities, culture, sport…): street view only, names when closer
@@ -195,7 +195,7 @@ function drawLabels(c,t3){const z=ZB(),C=[],rl=S.mode==='rail';const font12=w=>w
     C.push({p:28,layer:2,r:[x-R-2,y-R-2,x+R+2,y+R+2],id:['place',i],draw:()=>iconBadge(c,x,y,o.c,R,'#57534e')});
     if(V.s>=1.0){const f=font12('600'),w=tw(o.n,f);C.push({p:36,layer:4,of:['place',i],r:[x-w/2-3,y+R+3,x+w/2+3,y+R+18],draw:()=>{c.font=f;c.textAlign='center';c.textBaseline='top';c.lineWidth=3.4;c.strokeStyle='rgba(255,255,255,.95)';c.strokeText(o.n,x,y+R+3);c.fillStyle='#44403c';c.fillText(o.n,x,y+R+3);}});}});
   // works of art in public space: street view only, small, names when close
-  if(destOn()&&z>=3)ARTW.forEach((o,i)=>{const x=sx(o.x),y=sy(o.y);if(!on(x,y,12))return;const R=6.5;
+  if(destOn()&&z>=3&&(W>=560||V.s>=1.6))ARTW.forEach((o,i)=>{const x=sx(o.x),y=sy(o.y);if(!on(x,y,12))return;const R=6.5;
     C.push({p:32,layer:2,r:[x-R-2,y-R-2,x+R+2,y+R+2],id:['art',i],draw:()=>iconBadge(c,x,y,'art',R,'#57534e')});
     if(V.s>=1.6){const f='italic 500 11px '+SANS(),w=tw(o.n,f);C.push({p:40,layer:4,of:['art',i],r:[x-w/2-3,y+R+3,x+w/2+3,y+R+17],draw:()=>{c.font=f;c.textAlign='center';c.textBaseline='top';c.lineWidth=3.2;c.strokeStyle='rgba(255,255,255,.95)';c.strokeText(o.n,x,y+R+3);c.fillStyle='#57534e';c.fillText(o.n,x,y+R+3);}});}});
   // named gardens: big ones from the neighbourhood view, small ones only close up
@@ -251,7 +251,7 @@ function render(){if(!W)return;ctx.setTransform(DPR,0,0,DPR,0,0);
   else{const k=V.s/sceneKey.s;ctx.fillStyle='#e9e5db';ctx.fillRect(0,0,W,H);const dx=W/2-W/2*k+(sceneKey.cx-V.cx)*V.s,dy=H/2-H/2*k-(sceneKey.cy-V.cy)*V.s*V.tk;ctx.drawImage(scene,dx,dy,W*k,H*k);scheduleScene();}
   drawOverlay(ctx);if((S.prof||S.ent)&&!(S.ent&&S.ent.t==='station')&&!S.arg&&sceneKey.cx===V.cx&&sceneKey.cy===V.cy&&sceneKey.s===V.s){const k=scene.width/W;for(const q of PLACED.hood.values()){const[x0,y0,x1,y1]=q;if(x0>=0&&y0>=0&&x1<=W&&y1<=H)ctx.drawImage(scene,(x0+4)*k,y0*k,(x1-x0-8)*k,(y1-y0)*k,x0+4,y0,x1-x0-8,y1-y0);}}drawScale();}
 window.__sceneMs=()=>sceneMs;function scheduleScene(){if(sceneTimer)return;const snap=V.cx+','+V.cy+','+V.s;sceneTimer=setTimeout(()=>{sceneTimer=null;if(snap!==V.cx+','+V.cy+','+V.s){scheduleScene();return;}sceneKey=null;renderScene();dirty=true;},130);}
-function drawOverlay(c){CHG.compare(c);CHG.moving(c);CHG.sync();c.lineCap='round';c.lineJoin='round';storyOverlay(c);LINE.draw(c);focusWash(c);const argOn=typeof ARG!=='undefined'&&!!ARG.live();
+function drawOverlay(c){CHG.compare(c);CHG.moving(c);CHG.sync();mapEl.classList.toggle('t3far',V.s<0.6&&!S.tilt);c.lineCap='round';c.lineJoin='round';storyOverlay(c);LINE.draw(c);focusWash(c);const argOn=typeof ARG!=='undefined'&&!!ARG.live();
   if(S.hover&&S.hover.hood&&S.hover.hood.i!==S.selHood){c.beginPath();hoodPath(c,S.hover.hood);c.strokeStyle=S.scen?'#8d8980':'#8d8980';c.lineWidth=1.6;c.stroke();}
   if(S.hover&&S.hover.way!=null&&!(S.ent&&S.ent.t==='way'&&S.ent.i===S.hover.way))WAYS.mark(c,S.hover.way,false);if(S.ent&&S.ent.t==='way')WAYS.mark(c,S.ent.i,true);
   if(S.scen&&S.hover&&S.hover.e!=null)SCN.lit(c,[S.hover.e],Math.max(4,V.s*8));

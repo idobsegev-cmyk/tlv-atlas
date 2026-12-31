@@ -112,7 +112,9 @@ const CHG=(()=>{
   div.innerHTML='<span class="chg-side r">היום</span><span class="chg-side l"></span><button type="button" role="slider" aria-label="השוואה בין היום להצעה" aria-valuemin="0" aria-valuemax="100" aria-orientation="horizontal"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>';
   mapEl.appendChild(div);mapEl.appendChild(bar);const knob=div.querySelector('button');
   function place(){const v=Math.round(swipe*100);div.style.left=(swipe*100)+'%';knob.setAttribute('aria-valuenow',String(v));knob.setAttribute('aria-valuetext',(100-v)+'% היום, '+v+'% אחרי');
-    const L=div.querySelector('.chg-side.l');L.textContent=altLabel(SCN.alt)||'אחרי';}
+    const L=div.querySelector('.chg-side.l');L.textContent=altLabel(SCN.alt)||'אחרי';
+    /* a name that would run off the map or under its buttons steps aside */
+    const x=swipe*mapEl.clientWidth;for(const t of div.querySelectorAll('.chg-side')){const left=t===L;t.style.visibility=(left?x<150:mapEl.clientWidth-x<80)?'hidden':'';}}
   function move(v){swipe=clamp(v,.04,.96);place();dirty=true;}
   let held=false;
   knob.onpointerdown=e=>{held=true;knob.setPointerCapture(e.pointerId);e.preventDefault();};
