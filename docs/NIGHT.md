@@ -24,7 +24,7 @@ https://claude.ai/artifact/FfEUEqncCr1r97GpkMK9n9
 - [x] A station or a bus stop card: where it is useful for. A reach map by walk, ride and transit: green near, red hard even by transit.
 - [x] The search shows in full only on the main screen; inside a card it is a small icon.
 - [x] Proposals mode: cards, presses and the map are all about the changes, simple to read and clean.
-- [ ] Live mode: fill the empty parts of the scene.
+- [~] Live mode: doors and windows on blank walls (small change). Wide bare sidewalks and open ground are still empty: ask Ido to point at what he means.
 - [x] A connection sentence says what lowers it, not only the weak stretch's score.
 - [x] Paths that cross or continue one another are one group.
 - Ask in the morning: the table row "scores and index: re-examine by the old parameters". No index change until answered.

@@ -7,7 +7,7 @@ import { nightLights } from './materials.js';
 import { edge } from './things.js';
 
 export const CH = 100;                 // chunk length, metres
-const FLOOR = 3.1, UP = 0.14;          // storey height, curb height
+const FLOOR = 3.1, UP = 0.14, DOOR = [0.27, 0.2, 0.15], DOOR2 = [0.2, 0.27, 0.3], GLASS = [0.33, 0.41, 0.47];          // storey height, curb height
 const LOT = col('#b9b4a3'), PUBC = col('#d8d2c3');
 const K = { asph: 0, side: 1, yard: 2, grass: 3, bike: 4, pave: 5, sand: 6, rail: 7, paint: 8, water: 9, bare: 10 };
 const C = { asph: col('#817e78'), asph2: col('#8e8a83'), park: col('#8a857d'), side: col('#dcd5c6'), yard: col('#d5cfbf'), grass: col('#a9c188'), bike: col('#a2604f'), bikeOld: col('#c6a597'), pave: col('#e6dcc6'), sand: col('#efe3c6'), rail: col('#a39c90'),
@@ -172,12 +172,19 @@ export class World {
         const p = W.proj(mx, my, 60); let front = false; if (p) { const q = W.pos(p[0], 0), side = p[1] >= 0 ? 1 : -1, toward = -side * (nx * q[3] - ny * q[2]); const wall = side > 0 ? W.at(W.dr, Math.max(0, Math.min(W.len, p[0]))) : W.at(W.dl, Math.max(0, Math.min(W.len, p[0]))); front = toward > 0.6 && Math.abs(p[1]) < wall + 5; }
         const style = front ? st + pil : tower ? 2 : rnd(o.i, 10 + i) < 0.55 ? 4 : 0; wallQuad(a, b, Y0, H, [nx, ny], c, len, H, o.over ? st : style, seed + i * 0.13);
         if (front && len >= 3.2 && signed) this.fronts.push({ a, dx: dx / len, dy: dy / len, nx, ny, len });
+        /* a side or end wall that the walker sees close by is not left blank either: windows on the low floors (illustration) */
+        if (!front && !o.over && len >= 3.5 && H >= 3 && p && Math.abs(p[1]) < 26) { const an = Math.atan2(ny, nx), ux = dx / len, uy = dy / len, at = (t, out) => [a[0] + ux * t + nx * out, a[1] + uy * t + ny * out];
+          for (let f = 0; f < Math.min(fl, 4); f++) for (let t = 1.6; t <= len - 1.6; t += 3.6) { if (rnd(o.i, 90 + f * 13 + i + Math.round(t)) < 0.18) continue; const w = at(t, 0.04), sill = at(t, 0.09); slabs.push([w[0], w[1], f * FLOOR + 1.65, an, 0.07, 1.1, 1.15, GLASS], [sill[0], sill[1], f * FLOOR + 1.06, an, 0.16, 0.07, 1.33, c]); } }
         if (!front || len < 3 || o.over) continue;
         /* shops stand where the licensing register has an open business */
         const hit = []; for (const q of mine) if (q.k === i) hit.push([q.t, q.g]);
         if (hit.length) { hit.sort((x, y) => x[0] - y[0]); const sp = []; for (const [t, gr] of hit) { const x0 = Math.max(0, t - 3.4), x1 = Math.min(len, t + 3.4), l = sp[sp.length - 1]; if (l && x0 < l[1] + 1) l[1] = Math.max(l[1], x1); else sp.push([x0, x1, gr]); }
           for (const [x0, x1, gr] of sp) { if (x1 - x0 < 2) continue; const P0 = [a[0] + dx / len * x0, a[1] + dy / len * x0], P1 = [a[0] + dx / len * x1, a[1] + dy / len * x1]; wallQuad(P0, P1, 0, Math.min(3.4, H - 0.1), [nx, ny], c, x1 - x0, 3.4, 3, seed + x0, 0, 0.09); const m = Math.max(1, Math.round((x1 - x0) / 5)); for (let j = 0; j < m; j++) { if (rnd(o.i, 50 + j + i * 7) < 0.3) continue; const w = (x1 - x0) / m, t = x0 + w * (j + 0.5); awn.push([a[0] + dx / len * t + nx * 0.1, a[1] + dy / len * t + ny * 0.1, 2.62, Math.atan2(ny, nx), w * 0.9, 1.15 + rnd(o.i, 60 + j) * 0.5, AWN[Math.floor(rnd(o.i, 70 + j + i) * AWN.length)]]); } }
           if (H < 3.4) continue; }
+        /* a front with no business is not a blank wall: an entrance with its canopy, and ground-floor windows along it (illustration) */
+        else if (H >= 3 && len >= 4) { const an = Math.atan2(ny, nx), ux = dx / len, uy = dy / len, at = (t, out) => [a[0] + ux * t + nx * out, a[1] + uy * t + ny * out], nd = Math.max(1, Math.round(len / 14)), doors = [];
+          for (let j = 0; j < nd; j++) { const t = len / nd * (j + 0.5); doors.push(t); const d = at(t, 0.05), h = at(t, 0.38); slabs.push([d[0], d[1], 1.15, an, 0.1, 2.3, 1.25, rnd(o.i, 80 + j) < 0.5 ? DOOR : DOOR2], [h[0], h[1], 2.48, an, 0.76, 0.09, 1.9, c]); }
+          for (let t = 1.4; t <= len - 1.4; t += 2.9) { if (doors.some(q => Math.abs(q - t) < 1.7)) continue; const w = at(t, 0.04), sill = at(t, 0.09); slabs.push([w[0], w[1], 1.62, an, 0.07, 1.15, 1.35, GLASS], [sill[0], sill[1], 1.02, an, 0.16, 0.07, 1.55, c]); } }
         /* balconies on the street front */
         if (st < 2 && fl >= 2 && len > 5) { const nb = Math.max(1, Math.floor(len / 3.3)), bw = len / nb, pat = Math.floor(rnd(o.i, 20 + i) * 3), wide = st === 1; for (let f = 1; f < fl; f++) for (let k = 0; k < nb; k++) { if (wide ? (k + pat) % 3 === 2 : (k + pat) % 3 !== 1) continue; const t = (k + 0.5) * bw, d = wide ? 1.5 : 1.25; const x = a[0] + dx / len * t, y = a[1] + dy / len * t, an = Math.atan2(ny, nx), w = wide ? bw * 1.0 : bw * 0.92; slabs.push([x + nx * d / 2, y + ny * d / 2, f * FLOOR - 0.08, an, d, 0.16, w, c]); rails.push([x + nx * (d - 0.05), y + ny * (d - 0.05), f * FLOOR + 0.08, an, 0.09, rnd(o.i, 30) < 0.5 ? 0.92 : 0.5, w, c]); } }
       }
