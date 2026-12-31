@@ -63,9 +63,9 @@ let sceneMs=999;function renderScene(){const _t0=performance.now();
   drawWalkHalo(c,lw);if(WAYS)WAYS.draw(c);if(S.scen&&!S.origin)SCN.links(c);
   if(muted){strokeEdges(c,()=>true,MUTED,Math.max(0.8,lw*0.7));}
   else{/* rethink-proto: street hierarchy. Main axes draw 2.2x wider and on top; local streets draw thinner and lighter at city zoom, so the default view reads as a network of axes, not a speckle */
-    const far=V.s<0.5,lwL=far?Math.max(0.7,lw*0.62):lw*0.85,lwM=Math.max(2.4,lw*2.2);
+    const grey=S.scen&&CHG.on()||CHG.comparing(),far=V.s<0.5,lwL=far?Math.max(0.7,lw*0.62):lw*0.85,lwM=Math.max(2.4,lw*2.2);
     for(const pass of [0,1]){if(pass===0&&far)c.globalAlpha=0.55;
-      for(let b=NBK;b>=0;b--){const s0=bstart[b],s1=bstart[b+1];if(s1<=s0)continue;c.strokeStyle=b===NBK?MUTED:PAL[b];c.lineWidth=pass?lwM:lwL;c.beginPath();let q=0;
+      for(let b=NBK;b>=0;b--){const s0=bstart[b],s1=bstart[b+1];if(s1<=s0)continue;c.strokeStyle=b===NBK?MUTED:grey?CHG.quiet(PAL[b]):PAL[b];c.lineWidth=pass?lwM:lwL;c.beginPath();let q=0;
       for(let t=s0;t<s1;t++){const e=order[t];if(PROTO_MAIN[e]!==pass)continue;const a=E[2*e],d=E[2*e+1];const ax=NXY[2*a],ay=NXY[2*a+1],dx=NXY[2*d],dy=NXY[2*d+1];
         if((ax<X0&&dx<X0)||(ax>X1&&dx>X1)||(ay<Y0&&dy<Y0)||(ay>Y1&&dy>Y1))continue;c.moveTo(sx(ax),sy(ay));c.lineTo(sx(dx),sy(dy));if(++q>=1500){c.stroke();c.beginPath();q=0;}}
       c.stroke();}
@@ -74,6 +74,7 @@ let sceneMs=999;function renderScene(){const _t0=performance.now();
   if(S.scen&&SCN.drawNew&&!S.origin&&!netOn()&&!S.arg)SCN.drawNew(c); /* only the chosen link or park, over the rest */
   drawModeOverlays(c,lw);
   if(!t3&&!muted&&!S.origin)drawDirs(c);
+  if(S.scen||CHG.comparing())CHG.scene(c);
   if(t3)draw3D(c);
   if(S.hoodLines&&!S.origin){c.beginPath();for(const h of HOODS)hoodPath(c,h);c.strokeStyle='rgba(18,18,18,.22)';c.lineWidth=0.8;c.setLineDash([3,3]);c.stroke();c.setLineDash([]);}
   if(S.selHood>=0){const h=HOODS[S.selHood];c.beginPath();c.rect(0,0,W,H);hoodPath(c,h);c.fillStyle='rgba(251,250,247,.66)';c.fill('evenodd');c.beginPath();hoodPath(c,h);c.strokeStyle=S.scen?'#8d8980':'#121212';c.lineWidth=2.2;c.stroke();}
@@ -239,7 +240,7 @@ function render(){if(!W)return;ctx.setTransform(DPR,0,0,DPR,0,0);
   else{const k=V.s/sceneKey.s;ctx.fillStyle='#e9e5db';ctx.fillRect(0,0,W,H);const dx=W/2-W/2*k+(sceneKey.cx-V.cx)*V.s,dy=H/2-H/2*k-(sceneKey.cy-V.cy)*V.s*V.tk;ctx.drawImage(scene,dx,dy,W*k,H*k);scheduleScene();}
   drawOverlay(ctx);if((S.prof||S.ent)&&!(S.ent&&S.ent.t==='station')&&!S.arg&&sceneKey.cx===V.cx&&sceneKey.cy===V.cy&&sceneKey.s===V.s){const k=scene.width/W;for(const q of PLACED.hood.values()){const[x0,y0,x1,y1]=q;if(x0>=0&&y0>=0&&x1<=W&&y1<=H)ctx.drawImage(scene,(x0+4)*k,y0*k,(x1-x0-8)*k,(y1-y0)*k,x0+4,y0,x1-x0-8,y1-y0);}}drawScale();}
 window.__sceneMs=()=>sceneMs;function scheduleScene(){if(sceneTimer)return;const snap=V.cx+','+V.cy+','+V.s;sceneTimer=setTimeout(()=>{sceneTimer=null;if(snap!==V.cx+','+V.cy+','+V.s){scheduleScene();return;}sceneKey=null;renderScene();dirty=true;},130);}
-function drawOverlay(c){c.lineCap='round';c.lineJoin='round';storyOverlay(c);LINE.draw(c);focusWash(c);const argOn=typeof ARG!=='undefined'&&!!ARG.live();
+function drawOverlay(c){CHG.compare(c);CHG.moving(c);CHG.sync();c.lineCap='round';c.lineJoin='round';storyOverlay(c);LINE.draw(c);focusWash(c);const argOn=typeof ARG!=='undefined'&&!!ARG.live();
   if(S.hover&&S.hover.hood&&S.hover.hood.i!==S.selHood){c.beginPath();hoodPath(c,S.hover.hood);c.strokeStyle=S.scen?'#8d8980':'rgba(18,18,18,.7)';c.lineWidth=1.6;c.stroke();}
   if(S.hover&&S.hover.way!=null&&!(S.ent&&S.ent.t==='way'&&S.ent.i===S.hover.way))WAYS.mark(c,S.hover.way,false);if(S.ent&&S.ent.t==='way')WAYS.mark(c,S.ent.i,true);
   if(PATHS){if(S.hover&&S.hover.path!=null&&!(S.ent&&S.ent.t==='path'&&S.ent.i===S.hover.path))PATHS.mark(c,S.hover.path,false);if(S.ent&&S.ent.t==='path')PATHS.mark(c,S.ent.i,true);}

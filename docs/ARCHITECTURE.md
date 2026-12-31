@@ -50,6 +50,9 @@ number. Add a module with a free number; the build picks it up.
 | 376-ux | The loading state (`html.ready`), the map by keyboard, the reading place when tabs are switched, thumbs by tap on touch, drawings held still while the map moves |
 | 385-scenario, 386-scenario-card | The state "עם כל ההצעות" (`SCN`): loads `scenario.json`, swaps the arrays, the ink on the map; its card, filters, and its lists in the panel, a neighbourhood and a street (`docs/scenario-v60.md`) |
 | 387-scenario-here | In that state every card says first what changes in its place (`SCN.decorate` by a `MutationObserver`): changes, new links and parks that touch it, scores today and after, what they connect, for and against, an example. Cards `nlink.N` and `npark.N`, the switch of the three alternatives (`SCN.setAlt` in 385, address `&a=`), and the drawing and hit test of the new links and parks (`SCN.drawNew`; set `SCN.drawsNew` if 385 draws them itself) |
+| 388-changes | The same state on the map (`CHG`): "changes in focus" (unchanged streets grey-tinted, changed ones wider with a white casing by the rise of the lens score), the growth and fade when the alternative or lens changes, the today / alternative divider (`&sw=`, `&fc=0`), the legend of what changed (km, residents), the switches and the way in on the map, the before → after headline, and `precedents.json` (copied by the build from `pipeline/data/` when it exists) |
+| 390-feel | On the city card, for the balanced alternative: how it may feel in three stages. The site's own words, labelled as an estimate; numbers from `scenario.json` |
+| 389-areas | The city card of that state by part of the city: scores per area and alternative, reach measures, the score with and without new businesses and bus trips |
 | 900-end | `window.__T`, what the tests may touch |
 
 ### How the index reaches the screen
@@ -101,7 +104,7 @@ The chain the repo can run is one command, on its own output:
 `links_v55.py` reads `pipeline/data/pois_removed.json`, written by `pois_v61.py` (places in `core.json` that were not daily needs; run it after
 any rebuild of `core.json`, then `rebuild_lens.py`).
 
-and after it, in this order: `proposals_v27.py`, `flows_v29.py`, `tools/station_walks.py`, `ideas_v41.py`, `scenario_v60.py`.
+and after it, in this order: `proposals_v27.py`, `flows_v29.py`, `tools/station_walks.py`, `ideas_v41.py`, `scenario_v60.py` (which reads `pipeline/data/network_proposals.json`, written by `network_v62.py` from `raw/`).
 `flows_v29.py` needs `tifffile`, `imagecodecs` and `pillow`, and downloads two elevation models on its first run.
 `urban_v58.py` applies the weak-link ceiling only when the old score is below the lens mean by more than 0.015: scores are stored in steps of
 0.01, and at 0.005 rounding alone held 20.7 km of streets at their old score. Before and after: docs/lens-v59.md.

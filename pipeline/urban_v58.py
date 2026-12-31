@@ -72,14 +72,14 @@ def dedup(P, r):
     return np.array(keep).reshape(-1, 2)
 
 
-def reach(N, E, ew, hard, W, pop):
+def reach(N, E, ew, hard, W, pop, sources=None):
     """for every node: the weighted counts within 400 m and the residents within 800 m, along the network; past a hard road half"""
     n = len(N); deg = np.bincount(E.ravel(), minlength=n); through = (np.bincount(E[hard].ravel(), minlength=n) >= 2).tolist()
     inter = (deg >= 3).astype(float)
     adj = [[] for _ in range(n)]
     for (u, v), L, h in zip(E.tolist(), ew.tolist(), hard.tolist()): adj[u].append((v, L, h)); adj[v].append((u, L, h))
     S = np.zeros((n, W.shape[1])); I = np.zeros(n); P = np.zeros(n)
-    for s in range(n):
+    for s in (range(n) if sources is None else sources.tolist()):
         best = set(); seen = {}; pq = [(0.0, s, 0, 0)]; acc = np.zeros(W.shape[1]); it = 0.0; pp = 0.0
         while pq:
             d, u, c, h = heapq.heappop(pq)
@@ -157,7 +157,7 @@ def statics(Z):
     T += [(int(j), 0.0) for e in np.nonzero(linep)[0] for j in E[e]]
     sea_n = to_sea(N, E, ew, T); sea = np.minimum(sea_n[E[:, 0]], sea_n[E[:, 1]])
 
-    return dict(N=N, E=E, ew=ew, m=m, ES=ES, SN=SN, eh=eh, X=X, W=W, pop=pop, sea=sea, linep=linep)
+    return dict(N=N, E=E, ew=ew, m=m, ES=ES, SN=SN, eh=eh, X=X, W=W, pop=pop, sea=sea, sea_n=sea_n, linep=linep)
 
 
 def reached(T, xing):
