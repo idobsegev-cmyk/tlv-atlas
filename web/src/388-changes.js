@@ -129,8 +129,7 @@ const CHG=(()=>{
     const alts=S.scen&&SCN.data&&SCN.data.alternatives,key=S.scen?['s',SCN.alt,focus,swipe!=null,!!alts,mapEl.classList.contains('street')].join():free?'in':'';
     div.hidden=!(S.scen&&swipe!=null)||mapEl.classList.contains('street');
     if(key!==shown){shown=key;bar.hidden=!key;bar.className=S.scen?'on':'in';
-      if(key==='in')bar.innerHTML='<button type="button" class="chg-in"><i aria-hidden="true"></i><span><b>העיר אחרי השינויים</b><small>מה אפשר לתקן, ואיך זה ייראה על המפה</small></span></button>'+
-        '<button type="button" class="chg-in chg-net"><span><b>הרשתות</b><small>איפה העיר מחוברת ואיפה נקטעת</small></span></button>';
+      if(key==='in')bar.innerHTML='<button type="button" class="chg-in chg-net"><span><b>הרשתות</b><small>איפה העיר מחוברת ואיפה נקטעת</small></span></button>';
       else if(S.scen)bar.innerHTML=(alts?'<div class="seg2 chg-alt" role="group" aria-label="חלופה">'+['careful','balanced','ideal'].filter(q=>alts[q]).map(q=>'<button type="button" data-chg-alt="'+q+'" aria-pressed="'+(q===SCN.alt)+'">'+esc(alts[q].label)+'</button>').join('')+'</div>':'')+
         '<div class="chg-tg"><button type="button" data-chg="focus" aria-pressed="'+focus+'" aria-label="השינויים במוקד"><span class="chg-l">השינויים </span>במוקד</button><button type="button" data-chg="swipe" aria-pressed="'+(swipe!=null)+'">לפני / אחרי</button></div>';
       else bar.innerHTML='';
@@ -139,7 +138,6 @@ const CHG=(()=>{
   bar.onclick=e=>{const b=e.target.closest('button');if(!b)return;
     if(b.classList.contains('chg-net')){STRONG.open(S.lens==='bike'||S.lens==='transit'?S.lens:'walk');
       setTimeout(()=>{const m=document.querySelector('.mn-t [data-v="map"]');if(m)m.click();},350);return;} /* the phone opens on the map, the list is one tap away */
-    if(b.classList.contains('chg-in')){SCN.on();return;}
     if(b.dataset.chgAlt){if(SCN.setAlt(b.dataset.chgAlt)){bkey=null;if(S.ent&&S.ent.t==='scn')SCN.showCard();sync();legend();bump();PROTO_ROUTE.write();}return;}
     if(b.dataset.chg==='focus')setFocus(!focus);else setSwipe(swipe==null?.5:null);
     PROTO_ROUTE.write();};
