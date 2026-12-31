@@ -142,7 +142,7 @@ function stationCard(i){const st=P.rail_future,l=st.l[i],nm=st.n[i],x=st.xy[2*i]
       p.querySelectorAll('.rt').forEach(b=>b.onclick=()=>{cardMode('bus');S.selRoutes=bus.routes.slice(0,8);S.routeFocus=+b.dataset.ri;p.querySelectorAll('.rt').forEach(x=>x.classList.toggle('on',x===b));bump();});});}
 
 /* ---------- bus stop card ---------- */
-function stopCard(i){const rs=sortRoutes(stopRoutes(i));S.ent={t:'stop',i};const x=BUSSTOPS.xy[2*i],y=BUSSTOPS.xy[2*i+1];const top=rs.slice(0,10);
+function stopCard(i,story){if(!story&&!isMobile()&&BUSNET)return BUSNET.stop(i,()=>stopCard(i,true));const rs=sortRoutes(stopRoutes(i));S.ent={t:'stop',i};const x=BUSSTOPS.xy[2*i],y=BUSSTOPS.xy[2*i+1];const top=rs.slice(0,10);
   const nn=nearestNode(x,y,400),dist=nn?WAYTO.dist(nn.n,nn.d,1600):null;
   showCard(head('תחנת אוטובוס: '+BUSSTOPS.n[i],'קוד תחנה '+BUSSTOPS.code[i])+
     PCL.html('stop'+i,PCL.stop(i,{x,y,rs,dist,cat:dist?catchment(dist):null}))+

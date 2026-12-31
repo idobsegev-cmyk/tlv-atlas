@@ -126,7 +126,7 @@ const CHG=(()=>{
   let shown='';
   /* the bar and the divider follow the state; called with every frame, cheap when nothing changed */
   function sync(){const free=!$('#card').innerHTML&&S.selHood<0&&!S.origin&&!S.future&&!drawerOpen()&&!mapEl.classList.contains('street')&&!(STORY.on&&$('#panel').dataset.tab==='story')&&!document.documentElement.classList.contains('tour');
-    const alts=S.scen&&SCN.data&&SCN.data.alternatives,key=S.scen?['s',SCN.alt,focus,swipe!=null,!!alts,mapEl.classList.contains('street')].join():free?'in':'';
+    const alts=S.scen&&SCN.data&&SCN.data.alternatives,key=S.scen?['s',SCN.alt,focus,swipe!=null,!!alts,mapEl.classList.contains('street')].join():free&&!(typeof BUSNET!=='undefined'&&BUSNET&&BUSNET.on())?'in':'';
     div.hidden=!(S.scen&&swipe!=null)||mapEl.classList.contains('street');
     if(key!==shown){shown=key;bar.hidden=!key;bar.className=S.scen?'on':'in';
       if(key==='in')bar.innerHTML='<button type="button" class="chg-in chg-net"><span><b>הרשתות</b><small>איפה העיר מחוברת ואיפה נקטעת</small></span></button>';
