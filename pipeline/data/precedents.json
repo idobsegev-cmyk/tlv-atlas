@@ -312,6 +312,73 @@
   ]
  },
  {
+  "id": "shade-walk",
+  "type": "shade",
+  "title": "צל רציף בציר ההליכה: עצים, סככות, קולונדות",
+  "title_he": "צל רציף בציר ההליכה: עצים, סככות, קולונדות",
+  "city": "תל אביב-יפו (תצפית, 34 אתרים)",
+  "text": "במדידה ב-34 אתרים בתל אביב, כ-60% מהולכי הרגל הלכו בצל, ויותר מ-70% כשהייתה אפשרות שווה. צל הוא תנאי להליכה בקיץ.",
+  "finding_he": "במדידה ב-34 אתרים בתל אביב, כ-60% מהולכי הרגל הלכו בצל, ויותר מ-70% כשהייתה אפשרות שווה. צל הוא תנאי להליכה בקיץ.",
+  "url": "https://journal-buildingscities.org/articles/10.5334/bc.574",
+  "cats": [
+   "sidewalk",
+   "new_path",
+   "stop",
+   "crossing"
+  ],
+  "strength": "בינונית (תצפית מקומית)",
+  "areas": [
+   "south",
+   "jaffa",
+   "east",
+   "north"
+  ]
+ },
+ {
+  "id": "lrt-walk",
+  "type": "rail_access",
+  "title": "רכבת קלה מוסיפה הליכה, בעיקר סביב התחנות",
+  "title_he": "רכבת קלה מוסיפה הליכה, בעיקר סביב התחנות",
+  "city": "סקירות מחקרים; סיאטל",
+  "text": "סביב תחנות רכבת קלה ההליכה עולה ברוב המחקרים, אבל לא תמיד בסך הכול. הרווח תלוי בדרך אל התחנה.",
+  "finding_he": "סביב תחנות רכבת קלה ההליכה עולה ברוב המחקרים, אבל לא תמיד בסך הכול. הרווח תלוי בדרך אל התחנה.",
+  "url": "https://www.tram.mcgill.ca/Research/Publications/LRT_Physical_Activity.pdf",
+  "cats": [
+   "crossing",
+   "new_path",
+   "new_bridge",
+   "sidewalk",
+   "stop"
+  ],
+  "strength": "בינונית",
+  "areas": [
+   "north",
+   "east",
+   "south",
+   "jaffa",
+   "centre"
+  ]
+ },
+ {
+  "id": "vacant-lots",
+  "type": "vacant_lot_greening",
+  "title": "לנקות ולגנן מגרשים ריקים",
+  "title_he": "לנקות ולגנן מגרשים ריקים",
+  "city": "פילדלפיה",
+  "text": "ניקוי וגינון זול של מגרשים ריקים הוריד פשיעה והוציא תושבים החוצה בשכונות עניות בפילדלפיה (ניסוי אקראי).",
+  "finding_he": "ניקוי וגינון זול של מגרשים ריקים הוריד פשיעה והוציא תושבים החוצה בשכונות עניות בפילדלפיה (ניסוי אקראי).",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5866574/",
+  "cats": [
+   "new_park",
+   "square"
+  ],
+  "strength": "חזקה (ניסוי אקראי)",
+  "areas": [
+   "south",
+   "jaffa"
+  ]
+ },
+ {
   "id": "street-furniture",
   "type": "street_furniture",
   "title": "ספסלים, שולחנות וריהוט שמאפשרים לעצור",
@@ -379,6 +446,26 @@
   ]
  },
  {
+  "id": "transmilenio",
+  "type": "brt",
+  "title": "BRT: ציר אוטובוסים בקיבולת של רכבת",
+  "title_he": "BRT: ציר אוטובוסים בקיבולת של רכבת",
+  "city": "בוגוטה (TransMilenio)",
+  "text": "ציר BRT בבוגוטה הביא תועלת רחבה יותר מחיסכון בזמן בלבד (לפי תקציר המחקר).",
+  "finding_he": "ציר BRT בבוגוטה הביא תועלת רחבה יותר מחיסכון בזמן בלבד (לפי תקציר המחקר).",
+  "url": "https://www.aeaweb.org/doi/10.1257/aer.20190874",
+  "cats": [
+   "bus_corridor",
+   "bus_lane",
+   "lane_removal"
+  ],
+  "strength": "בינונית",
+  "areas": [
+   "north",
+   "east"
+  ]
+ },
+ {
   "id": "houston-redesign",
   "type": "bus_network_redesign",
   "title": "רשת תכופה בתוך אותו תקציב תפעול",
@@ -436,6 +523,23 @@
   "areas": [
    "north",
    "east"
+  ]
+ },
+ {
+  "id": "on-demand",
+  "type": "on_demand",
+  "title": "הסעה לפי הזמנה במקום קו אוטובוס",
+  "title_he": "הסעה לפי הזמנה במקום קו אוטובוס",
+  "city": "Innisfil (קנדה)",
+  "text": "בעיירה Innisfil הסעה לפי הזמנה במקום אוטובוס התייקרה ככל שהצליחה, והוטלה תקרת נסיעות. לא תחליף לקו תכוף בעיר צפופה.",
+  "finding_he": "בעיירה Innisfil הסעה לפי הזמנה במקום אוטובוס התייקרה ככל שהצליחה, והוטלה תקרת נסיעות. לא תחליף לקו תכוף בעיר צפופה.",
+  "url": "https://innisfil.ca/en/my-government/resources/innisfil_uber_report_20210112.pdf",
+  "cats": [
+   "bus_corridor"
+  ],
+  "strength": "בינונית (נתוני מפעיל, עיירה)",
+  "areas": [
+   "north"
   ]
  }
 ]
