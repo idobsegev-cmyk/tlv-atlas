@@ -1,7 +1,7 @@
 /* scenario card: begin */
 /* what the view "עם כל ההצעות" says: the card of the whole city (score today and after, the ten changes that give the most, the filters, every change),
    and its part in the panel, in a street card and in a neighbourhood. One card shell, the same tiles, chips and rows as everywhere else.
-   The scores always hold ALL the changes: a filter changes the map, the lists and the counts, and no score is shown that was not computed */
+   The scores always hold ALL the changes: a filter changes the lists and the counts (the map is today's map with all of them), and no score is shown that was not computed */
 (()=>{
   const sc100=v=>Math.round(v*100);
   const km=m=>m>=10000?fmt.format(Math.round(m/1000)):(m/1000).toFixed(1);
@@ -31,7 +31,7 @@
       '<button type="button" class="linkish" data-how="העיר עם כל ההצעות">איך זה חושב</button></p></section>';}
   /* ---------- the ten that give the most ---------- */
   function top(){const L=SCN.ranked().slice(0,10);
-    return lbl('עשרת השינויים שנותנים הכי הרבה','שיפור × תושבים')+(L.length?'<ol class="sc-top">'+L.map(({c})=>'<li>'+row(c,'<br>כ-'+nice(SCN.residents(c))+' תושבים עד 60 מ׳ · מאמץ (אומדן): '+SCN.effort(c))+'</li>').join('')+'</ol>'+
+    return lbl('עשרת השינויים שנותנים הכי הרבה','שיפור × תושבים')+(L.length?'<ol class="sc-top">'+L.map(({c})=>'<li>'+row(c,'<br>כ-'+nice(SCN.residents(c))+' תושבים עד 60 מ׳ · מאמץ (אומדן): '+(SCN.execText&&c.exec?SCN.execText(c):SCN.effort(c)))+'</li>').join('')+'</ol>'+
       '<p class="note">מדורג לפי השיפור בציון המשולב של הרחוב כשהשינוי נעשה לבדו, כפול מספר התושבים לאורכו. רמת המאמץ היא הערכה לפי סוג העבודה, בלי מחיר.</p>':'<p class="note">בסוגים שנבחרו אין שינוי שמעלה את הציון המשולב.</p>');}
   /* ---------- filters and counts ---------- */
   const counts=k=>k==='plans'?[SCN.plans().length,SCN.plans().reduce((s,p)=>s+Array.from(p.ed).reduce((a,e)=>a+EW[e],0),0)]:[SCN.data.categories[k].n,SCN.data.categories[k].km*1000];
@@ -40,13 +40,14 @@
     return '<b class="num">'+fmt.format(L.length)+'</b> שינויים על <b class="num">'+km(len)+'</b> ק״מ רחוב'+(none?' · ב-'+fmt.format(none)+' מהם ההשפעה לא מחושבת':'')+(np?' · ועוד '+np+' תוכניות של העירייה':'');}
   /* ---------- every change, by kind; a group is filled when it is opened ---------- */
   function items(k){const n=shown.get(k)||30;
+    if(SCN.newRows&&/^(new_(path|bridge|park|centre|shops)|bike_share)$/.test(k))return SCN.newRows(k);
     if(k==='plans')return SCN.plans().map(planRow).join('')+'<p class="note">גם הקו הסגול, הקו הירוק ושבילי האופניים שבתוכנית העבודה הם הודעות של העירייה. הם מוצגים בתצוגה נפרדת, <button type="button" class="linkish" data-to2031>2031</button>, ולא נכנסים לתרחיש הזה.</p>';
     const L=SCN.changes().filter(c=>c.cat===k).sort((a,b)=>(b.eff?b.eff.score:-1)-(a.eff?a.eff.score:-1));
     return L.slice(0,n).map(c=>row(c)).join('')+(L.length>n?'<button type="button" class="ax-f" data-more="'+k+'">עוד '+Math.min(50,L.length-n)+' מתוך '+fmt.format(L.length)+'</button>':'');}
   function groups(){const L=SCN.cats().filter(SCN.on_);if(!L.length)return '<p class="note">לא נבחר אף סוג. לחיצה על סוג למעלה מחזירה אותו.</p>';
-    return L.map(k=>{const[n,m]=counts(k),o=openGroups.has(k);return '<details class="fold sc-g" data-g="'+k+'"'+(o?' open':'')+'><summary><span>'+esc(label(k))+' <small class="num">'+km(m)+' ק״מ</small></span><b class="num">'+fmt.format(n)+'</b></summary><div>'+(o?items(k):'')+'</div></details>';}).join('');}
+    return L.map(k=>{const[n,m]=counts(k),o=openGroups.has(k);return '<details class="fold sc-g" data-g="'+k+'"'+(o?' open':'')+'><summary><span>'+esc(label(k))+' <small class="num">'+(m>0?km(m)+' ק״מ':'')+'</small></span><b class="num">'+fmt.format(n)+'</b></summary><div>'+(o?items(k):'')+'</div></details>';}).join('');}
   function card(){S.ent={t:'scn',i:0};bump();
-    showCard(head('העיר עם כל ההצעות','אומדן: אם כל ההצעות של האתר היו מבוצעות')+score()+'<section id="sc-top">'+top()+'</section>'+
+    showCard(head('העיר עם כל ההצעות','אומדן: אם כל ההצעות של האתר היו מבוצעות')+CHG.headline(SCN.data.city.scores.score[0],SCN.data.city.scores.score[1],'ציון העיר, ממוצע לפי אורך הרחובות',SCN.data.city.potential?'צפוי':'')+(SCN.cityPot?SCN.cityPot():'')+(SCN.cityAlt?SCN.cityAlt():'')+(SCN.cityFeel?SCN.cityFeel():'')+(SCN.cityAreas?SCN.cityAreas():'')+score()+(SCN.cityNew?SCN.cityNew():'')+'<section id="sc-prec"></section><section id="sc-top">'+top()+'</section>'+
       '<section>'+lbl('סינון לפי סוג','לחיצה על סוג מציגה רק אותו')+'<div class="chips" id="sc-chips" role="group" aria-label="סוגי שינויים">'+chips()+'</div><div class="chips sc-all"><button type="button" class="chip" data-all="1">להציג הכול</button><button type="button" class="chip" data-all="0">להסתיר הכול</button></div><p class="note" id="sc-sum" role="status">'+summary()+'</p></section>'+
       '<section>'+lbl('כל השינויים','לפי סוג')+'<div id="sc-list">'+groups()+'</div></section>'+
       '<section class="foot">'+src('הצעות האתר, וציון שחושב על המצב אחרי לפי כללי המדד. ההשפעה של כל שינוי חושבה כשהוא נעשה לבדו, ולכן הסכום שלהן אינו ההפרש של העיר. אוכלוסייה: אומדן לפי אזורים סטטיסטיים 2022.')+'</section>',p=>bind(p));}
@@ -63,7 +64,6 @@
     const pl=t.closest('[data-plan]');if(pl){const p=CITYP.L[+pl.dataset.plan];NAV.src='card';fitEdges(p.ed,200);openStreetAt(p.ed[p.ed.length>>1]);return;}
     if(t.closest('[data-to2031]')){setFuture(true);return;}
     if(t.closest('[data-scn-all]')){NAV.src='card';card();return;}
-    const q=t.closest('[data-sct]');if(q){const k=q.dataset.sct;/* the card's switch and, on a phone, the copy of it in the story turn together */document.querySelectorAll('.sct').forEach(box=>{box.querySelectorAll('[data-sct]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sct===k)));box.querySelectorAll('[data-scv]').forEach(v=>v.hidden=v.dataset.scv!==k);});return;}
     if(t.closest('[data-sill]'))setDrawer(!drawerOpen());});
   /* a row pointed at is lit on the map */
   document.addEventListener('pointerover',ev=>{if(!S.scen||ev.pointerType!=='mouse'||!ev.target.closest)return;const b=ev.target.closest('.sc-it[data-sc]');if(!b)return;const c=SCN.byId(b.dataset.sc);if(c&&c.ea.length){S.mlHi={t:{ed:c.ea},ent:S.ent};dirty=true;}});
@@ -84,13 +84,12 @@
     return h;};
 
   /* ---------- a street: the drawing from above, today and after one of its changes ---------- */
-  function pick(r){const L=best(onEdges(new Set(r.edges)).filter(c=>c.eff&&c.eff.score>0));
+  function pick(r){const L=best(onEdges(new Set(r.edges)).filter(c=>c.eff&&c.eff.score>0&&!c.id.startsWith('nv-')));/* a drawing needs a proposal of the catalogue */
     return SCN.today(()=>{for(const c of L.slice(0,8)){try{if(!SCN.ensure(c))continue;}catch(e){console.error(e);continue;}const f=FIXES[FIXID.get(c.id)],p=f&&f.ops&&f.ops.length?FIX.pair(f):null;if(p)return{c,p,n:L.length};}return null;});}
   function street(){const card_=$('#card');if(!S.scen||!(S.ent&&S.ent.t==='road'&&S.prof)||card_.querySelector('.sct'))return;const ch=card_.querySelector('.ch');if(!ch)return;const r=S.prof;let q=null;try{q=pick(r);}catch(e){console.error(e);}if(!q)return;
-    const s0=meanN(r.edges,e=>LST.score[e]),s1=meanN(r.edges,e=>LS.score[e]),w=document.createElement('div');w.className='tflex sct';
-    w.innerHTML='<div class="seg2" role="group" aria-label="הרחוב מלמעלה"><button type="button" data-sct="0" aria-pressed="false">היום</button><button type="button" data-sct="1" aria-pressed="true">אחרי</button></div>'+
-      '<p class="sc-score">ציון הרחוב: <b class="num">'+sc100(s0)+'</b> היום, <b class="num">'+sc100(s1)+'</b> אחרי'+dlt(s1,s0)+'</p>'+
-      '<div data-scv="0" hidden>'+q.p.today+'</div><div data-scv="1">'+q.p.after+'</div>'+
+    const s0=meanN(r.edges,e=>LST.score[e]),s1=meanN(r.edges,e=>LS.score[e]),w=document.createElement('div');w.className='sct';
+    /* the change is the headline, and under it the street from above, today and after, one over the other */
+    w.innerHTML=CHG.headline(sc100(s0),sc100(s1),'ציון הרחוב')+'<figure><figcaption>היום</figcaption>'+q.p.today+'</figure><figure><figcaption>אחרי</figcaption>'+q.p.after+'</figure>'+
       '<p class="v-n">'+esc(q.p.where)+', מלמעלה. הציור מראה שינוי אחד, '+esc(q.c.title)+'; הציון כולל את כל השינויים ברחוב.</p>'+
       '<button type="button" class="ax-f sc-ill" data-sill>לאיור של כל הרחוב, של היום</button>';
     /* the card's own small drawing is of today: it gives its place to the two drawings */

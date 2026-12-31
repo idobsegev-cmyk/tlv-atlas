@@ -4,7 +4,7 @@
 //   web/*          the fonts and the 3D street, copied as they are
 //   data/*.json    precomputed by pipeline/, without the parts that only the pipeline reads
 //   --public       adds web/public/ (a page for a wrong address, icons, robots.txt): for a site of its own, not for the artifact
-import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
@@ -29,6 +29,9 @@ for (const f of data) {
   for (const k of Object.keys(d)) if ((old.test(k) || drop.includes(k)) && !named(k)) delete d[k];
   writeFileSync(join(dist, f), JSON.stringify(d));
 }
+// examples from the world for the changes (pipeline/data/precedents.json): the page asks for it, and shows nothing without it
+const prec = join(root, 'pipeline', 'data', 'precedents.json');
+if (existsSync(prec)) cpSync(prec, join(dist, 'precedents.json'));
 // the estimate of the city with every proposal carried out (docs/scenario-v60.md) is large and only one view asks for it: it is not preloaded
 const lazy = ['scenario.json', 'pub.json'];
 const sizes = Object.fromEntries(data.filter(f => !lazy.includes(f)).map(f => [f.slice(0, -5), statSync(join(dist, f)).size]));
@@ -36,6 +39,7 @@ const sizes = Object.fromEntries(data.filter(f => !lazy.includes(f)).map(f => [f
 const marks = Object.fromEntries(data.map(f => [f.slice(0, -5), createHash('sha256').update(readFileSync(join(dist, f))).digest('hex').slice(0, 8)]));
 const parts = t => t.replace(/<!--part:([\w.-]+)-->/g, (m, f) => readFileSync(join(root, 'web', 'parts', f), 'utf8').trim());
 const open = process.argv.includes('--public');   // the public site also has what only a site of its own needs: a page for a wrong address, icons for a home screen
+if (existsSync(prec)) marks.precedents = createHash('sha256').update(readFileSync(prec)).digest('hex').slice(0, 8);
 const page = parts(readFileSync(join(root, 'web', 'index.html'), 'utf8'))
   .replace('</head>', m => open ? '<link rel="manifest" href="site.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">\n' + m : m)
   .replace('/*sizes*/{}', () => JSON.stringify(sizes))

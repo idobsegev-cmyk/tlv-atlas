@@ -19,12 +19,12 @@ const linkName=n=>n==='הולכי רגל'?'מעבר הולכי רגל':n;
 
 function badge(c,x,y,n,col){const r=n>9?9:8;dot(c,x,y,r,col,'#fff',2);c.fillStyle='#fff';c.font='700 12px '+SANS();c.textAlign='center';c.textBaseline='middle';c.fillText(String(n),x,y+0.5);}
 function drawLinks(c,list,lw,maxN){c.setLineDash([6,4]);c.lineCap='butt';
-  list.forEach(k=>{c.beginPath();for(const e of k.ed){const a=E[2*e],b=E[2*e+1];c.moveTo(sx(NXY[2*a]),sy(NXY[2*a+1]));c.lineTo(sx(NXY[2*b]),sy(NXY[2*b+1]));}c.strokeStyle=CAND_COL;c.lineWidth=Math.max(4,lw*1.8);c.stroke();});
+  list.forEach(k=>rampStroke(c,k.ed,Math.max(4,lw*1.8)));
   c.setLineDash([]);c.lineCap='round';list.slice(0,maxN).forEach((k,i)=>badge(c,sx(k.x),sy(k.y),i+1,CAND_COL));}
 function drawBikeCand(c,lw){if(S.showCand)drawLinks(c,BCAND,lw,V.s>=0.12?15:5);if(S.showNbr)drawNbr(c,NBCAND,lw);}
 function badgeO(c,x,y,n,col){dot(c,x,y,9,'#fff',col,2.5);c.fillStyle=col;c.font='700 12px '+SANS();c.textAlign='center';c.textBaseline='middle';c.fillText(String(n),x,y+0.5);}
 function drawNbr(c,list,lw){const maxN=V.s>=0.12?20:8;c.setLineDash([2,4]);c.lineCap='round';
-  list.forEach(k=>{c.beginPath();for(const e of k.ed){const a=E[2*e],b=E[2*e+1];c.moveTo(sx(NXY[2*a]),sy(NXY[2*a+1]));c.lineTo(sx(NXY[2*b]),sy(NXY[2*b+1]));}c.strokeStyle=CAND_COL;c.lineWidth=Math.max(3.5,lw*1.6);c.stroke();});
+  list.forEach(k=>rampStroke(c,k.ed,Math.max(3.5,lw*1.6)));
   c.setLineDash([]);list.slice(0,maxN).forEach((k,i)=>badgeO(c,sx(k.x),sy(k.y),i+1,CAND_COL));}
 function drawWalkNbr(c,lw){if(S.showNwk)drawNbr(c,NWCAND,lw);}
 function drawCrossCand(c){if(!S.showCand)return;XCAND.slice(0,V.s>=0.12?30:10).forEach((o,i)=>badge(c,sx(o.x),sy(o.y),i+1,CAND_COL));}
@@ -32,9 +32,9 @@ const lensOn=k=>S.mode==='score'&&S.lens===k&&!S.origin;
 const crossOn=()=>lensOn('walk');
 const bikeLinksOn=()=>S.mode==='bike'||lensOn('bike');
 const laneCandOn=()=>S.mode==='bus'||lensOn('transit');
-function drawEntLink(c){const t=S.ent&&S.ent.t;if(t!=='bcand'&&t!=='xcand'&&t!=='nbcand'&&t!=='nwcand'||t==='xcand'&&S.arg)return;const k=(t==='bcand'?BCAND:t==='nbcand'?NBCAND:t==='nwcand'?NWCAND:XCAND)[S.ent.i];if(!k)return;
+function drawEntLink(c){const t=S.ent&&S.ent.t;if(S.scen&&(t==='bcand'||t==='nbcand'||t==='nwcand')){const k=(t==='bcand'?BCAND:t==='nbcand'?NBCAND:NWCAND)[S.ent.i];if(k)SCN.lit(c,k.ed,Math.max(5,V.s*9));return;}if(t!=='bcand'&&t!=='xcand'&&t!=='nbcand'&&t!=='nwcand'||t==='xcand'&&S.arg)return;const k=(t==='bcand'?BCAND:t==='nbcand'?NBCAND:t==='nwcand'?NWCAND:XCAND)[S.ent.i];if(!k)return;
   c.beginPath();for(const e of k.ed){const a=E[2*e],b=E[2*e+1];c.moveTo(sx(NXY[2*a]),sy(NXY[2*a+1]));c.lineTo(sx(NXY[2*b]),sy(NXY[2*b+1]));}
-  c.strokeStyle='#fff';c.lineWidth=Math.max(9,V.s*17);c.stroke();c.strokeStyle=t==='xcand'?'#121212':CAND_COL;c.lineWidth=Math.max(5,V.s*10);c.stroke();
+  rampStroke(c,k.ed,Math.max(5,V.s*10));
   if(t==='xcand'){dot(c,sx(k.x),sy(k.y),10,'#fff',CAND_COL,3);c.fillStyle=CAND_COL;c.font='700 14px '+SANS();c.textAlign='center';c.textBaseline='middle';c.fillText('+',sx(k.x),sy(k.y)+0.5);}}
 
   /* riding against the traffic: on each long enough edge, the cars' way in grey and the new way for bikes in the link colour (OSM direction) */
@@ -50,7 +50,7 @@ function hitInterventions(px,py,test){
   if(!S.showCand)return;
   if(bikeLinksOn())BCAND.forEach((o,i)=>test('bcand',i,o.x,o.y));
   if(crossOn())XCAND.forEach((o,i)=>test('xcand',i,o.x,o.y));}
-function hitLinkEdge(x,y){const b=bikeLinksOn(),w=crossOn();if(!(b&&(S.showCand||S.showNbr))&&!(w&&S.showNwk))return null;const e=nearestEdgeAt(x,y,Math.max(10,9/V.s));if(e<0)return null;
+function hitLinkEdge(x,y){if(S.scen)return null;const b=bikeLinksOn(),w=crossOn();if(!(b&&(S.showCand||S.showNbr))&&!(w&&S.showNwk))return null;const e=nearestEdgeAt(x,y,Math.max(10,HITPX/V.s));if(e<0)return null;
   if(b&&S.showCand){const i=BCAND.findIndex(k=>k.ed.includes(e));if(i>=0)return{t:'bcand',i};}
   if(b&&S.showNbr){const i=NBCAND.findIndex(k=>k.ed.includes(e));if(i>=0)return{t:'nbcand',i};}
   if(w&&S.showNwk){const i=NWCAND.findIndex(k=>k.ed.includes(e));if(i>=0)return{t:'nwcand',i};}
@@ -112,10 +112,10 @@ function drawFuture(c){const w=Math.max(2.6,V.s*6.5);
     for(let i=0;i<L.n;i++){const m=FUT.bike_committed.meta[i];if(m[5]<150)continue;const a=L.st[i],b=L.st[i+1],k=a+2*Math.floor((b-a)/4);const x=sx(L.xy[k]),y=sy(L.xy[k+1]);if(x<-20||y<-20||x>W+20||y>H+20)continue;
       const t=m[1]===1?'בביצוע':m[1]?String(m[1]):'';if(!t)continue;const tw=c.measureText(t).width+8;c.fillStyle=TOK.fut;c.fillRect(x-tw/2,y-7,tw,14);c.fillStyle='#fff';c.fillText(t,x,y+0.5);}}}
 function drawEntFuture(c){const t=S.ent&&S.ent.t;if(t!=='fbike'&&t!=='pbike')return;const L=t==='fbike'?BL.futBike:BL.planBike;c.beginPath();polyline(c,L,S.ent.i);
-  c.strokeStyle='#fff';c.lineWidth=Math.max(9,V.s*16);c.stroke();c.strokeStyle='#121212';c.lineWidth=Math.max(5,V.s*9);c.stroke();}
+  const o=L.st?L.xy.slice(L.st[S.ent.i],L.st[S.ent.i+1]):null;if(o)rampXY(c,o,Math.max(5,V.s*9));else{c.strokeStyle='#fff';c.lineWidth=Math.max(9,V.s*16);c.stroke();c.strokeStyle='#77746c';c.lineWidth=Math.max(5,V.s*9);c.stroke();}}
 
 /* ---------- hit testing ---------- */
-function hitFutLine(x,y){const tol=Math.max(8,10/V.s);let best=null,bd=tol;
+function hitFutLine(x,y){const tol=Math.max(8,(HITPX+1)/V.s);let best=null,bd=tol;
   const scan=(L,t)=>{for(let i=0;i<L.n;i++){for(let k=L.st[i];k<L.st[i+1]-2;k+=2){const d=segDistW(x,y,L.xy[k],L.xy[k+1],L.xy[k+2],L.xy[k+3]);if(d<bd){bd=d;best={t,i};}}}};
   scan(BL.futBike,'fbike');if(!best&&(S.mode==='bike'||S.lens==='bike'))scan(BL.planBike,'pbike');return best;}
 function labelFuture(t,i){if(t!=='fbike'&&t!=='pbike')return null;const m=futMeta(t==='pbike',i);return[FUT_KIND[m[0]],futWhen(m[1],m[2],t==='pbike')+' · '+fmtM(m[5])+' · לחצו לפרטים'];}
@@ -209,6 +209,7 @@ function drawBikeMap(c,lw){const lane=V.s>=LANE_S;if(lane!==laneWas){laneWas=lan
     if(d===2){one(BLN.xy,a,b,-o/2,col);one(BLN.xy,a,b,o/2,col);}else one(BLN.xy,a,b,0,col,d===0?[4,3]:null);}
   if(S.future){const L=BL.futBike;for(let i=0;i<L.n;i++){const m=FUT.bike_committed.meta[i];if(m[0]!==1&&m[0]!==2)continue;const a=L.st[i],b=L.st[i+1];
     if(m[0]===2){one(L.xy,a,b,-o/2,TOK.fut);one(L.xy,a,b,o/2,TOK.fut);}else one(L.xy,a,b,0,TOK.fut);}}
+  if(S.scen){c.setLineDash([]);SCN.lanes(c,w,o);}
   c.setLineDash([]);c.lineCap='round';}
 // a polyline drawn `o` px to its left, each vertex moved along the local normal
 function offLine(c,xy,a,b,o){for(let k=a;k<b;k+=2){const k0=Math.max(a,k-2),k1=Math.min(b-2,k+2);const dx=sx(xy[k1])-sx(xy[k0]),dy=sy(xy[k1+1])-sy(xy[k0+1]),L=Math.hypot(dx,dy)||1;
@@ -237,17 +238,17 @@ function drawNet(c,k){const L=nwList(k),w=Math.max(3,Math.min(9,V.s*9));const se
     L.forEach((r,i)=>{if(!show(r,i))return;for(const x of r.cross)if(xBad(x)&&(k==='bike'||!x[3]||x[6]>=2)){c.beginPath();c.arc(sx(x[0]),sy(x[1]),rr+3.5,0,7);c.strokeStyle='#fff';c.lineWidth=4;c.stroke();c.strokeStyle=DANGER;c.lineWidth=2.2;c.stroke();}});}
   drawGates(c,k);
   if(sel<0&&rsel<0&&ZB()>=1)labelNw(c,L,cols[2]);}
-function drawNwSel(c,r,w){c.beginPath();edgesPath(c,r.ed);c.strokeStyle='#fff';c.lineWidth=w+5;c.stroke();c.strokeStyle='#121212';c.lineWidth=w+2.5;c.stroke();
+function drawNwSel(c,r,w){c.beginPath();edgesPath(c,r.ed);c.strokeStyle='#fff';c.lineWidth=w+5;c.stroke();c.strokeStyle='#8d8980';c.lineWidth=w+2;c.stroke();c.strokeStyle='#fff';c.lineWidth=w+1;c.stroke();
   r.ed.forEach((e,j)=>{c.beginPath();edgesPath(c,[e]);if(r.kd[j]===0)c.setLineDash([5,4]);c.strokeStyle=colRG(r.sc[j]/100);c.lineWidth=w;c.stroke();c.setLineDash([]);});}
 // the open route: each 100 m piece in the colour of its score
 function netBins(r){if(r._eb)return r._eb;const nb=r.bins.length,L=r.st.len,eb=new Int16Array(r.ed.length);let cum=0;r.ed.forEach((e,j)=>{const mid=cum+EW[e]/2;cum+=EW[e];eb[j]=Math.min(nb-1,Math.floor(mid/L*nb));});return r._eb=eb;}
-function drawNetSel(c,r,w){if(r.pl)return routeLine(c,r,'#121212',w,true);const eb=netBins(r);c.beginPath();edgesPath(c,r.ed);c.strokeStyle='#fff';c.lineWidth=w+6;c.stroke();c.strokeStyle='#121212';c.lineWidth=w+3;c.stroke();
+function drawNetSel(c,r,w){if(r.pl)return routeLine(c,r,'#8d8980',w,true);const eb=netBins(r);c.beginPath();edgesPath(c,r.ed);c.strokeStyle='#fff';c.lineWidth=w+6;c.stroke();c.strokeStyle='#8d8980';c.lineWidth=w+3;c.stroke();c.strokeStyle='#fff';c.lineWidth=w+2;c.stroke();
   r.ed.forEach((e,j)=>{const b=r.bins[eb[j]];const v=b&&b.v!=null?b.v/100:0.5;c.beginPath();edgesPath(c,[e]);c.strokeStyle=colRG(v);c.lineWidth=w;c.stroke();});}
 function labelNw(c,L,col){if(V.s<0.11)return;c.font='700 12px '+SANS();c.textAlign='center';c.textBaseline='middle';
   L.forEach(r=>{if(!bbIn(r.bb)||r.st.len*V.s<220)return;const x=sx(r.c[0]),y=sy(r.c[1]);if(x<20||y<20||x>W-20||y>H-20)return;
     const t=r.name.slice(0,2).join(' · ');const tw=c.measureText(t).width+14;c.fillStyle=col;c.beginPath();c.roundRect?c.roundRect(x-tw/2,y-10,tw,20,10):c.rect(x-tw/2,y-10,tw,20);c.fill();c.fillStyle='#fff';c.fillText(t,x,y+0.5);});}
 function hitNet(x,y){const k=netOn();if(!k)return null;{const gh=hitGate(x,y);if(gh)return gh;}
-  if(k==='bike'){const tol=Math.max(10,9/V.s),R=netList('bike');for(let i=0;i<R.length;i++){const P=R[i].pl;if(!P)continue;for(let j=0;j<P.length-2;j+=2)if(segDistW(x,y,P[j],P[j+1],P[j+2],P[j+3])<tol)return{t:'bnet',i};}}const e=nearestEdgeAt(x,y,Math.max(10,9/V.s));if(e>=0){const i=nwEN(k)[e];if(i>=0)return{t:k==='walk'?'wnw':'bnw',i};}
+  if(k==='bike'){const tol=Math.max(10,HITPX/V.s),R=netList('bike');for(let i=0;i<R.length;i++){const P=R[i].pl;if(!P)continue;for(let j=0;j<P.length-2;j+=2)if(segDistW(x,y,P[j],P[j+1],P[j+2],P[j+3])<tol)return{t:'bnet',i};}}const e=nearestEdgeAt(x,y,Math.max(10,HITPX/V.s));if(e>=0){const i=nwEN(k)[e];if(i>=0)return{t:k==='walk'?'wnw':'bnw',i};}
   if(k==='walk'){for(let i=0;i<NET.wnet.length;i++){const r=NET.wnet[i];for(const q of r.rings)if(inRing(q,x,y))return{t:'wnw',i};}}return null;}
 function labelNetHit(t,i){
   if(t==='bnet'){const r=netList('bike')[i];return[r.name.join(' · '),(r.st.len/1000).toFixed(1)+' ק״מ · '+TIER[r.st.tier].l+' · לחצו לפירוט'];}
@@ -350,7 +351,7 @@ function focGaps(){const F=focusOf();if(!F)return null;if(F.gaps)return F.gaps;c
   const by=new Map();for(const e of good.concat(weak)){const n=sname(ES[e]);if(n)by.set(n,(by.get(n)||0)+EW[e]);}
   return F.gaps={good,weak,km:(sumE(good,e=>1)+sumE(weak,e=>1))/1000,top:[...by.entries()].sort((a,b)=>b[1]-a[1]).slice(0,5).map(q=>q[0])};}
 function drawFocGaps(c){if(!S.nwGap)return;const G=focGaps();if(!G)return;const w=Math.max(2.6,Math.min(7,V.s*7));c.setLineDash([4,4]);
-  for(const[ed,col] of [[G.weak,'#a8a49a'],[G.good,'#121212']]){if(!ed.length)continue;c.beginPath();edgesPath(c,ed);c.strokeStyle='#fff';c.lineWidth=w+2.5;c.stroke();c.strokeStyle=col;c.lineWidth=w;c.stroke();}c.setLineDash([]);}
+  for(const[ed,col] of [[G.weak,'#a8a49a'],[G.good,'#57534e']]){if(!ed.length)continue;c.beginPath();edgesPath(c,ed);c.strokeStyle='#fff';c.lineWidth=w+2.5;c.stroke();c.strokeStyle=col;c.lineWidth=w;c.stroke();}c.setLineDash([]);}
 function gapSection(){const F=focusOf();if(!F)return '';const G=S.nwGap?focGaps():null;
   return '<section><div class="tgl">'+tog('t-nwgap',!!S.nwGap,F.k==='walk'?'רחובות טובים קרובים שלא מחוברים':'שבילים קרובים שלא מחוברים',F.k==='walk'?'רחובות עם ציון 60 ומעלה, עד 400 מ׳ מהסביבה, שלא שייכים לאף סביבת הליכה, ברצף של 150 מ׳ לפחות: אזורים שהיו יכולים להיות חלק ממנה אם החיבור אליהם היה טוב יותר':'שבילים עד 400 מ׳ מהרשת שלא מחוברים אליה. כתום כהה: שביל טוב בשני כיוונים; בהיר: שביל חלש')+'</div>'+
     (G?'<p class="note">'+(G.km?G.km.toFixed(1)+' ק״מ, בעיקר ב'+esc(G.top.join(', '))+'. מסומנים בקו מקווקו.':'אין כאלה עד 400 מ׳.')+'</p>':'')+

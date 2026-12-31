@@ -5,21 +5,28 @@
    It is never 2031: entering it turns 2031 off, and any press on the year leaves it. What is computed from today (the catalogue of proposals, their
    drawings) is computed inside SCN.today, so that the ids and the "today" pictures stay those of today */
 const SCN=(()=>{
-  let D=null,A=null,B=null,loading=null,want=0;
+  let D=null,A=null,B=null,NEW=null,loading=null,want=0;
   const CKEY={cross:'w_cross',xing:'w_xing',shade:'w_shade',sw:'w_sw',wid:'w_wid',lot:'w_lot',noise:'w_noise',path:'b_path',net:'b_net',comf:'b_comf',street:'b_street',pri:'t_pri'};
   /* the arrays that are written in place (they are const), with today's copy kept */
   const inPlace=()=>[[ENDB,'noise_db',Uint8Array],[EVEH,'veh',Uint16Array],[EVSRC,'veh_src',Uint8Array],[SH,'shade_walk',Uint8Array],[EPED,'edge_ped',Uint8Array],[LSWD,'sw_dm',Uint8Array],[LBLOCK,'block_m',Uint16Array],[LLANES,'lanes_xing',Uint8Array]].filter(([a,k])=>a&&D.edges[k]);
   function load(){if(D)return Promise.resolve(D);if(loading)return loading;const v=window.__V&&window.__V.scenario;
     return loading=fetch('scenario.json'+(v?'?v='+v:'')).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(j=>{if(j.edges_n!==M)throw new Error('scenario.json does not match the street network');return D=j;}).finally(()=>{loading=null;});}
   /* decode once: A the after-state, B today's copies of what is overwritten */
-  function prepare(){if(A)return;const X_=D.edges;const LU=LUq();A={LS:{},CF:{},place:[],u:{}};B={place:[],u:{},CF:{},LS:{}};
+  function prepare(){if(A)return;const X_=Object.assign({},D.edges,alt()&&alt().edges);const LU=LUq();A={LS:{},CF:{},place:[],u:{}};B={place:[],u:{},CF:{},LS:{}};
     for(const k of ['score','walk','bike','transit']){A.LS[k]=u8f(X_[k]);B.LS[k]=LS[k];}
     for(const k in CKEY){A.CF[k]=u8f(X_[CKEY[k]]);B.CF[k]=CF[k];}
     for(const k of ['u_street','u_surr']){A.u[k]=u8f(X_[k]);B.u[k]=LU[k];}
     for(const[a,k,T] of inPlace()){A.place.push(dec(X_[k],T));B.place.push(a.slice());}
-    A.bike=dec(X_.edge_bike,Uint8Array);A.bq=dec(X_.bq,Uint8Array);A.bdirs=dec(X_.bdirs,Uint8Array);}
+    A.bike=dec(X_.edge_bike,Uint8Array);A.bq=dec(X_.bq,Uint8Array);A.bdirs=dec(X_.bdirs,Uint8Array);
+    /* what the map has a symbol for and the file has no array of: car-free streets (the walking halo) and bus lanes (the yellow of the bus layer) */
+    const ped=dec(X_.edge_ped,Uint8Array);NEW={ped:new Set(),bus:new Set(),bike:[]};
+    for(const c of changes())if((c.cat==='bus_lane'||c.cat==='bus_gate'||c.cat==='bus_corridor')&&!c.bus_street)for(const e of c.ea)if(!EBL[e])NEW.bus.add(e);
+    A.walk=WALKONLY.slice();B.walk=WALKONLY.slice();A.ebl=EBL.slice();B.ebl=EBL.slice();for(const e of NEW.bus)A.ebl[e]=1;
+    for(let e=0;e<M;e++){if(ped[e]===1&&EPED[e]!==1){NEW.ped.add(e);A.walk[e]=1;}
+      if(A.bike[e]&&(!EBIKE[e]||A.CF.path[e]>B.CF.path[e]||A.bdirs[e]!==LBDIRS[e]))NEW.bike.push(e);}
+    NEW.bikeSet=new Set(NEW.bike);}
   function swap(on){const Q=on?A:B,LU=LUq();for(const k in Q.LS)LS[k]=Q.LS[k];for(const k in Q.CF)CF[k]=Q.CF[k];for(const k in Q.u)LU[k]=Q.u[k];
-    inPlace().forEach(([a],i)=>a.set(Q.place[i]));for(let e=0;e<M;e++){const d=ENDB[e];ENOISE[e]=d<=55?1:d<=60?2:d<=65?3:d<=70?4:d<=75?5:6;}
+    inPlace().forEach(([a],i)=>a.set(Q.place[i]));WALKONLY.set(Q.walk);EBL.set(Q.ebl);for(let e=0;e<M;e++){const d=ENDB[e];ENOISE[e]=d<=55?1:d<=60?2:d<=65?3:d<=70?4:d<=75?5:6;}
     EBK=on?A.bike:EBIKE;BQK=on?A.bq:LBQ;BDK=on?A.bdirs:LBDIRS;CTR.fill(0);}
   /* run fn on today's data: the catalogue and every "today" drawing */
   function today(fn){if(!S.scen)return fn();S.scen=0;swap(false);try{return fn();}finally{swap(true);S.scen=1;}}
@@ -46,49 +53,62 @@ const SCN=(()=>{
     for(let i=NAV.stack.length-1;i>=0;i--)if(NAV.stack[i].ent&&NAV.stack[i].ent.t==='scn')NAV.stack.splice(i,1);
     const mine=S.ent&&S.ent.t==='scn';if(mine)closeCard();refresh();if(!mine&&!keep)redraw();}
 
-  /* ---------- the map: what changes, in ink, by line style. Colour stays the score of the after-state ---------- */
-  const KIND={pedestrian_street:'ped',bike_path:'bike',contraflow:'bike',bus_lane:'bus',bus_gate:'bus',trees_shade:'other',calming:'other',sidewalk:'other',lane_removal:'other',crossing:'other',lot_front:'other'};
-  const cats=()=>ORDER.filter(k=>k==='plans'||D.categories[k]);
-  const ORDER=['pedestrian_street','bike_path','contraflow','bus_lane','bus_gate','lane_removal','sidewalk','crossing','trees_shade','calming','lot_front','corner','stop','signal','bike_street','square','part_time','modal_filter','plans'];
+  /* ---------- the map: today's map with the after-state in it. Additions are drawn with the symbols today's map has for what exists; nothing in ink ---------- */
+  const cats=()=>ORDER.filter(k=>k==='plans'||D.categories[k]&&D.categories[k].n>0);
+  const ORDER=['new_path','new_bridge','new_park','new_centre','new_shops','bike_share','new_bike','bus_corridor','pedestrian_street','bike_path','contraflow','bus_lane','bus_gate','lane_removal','sidewalk','crossing','trees_shade','calming','lot_front','corner','stop','signal','bike_street','square','part_time','modal_filter','plans'];
   const F={off:new Set()};
   const on_=k=>!F.off.has(k);
-  let GEO=null;
-  function changes(){if(D.__ready)return D.changes;for(const c of D.changes){c.ea=c.ed?dec(c.ed,Int32Array):new Int32Array(0);}D.__ready=1;return D.changes;}
+  /* the chosen alternative (scenario.json v2, docs/scenario-v60.md "Contract v2"): the top-level fields are the balanced one, and careful and ideal carry
+     the edge arrays that differ and the ids of what is in them. A file without alternatives is the balanced one */
+  let ALT='balanced',CH=null,EXTRA=null;
+  const alt=()=>D&&D.alternatives&&D.alternatives[ALT]||null;
+  const inAlt=(q,ids)=>{const a=alt();if(!a)return true;return a[ids]?a[ids].includes(q.id):!q.alts||q.alts.includes(ALT);};
+  function changes(){if(!D.__ready){for(const c of D.changes)c.ea=c.ed?dec(c.ed,Int32Array):new Int32Array(0);D.__ready=1;}
+    return CH||(CH=D.changes.filter(c=>inAlt(c,'change_ids')));}
+  /* another alternative brings its own city, neighbourhoods, edge arrays and ids; changes() filters by them, and the categories are counted again */
+  let TOP=null;
+  const POINTS=/^(new_centre|new_shops|bike_share)$/;
+  function setAlt(name){if(name===ALT)return true;const Q=D&&D.alternatives&&D.alternatives[name];if(!Q)return false;
+    changes();if(!TOP)TOP={city:D.city,hoods:D.hoods,categories:D.categories};
+    const was=S.scen;if(was){wipe();swap(false);S.scen=0;S.mlHi=null;}
+    ALT=name;A=B=NEW=CH=EXTRA=RANKED=null;const top=name==='balanced';
+    D.city=top?TOP.city:Object.assign({},TOP.city,Q.city);D.hoods=top?TOP.hoods:Q.hoods||TOP.hoods;
+    const cs=changes();D.categories={};
+    for(const q in TOP.categories){const L=cs.filter(c=>c.cat===q),set=new Set();let m=0;for(const c of L)for(const e of c.ea)set.add(e);for(const e of set)m+=EW[e];
+      const pt=POINTS.test(q),nw=pt||/^new_(path|bridge|park)$/.test(q),ids=nw&&(pt?Q.shop_ids:q==='new_park'?Q.park_ids:Q.link_ids),
+        n=!nw?L.length:(pt?(D.new_shops||[]).filter(o=>o.cat===q):q==='new_park'?D.new_parks||[]:(D.new_links||[]).filter(l=>l.cat===q)).filter(o=>!ids||ids.includes(o.id)).length;
+      if(n)D.categories[q]=Object.assign({},TOP.categories[q],{n},nw?{}:{km:m/1000,scored:L.filter(c=>c.eff).length});}
+    if(was){prepare();S.scen=1;swap(true);refresh();redraw();}return true;}
   const plans=()=>CITYP.L.filter(p=>p.k==='lane'||p.k==='swap'||p.k==='sea');
   const list=()=>changes().filter(c=>on_(c.cat));
-  /* the edges and the points of the chosen categories, once for every choice */
-  function geo(){const key=[...F.off].sort().join();if(GEO&&GEO.key===key)return GEO;const S_={ped:new Set(),bike:new Set(),bus:new Set(),other:new Set()},pts=[],p=new Set();
-    for(const c of list()){/* a closure left out because of the buses is not drawn as a closed street */const k=c.bus_street?null:KIND[c.cat];if(k)for(const e of c.ea)S_[k].add(e);else pts.push(c);}
-    if(on_('plans'))for(const q of plans())for(const e of q.ed)p.add(e);
-    const arr=s=>Int32Array.from(s);return GEO={key,ped:arr(S_.ped),bike:arr(S_.bike),bus:arr(S_.bus),other:arr(S_.other),plans:arr(p),pts};}
-  function path(c,ed,keep){const[X0,Y0,X1,Y1]=viewRect(40/V.s);c.beginPath();for(const e of ed){if(keep&&!keep(e))continue;const a=E[2*e],b=E[2*e+1],ax=NXY[2*a],ay=NXY[2*a+1],bx=NXY[2*b],by=NXY[2*b+1];
-    if((ax<X0&&bx<X0)||(ax>X1&&bx>X1)||(ay<Y0&&by<Y0)||(ay>Y1&&by>Y1))continue;c.moveTo(sx(ax),sy(ay));c.lineTo(sx(bx),sy(by));}}
-  const widths=lw=>{const far=V.s<0.5;return[far?Math.max(0.7,lw*0.62):lw*0.85,Math.max(2.4,lw*2.2)];};
-  /* under the coloured streets: an ink edge around a street that changes in any other way */
-  function under(c,lw){const g=geo(),W_=widths(lw),far=V.s<0.16;c.save();c.lineCap='butt';
-    for(const main of [0,1]){path(c,g.other,e=>PROTO_MAIN[e]===main);c.strokeStyle=far?'rgba(18,18,18,.3)':'rgba(18,18,18,.55)';c.lineWidth=W_[main]+(far?1.2:3);c.stroke();c.strokeStyle='#fbfaf7';c.lineWidth=W_[main]+(far?0:.6);c.stroke();}
+  /* a bicycle path the scenario adds or improves, one lane a direction as in drawBikeMap: the geometry of today's lanes does not have it */
+  function lanes(c,w,o){const[X0,Y0,X1,Y1]=viewRect(40/V.s),xy=new Float32Array(4);
+    for(const e of NEW.bike){const a=E[2*e],b=E[2*e+1];xy.set([NXY[2*a],NXY[2*a+1],NXY[2*b],NXY[2*b+1]]);
+      if((xy[0]<X0&&xy[2]<X0)||(xy[0]>X1&&xy[2]>X1)||(xy[1]<Y0&&xy[3]<Y0)||(xy[1]>Y1&&xy[3]>Y1))continue;const P_=CF.path[e];
+      c.strokeStyle=BQT[Math.min(2,P_===P_?bqTier(P_):2)].c;c.lineWidth=w;for(const off of BDK[e]===2?[-o/2,o/2]:[0]){c.beginPath();offLine(c,xy,0,4,off);c.stroke();}}}
+  /* a chosen or pointed-at stretch: its own score colours on a white casing, never ink */
+  function lit(c,ed,w){c.save();c.lineCap='round';c.beginPath();edgesPath(c,ed);c.strokeStyle='#fff';c.lineWidth=w+6;c.stroke();
+    for(const e of ed){c.beginPath();edgesPath(c,[e]);c.strokeStyle=colRG(scoreT(SCORE[e]));c.lineWidth=w;c.stroke();}c.restore();}
+  /* new_links [{id, kind walk|bike (bike: shared with walking), bridge, pts}] and new_parks [{id, polygon}], both optional; map metres, pairs or flat */
+  const flat=p=>Array.isArray(p&&p[0])?p.flat():p||[];
+  const extra=()=>EXTRA||(EXTRA={links:(D.new_links||[]).filter(q=>inAlt(q,'link_ids')).map(q=>({kind:q.kind,bridge:q.bridge,xy:flat(q.pts||q.polyline)})).filter(q=>q.xy.length>=4),
+    parks:(D.new_parks||[]).filter(q=>inAlt(q,'park_ids')).map(q=>flat(q.polygon)).filter(q=>q.length>=6),
+    shops:(D.new_shops||[]).filter(q=>inAlt(q,'shop_ids'))});
+  const trail=(c,p,close)=>{c.moveTo(sx(p[0]),sy(p[1]));for(let k=2;k<p.length;k+=2)c.lineTo(sx(p[k]),sy(p[k+1]));if(close)c.closePath();};
+  function parks(c){const P_=extra().parks;if(!P_.length)return;c.beginPath();for(const p of P_)trail(c,p,true);c.fill();}
+  /* drawn as the ways that are not streets (060-ways.js): long dashes for a path ridden, dots on foot, a bridge with its two sides, green in the lens */
+  function links(c){const L=extra().links;if(!L.length)return;const r=WAYS?WAYS.role():'';c.save();
+    for(const q of L){const foot=q.kind==='walk',green=r==='walk'||r==='bike'&&!foot,w=(green?1.25:1)*clamp(0.9+V.s*0.9,1,2.6);c.beginPath();trail(c,q.xy);c.setLineDash([]);
+      if(q.bridge&&V.s>=0.3){c.lineCap='butt';for(const[col,d] of [[green?'#2f7d4f':'#6b675d',5.4],['#fff',3.2]]){c.strokeStyle=col;c.lineWidth=w+d;c.stroke();}}
+      else{c.lineCap='round';c.strokeStyle='rgba(251,250,247,.9)';c.lineWidth=w+2.2;c.stroke();}
+      c.strokeStyle=green?'#2f7d4f':'#8b8f7f';c.lineWidth=foot?w*1.25:w;c.lineCap=foot?'round':'butt';c.setLineDash(foot?[0.01,w*2.6]:[w*3.6,w*2.4]);c.stroke();}
     c.restore();}
-  function over(c,lw){const g=geo(),W_=widths(lw),far=V.s<0.16;c.save();
-    /* bus priority: two thin ink rails along the street, its own colour between them */
-    c.lineCap='butt';for(const main of [0,1]){path(c,g.bus,e=>PROTO_MAIN[e]===main);c.strokeStyle='#121212';c.lineWidth=W_[main]+(far?2.2:5);c.stroke();c.strokeStyle='#fff';c.lineWidth=W_[main]+(far?1:2);c.stroke();}
-    {const scored=streetKind()==='score';for(const e of g.bus){if(!inView(EMX[e],EMY[e],80))continue;const a=E[2*e],b=E[2*e+1];c.beginPath();c.moveTo(sx(NXY[2*a]),sy(NXY[2*a+1]));c.lineTo(sx(NXY[2*b]),sy(NXY[2*b+1]));c.strokeStyle=scored?colRG(scoreT(SCORE[e])):MUTED;c.lineWidth=W_[PROTO_MAIN[e]];c.stroke();}}
-    /* a bicycle path: ink dashes on a white line */
-    path(c,g.bike);c.strokeStyle='#fff';c.lineWidth=far?2:4;c.stroke();c.setLineDash(far?[4,3]:[8,5]);c.strokeStyle='#121212';c.lineWidth=far?1.2:2;c.stroke();c.setLineDash([]);
-    /* a street without cars: round ink dots */
-    c.lineCap='round';path(c,g.ped);c.strokeStyle='#fff';c.lineWidth=far?4:8;c.stroke();c.setLineDash([.1,far?4:9]);c.strokeStyle='#121212';c.lineWidth=far?3:5.5;c.stroke();c.setLineDash([]);
-    /* what the city announced: dash and dot */
-    path(c,g.plans);c.lineCap='butt';c.strokeStyle='#fff';c.lineWidth=far?3:6;c.stroke();c.setLineDash([10,4,2,4]);c.strokeStyle='#44423d';c.lineWidth=far?1.6:3;c.stroke();c.setLineDash([]);
-    /* proposals whose effect is not computed: a small ring, from the neighbourhood view */
-    if(V.s>=0.25){const r=V.s<0.6?2.2:3.2;for(const q of g.pts){if(!inView(q.x,q.y))continue;dot(c,sx(q.x),sy(q.y),r,'#fff','#121212',1.2);}}
-    c.restore();}
-  const legend=()=>{const g=geo(),k=(st,t)=>'<span><i style="'+st+'"></i>'+t+'</span>',out=[];
-    if(g.ped.length)out.push(k('background:radial-gradient(circle,#121212 2px,transparent 2.5px) 0 50%/6px 6px repeat-x;width:18px;height:6px','מדרחוב'));
-    if(g.bike.length)out.push(k('background:repeating-linear-gradient(90deg,#121212 0 6px,transparent 6px 9px);width:18px;height:2px','שביל אופניים'));
-    if(g.bus.length)out.push(k('border-block:2px solid #121212;width:18px;height:7px;background:#ece7dc','עדיפות לאוטובוסים'));
-    if(g.other.length)out.push(k('width:18px;height:6px;background:#e6e2d8;border:1px solid #6b6862','שינוי אחר ברחוב'));
-    if(g.plans.length)out.push(k('background:repeating-linear-gradient(90deg,#44423d 0 8px,transparent 8px 10px,#44423d 10px 12px,transparent 12px 14px);width:18px;height:3px','תוכנית של העירייה'));
-    if(g.pts.length)out.push(k('width:8px;height:8px;border-radius:50%;border:1.5px solid #121212;background:#fff','בלי חישוב השפעה (מקרוב)'));
-    return out.length?'<div class="lg-k lg-scn">'+out.join('')+'</div>':'';};
+  /* what under the pointer does not exist yet */
+  function newAt(x,y){const tol=Math.max(8,8/V.s),X_=extra();
+    for(const q of X_.links)for(let k=0;k<q.xy.length-2;k+=2)if(segDistW(x,y,q.xy[k],q.xy[k+1],q.xy[k+2],q.xy[k+3])<tol)
+      return q.bridge?(q.kind==='walk'?'גשר להולכי רגל':'גשר להולכי רגל ולאופניים')+', דורש בנייה':q.kind==='walk'?'שביל הליכה':'שביל להולכי רגל ולאופניים';
+    for(const p of X_.parks)if(inRing(p,x,y))return'גינה';
+    const e=nearestEdgeAt(x,y,tol);if(e<0)return'';return NEW.ped.has(e)?'רחוב להולכי רגל':NEW.bus.has(e)?'נתיב לאוטובוסים':NEW.bikeSet.has(e)?'שביל אופניים':'';}
 
   /* ---------- residents along a change, and what it takes ---------- */
   let GRID=null,RES=new Map();
@@ -108,15 +128,18 @@ const SCN=(()=>{
   function ranked(){if(!RANKED)RANKED=changes().filter(c=>c.eff&&c.eff.score>0).map(c=>({c,v:c.eff.score*residents(c)})).sort((a,b)=>b.v-a.v);return RANKED.filter(o=>on_(o.c.cat));}
 
   /* ---------- opening a change: the site's own card of that proposal ---------- */
-  function ensure(c){if(FIXID.has(c.id))return true;fixesFor(new Set());if(FIXID.has(c.id))return true;
+  function ensure(c){/* a neighbourhood proposal has its own card (387) */if(String(c.id).startsWith('nv-'))return true;if(FIXID.has(c.id))return true;fixesFor(new Set());if(FIXID.has(c.id))return true;
     if(c.id.startsWith('cn-'))IDEA.corner(+c.id.slice(3));
     else{const sids=new Set();for(const e of c.ea||[])if(goodName(SNAMES[ES[e]]))sids.add(ES[e]);for(const sid of sids){const r=ROADS.find(q=>q.sid===sid)||IDEA.rOf(sid);if(r&&r.edges&&r.edges.length)FIX.onStreet(r);if(FIXID.has(c.id))break;}}
     return FIXID.has(c.id);}
-  function open(c){NAV.src='card';S.mlHi=null;const ok=today(()=>ensure(c));
+  function open(c){NAV.src='card';S.mlHi=null;
+    /* a proposal of the neighbourhood step (scenario v2) is not in the site's catalogue: it has a card of its own, from its net, checks and connections */
+    if(String(c.id).startsWith('nv-')){openEntity({t:'nprop',i:D.changes.indexOf(c)});if(c.ea.length)fitEdges(c.ea,220);else flyTo(c.x,c.y,Math.max(V.s,1.2));return;}
+    const ok=today(()=>ensure(c));
     if(ok){fixCard(FIXID.get(c.id));}else if(c.ea.length){fitEdges(c.ea,200);openStreetAt(c.ea[c.ea.length>>1]);return;}
     if(c.ea.length)fitEdges(c.ea,220);else flyTo(c.x,c.y,Math.max(V.s,1.2));}
   const byId=id=>changes().find(c=>c.id===id);
 
-  return{load,on,off,today,under,over,legend,open,ensure,byId,changes,list,ranked,residents,effort,plans,cats,F,on_,get data(){return D;},
+  return{load,on,off,today,setAlt,get news(){return NEW;},extra,get alt(){return ALT;},alternative:alt,lanes,lit,parks,links,newAt,open,ensure,byId,changes,list,ranked,residents,effort,plans,cats,F,on_,get data(){return D;},
     card:()=>SCN.showCard(),get pending(){return !!loading;}};})();
 /* scenario: end */

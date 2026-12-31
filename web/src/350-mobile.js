@@ -87,6 +87,12 @@ const MOB=(()=>{
     /* no opening paragraph: the claims themselves, as the opening's contents */
     const sec0=R.querySelector('section.ax[data-ax]');if((!lead||words(lead)<30)&&sec0){const ol=document.createElement('ol');ol.className='ms-idx';[...sec0.querySelectorAll('.ax-b .axb-t')].forEach((t,k)=>{const li=document.createElement('li');const b=document.createElement('button');b.type='button';b.textContent=t.textContent;b.onclick=e=>{e.stopPropagation();go(k+1);};li.appendChild(b);ol.appendChild(li);});if(ol.children.length)body.insertBefore(ol,sx&&!first?body.querySelector('.sx'):null);}
     slides.push({el:cov,k:'cover',t:title});
+    /* with every proposal carried out, what changes here (387) is the second slide, before the claims */
+    const scx=R.querySelector(':scope>.sc-x')||R.querySelector(':scope>#hfix:has(>.sc-x)');
+    if(scx){const sl=document.createElement('section');sl.className='ms-s ms-sc';sl.appendChild(take(scx));slides.push({el:sl,k:'sec',t:title});}
+    /* and the street before and after (386): the headline opens the cover, the two drawings are a slide of their own */
+    const sct=R.querySelector(':scope>.sct');
+    if(sct){const hd=sct.querySelector('.chg-head');if(hd)cov.querySelector('.ms-sub').after(take(hd));const sl=document.createElement('section');sl.className='ms-s ms-sc';sl.appendChild(take(sct));slides.push({el:sl,k:'sec',t:title});}
     /* one slide per claim, in the card's own ground and drawing */
     const sec=R.querySelector('section.ax[data-ax]'),bs=sec?[...sec.querySelectorAll('.ax-b')]:[];
     if(sec)[...sec.querySelectorAll('.ax-c')].forEach((a,i)=>{const sl=document.createElement('section');sl.className='ms-s ms-c';sl.style.setProperty('--g',a.style.getPropertyValue('--g')||'#fff');
@@ -95,7 +101,7 @@ const MOB=(()=>{
       const ca=take(a);cs.appendChild(ca);sl.appendChild(cs);const r_=ca.querySelector('.ax-r');if(r_)fold(r_);
       slides.push({el:sl,k:'claim',i,t:(a.querySelector('.ax-h')||{}).textContent||'',b:bs[i],see:a.querySelector('.ax-see')});});
     /* what is left of the card: fixes, lists, destinations, the strip along the street, sources */
-    const used=new Set([head,around,lead&&lead.closest('section'),sec,R.querySelector('#cdet'),st.plan,st.cred]);const rest=[...R.children].filter(n=>n.nodeType===1&&!used.has(n)&&!n.hidden&&!n.classList.contains('navb')&&!n.classList.contains('illthumb')&&!n.classList.contains('gsky')&&!n.classList.contains('crs')&&!n.classList.contains('wk-open')&&n.id!=='cdet'&&(n.textContent||'').trim());
+    const used=new Set([scx,sct,head,around,lead&&lead.closest('section'),sec,R.querySelector('#cdet'),st.plan,st.cred]);const rest=[...R.children].filter(n=>n.nodeType===1&&!used.has(n)&&!n.hidden&&!n.classList.contains('navb')&&!n.classList.contains('illthumb')&&!n.classList.contains('gsky')&&!n.classList.contains('crs')&&!n.classList.contains('wk-open')&&n.id!=='cdet'&&(n.textContent||'').trim());
     /* a card with no claims and hardly a word is one screen: its few facts stand under the title, and nothing moves on by itself */
     if(rest.length&&!sec&&words(body)<30&&!cov.querySelector('.ms-ba')){const w=document.createElement('div');w.className='ms-few';rest.forEach(n=>{const c=take(n);if((c.textContent||'').trim())w.appendChild(c);});body.appendChild(w);rest.length=0;}
     /* sources alone are no slide: they close the last one */

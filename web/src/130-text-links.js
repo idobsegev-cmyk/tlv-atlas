@@ -29,10 +29,10 @@ const MLX=(()=>{let hov=null;
   /* drawn over everything: the place in ink with a white casing, a ring for a point */
   function draw(c){const L=[];if(hov)L.push([hov,0.55]);const h=S.mlHi;if(h){if(h.ent!==S.ent)S.mlHi=null;else L.push([h.t,1]);}
     for(const[t,al]of L){const lw=Math.max(4,V.s*9);c.globalAlpha=al;
-      if(t.ed&&t.ed.length){for(const[w,col]of[[lw+5,'#fff'],[lw,'#121212']]){c.beginPath();for(const e of t.ed){const a=E[2*e],b=E[2*e+1];c.moveTo(sx(NXY[2*a]),sy(NXY[2*a+1]));c.lineTo(sx(NXY[2*b]),sy(NXY[2*b+1]));}c.strokeStyle=col;c.lineWidth=w;c.stroke();}}
-      if(t.x!=null){const x=sx(t.x),y=sy(t.y);c.beginPath();c.arc(x,y,9,0,7);c.fillStyle='#fff';c.fill();c.lineWidth=3;c.strokeStyle='#121212';c.stroke();}
-      if(t.lines&&t.lines.length){c.save();c.lineCap='round';c.lineJoin='round';for(const[w,col]of[[lw+4,'#fff'],[Math.max(3,lw*0.6),'#121212']]){c.beginPath();for(const l of t.lines){c.moveTo(sx(l[0]),sy(l[1]));for(let k=2;k<l.length;k+=2)c.lineTo(sx(l[k]),sy(l[k+1]));}c.strokeStyle=col;c.lineWidth=w;c.stroke();}c.restore();}
-      if(t.pts)for(const p of t.pts){const x=sx(p[0]),y=sy(p[1]),r=Math.max(6,Math.min(16,(p[2]||8)*V.s));c.beginPath();c.arc(x,y,r,0,7);c.fillStyle='rgba(255,255,255,.85)';c.fill();c.lineWidth=2.5;c.strokeStyle='#121212';c.stroke();}
+      if(t.ed&&t.ed.length&&S.scen)SCN.lit(c,t.ed,lw);else if(t.ed&&t.ed.length)rampStroke(c,t.ed,lw);
+      if(t.x!=null){const x=sx(t.x),y=sy(t.y);c.beginPath();c.arc(x,y,9,0,7);c.fillStyle='#fff';c.fill();c.lineWidth=3;c.strokeStyle='#57534e';c.stroke();}
+      if(t.lines&&t.lines.length){c.save();c.lineCap='round';c.lineJoin='round';for(const l of t.lines)rampXY(c,l,Math.max(3,lw*0.6));c.restore();}
+      if(t.pts)for(const p of t.pts){const x=sx(p[0]),y=sy(p[1]),r=Math.max(6,Math.min(16,(p[2]||8)*V.s));c.beginPath();c.arc(x,y,r,0,7);c.fillStyle='rgba(255,255,255,.85)';c.fill();c.lineWidth=2.5;c.strokeStyle='#57534e';c.stroke();}
       c.globalAlpha=1;}}
   return {go,draw};})();
 function mlOverlay(c){MLX.draw(c);}

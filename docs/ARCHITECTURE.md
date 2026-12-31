@@ -36,6 +36,9 @@ number. Add a module with a free number; the build picks it up.
 |---|---|
 | 010-util, 020-data, 025-border, 027-closed, 030-model | DOM helpers and decoding; the data as typed arrays, the text of each file is dropped once parsed; what lies beyond the city line (`BORDER`); what is closed to cars already, and when (`CLOSED`); the state `S`, `LENSES`, `COMP`, icons |
 | 040-map, 050-interventions, 055-flow, 060-ways | The view, the cached scene, labels, 3D tilt; proposals and networks; which way lanes run; `WAYS`, the ways that are not streets |
+| `062-paths.js` | ways without cars grouped and scored like streets (`data/paths.json`, `pipeline/paths_v62.py`) |
+| `064-strong.js` | the strong walk, bike and transit networks and their breaks (card `#c=strong.0..2`), the connections section `showCard` appends to every place card, tap priority for what is highlighted |
+| `065-strip.js` | the way from start to end under five headings (useful, safe, comfortable, interesting, meaningful), not part of any score |
 | 070-cards, 080-drawer, 090-illustration | The card shell `showCard` and every entity card; the drawer under the map; the street from above, the street card |
 | 100-ui, 110-search, 112-start, 120-boot | Tooltips, clicks, legend, area panel, tablet sheet; search and the methods page; what the search offers before a letter (`START`); first render and `PROTO_ROUTE`, the address |
 | 130-text-links, 140-narrative, 150-section, 155-fix-words, 160-fixes | Links inside texts (`ML`); a street in words (`NARR`); a block as a model (`SEC`); what every kind of proposal changes and why (`WORDS`); one format for every proposal (`FIX`) |
@@ -49,6 +52,11 @@ number. Add a module with a free number; the build picks it up.
 | 350-mobile, 360-guide, 365-versus, 370-share, 374-table, 375-how | The phone (`MOB`); the first visit (`GUIDE`); two streets side by side (`VS`); the address of a card and the button that passes it on; all streets as a CSV (`TABLE`); the methods page from anywhere |
 | 376-ux | The loading state (`html.ready`), the map by keyboard, the reading place when tabs are switched, thumbs by tap on touch, drawings held still while the map moves |
 | 385-scenario, 386-scenario-card | The state "עם כל ההצעות" (`SCN`): loads `scenario.json`, swaps the arrays, the ink on the map; its card, filters, and its lists in the panel, a neighbourhood and a street (`docs/scenario-v60.md`) |
+| 387-scenario-here | In that state every card says first what changes in its place (`SCN.decorate` by a `MutationObserver`): changes, new links and parks that touch it, scores today and after, what they connect, for and against, an example. Cards `nlink.N` and `npark.N`, the switch of the three alternatives (`SCN.setAlt` in 385, address `&a=`), and the drawing and hit test of the new links and parks (`SCN.drawNew`; set `SCN.drawsNew` if 385 draws them itself) |
+| 388-changes | The same state on the map (`CHG`): "changes in focus" (unchanged streets grey-tinted, changed ones wider with a white casing by the rise of the lens score), the growth and fade when the alternative or lens changes, the today / alternative divider (`&sw=`, `&fc=0`), the legend of what changed (km, residents), the switches and the way in on the map, the before → after headline, and `precedents.json` (copied by the build from `pipeline/data/` when it exists) |
+| 390-feel | On the city card, for the balanced alternative: how it may feel in three stages. The site's own words, labelled as an estimate; numbers from `scenario.json` |
+| 395-touch | What a finger picks on the map (44px target, what the screen highlights first, a neighbourhood only by its name or empty ground at city zoom). No black lines: routes and selections use `rampStroke`/`rampXY` of 040-map |
+| 389-areas | The city card of that state by part of the city: scores per area and alternative, reach measures, the score with and without new businesses and bus trips |
 | 900-end | `window.__T`, what the tests may touch |
 
 ### How the index reaches the screen
@@ -100,7 +108,7 @@ The chain the repo can run is one command, on its own output:
 `links_v55.py` reads `pipeline/data/pois_removed.json`, written by `pois_v61.py` (places in `core.json` that were not daily needs; run it after
 any rebuild of `core.json`, then `rebuild_lens.py`).
 
-and after it, in this order: `proposals_v27.py`, `flows_v29.py`, `tools/station_walks.py`, `ideas_v41.py`, `scenario_v60.py`.
+and after it, in this order: `proposals_v27.py`, `flows_v29.py`, `tools/station_walks.py`, `ideas_v41.py`, `scenario_v60.py` (which reads `pipeline/data/network_proposals.json`, written by `network_v62.py` from `raw/`).
 `flows_v29.py` needs `tifffile`, `imagecodecs` and `pillow`, and downloads two elevation models on its first run.
 `urban_v58.py` applies the weak-link ceiling only when the old score is below the lens mean by more than 0.015: scores are stored in steps of
 0.01, and at 0.005 rounding alone held 20.7 km of streets at their old score. Before and after: docs/lens-v59.md.
