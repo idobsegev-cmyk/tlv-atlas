@@ -54,8 +54,8 @@ const SCN=(()=>{
     const mine=S.ent&&S.ent.t==='scn';if(mine)closeCard();refresh();if(!mine&&!keep)redraw();}
 
   /* ---------- the map: today's map with the after-state in it. Additions are drawn with the symbols today's map has for what exists; nothing in ink ---------- */
-  const cats=()=>ORDER.filter(k=>k==='plans'||D.categories[k]);
-  const ORDER=['new_path','new_bridge','new_park','new_bike','bus_corridor','pedestrian_street','bike_path','contraflow','bus_lane','bus_gate','lane_removal','sidewalk','crossing','trees_shade','calming','lot_front','corner','stop','signal','bike_street','square','part_time','modal_filter','plans'];
+  const cats=()=>ORDER.filter(k=>k==='plans'||D.categories[k]&&D.categories[k].n>0);
+  const ORDER=['new_path','new_bridge','new_park','new_centre','new_shops','bike_share','new_bike','bus_corridor','pedestrian_street','bike_path','contraflow','bus_lane','bus_gate','lane_removal','sidewalk','crossing','trees_shade','calming','lot_front','corner','stop','signal','bike_street','square','part_time','modal_filter','plans'];
   const F={off:new Set()};
   const on_=k=>!F.off.has(k);
   /* the chosen alternative (scenario.json v2, docs/scenario-v60.md "Contract v2"): the top-level fields are the balanced one, and careful and ideal carry
@@ -67,6 +67,7 @@ const SCN=(()=>{
     return CH||(CH=D.changes.filter(c=>inAlt(c,'change_ids')));}
   /* another alternative brings its own city, neighbourhoods, edge arrays and ids; changes() filters by them, and the categories are counted again */
   let TOP=null;
+  const POINTS=/^(new_centre|new_shops|bike_share)$/;
   function setAlt(name){if(name===ALT)return true;const Q=D&&D.alternatives&&D.alternatives[name];if(!Q)return false;
     changes();if(!TOP)TOP={city:D.city,hoods:D.hoods,categories:D.categories};
     const was=S.scen;if(was){wipe();swap(false);S.scen=0;S.mlHi=null;}
@@ -74,8 +75,8 @@ const SCN=(()=>{
     D.city=top?TOP.city:Object.assign({},TOP.city,Q.city);D.hoods=top?TOP.hoods:Q.hoods||TOP.hoods;
     const cs=changes();D.categories={};
     for(const q in TOP.categories){const L=cs.filter(c=>c.cat===q),set=new Set();let m=0;for(const c of L)for(const e of c.ea)set.add(e);for(const e of set)m+=EW[e];
-      const nw=/^new_(path|bridge|park)$/.test(q),ids=nw&&(q==='new_park'?Q.park_ids:Q.link_ids),
-        n=!nw?L.length:(q==='new_park'?D.new_parks||[]:(D.new_links||[]).filter(l=>l.cat===q)).filter(o=>!ids||ids.includes(o.id)).length;
+      const pt=POINTS.test(q),nw=pt||/^new_(path|bridge|park)$/.test(q),ids=nw&&(pt?Q.shop_ids:q==='new_park'?Q.park_ids:Q.link_ids),
+        n=!nw?L.length:(pt?(D.new_shops||[]).filter(o=>o.cat===q):q==='new_park'?D.new_parks||[]:(D.new_links||[]).filter(l=>l.cat===q)).filter(o=>!ids||ids.includes(o.id)).length;
       if(n)D.categories[q]=Object.assign({},TOP.categories[q],{n},nw?{}:{km:m/1000,scored:L.filter(c=>c.eff).length});}
     if(was){prepare();S.scen=1;swap(true);refresh();redraw();}return true;}
   const plans=()=>CITYP.L.filter(p=>p.k==='lane'||p.k==='swap'||p.k==='sea');
@@ -91,7 +92,8 @@ const SCN=(()=>{
   /* new_links [{id, kind walk|bike (bike: shared with walking), bridge, pts}] and new_parks [{id, polygon}], both optional; map metres, pairs or flat */
   const flat=p=>Array.isArray(p&&p[0])?p.flat():p||[];
   const extra=()=>EXTRA||(EXTRA={links:(D.new_links||[]).filter(q=>inAlt(q,'link_ids')).map(q=>({kind:q.kind,bridge:q.bridge,xy:flat(q.pts||q.polyline)})).filter(q=>q.xy.length>=4),
-    parks:(D.new_parks||[]).filter(q=>inAlt(q,'park_ids')).map(q=>flat(q.polygon)).filter(q=>q.length>=6)});
+    parks:(D.new_parks||[]).filter(q=>inAlt(q,'park_ids')).map(q=>flat(q.polygon)).filter(q=>q.length>=6),
+    shops:(D.new_shops||[]).filter(q=>inAlt(q,'shop_ids'))});
   const trail=(c,p,close)=>{c.moveTo(sx(p[0]),sy(p[1]));for(let k=2;k<p.length;k+=2)c.lineTo(sx(p[k]),sy(p[k+1]));if(close)c.closePath();};
   function parks(c){const P_=extra().parks;if(!P_.length)return;c.beginPath();for(const p of P_)trail(c,p,true);c.fill();}
   /* drawn as the ways that are not streets (060-ways.js): long dashes for a path ridden, dots on foot, a bridge with its two sides, green in the lens */
@@ -130,7 +132,10 @@ const SCN=(()=>{
     if(c.id.startsWith('cn-'))IDEA.corner(+c.id.slice(3));
     else{const sids=new Set();for(const e of c.ea||[])if(goodName(SNAMES[ES[e]]))sids.add(ES[e]);for(const sid of sids){const r=ROADS.find(q=>q.sid===sid)||IDEA.rOf(sid);if(r&&r.edges&&r.edges.length)FIX.onStreet(r);if(FIXID.has(c.id))break;}}
     return FIXID.has(c.id);}
-  function open(c){NAV.src='card';S.mlHi=null;const ok=today(()=>ensure(c));
+  function open(c){NAV.src='card';S.mlHi=null;
+    /* a proposal of the neighbourhood step (scenario v2) is not in the site's catalogue: it has a card of its own, from its net, checks and connections */
+    if(String(c.id).startsWith('nv-')){openEntity({t:'nprop',i:D.changes.indexOf(c)});if(c.ea.length)fitEdges(c.ea,220);else flyTo(c.x,c.y,Math.max(V.s,1.2));return;}
+    const ok=today(()=>ensure(c));
     if(ok){fixCard(FIXID.get(c.id));}else if(c.ea.length){fitEdges(c.ea,200);openStreetAt(c.ea[c.ea.length>>1]);return;}
     if(c.ea.length)fitEdges(c.ea,220);else flyTo(c.x,c.y,Math.max(V.s,1.2));}
   const byId=id=>changes().find(c=>c.id===id);

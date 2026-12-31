@@ -44,6 +44,9 @@ const CHG=(()=>{
     for(const p of X_.parks){path(p,true);c.fillStyle=good;c.globalAlpha=.55*u;c.fill();c.globalAlpha=u;c.strokeStyle='#fff';c.lineWidth=4;c.stroke();c.strokeStyle=good;c.lineWidth=1.6;c.stroke();}
     for(const q of X_.links){path(q.xy);c.setLineDash([]);c.strokeStyle='#fff';c.lineWidth=w*u+(q.bridge?6:3.2);c.stroke();c.strokeStyle=good;c.lineWidth=w*u;c.stroke();
       if(q.bridge&&V.s>=.16){c.strokeStyle='#fff';c.lineWidth=Math.max(1,w*.3);c.setLineDash([w*1.2,w*1.2]);c.stroke();c.setLineDash([]);}}
+    /* new centres, businesses and shared bikes are points: a square for a centre, a dot for shops, a ring for bikes */
+    for(const{o} of SCN.shops?SCN.shops():[]){if(S.lens==='bike'&&o.cat!=='bike_share'||o.cat==='bike_share'&&S.lens!=='bike'||V.s<.12&&o.cat!=='new_centre')continue;const x=sx(o.x),y=sy(o.y),r=o.cat==='new_centre'?(V.s<.16?4:7):V.s<.5?2.5:4.5;
+      if(x<-9||y<-9||x>W+9||y>H+9)continue;c.beginPath();if(o.cat==='new_centre')c.rect(x-r,y-r,2*r,2*r);else c.arc(x,y,r,0,7);c.fillStyle=o.cat==='bike_share'?'#fff':good;c.strokeStyle=o.cat==='bike_share'?good:'#fff';c.lineWidth=2;c.fill();c.stroke();}
     c.restore();}
   /* in the scene, after everything that lies on the streets and before the names */
   const veil=c=>{c.save();c.fillStyle='rgba(251,250,247,.42)';c.fillRect(0,0,W,H);c.restore();};
@@ -86,6 +89,8 @@ const CHG=(()=>{
       const d=[plus?'נוספו <span class="num">'+km(plus)+'</span> ק״מ':'',minus?'ירדו <span class="num">'+km(minus)+'</span> ק״מ':''].filter(Boolean);if(d.length)h+='<p>לעומת '+esc(altLabel(PREV.alt))+': '+d.join(', ')+'</p>';}
     h+='<div class="chg-w"><span><i style="height:2px"></i>עלייה של 1–3</span><span><i style="height:4px"></i>3–8</span><span><i style="height:7px"></i>8 נקודות ויותר</span></div>';
     const X_=SCN.extra();if(S.lens!=='transit'&&(X_.links.length||X_.parks.length))h+='<p>'+(X_.links.length?fmt.format(X_.links.length)+' חיבורים חדשים':'')+(X_.parks.length?(X_.links.length?' ו-':'')+fmt.format(X_.parks.length)+' גינות ופארקים':'')+'</p>';
+    const sh=SCN.shops?SCN.shops():[],num=k=>fmt.format(sh.filter(q=>q.o.cat===k).length);
+    if(sh.length&&S.lens!=='transit')h+='<p>'+(S.lens==='bike'?'עיגול: '+num('bike_share')+' תחנות אופניים':'ריבוע: '+num('new_centre')+' מרכזים שכונתיים · נקודה: '+num('new_shops')+' עסקים חדשים')+'</p>';
     return h+'<p class="chg-q">רחוב אפור: בלי שינוי כזה</p>';}
   const lg=document.getElementById('legend');
   function legend(){const old=lg.querySelector('.chg-lg');const want=on()&&SCN.news;if(!want){if(old)old.remove();return;}const sig=SCN.alt+'|'+lens()+'|'+(PREV&&PREV.alt);

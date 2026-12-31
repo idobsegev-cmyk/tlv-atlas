@@ -43,7 +43,7 @@ function hitLabel(h){const{t,i}=h;const st=P.rail_future;{const r=labelIntervent
   if(t==='place')return[PLACES[i].n,kindOf(PLACES[i].c,PLACES[i].n)+' · לחצו לטווח ההליכה'];
   if(t==='art'){const o=ARTW[i];return[o.n,[o.a,o.yr].filter(Boolean).join(', ')+' · לחצו לפרטים'];}
   if(t==='way')return WAYS.label(i);
-  if((t==='nlink'||t==='npark')&&SCN.newTip)return SCN.newTip(t,i);
+  if(/^n(link|park|prop|shop)$/.test(t)&&SCN.newTip)return SCN.newTip(t,i);
   if(t==='garden'){const g=GARDENS[i],cn=connOn()&&connText(i);return[g.n,g.t+' · '+nice(g.a)+' מ״ר'+(g.hrs?' · '+g.hrs:'')+(cn?' · מקצרת הליכה ב-'+nice(cn.save)+' מ׳':'')+' · לחצו לפרטים'];}
   if(t==='dest')return[DEST[i].n,kindOf(DCAT[i],DEST[i].n)+' · לחצו לנגישות ברגל, באופניים, בתחבורה ציבורית וברכב'];
   const s=poiSet(t),why=poiWhy(t,s.xy[2*i],s.xy[2*i+1]);return[(s.n&&s.n[i])||PC[t].label,PC[t].label+(why?' · '+why:'')];}
@@ -276,7 +276,7 @@ function openEntity(hit){const{t,i}=hit;hideTip();
   if(t==='hood')return HOODS[i]?pickHood(i):void(S.ent=null);
   S.ent={t,i};
   if(t==='scn')return SCN.card();
-  if(t==='nlink'||t==='npark')return SCN.newCard?SCN.newCard(t,i):void(S.ent=null);
+  if(/^n(link|park|prop|shop)$/.test(t))return SCN.newCard?SCN.newCard(t,i):void(S.ent=null);
   if(t==='fix')return fixCard(i);
   if(t==='vs')return VS.open(i);
   if(t==='cand')return candCard(i);
