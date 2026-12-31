@@ -165,3 +165,44 @@ leave any other step (Esc: card, then neighbourhood, then the state).
 - In a street card, a proposal whose effect is already in the numbers is not offered again. Changes of one street with the same title are told
   apart in the lists by their stretch.
 - Filters change the map's ink, the list and the counts. Scores always include all changes; none is computed for a subset.
+
+## Contract v2: three alternatives and the new network proposals (section 62)
+
+`v` is 2. Every v1 field stays and describes the **balanced** alternative (the default), so a v1 reader still works. `trees_shade` is gone.
+
+```
+alternatives: {
+  careful | balanced | ideal: {
+    label: "זהירה" | "מאוזנת" | "אידיאלית", about: Hebrew sentence,
+    city: same shape as the top-level city, plus residents_improved, residents_total (score of the residents' streets up by 0.5 point or more),
+    takes: { lane_km, parking_spaces, closed_km, bus_only_km },           // taken from private cars
+    execution: { paint, curb, build },                                    // number of proposals by level of work
+    hoods: as the top-level hoods,
+    change_ids: [..], link_ids: [..], park_ids: [..],                     // what is in this alternative
+    edges: { key: base64 }                                                // careful and ideal: only the arrays that differ from the top-level
+  }                                                                       // edges; merge over them. balanced has no edges of its own
+}
+new_links: [ {
+  id, kind: "walk" | "bike",           // "bike" = shared walking and cycling path
+  bridge: null | "ayalon" | "yarkon" | "rail",   // a bridge: show "דורש בנייה"
+  pts: [[x, y], ...],                  // map coordinates as core.json; not an edge of the network, draw it
+  len, x, y, title, what, hood, alts: [..], exec: "paint" | "curb" | "build", cat: "new_path" | "new_bridge",
+  eff: { score, walk, bike, transit, city },     // points, alone on today's city; score/walk on the streets it moves
+  connects: { from, to, completes },   // Hebrew
+  net, checks, ownership, example } ]
+new_parks: [ {
+  id, polygon: [[x, y], ...], area_m2, links: [new_links ids], on: "lot" | "open",
+  x, y, len: 0, title, what, hood, alts, exec, cat: "new_park", parking_spaces, eff, net, checks, ownership, example } ]
+changes[]: as before, plus alts: [..], exec, ownership (absent on streets), and net.
+  New bus corridors have cat "bus_corridor", new bike routes to employment areas cat "new_bike" (both on existing edges, `ed`).
+
+net = { joins: Hebrew sentence,            // what network or area it connects
+        pros: [Hebrew], cons: [Hebrew],    // gender-neutral
+        by: "walk" | "bike" | "bus",
+        before?: { residents, jobs_m2 }, after?: { residents, jobs_m2 } }   // reachable in 15 minutes (walk 1.2 km, bike 3.75 km);
+                                                                            // jobs_m2 = registered business floor area, a proxy for jobs
+checks = { passed: [Hebrew], unknown: [Hebrew] }
+ownership = Hebrew string; "הבעלות לא אומתה" wherever the land is not a road, an existing public garden or a municipal lot
+examples: { key: { text: Hebrew, url, title } }      // `example` above is a key into it; only sources that were opened and read
+categories: + new_path, new_bridge, new_park, new_bike, bus_corridor; each has label, n, scored, km
+```
