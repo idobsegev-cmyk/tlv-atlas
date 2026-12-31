@@ -26,23 +26,24 @@ const CHG=(()=>{
   function quiet(col){let v=QC.get(col);if(v)return v;probe.fillStyle='#000';probe.fillStyle=col;const h=probe.fillStyle;
     const n=h[0]==='#'?[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)):h.match(/[\d.]+/g).slice(0,3).map(Number),g=[196,193,185];
     v='rgb('+n.map((x,i)=>Math.round(x*.16+g[i]*.84)).join(',')+')';QC.set(col,v);return v;}
-  const base=()=>V.s<0.16?Math.max(1.1,0.85+V.s*4):Math.min(5.5,Math.max(1.05,0.75+V.s*2.6));
-  const width=t=>{if(!t)return 0;const lw=base();return V.s<0.16?[0,1.7,2.7,3.9][t]:Math.max([0,2.2,3.2,4.4][t],lw*[0,1.5,2.3,3.2][t]);};
+  /* at the scale of the city the changes are lines, not blocks: no casing, thinner, and short gaps of one street are bridged so they read as streets */
+  const far=()=>V.s<0.35,base=()=>V.s<0.16?Math.max(1.1,0.85+V.s*4):Math.min(5.5,Math.max(1.05,0.75+V.s*2.6));
+  const width=t=>{if(!t)return 0;const lw=base();return far()?[0,1.2,1.8,2.6][t]:Math.max([0,2.2,3.2,4.4][t],lw*[0,1.5,2.3,3.2][t]);};
   /* edges by width and colour, so the canvas strokes in a few batches */
   function batches(L,val){const g=new Map(),[X0,Y0,X1,Y1]=viewRect(40/V.s);
     for(const[e,w,al] of L){const a=E[2*e],b=E[2*e+1],ax=NXY[2*a],ay=NXY[2*a+1],bx=NXY[2*b],by=NXY[2*b+1];if((ax<X0&&bx<X0)||(ax>X1&&bx>X1)||(ay<Y0&&by<Y0)||(ay>Y1&&by>Y1))continue;
       const v=val[e],col=Math.round(clamp(v===v?v:.5,0,1)*23),ww=Math.round(w*4)/4,aa=Math.round(al*8)/8,key=ww*4*1000+col*10+aa*8;let q=g.get(key);if(!q)g.set(key,q={w:ww,col,a:aa,p:[]});q.p.push(sx(ax),sy(ay),sx(bx),sy(by));}
     return[...g.values()].sort((a,b)=>a.w-b.w);}
-  function paint(c,L,val){const B=batches(L,val),cas=V.s<0.16?1.8:3.2,path=p=>{c.beginPath();for(let i=0;i<p.length;i+=4){c.moveTo(p[i],p[i+1]);c.lineTo(p[i+2],p[i+3]);}};
+  function paint(c,L,val){const B=batches(L,val),cas=far()?0:V.s<0.6?1.6:3.2,path=p=>{c.beginPath();for(let i=0;i<p.length;i+=4){c.moveTo(p[i],p[i+1]);c.lineTo(p[i+2],p[i+3]);}};
     c.save();c.lineCap='round';c.lineJoin='round';
-    for(const q of B){if(q.w<=0)continue;c.globalAlpha=q.a;path(q.p);c.strokeStyle='#fff';c.lineWidth=q.w+cas;c.stroke();}
+    if(cas)for(const q of B){if(q.w<=0)continue;c.globalAlpha=q.a;path(q.p);c.strokeStyle='#fff';c.lineWidth=q.w+cas;c.stroke();}
     for(const q of B){if(q.w<=0)continue;c.globalAlpha=q.a;path(q.p);c.strokeStyle=colRG(q.col/23);c.lineWidth=q.w;c.stroke();}
     c.restore();}
   /* new paths, bridges and parks: they have no score of their own, they take the good end of the ramp */
   function extras(c,u){if(S.lens==='transit')return;const X_=SCN.extra(),good=colRG(.93),w=width(3);c.save();c.lineCap='round';c.lineJoin='round';c.globalAlpha=u;
     const path=(p,close)=>{c.beginPath();c.moveTo(sx(p[0]),sy(p[1]));for(let k=2;k<p.length;k+=2)c.lineTo(sx(p[k]),sy(p[k+1]));if(close)c.closePath();};
     for(const p of X_.parks){path(p,true);c.fillStyle=good;c.globalAlpha=.55*u;c.fill();c.globalAlpha=u;c.strokeStyle='#fff';c.lineWidth=4;c.stroke();c.strokeStyle=good;c.lineWidth=1.6;c.stroke();}
-    for(const q of X_.links){path(q.xy);c.setLineDash([]);c.strokeStyle='#fff';c.lineWidth=w*u+(q.bridge?6:3.2);c.stroke();c.strokeStyle=good;c.lineWidth=w*u;c.stroke();
+    for(const q of X_.links){path(q.xy);c.setLineDash([]);c.strokeStyle='#fff';c.lineWidth=w*u+(far()?q.bridge?2.5:0:q.bridge?6:3.2);if(!far()||q.bridge)c.stroke();c.strokeStyle=good;c.lineWidth=w*u;c.stroke();
       if(q.bridge&&V.s>=.16){c.strokeStyle='#fff';c.lineWidth=Math.max(1,w*.3);c.setLineDash([w*1.2,w*1.2]);c.stroke();c.setLineDash([]);}}
     /* new centres, businesses and shared bikes are points: a square for a centre, a dot for shops, a ring for bikes */
     for(const{o} of SCN.shops?SCN.shops():[]){if(S.lens==='bike'&&o.cat!=='bike_share'||o.cat==='bike_share'&&S.lens!=='bike'||V.s<.12&&o.cat!=='new_centre')continue;const x=sx(o.x),y=sy(o.y),r=o.cat==='new_centre'?(V.s<.16?4:7):V.s<.5?2.5:4.5;
@@ -50,7 +51,16 @@ const CHG=(()=>{
     c.restore();}
   /* in the scene, after everything that lies on the streets and before the names */
   const veil=c=>{c.save();c.fillStyle='rgba(251,250,247,.42)';c.fillRect(0,0,W,H);c.restore();};
-  const changed=()=>Array.from(SET,([e,t])=>[e,width(t),1]);
+  /* unchanged edges up to 150 m that stand between two changed stretches of the same street (drawing only: nothing is counted from them) */
+  let GAPS=null,GSIG='';
+  function gaps(){if(GSIG===SIG)return GAPS;GSIG=SIG;const at=new Map(),sids=new Set(),key=(n,e)=>n+':'+ES[e];
+    for(const[e,t] of SET){sids.add(ES[e]);for(const n of [E[2*e],E[2*e+1]])at.set(key(n,e),{d:0,from:key(n,e),t});}
+    const free=[];for(let e=0;e<M;e++)if(!SET.has(e)&&sids.has(ES[e])&&goodName(SNAMES[ES[e]])&&EW[e]<=150)free.push(e);
+    for(let k=0;k<4;k++)for(const e of free){const a=key(E[2*e],e),b=key(E[2*e+1],e);for(const[x,y] of [[a,b],[b,a]]){const p=at.get(x),q=at.get(y);if(p&&p.d+EW[e]<=150&&(!q||q.d>p.d+EW[e]))at.set(y,{d:p.d+EW[e],from:p.from,t:p.t,via:x,e});}}
+    const out=new Map(),walk=k=>{for(let q=at.get(k);q&&q.via;q=at.get(q.via))out.set(q.e,q.t);};
+    for(const e of free){const a=key(E[2*e],e),b=key(E[2*e+1],e),p=at.get(a),q=at.get(b);if(p&&q&&p.from!==q.from&&p.d+q.d+EW[e]<=150){out.set(e,Math.min(p.t,q.t));walk(a);walk(b);}}
+    return GAPS=out;}
+  const changed=()=>{const L=Array.from(SET,([e,t])=>[e,width(t),1]);if(far())for(const[e,t] of gaps())L.push([e,width(t),1]);return L;};
   function onScene(c){if(busy){/* the today side: the same streets, in the colour of today */if(focus&&SET&&!netOn()&&!S.arg){veil(c);paint(c,changed(),LS[lens()]);}return;}
     if(!on())return;set();veil(c);
     /* while an alternative or a lens changes, what stays is part of the scene and only what enters or leaves is drawn frame by frame */
@@ -119,7 +129,7 @@ const CHG=(()=>{
     if(key!==shown){shown=key;bar.hidden=!key;bar.className=S.scen?'on':'in';
       if(key==='in')bar.innerHTML='<button type="button" class="chg-in"><i aria-hidden="true"></i><span><b>העיר אחרי השינויים</b><small>מה אפשר לתקן, ואיך זה ייראה על המפה</small></span></button>';
       else if(S.scen)bar.innerHTML=(alts?'<div class="seg2 chg-alt" role="group" aria-label="חלופה">'+['careful','balanced','ideal'].filter(q=>alts[q]).map(q=>'<button type="button" data-chg-alt="'+q+'" aria-pressed="'+(q===SCN.alt)+'">'+esc(alts[q].label)+'</button>').join('')+'</div>':'')+
-        '<div class="chg-tg"><button type="button" data-chg="focus" aria-pressed="'+focus+'">השינויים במוקד</button><button type="button" data-chg="swipe" aria-pressed="'+(swipe!=null)+'">לפני / אחרי</button></div>';
+        '<div class="chg-tg"><button type="button" data-chg="focus" aria-pressed="'+focus+'" aria-label="השינויים במוקד"><span class="chg-l">השינויים </span>במוקד</button><button type="button" data-chg="swipe" aria-pressed="'+(swipe!=null)+'">לפני / אחרי</button></div>';
       else bar.innerHTML='';
       if(S.scen&&swipe!=null)place();}
     if(S.scen)legend();else if(lg.querySelector('.chg-lg'))legend();}
@@ -135,8 +145,8 @@ const CHG=(()=>{
 
   /* ---------- "before -> after", the headline of a card ---------- */
   const chip=v=>'<b class="num" style="'+onCol(colRG(v/100))+'">'+v+'</b>';
-  function headline(a,b,what){const x=Math.round(a),y=Math.round(b),d=y-x;
-    return '<div class="chg-head" role="group" aria-label="'+esc(what)+': '+x+' היום, '+y+' אחרי"><p>'+esc(what)+'</p><div><span>'+chip(x)+'<small>היום</small></span><svg viewBox="0 0 40 16" aria-hidden="true"><path d="M39 8H3M9 2L3 8l6 6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>'+chip(y)+'<small>אחרי</small></span><em class="num">'+(d?LRI((d>0?'+':'')+d):'בלי שינוי')+'</em></div></div>';}
+  function headline(a,b,what,after){after=after||'אחרי';const x=Math.round(a),y=Math.round(b),d=y-x;
+    return '<div class="chg-head" role="group" aria-label="'+esc(what)+': '+x+' היום, '+y+' '+after+'"><p>'+esc(what)+'</p><div><span>'+chip(x)+'<small>היום</small></span><svg viewBox="0 0 40 16" aria-hidden="true"><path d="M39 8H3M9 2L3 8l6 6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>'+chip(y)+'<small>'+after+'</small></span><em class="num">'+(d?LRI((d>0?'+':'')+d):'בלי שינוי')+'</em></div></div>';}
 
   /* ---------- "how it was done elsewhere": shown only when the build has precedents.json ---------- */
   let PREC=null;
