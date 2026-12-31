@@ -70,7 +70,7 @@
     if(!L.length)return '<section class="sc-here sc-x">'+lab+'<p class="pf-none">ההצעות לא משנות כאן דבר; המספרים והתיאור בכרטיס הם של היום.</p></section>';
     const first=L.slice(0,3),rest=L.slice(3,43);
     return '<section class="sc-here sc-x">'+lab+numbers(sb.ed)+'<div>'+first.map(row).join('')+'</div>'+
-      (rest.length?'<details class="fold"><summary><span>עוד שינויים כאן</span><b class="num">'+fmt.format(L.length-3)+'</b></summary><div>'+rest.map(row).join('')+'</div></details>':'')+
+      (rest.length?'<details class="fold"><summary><span>עוד שינויים כאן</span><b class="num">'+fmt.format(L.length-3)+'</b></summary><div>'+rest.map(row).join('')+(L.length>43?'<p class="note">ועוד '+fmt.format(L.length-43)+' ברשימת כל השינויים בעיר.</p>':'')+'</div></details>':'')+
       netPart(L,3)+example(L)+'<button type="button" class="ax-f" data-sc-show>להראות על המפה</button><button type="button" class="ax-f" data-scn-all>כל השינויים בעיר</button></section>';}
 
   /* ---------- a sentence of the card that speaks of today and is no longer true after ---------- */
