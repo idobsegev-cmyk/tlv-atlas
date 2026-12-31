@@ -18,41 +18,35 @@ again after any change of `lens.json`. CI checks the second step byte for byte, 
 The score is computed by the pipeline's own rules on the changed attributes, and applied as the difference from today (as `links_v55` and
 `noise_v57` do). The combined score then goes through `urban_v58.py`. An unchanged state gives today exactly (asserted in the script).
 
-## Today against the scenario
+## Today against the three alternatives
 
-| City, length-weighted | today | all proposals |
-|---|---|---|
-| Combined | 55.0 | 56.3 |
-| Walking | 71.7 | 73.9 |
-| Cycling | 46.9 | 51.1 |
-| Public transport | 70.5 | 71.4 |
-| Street length scoring 0-30 / 30-50 / 50-70 / 70+ (%) | 9.8 / 28.7 / 37.7 / 23.9 | 8.3 / 27.1 / 38.6 / 26.0 |
-
-Length whose combined score changes by at least half a point: 256 km. Length with a physical change that the index sees: 321 km.
-
-| `cat` | label | proposals | with an effect | km of street (all proposals) |
+| | today | careful | balanced | ideal |
 |---|---|---|---|---|
-| `corner` | צמתים ופינות | 3085 | 0 | 214.2 |
-| `trees_shade` | עצים וצל | 850 | 824 | 177.7 |
-| `calming` | האטה ושקט | 241 | 241 | 69.6 |
-| `part_time` | סגירה בחלק מהזמן | 230 | 0 | 30.6 |
-| `bike_path` | שבילי אופניים | 216 | 202 | 71.6 |
-| `lot_front` | חזיתות לאורך חניונים | 177 | 177 | 39.2 |
-| `modal_filter` | חסימת קיצורי דרך | 99 | 0 | 390.9 |
-| `sidewalk` | הרחבת מדרכות | 95 | 86 | 14.6 |
-| `bus_lane` | נתיבי תחבורה ציבורית | 51 | 45 | 37.2 |
-| `pedestrian_street` | מדרחובים | 49 | 43 | 9.1 |
-| `crossing` | מעברי חצייה | 42 | 41 | 14.2 |
-| `bus_gate` | רחוב לאוטובוסים בלבד | 36 | 36 | 18.5 |
-| `stop` | תחנות | 33 | 0 | 0.6 |
-| `contraflow` | אופניים נגד כיוון התנועה | 30 | 20 | 9.6 |
-| `lane_removal` | נתיב פחות לרכב | 24 | 24 | 10.8 |
-| `bike_street` | רחובות אופניים | 21 | 0 | 9.2 |
-| `square` | כיכרות | 7 | 0 | 1.9 |
-| `signal` | תיאום רמזורים | 2 | 0 | 4.0 |
-| total | | 5288 | 1739 | |
+| Combined | 55.0 | 58.2 | 62.3 | 65.3 |
+| Walk | 71.7 | 78.6 | 79.4 | 80.9 |
+| Bike | 46.9 | 54.3 | 65.3 | 66.1 |
+| Transit | 70.5 | 71.5 | 72.4 | 72.8 |
+| Combined, without new businesses and extra bus trips | 55.0 | 58.1 | 62.1 | 63.1 |
+| Km below 30, combined | 71.1 | 41.2 | 17.2 | 8.8 |
+| Km below 30, bike | 191.9 | 149.3 | 23.6 | 22.7 |
+| Arterials and main streets with a bike path, km of 298 | 128.4 | 153.0 | 281.2 | 282.1 |
+| Lane-km taken from cars | 0 | 133.5 | 184.8 | 444.8 |
+| Parking spaces removed (estimate) | 0 | 13120 | 43710 | 104060 |
+| Km closed to private cars | 0 | 0.0 | 0.0 | 127.4 |
+| % who reach a station in 15 min on low-stress cycling, city | 46.7 | 84.1 | 85.2 | 88.6 |
+| % who reach a station in 15 min on low-stress cycling, north of the Yarkon | 21.4 | 63.0 | 65.1 | 73.4 |
+| % on the main low-stress cycling network, city | 52.3 | 97.8 | 98.5 | 98.5 |
+| % on the main low-stress cycling network, north of the Yarkon | 35.0 | 96.8 | 98.0 | 98.0 |
+| % within 15 min walk of a large park or the sea, city | 64.2 | 64.2 | 68.1 | 68.1 |
+| % within 15 min walk of a large park or the sea, north of the Yarkon | 55.0 | 55.0 | 60.5 | 60.5 |
+| Score, north | 45.3 | 48.9 | 53.9 | 58.1 |
+| Score, centre | 66.2 | 69.0 | 72.7 | 73.7 |
+| Score, south | 57.5 | 60.8 | 64.5 | 67.3 |
+| Score, jaffa | 63.6 | 66.1 | 69.4 | 71.9 |
 
-## Data contract
+The transit score and the walk to destinations move least: what limits them is land use, bus frequency (the operator) and where rail runs.
+
+## Data contract (first version)
 
 The build copies the file to `dist/scenario.json` but does **not** preload it (`lazy` in `tools/build.mjs`): fetch it when the view is first
 opened. It is about 4.7 MB.
@@ -122,16 +116,15 @@ say on the screen that the view is an estimate, and keep the drawings labelled a
 
 | rule | |
 |---|---|
-| Street closed to cars | replaces every car-related change on the same edges; trees and frontages stay |
+| Street closed to cars | replaces every car-related change on the same edges; frontages stay |
 | Closure of a street that buses run on | not applied, not counted, takes nothing from others: rerouting the lines was not examined (5 proposals) |
 | Bus gate and bus lane on the same edges | the gate supersedes the lane; outside the gate the lane applies (13 overlapping pairs) |
 | One lane a direction | bus lane, then bike path or lane, then lane removal for the sidewalk |
-| Parking rows (`lens.park`, unknown = 2) | bus lane, bike, sidewalk, trees; trees go on a sidewalk of 3.5 m and up, else dropped |
+| Parking rows (`lens.park`, unknown = 2) | bus lane, bike, sidewalk |
 | Same kind twice on an edge | changes it once |
 | Bus lane | only the priority component (`pri`); a faster bus is not assumed |
 | Bike path | road level, both ways, 100; joins the best network it touches; `+1.0 m` to the sidewalk when moved off it |
-| Lane removal | two lanes (unknown = 4); sidewalks +3.25 m each when no path is built, with trees |
-| Trees | 7 m crown (upper quartile of the canopy survey), every 16.5 m in parking places or 8 m on a sidewalk, one side, grown trees |
+| Lane removal | two lanes (unknown = 4); sidewalks +3.25 m each when no path is built |
 | Calming | 2 dB quieter; posted speed 30 |
 | Sidewalk in place of parking | +1.1 m on the narrower side |
 | Frontage along a lot | `w_lot` = 100 |
@@ -165,3 +158,91 @@ leave any other step (Esc: card, then neighbourhood, then the state).
 - In a street card, a proposal whose effect is already in the numbers is not offered again. Changes of one street with the same title are told
   apart in the lists by their stretch.
 - The map is today's map with the after-state arrays in it, per lens (`385-scenario.js`): nothing in ink and no legend of its own. Car-free streets and bus lanes are swapped into `WALKONLY` and `EBL`, new or upgraded bike paths are drawn as lanes close up, the lens's proposal layers are off, a chosen stretch is lit in its score colours, and pointing at an addition says it does not exist yet. `new_links` and `new_parks` are drawn like existing paths and parks. `SCN.setAlt('careful'|'balanced'|'ideal')` makes the map and the numbers follow an alternative. Filters change the list and the counts. Scores always include all changes; none is computed for a subset.
+- Filters change the map's ink, the list and the counts. Scores always include all changes; none is computed for a subset.
+
+Trees and shade are no longer a category of the scenario (the owner's decision): shade is named on street cards only.
+
+## Contract v2: three alternatives and the new network proposals (section 62)
+
+`v` is 2. Every v1 field stays and describes the **balanced** alternative (the default), so a v1 reader still works. `trees_shade` is gone.
+
+```
+alternatives: {
+  careful | balanced | ideal: {
+    label: "זהירה" | "מאוזנת" | "אידיאלית", about: Hebrew sentence,
+    city: same shape as the top-level city, plus residents_improved, residents_total (score of the residents' streets up by 0.5 point or more),
+    takes: { lane_km, parking_spaces, closed_km, bus_only_km },           // taken from private cars
+    execution: { paint, curb, build },                                    // number of proposals by level of work
+    hoods: as the top-level hoods,
+    change_ids: [..], link_ids: [..], park_ids: [..],                     // what is in this alternative
+    edges: { key: base64 }                                                // careful and ideal: only the arrays that differ from the top-level
+  }                                                                       // edges; merge over them. balanced has no edges of its own
+}
+new_links: [ {
+  id, kind: "walk" | "bike",           // "bike" = shared walking and cycling path
+  bridge: null | "ayalon" | "yarkon" | "rail",   // a bridge: show "דורש בנייה"
+  pts: [[x, y], ...],                  // map coordinates as core.json; not an edge of the network, draw it
+  len, x, y, title, what, hood, alts: [..], exec: "paint" | "curb" | "build", cat: "new_path" | "new_bridge",
+  eff: { score, walk, bike, transit, city },     // points, alone on today's city; score/walk on the streets it moves
+  connects: { from, to, completes },   // Hebrew
+  net, checks, ownership, example } ]
+new_parks: [ {
+  id, polygon: [[x, y], ...], area_m2, links: [new_links ids], on: "lot" | "open",
+  x, y, len: 0, title, what, hood, alts, exec, cat: "new_park", parking_spaces, eff, net, checks, ownership, example } ]
+changes[]: as before, plus alts: [..], exec, ownership (absent on streets), and net.
+  New bus corridors have cat "bus_corridor", new bike routes to employment areas cat "new_bike" (both on existing edges, `ed`).
+
+net = { joins: Hebrew sentence,            // what network or area it connects
+        pros: [Hebrew], cons: [Hebrew],    // gender-neutral
+        by: "walk" | "bike" | "bus",
+        before?: { residents, jobs_m2 }, after?: { residents, jobs_m2 } }   // reachable in 15 minutes (walk 1.2 km, bike 3.75 km);
+                                                                            // jobs_m2 = registered business floor area, a proxy for jobs
+checks = { passed: [Hebrew], unknown: [Hebrew] }
+ownership = Hebrew string; "הבעלות לא אומתה" wherever the land is not a road, an existing public garden or a municipal lot
+examples: { key: { text: Hebrew, url, title } }      // `example` above is a key into it; only sources that were opened and read
+categories: + new_path, new_bridge, new_park, new_bike, bus_corridor; each has label, n, scored, km
+```
+
+### Added to the contract after the first version
+
+```
+alternatives.*.shop_ids: [new_shops ids]
+alternatives.*.frequency: { saving_assumed, more_trips, source }        // what the frequency part of the score assumes
+alternatives.*.city.physical: { scores, km_colour_changed }             // without new businesses and without more bus trips
+alternatives.*.city.score_with_new_paths                                // new paths counted as streets; not the headline score
+alternatives.*.city.km_colour_changed, balanced.city.km_colour_from_careful, ideal.city.km_colour_from_balanced
+alternatives.*.city.arterials: { arterial_km, with_path_km: [today, after], without: [{reason, km}],
+                                 red_km: {score,walk,bike,transit: [today, after]}, arterial_bike_red_km: [today, after] }
+alternatives.*.city.connectivity, connectivity_today: { all|north|centre|south|jaffa: {
+    bike15_rail, bike15_park, bike15_centre, walk15_rail, walk15_park, walk15_centre,   // % of residents
+    low_stress_main_network,                                                            // % in the largest low-stress cycling network
+    detour } }                                                                          // walk distance / straight line
+alternatives.*.city.bridges: { area: n }
+new_links[].street (+ street_ideal): the figures of a street card for the new way: score, walk, bike, u_*, w_dest, residents_400m,
+    businesses_400m, public_places_400m, walk_min, bike_min, car_free, not_measured
+new_shops[]: { id "nv-shop-*" | "nv-centre-*" | "nv-bs-*", cat "new_shops" | "new_centre" | "bike_share", x, y, title, what, why,
+    hood, alts, exec, site, net, checks, ownership, connections }      // points
+changes[], new_links[], new_parks[], new_shops[] .connections: [ { kind: rail|park|bike|bus, to, dist_m, verdict: strength|fair|weakness,
+    x, y, note? } ]                                                    // how it connects to what is around it, for the card and the map
+areas: { rule, summary: {north|centre|south|jaffa: {label, today, careful, balanced, ideal}}, hoods: [ {name, area, today, ..., limits} | null ] }
+principles: [ {title, examples: [keys]} ]            unmeasured: [ {id, title, text} ]    // listed, never scored
+```
+
+### Rules of the network step (`pipeline/network_v62.py`)
+
+It needs shapely and the raw layers, so it is not run in CI; its output, `pipeline/data/network_proposals.json`, is committed and
+`scenario_v60.py` reads it (numpy and scipy only). `--streets-only` keeps the links and parks and redoes the rest.
+
+- New paths and parks: public land only (road parcels, existing gardens, municipal surface lots, and open parcels a plan designates
+  for public use, marked "הבעלות לא אומתה"); never through a building or private land; nothing demolished.
+- Ownership, underground utilities, levels, operator and market decisions are not verified. There is no traffic model.
+- New paths may partly exist on the ground and be missing from the atlas's network.
+- Bus frequency: the saving in running time (15%, ideal 25%, Kaplan bus lane) is turned into more trips with the same fleet. The operator
+  decides whether to run them; `city.physical` is the score without this and without new businesses.
+
+### How to run
+
+```
+python3 pipeline/network_v62.py            # about half an hour; --streets-only keeps links and parks
+python3 pipeline/scenario_v60.py           # writes data/scenario.json
+```
