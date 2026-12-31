@@ -486,7 +486,7 @@ const ARG=(()=>{
   const LISTS=new Map();let CUR=null;
   /* a long card opens with its first three claims; the others are folded under one press, and stay open for that card once opened (CSS: #pbody .ax:not(.open) .fold) */
   const FOLD=3,OPEN=new Set();
-  function html(key,list,o){o=o||{};LISTS.set(key,list);if(!list.length)return '';const on=CUR&&CUR.key===key&&S.arg?CUR.i:-1,fold=list.length>FOLD+1,cl=i=>fold&&i>=FOLD?' fold':'',used=new Set(),sc=list.map(a=>scene(a,used)),gp=GROUND.pick(),gs=list.map(a=>gp(a.k,a.s));
+  function html(key,list,o){o=o||{};/* with every proposal carried out, one whose effect is already in the numbers is not offered again */if(S.scen)list=list.filter(a=>{const c=a.f&&SCN.byId(a.f.id);return !(c&&c.eff);});LISTS.set(key,list);if(!list.length)return '';const on=CUR&&CUR.key===key&&S.arg?CUR.i:-1,fold=list.length>FOLD+1,cl=i=>fold&&i>=FOLD?' fold':'',used=new Set(),sc=list.map(a=>scene(a,used)),gp=GROUND.pick(),gs=list.map(a=>gp(a.k,a.s));
     const more=fold?'<button type="button" class="ax-f plain ax-more">עוד '+(list.length-FOLD)+' ממצאים</button>':'';
     return '<section class="ax'+(on>=FOLD||OPEN.has(key)?' open':'')+'" data-ax="'+esc(key)+'">'+(o.lbl?'<div class="lbl"><span>'+o.lbl+'</span><span>לחצו לראות על המפה</span></div>':'')+
       '<ol class="ax-z" style="--n:'+list.length+'">'+list.map((a,i)=>'<li class="'+cl(i).trim()+'" style="--i:'+i+'"><button type="button" class="ax-b'+(i===on?' on':'')+'" data-i="'+i+'">'+sc[i]+'<span class="axb-t">'+(a.kick?'<small>'+a.kick+'</small> ':'')+esc(a.t)+'</span></button></li>').join('')+'</ol>'+more+

@@ -437,6 +437,12 @@ const pr = T.GATES.find(g => g.mode === 'bike' && g.fix.some(id => !/pair/.test(
     if (!q('#card .sc-top li')) throw new Error('no top list');
     if (!/y=all/.test(T.PROTO_ROUTE.address())) throw new Error('address ' + T.PROTO_ROUTE.address());
     const n = () => q('#sc-sum b').textContent, before = n(); q('#card [data-cat="corner"]').click(); if (n() === before) throw new Error('filter did nothing');
+    const on = () => all('#card [data-cat][aria-pressed="true"]').map(b => b.dataset.cat).join();
+    if (on() !== 'corner') throw new Error('a first press should pick one kind: ' + on()); q('#card [data-cat="stop"]').click(); if (on().split(',').length !== 2) throw new Error('second press ' + on());
+    q('#card [data-all="1"]').click(); if (n() !== before) throw new Error('show all');
+    const C = T.SCN.changes(), gates = new Set(); for (const c of C) if (c.type === 'busgate') for (const e of c.ea) gates.add(e);
+    if (C.some(c => c.cat === 'bus_lane' && c.eff && c.ea.every(e => gates.has(e)))) throw new Error('a bus lane counted inside a bus gate');
+    if (C.some(c => c.bus_street && c.eff)) throw new Error('a closed bus street counted');
     for (const d of all('#card .sc-g')) { d.open = true; d.dispatchEvent(new w.Event('toggle')); if (!d.querySelector('.sc-it')) throw new Error('empty group ' + d.dataset.g); }
     q('#card [data-all="0"]').click(); if (n() !== '0') throw new Error('not cleared'); q('#card [data-all="1"]').click();
     let opened = 0; for (const cat of T.SCN.cats()) { const c = T.SCN.changes().find(x => x.cat === cat); if (!c) continue; T.SCN.open(c); await sleep(10); if (T.S.ent && T.S.ent.t === 'fix') opened++; if (!T.S.scen) throw new Error('left the scenario on ' + c.id); }
@@ -444,6 +450,9 @@ const pr = T.GATES.find(g => g.mode === 'bike' && g.fix.some(id => !/pair/.test(
     const lost = T.SCN.ranked().slice(0, 10).filter(o => !T.SCN.today(() => T.SCN.ensure(o.c))); if (lost.length) throw new Error('no card for ' + lost.map(o => o.c.id));
     T.openStreet(T.SNAMES.indexOf('אבן גבירול')); await sleep(60); if (!q('#card .sc-here .sc-it')) throw new Error('no list on the street');
     console.log('    street drawing toggle:', !!q('#card .sct svg'));
+    for (const nm of ['אבן גבירול', 'יפת', 'ויצמן']) { T.openStreet(T.SNAMES.indexOf(nm)); await sleep(60);
+      const bad = all('#card .ax-c[data-i]').length && all('#card .ax-b').filter(b => /^\s*הצעה/.test(b.textContent)).map(b => b.textContent.trim()).filter(t => T.SCN.changes().some(c => c.eff && c.street === nm && t.endsWith(c.title)));
+      if (bad && bad.length) throw new Error('an applied proposal is still offered: ' + nm + ' ' + bad[0]); }
     if (q('#card details.sol') || w.__SOL.solve('shade', T.ROADS[0].edges) !== null) throw new Error('a solution is offered for what is already carried out');
     T.selectHood(3); await sleep(60); T.closeCard(); T.SCN.showCard();
     for (const l of ['walk', 'bike', 'transit', null]) T.setLens(l);
