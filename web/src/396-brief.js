@@ -78,4 +78,12 @@ const BRIEF=(()=>{const card=$('#card');let tab='a',key=null,more=false;
     at(kids.find(c=>c.matches('.ctx')),0);at(score,1);at(text,2);at(ax,4);at(panel.querySelector(':scope>#hfix'),5);
     const con=hoodTies(h);con.classList.add('br-o3');rest.classList.add('br-o7');panel.append(con,rest);}
   new MutationObserver(()=>hood()).observe(panel,{childList:true});
+  /* inside a card the search is one small button beside the tabs; the full field is for the main screen (Ido, 31.12.2026) */
+  const pane=$('#panel'),bar=$('#ptabs'),field=$('.panel section.srch');
+  if(pane&&bar&&field){const b=el('button','srch-mini');b.type='button';b.setAttribute('aria-label','חיפוש');b.setAttribute('aria-expanded','false');
+    b.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';bar.append(b);
+    let open=false;
+    const sync=()=>{const inCard=!isMobile()&&(!!card.firstElementChild||S.selHood>=0);if(!inCard)open=false;pane.classList.toggle('srch-off',inCard&&!open);b.hidden=!inCard;b.setAttribute('aria-expanded',String(open));};
+    b.onclick=()=>{open=!open;sync();const i=field.querySelector('input');if(open&&i)i.focus();};
+    new MutationObserver(()=>{open=false;sync();}).observe(card,{childList:true});new MutationObserver(sync).observe(panel,{childList:true});sync();}
   return{put,hood};})();
