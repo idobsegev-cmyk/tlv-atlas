@@ -185,10 +185,11 @@ const STRONG=(()=>{
         box.innerHTML='<button type="button" class="lk">לכרטיס של הרשת: '+NET_[r.k].l+'</button>';box.firstChild.onclick=()=>open(r.k);
         const p=O.pts[0];bump();showMap(()=>flyBB(r.route?bbOf(r.route.ed):[p[0]-500,p[1]-500,p[0]+500,p[1]+500],r.route?200:50));return;}
       const c=Z.con[j];SHOW=null;ROUTE={ed:c.ed,k:c.k,ends:[c.s,[c.q.x,c.q.y]],label:c.q.t,key:entKey()};bump();showMap(()=>flyBB(c.ed.length?bbOf(c.ed):[c.q.x,c.q.y,c.q.x,c.q.y],200));
-      const g=c.w.ed.find(e=>nameOf(e));if(g!=null&&c.vd[0]!=='חוזקה'){const nm=nameOf(g);box.innerHTML='<p class="note">'+(c.det>1.7?'הדרך מתעקלת מאוד: מעבר חדש היה מקצר אותה. ':'')+(c.w.v<0.55?'הקטע החלש הוא ב'+esc(nm)+'.':'')+'</p><button type="button" class="lk">מה אפשר לשפר ברחוב '+esc(nm)+'</button>';box.lastChild.onclick=()=>openStreetAt(g);}});}
+      box.innerHTML=STRIP.route(c.ed,'מכאן',c.q.t);
+      const g=c.w.ed.find(e=>nameOf(e));if(g!=null&&c.vd[0]!=='חוזקה'){const nm=nameOf(g);box.insertAdjacentHTML('beforeend','<p class="note">'+(c.det>1.7?'הדרך מתעקלת מאוד: מעבר חדש היה מקצר אותה. ':'')+(c.w.v<0.55?'הקטע החלש הוא ב'+esc(nm)+'.':'')+'</p><button type="button" class="lk">מה אפשר לשפר ברחוב '+esc(nm)+'</button>');box.lastElementChild.onclick=()=>openStreetAt(g);}});}
   /* appended to whatever card was just opened; a card with no place (a layer, a proposal) gets nothing */
   function attach(p){try{const O=where();if(!O||!O.seeds.length)return;const Z=sectionFor(O),d=document.createElement('div');d.innerHTML=Z.html;const sec=d.firstChild,foot=p.querySelector('section.foot');
-      if(foot)foot.parentNode.insertBefore(sec,foot);else p.appendChild(sec);bindCon(sec,O,Z);}catch(e){console.error(e);}}
+      if(foot)foot.parentNode.insertBefore(sec,foot);else p.appendChild(sec);bindCon(sec,O,Z);if(S.ent.t==='path'){const q=document.createElement('section');q.innerHTML=lbl('איך הדרך מרגישה','לא נכנס לציון')+STRIP.path(PATHS.list[S.ent.i]);sec.parentNode.insertBefore(q,sec);}}catch(e){console.error(e);}}
   const label=i=>[NET_[KEYS[i]].l,'לחצו לכרטיס'];
   return{paint,scoreCol,net,breaks,card,open,draw,hit,tap,holds,attach,cityHTML,bind,label,KEYS,NET:NET_,connections,where};})();
 /* strong: end */
