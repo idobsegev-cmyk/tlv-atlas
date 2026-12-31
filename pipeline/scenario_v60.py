@@ -37,6 +37,15 @@ NETWORK = os.path.join(ROOT, 'pipeline', 'data', 'network_proposals.json')
 TREES = {'coast_walk', 'trees', 'shadeway', 'canopy'}     # left out of the scenario (owner, 31.12); shade stays a sentence on street cards
 LANE_W = 3.25                    # m, as the drawings (160-fixes LANEW)
 PARK_HALF = 1.1                  # m: a parking row of 2.2 m split between the two sidewalks (the sidewalk proposal)
+CLOSURE_SHADE = 0.50             # share of the pavement in tree shade on a street closed to cars, once the trees are grown: the level the
+#                                  Neaman Institute's 2024 shade guide calls satisfactory (examples.shade). The index gives full marks at 60%
+# The scores and map colours are what is EXPECTED, not the best case: what the city builds or paints counts in full, and what also depends on
+# others counts by how likely the site judges it (its own judgement, not a measurement; edit here). city.potential is everything at full
+LIKELY = {'shops': 0.5,          # new businesses, terraces and neighbourhood centres: the market and the operators
+          'freq': 0.6,           # more bus trips out of the time that priority saves: the operator
+          'shade': 0.5}          # shade from new planting: trees take years, and not all of them take
+FULL = {k: 1.0 for k in LIKELY}
+MARKET = ('new_shops', 'new_centre')
 CALM_DB = 2.0                    # dB: the lower end of the range the site quotes for 30 km/h, raised crossings and quiet asphalt
 
 CATEGORY = {'pedestrian': 'pedestrian_street', 'bike_link': 'bike_path', 'bike_lane': 'bike_path', 'path_upgrade': 'bike_path', 'contraflow': 'contraflow',
@@ -93,6 +102,11 @@ RULES = {
     'lane_removal': 'Two lanes less (one a direction). Where lanes are unknown, 4 are assumed, as the proposal is only made on two-lane streets. Sidewalks '
                     '+3.25 m each where no bike path is built.',
     'calming': '2 dB less at 30 km/h with raised crossings or quiet asphalt (lower end of the quoted range); the posted speed becomes 30.',
+    'closed_shade': 'A street closed to cars is planted as part of the closure: 50% of the pavement in tree shade once grown (Neaman Institute, 2024). '
+                    'Awnings and pergolas give shade from the first day but the index measures tree canopy only, so they add no points.',
+    'noise': 'Noise here is motor traffic only, and a closed street loses its own traffic; a busy road nearby that reaches it stays. People, cafes and '
+             'terraces are never counted as noise. Horns, motorcycles and construction are not separately modelled. A bus-only street keeps its noise: the '
+             'buses’ share of it is not known.',
     'closed_street': 'A closed street is computed as Park HaMesila (section 44): its own traffic is taken out of the noise, and crossing, spacing and building '
                      'width are not measured; the walking floor is 80 before noise. Closing never lowers the walking lens (dropping the crossing components '
                      'alone would).',
@@ -158,6 +172,8 @@ class City:
         if off > 0: sys.exit('the urban step does not reproduce today (%s): run pipeline/rebuild_lens.py first' % off)
         self.base = got['']
 
+    p_shade = LIKELY['shade']
+
     def state(self):
         return {k: v.copy() for k, v in self.S0.items()}
 
@@ -173,7 +189,7 @@ class City:
         out = {}
         # shade
         w_shade = Z['w_shade'].copy(); k = S['shade'] > S0['shade'] + 1e-9
-        w_shade[k] = np.clip(w_shade[k] + lin(S['shade'][k], 0.60, 0.15) - lin(S0['shade'][k], 0.60, 0.15), 0, 1)
+        w_shade[k] = np.clip(w_shade[k] + self.p_shade * (lin(S['shade'][k], 0.60, 0.15) - lin(S0['shade'][k], 0.60, 0.15)), 0, 1)
         # sidewalk
         w_sw = Z['w_sw'].copy(); sw_ok = (S0['sw'] < 254)
         k = sw_ok & (S['sw'] > S0['sw']) & ~np.isnan(w_sw)
@@ -316,6 +332,7 @@ class City:
             quiet = 10 * np.log10(np.maximum(10 ** (db / 10) - 10 ** (own / 10), 10 ** 4.5))
             S['db'][k] = np.where(db > 0, np.minimum(db, np.round(quiet)), db)
             S['veh'][k] = 0; S['vsrc'][k] = 3; S['ped'][k] = True; S['no_cars'][k] = True; S['bclass'][k] = 3
+            S['shade'][k] = np.maximum(S['shade'][k], CLOSURE_SHADE)      # the room the cars leave is planted: part of the closure
         elif t in ('bus_lane', 'bus_paint', 'flex', 'busgate'):
             k = ed[~np.isnan(S['pri'][ed])]; S['pri'][k] = 1.0
             if t == 'busgate':
@@ -461,7 +478,7 @@ PRINCIPLES = [
 ALTS = {
     'careful': ('זהירה', 'בלי לסגור רחובות ובלי לבנות גשרים: חניה, נתיבי תחבורה ציבורית, מעברים, מדרכות, האטה וגינות כיס.'),
     'balanced': ('מאוזנת', 'גם נתיבים ברחובות רחבים, שבילים חדשים, הגשרים שמחברים הכי הרבה וגינות בכל גודל.'),
-    'ideal': ('אידיאלית', 'גם רחובות לאוטובוסים בלבד ומדרחובים, עם גישה לבתים ולפריקה. אין מודל תנועה, ולכן ההשפעה על שאר הרחובות לא חושבה.'),
+    'ideal': ('אידיאלית', 'גם קטעים קצרים בלי מכוניות פרטיות במוקדי מסחר ומוסדות, עם גישה לבתים ולפריקה, ומרכזים שכונתיים. אין מודל תנועה, ולכן ההשפעה על שאר הרחובות לא חושבה.'),
 }
 NOT_CAREFUL = {'pedestrian_street', 'bus_gate', 'modal_filter', 'part_time', 'lane_removal'}
 CLOSURES = {'pedestrian_street', 'bus_gate', 'modal_filter', 'part_time'}
@@ -495,7 +512,8 @@ NETS = {
 def in_alt(city, o, alt):
     if 'alts' in o: return alt in o['alts']
     cat = o['cat']
-    if alt == 'ideal': return True
+    # streets are closed to cars only as short stretches at a focal point, never as whole corridors
+    if alt == 'ideal': return not (cat in ('bus_gate', 'pedestrian_street') and o.get('len', 0) > 600)
     if alt == 'balanced': return cat not in CLOSURES
     return cat not in NOT_CAREFUL and not (cat in ('bike_path', 'contraflow') and city.claims(o)[0] == 'lane')
 
@@ -526,7 +544,7 @@ def takes(city, props, alloc, modelled, S, parks):
             'closed_km': round(float(ew[closed].sum()) / 1000, 1), 'bus_only_km': round(float(ew[gate].sum()) / 1000, 1)}
 
 
-def run(city, net, props, links, parks, shops=(), saving=0.0, buses=None):
+def run(city, net, props, links, parks, shops=(), saving=0.0, buses=None, likely=LIKELY):
     """one alternative: the proposals on the streets, the links in the network, the gardens among the places"""
     alloc, key = allocate(city, props)
     S = city.state(); modelled = {}
@@ -534,10 +552,16 @@ def run(city, net, props, links, parks, shops=(), saving=0.0, buses=None):
         ed = alloc[o['id']][0]
         modelled[o['id']] = city.apply(S, o, ed) if len(ed) else bool(o['ed']) and city.claims(o)[0] is not None and not o['bus_street']
     L = [(q['u'], q['v'], q['len']) for q in links]
+    city.p_shade = likely['shade']
+    certain = [q for q in shops if q.get('cat') not in MARKET]
     c = net.change(L, parks, shops)
+    if likely['shops'] < 1:
+        without = net.change(L, parks, certain)
+        c = dict(c, dest=without['dest'] + likely['shops'] * (c['dest'] - without['dest']))
+        shops = [dict(q, counts=[x * likely['shops'] for x in q['counts']]) if q.get('cat') in MARKET else q for q in shops]
     if saving:
         lanes = sorted({e for o in props if o['type'] in ('bus_lane', 'bus_paint', 'flex', 'busgate') and modelled[o['id']] for e in alloc[o['id']][0].tolist()})
-        S['freq'] = np.clip(S['freq'] + buses.better(lanes, saving)[0], 0, 1)
+        S['freq'] = np.clip(S['freq'] + likely['freq'] * buses.better(lanes, saving)[0], 0, 1)
     S['dest'] = np.clip(S['dest'] + c['dest'], 0, 1); S['rapid'] = np.clip(S['rapid'] + c['rapid'], 0, 1)
     after = city.score(S, lambda xing: net.reach(xing, L, shops=shops), dict(city.T, sea=c['sea']))
     return alloc, modelled, S, after
@@ -551,7 +575,7 @@ def edge_arrays(city, S, after, today):
         edges[k] = enc_u8(keep(after[k], today[k]))
     db = np.clip(np.round(S['db']), 0, 255)
     edges.update(noise_db=b64(db, np.uint8), veh=b64(np.round(S['veh'] / 100), np.uint16), veh_src=b64(S['vsrc'], np.uint8),
-                 shade_walk=b64(np.round(S['shade'] * 100), np.uint8), sw_dm=b64(np.round(S['sw']), np.uint8), block_m=b64(np.round(S['block']), np.uint16),
+                 shade_walk=b64(np.round((city.S0['shade'] + city.p_shade * (S['shade'] - city.S0['shade'])) * 100), np.uint8), sw_dm=b64(np.round(S['sw']), np.uint8), block_m=b64(np.round(S['block']), np.uint16),
                  bdirs=b64(S['bdirs'], np.uint8), bq=b64(S['bq'], np.uint8), edge_bike=b64(S['ebike'], np.uint8), bclass=b64(S['bclass'], np.uint8),
                  edge_ped=b64(np.where(S['no_cars'], 1, dec(load('v3', now=True)['edge_ped'], np.uint8)), np.uint8),
                  lanes_xing=b64(np.where(S['lanes_off'] > 0, np.round(np.maximum(np.where(np.isnan(city.lx), 4, city.lx) - S['lanes_off'], 1) * 10),
@@ -703,7 +727,7 @@ PARTS = {'u_shop': 'חנויות ושירותים', 'u_pub': 'מקומות צי�
 WEIGHTS = {'u_shop': 20, 'u_pub': 10, 'u_mix': 10, 'w_dest': 15, 'u_net': 15, 'u_tr': 15, 'u_pop': 5, 'u_sea': 10}
 
 
-def area_report(city, area, today, kept):
+def area_report(city, area, today, kept, potential):
     """per part of the city and per neighbourhood: today and each alternative, and what holds a neighbourhood down today (the parts of its
     surroundings that miss the most points; a street never scores more than its surroundings + 15)"""
     T = city.T; eh = T['eh']; keys = ('score', 'walk', 'bike', 'transit', 'u_surr')
@@ -718,7 +742,8 @@ def area_report(city, area, today, kept):
     of = np.array([area[h] if h < len(area) and area[h] else '' for h in eh])
     for a, label in AREA_HE.items():
         i = np.nonzero(of == a)[0]
-        out['summary'][a] = {'label': label, 'today': means(today, i), **{alt: means(kept[alt], i) for alt in ('careful', 'balanced', 'ideal')}}
+        out['summary'][a] = {'label': label, 'today': means(today, i), **{alt: means(kept[alt], i) for alt in ('careful', 'balanced', 'ideal')},
+                             'potential': {alt: means(potential[alt], i) for alt in ('careful', 'balanced', 'ideal')}}
     for h, o in enumerate(city.Z['hoods']):
         i = np.nonzero(eh == h)[0]
         if not o or not len(i): out['hoods'].append(None); continue
@@ -744,6 +769,7 @@ class Connect:
         nh = dec(T['X']['node_hood'], np.uint8)
         self.area = np.array([areas[h] if h < len(areas) and areas[h] else '' for h in nh])
         self.targets = {'rail': dec(load('core')['pois']['rail_now']['node'], np.int32),
+                        'rail_planned': dec(load('core')['pois']['rail_future']['node'], np.int32),   # with the lines already planned, not a proposal of ours
                         'park': np.nonzero(T['sea_n'] <= 0)[0], 'centre': np.array(centres)}
 
     def graph(self, ok, links):
@@ -827,6 +853,7 @@ def main():
         ok = ~np.isnan(v); h, _ = np.histogram(v[ok] * 100, bins=[0, 30, 50, 70, 101], weights=ew[ok]); return [round(float(x), 1) for x in h / h.sum() * 100]
 
     runs, alts = {}, {}
+    potential = {}
     kept, street_cards = {}, {}
     for alt in ('balanced', 'careful', 'ideal'):
         P = [o for o in props if in_alt(city, o, alt)]
@@ -835,7 +862,10 @@ def main():
         H = [q for q in shops if alt in q['alts']]
         alloc, modelled, S, after = run(city, net, P, L, K, H, FREQ_SAVING[alt], buses)
         # without what depends on the market and the operator: no new businesses, today's frequency
-        built = run(city, net, P, L, K, [q for q in H if q['cat'] not in ('new_shops', 'new_centre')])[3]
+        built = run(city, net, P, L, K, [q for q in H if q['cat'] not in MARKET], likely=dict(FULL, shade=0.0))[3]
+        best = run(city, net, P, L, K, H, FREQ_SAVING[alt], buses, likely=FULL)[3]
+        city.p_shade = LIKELY['shade']
+        potential[alt] = best
         runs[alt] = (P, alloc, modelled)
         d = np.nan_to_num(after['score'] - today['score'])
         node = np.bincount(E.ravel(), weights=np.repeat(d, 2), minlength=len(pop)) / deg
@@ -868,7 +898,10 @@ def main():
         alts[alt] = {
             'label': ALTS[alt][0], 'about': ALTS[alt][1],
             'city': {'scores': summary, 'km_share_0_30_50_70': [buckets(today['score']), buckets(after['score'])],
-                     'km_colour_changed': colour, 'arterials': roads, 'connectivity': link_up,
+                     'km_colour_changed': colour,
+                     'potential': {'scores': {k: [round(base_city[k] * 100, 1), round(city.mean(best[k]) * 100, 1)] for k in base_city},
+                                   'km_colour_changed': {k: round(float(ew[bands(best[k]) != bands(today[k])].sum()) / 1000, 1) for k in base_city}},
+                     'arterials': roads, 'connectivity': link_up,
                      'bridges': dict(Counter(NW['areas'][q['hood']] if q.get('hood') is not None and q['hood'] < len(NW['areas']) else '' for q in L if q.get('bridge'))),
                      'physical': {'scores': {k: [round(base_city[k] * 100, 1), round(city.mean(built[k]) * 100, 1)] for k in base_city},
                                   'km_colour_changed': {k: round(float(ew[bands(built[k]) != bands(today[k])].sum()) / 1000, 1) for k in base_city}},
@@ -884,7 +917,7 @@ def main():
     for a_, b_ in (('careful', 'balanced'), ('balanced', 'ideal')):
         alts[b_]['city']['km_colour_from_' + a_] = {k: round(float(ew[bands(kept[b_][k]) != bands(kept[a_][k])].sum()) / 1000, 1) for k in base_city}
         print(b_, 'colour vs', a_, alts[b_]['city']['km_colour_from_' + a_])
-    areas = area_report(city, NW['areas'], today, kept)
+    areas = area_report(city, NW['areas'], today, kept, potential)
     print('areas', json.dumps(areas['summary'], ensure_ascii=False))
     connect_today = connect.of(city.state(), [], [])
     main_edges = alts['balanced'].pop('edges')
@@ -965,7 +998,7 @@ def main():
     for q in cats.values(): q['km'] = round((float(ew[list(q.pop('edges'))].sum()) + q.pop('m')) / 1000, 1)
     B = alts['balanced']
     out = {'v': 2, 'estimate': True, 'base_lens_md5': city.md5, 'edges_n': m, 'city': B['city'], 'hoods': B['hoods'], 'categories': cats, 'rules': RULES,
-           'alternatives': alts, 'examples': NW['examples'], 'changes': changes, 'new_links': out_links, 'new_parks': out_parks, 'new_shops': out_shops, 'unmeasured': UNMEASURED, 'connectivity_today': connect_today, 'areas': areas, 'principles': PRINCIPLES, 'edges': main_edges}
+           'alternatives': alts, 'examples': NW['examples'], 'changes': changes, 'new_links': out_links, 'new_parks': out_parks, 'new_shops': out_shops, 'likelihood': LIKELY, 'unmeasured': UNMEASURED, 'connectivity_today': connect_today, 'areas': areas, 'principles': PRINCIPLES, 'edges': main_edges}
     with open(a.out, 'w', encoding='utf-8') as f: json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
     print(json.dumps({'changes': len(changes), 'with_effect': sum(c['eff'] is not None for c in changes), 'links': len(out_links), 'parks': len(out_parks),
                       'top_hoods': sorted([(hoodnames[h], Z['hoods'][h]['score'], q['score']) for h, q in enumerate(out['hoods']) if q], key=lambda t: t[1] - t[2])[:8]},
