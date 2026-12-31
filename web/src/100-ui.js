@@ -194,6 +194,7 @@ function renderPanel(){if(!AREA)computeArea();const mb=$('#mbody');let h=areaTit
     if(S.lens)h+='<div class="crs">'+lensComps(S.lens).map(c=>{const cv=meanN(ed,e=>CF[c.k][e]);return '<div class="cr sub n3" data-tip="'+esc(c.tip)+'"><span class="cn">'+c.label+(c.w?' <small class="w">'+c.w+'</small>':'')+(S.future?dlt(cv,meanN(ed,e=>CFT[c.k][e])):'')+'</span>'+bar(cv,CITY.comp[c.k])+'<span class="cv num">'+(cv===cv?Math.round(cv*100):'—')+'</span></div>';}).join('')+'</div>';
     else h+='<div class="crs">'+urbanRows(ed)+'</div>';
     h+='</section>';
+    if(!pkH&&PATHMAP&&(hd>=0||city))try{h+=PATHMAP.cityHTML(hd>=0?hd:-1);}catch(e){console.error(e);}
     if(hd>=0&&!pkH)try{h+=ARG.html('h'+hd+YK()+(S.lens||''),ARG.hoodClaims(hd));}catch(e){console.error(e);}
     else if(city)try{h+=ARG.html('city'+YK()+(S.lens||''),ARG.cityClaims());}catch(e){console.error(e);}
     if(S.future)h+=futureSection(ed);if(S.scen)h+=SCN.panel(ed);
@@ -261,7 +262,7 @@ function renderLayers(){const lb=$('#lbody');if(!AREA)computeArea();
   lb.innerHTML=h;
   $('#l-hood').onchange=e=>{S.hoodLines=e.target.checked;bump();};$('#l-can').onchange=e=>{S.canopy=e.target.checked;bump();};{const q=$('#l-insp');if(q)q.onchange=()=>{S.inspect=q.checked;updateHint();if(!S.inspect){S.hover=null;hideTip();dirty=true;}};}
   lb.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const k=b.dataset.p;S.pois.has(k)?S.pois.delete(k):S.pois.add(k);bump();renderLayers();});}
-function bindPanel(mb){STRONG.bind(mb);const x=$('#hood-x');if(x)x.onclick=()=>selectHood(-1);if(typeof FIX!=='undefined'&&FIX.hoodSection)FIX.hoodSection(mb);
+function bindPanel(mb){STRONG.bind(mb);if(PATHMAP)PATHMAP.bindRows(mb);const x=$('#hood-x');if(x)x.onclick=()=>selectHood(-1);if(typeof FIX!=='undefined'&&FIX.hoodSection)FIX.hoodSection(mb);
   mb.querySelectorAll('.sx-l').forEach(el=>el.onclick=()=>{setLens(el.dataset.lens);renderPanel();cardLens();});
   bindStreetList(mb);bindSky(mb);
   mb.querySelectorAll('[data-svc]').forEach(b=>b.onclick=()=>{S.svc=b.dataset.svc;recolor();updateLegend();renderPanel();});

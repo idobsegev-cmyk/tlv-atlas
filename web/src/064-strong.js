@@ -195,5 +195,5 @@ const STRONG=(()=>{
   function attach(p){try{const O=where();if(!O||!O.seeds.length)return;const Z=sectionFor(O),d=document.createElement('div');d.innerHTML=Z.html;const sec=d.firstChild,foot=p.querySelector('section.foot');
       if(foot)foot.parentNode.insertBefore(sec,foot);else p.appendChild(sec);bindCon(sec,O,Z);if(S.ent.t==='path'){const q=document.createElement('section');q.innerHTML=lbl('איך הדרך מרגישה','לא נכנס לציון')+STRIP.path(PATHS.list[S.ent.i]);sec.parentNode.insertBefore(q,sec);}}catch(e){console.error(e);}}
   const label=i=>[NET_[KEYS[i]].l,'לחצו לכרטיס'];
-  return{legend,net,breaks,card,open,draw,hit,tap,holds,attach,cityHTML,bind,label,KEYS,NET:NET_,connections,where};})();
+  return{legend,net,walk:walk_,trace,breaks,card,open,draw,hit,tap,holds,attach,cityHTML,bind,label,KEYS,NET:NET_,connections,where};})();
 /* strong: end */

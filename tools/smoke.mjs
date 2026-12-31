@@ -261,10 +261,16 @@ const pr = T.GATES.find(g => g.mode === 'bike' && g.fix.some(id => !/pair/.test(
   // section 32: the ways that are not streets
   await step('ways that are not streets: in every map view, with a name, a hover text and a card', async () => {
     const W = T.WAYS, D = W.D, n = D.k.length, j = D.n.indexOf('גשר יהודית (יצחק נבון)'); if (n < 400 || j < 0 || D.k[j] !== 3) throw new Error('ways ' + n);
-    for (const l of [null, 'walk', 'bike', 'transit']) { T.setMode('score', true); T.setLens(l); await sleep(20); const g = w.document.querySelector('#legend').textContent; if (!/שביל אופניים, לא לאורך רחוב/.test(g) || !/להולכי רגל/.test(g)) throw new Error('legend ' + l); }
+    for (const l of [null, 'walk', 'bike', 'transit']) { T.setMode('score', true); T.setLens(l); await sleep(20); const g = w.document.querySelector('#legend').textContent; if (!/שביל בלי מכוניות, צבוע לפי ציון/.test(g)) throw new Error('legend ' + l); }
     T.setLens(null); const s = W.saves(j); if (!(s && s.net > 1000 && s.way < 200)) throw new Error('Yehudit bridge ' + JSON.stringify(s));
     let seen = 0; for (let i = 0; i < n; i++) { const t = W.label(i).join(' '); if (/undefined|NaN|null/.test(t)) throw new Error(t); if (D.k[i] === 1 && i % 25 || D.k[i] === 5 && i % 6) continue; W.card(i); const h = w.document.querySelector('#card').textContent; if (/undefined|NaN|null/.test(h) || !h.includes(W.name(i))) throw new Error('card ' + i + ' ' + h.slice(0, 200)); seen++; }
     T.closeCard(); console.log('    ways ' + n + ', cards opened: ' + seen);
+  });
+  await step('ways without cars: what is good, weak and to mend on every card, and the city list', async () => {
+    const PM = T.PATHMAP; let fixes = 0; for (let i = 0; i < T.PATHS.list.length; i++) { const p = T.PATHS.list[i], r = PM.analyse(i); if (p.score != null && !(r.after.score >= p.score)) throw new Error('estimate ' + p.n); if (/undefined|NaN|null/.test(r.good.concat(r.bad, r.fix).map(o => o.t + (o.why || '')).join(' '))) throw new Error('words ' + p.n); fixes += r.fix.length; }
+    for (let i = 0; i < T.PATHS.list.length; i += 20) { T.PATHS.card(i); const b = [...w.document.querySelectorAll('#card .pfix [data-pf]')]; if (!b.length) throw new Error('no list ' + i); b.forEach(x => x.click()); }
+    T.openEntity({ t: 'paths', i: 0 }); const h = w.document.querySelector('#card'); if (/undefined|NaN|null/.test(h.textContent) || h.querySelectorAll('[data-pm]').length < 12) throw new Error('list'); h.querySelector('[data-pm]').click(); if (T.S.ent.t !== 'path') throw new Error('row ' + T.S.ent.t);
+    T.closeCard(); console.log('    ways ' + T.PATHS.list.length + ', fixes ' + fixes);
   });
   await step('whole ways to walk and ride: every way becomes streets one after the other', async () => {
     const S = T.STROLL, E = T.RIDE.E; let legs = 0;
