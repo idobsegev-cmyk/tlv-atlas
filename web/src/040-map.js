@@ -84,6 +84,7 @@ let sceneMs=999;function renderScene(){const _t0=performance.now();
       c.stroke();}
       c.globalAlpha=1;}}
   if(WAYS)WAYS.onStreets(c,lw);
+  if(PATHMAP)PATHMAP.draw(c);
   if(S.scen&&SCN.drawNew&&!S.origin&&!netOn()&&!S.arg)SCN.drawNew(c); /* only the chosen link or park, over the rest */
   drawModeOverlays(c,lw);
   if(!t3&&!muted&&!S.origin)drawDirs(c);
@@ -257,7 +258,7 @@ function drawOverlay(c){CHG.compare(c);CHG.moving(c);CHG.sync();{const far3=V.s<
   if(S.hover&&S.hover.hood&&S.hover.hood.i!==S.selHood){c.beginPath();hoodPath(c,S.hover.hood);c.strokeStyle=S.scen?'#8d8980':'#8d8980';c.lineWidth=1.6;c.stroke();}
   if(S.hover&&S.hover.way!=null&&!(S.ent&&S.ent.t==='way'&&S.ent.i===S.hover.way))WAYS.mark(c,S.hover.way,false);if(S.ent&&S.ent.t==='way')WAYS.mark(c,S.ent.i,true);
   if(PATHS){if(S.hover&&S.hover.path!=null&&!(S.ent&&S.ent.t==='path'&&S.ent.i===S.hover.path))PATHS.mark(c,S.hover.path,false);if(S.ent&&S.ent.t==='path')PATHS.mark(c,S.ent.i,true);}
-  STRONG.draw(c);
+  STRONG.draw(c);if(PATHMAP)PATHMAP.overlay(c);
   if(S.scen&&S.hover&&S.hover.e!=null)SCN.lit(c,[S.hover.e],Math.max(4,V.s*8));
   else if(S.hover&&S.hover.e!=null){const e=S.hover.e,a=E[2*e],b=E[2*e+1];rampStroke(c,[e],Math.max(5,V.s*10));}
   const roadPath=r=>{c.beginPath();for(const arr of [r.edges,r.link])for(const e of arr){const a=E[2*e],b=E[2*e+1];c.moveTo(sx(NXY[2*a]),sy(NXY[2*a+1]));c.lineTo(sx(NXY[2*b]),sy(NXY[2*b+1]));}};

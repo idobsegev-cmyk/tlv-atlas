@@ -4,15 +4,9 @@
    street score ---------- */
 const PATHS=(()=>{const J_=J('d-paths');if(!J_||!WAYS)return null;const L_=J_.paths,OF=new Map();L_.forEach((p,i)=>p.w.forEach(w=>OF.set(w,i)));
   const of=w=>OF.has(w)?OF.get(w):-1,num=v=>v==null?NaN:v/100;
-  const val=p=>num(S.lens?p[S.lens]:p.score);
+  const val=p=>PATHMAP?PATHMAP.val(p):num(S.lens?p[S.lens]:p.score);
   const lineOf=w=>{const L=WAYS.L;return L.xy.slice(L.st[w],L.st[w+1]);};
   const trace_=(c,p)=>{const L=WAYS.L;for(const w of p.w){c.moveTo(sx(L.xy[L.st[w]]),sy(L.xy[L.st[w]+1]));for(let k=L.st[w]+2;k<L.st[w+1];k+=2)c.lineTo(sx(L.xy[k]),sy(L.xy[k+1]));}};
-  /* on the map: a named way carries the colour of its score, like a street; without a score in this lens it stays grey */
-  function draw(c,level){if(S.mode!=='score')return;const r=WAYS.role(),by=new Map(),[X0,Y0,X1,Y1]=viewRect(30/V.s);
-    L_.forEach(p=>{const v=val(p);if(v!==v||p.bb[2]<X0||p.bb[0]>X1||p.bb[3]<Y0||p.bb[1]>Y1)return;const col=colRG(v);let a=by.get(col);if(!a)by.set(col,a=[]);for(const w of p.w)if(level(w,r))a.push(w);});
-    const L=WAYS.L,w_=clamp(0.9+V.s*1.9,1.4,4.2);c.save();c.lineCap='round';c.lineJoin='round';c.setLineDash([]);
-    for(const pass of[0,1])for(const[col,a]of by){c.beginPath();for(const w of a){c.moveTo(sx(L.xy[L.st[w]]),sy(L.xy[L.st[w]+1]));for(let k=L.st[w]+2;k<L.st[w+1];k+=2)c.lineTo(sx(L.xy[k]),sy(L.xy[k+1]));}c.strokeStyle=pass?col:'rgba(251,250,247,.95)';c.lineWidth=pass?w_:w_+2.2;c.stroke();}
-    c.restore();}
   /* the way that is pointed at, or whose card is open: the same colour, wide, with its doors and its dead ends */
   function mark(c,i,on){const p=L_[i];if(!p)return;const v=val(p),col=v===v?colRG(v):'#77746c';c.save();c.lineCap='round';c.lineJoin='round';c.setLineDash([]);c.beginPath();trace_(c,p);
     c.strokeStyle='#fff';c.lineWidth=Math.max(on?9:7,V.s*(on?10:8));c.stroke();c.strokeStyle=col;c.lineWidth=Math.max(on?5:4,V.s*(on?6:5));c.stroke();
@@ -66,25 +60,25 @@ const PATHS=(()=>{const J_=J('d-paths');if(!J_||!WAYS)return null;const L_=J_.pa
     return kv([['תאורה',p.lit==null?'אין נתון':p.lit+'% מהדרך (OSM)'],['ריצוף',p.surf?(SURF[p.surf]||p.surf)+' (OSM)':'אין נתון'],['רוחב',p.width?p.width+' מ׳':'אין נתון'],['עסקים עד 30 מ׳',p.biz],['בתי ספר וגני ילדים עד 100 מ׳',p.near.school+p.near.kinder]])+'<p class="note">אין נתון על: '+m.join(', ')+'.</p>';}
   /* ---------- the card: the street's card, part for part ---------- */
   function card(i){const p=L_[i];if(!p)return;S.ent={t:'path',i};bump();
-    const tot=num(p.score),ed=p.ent.map(e=>e[2]),l0=S.lens?LENS[S.lens]:null;
+    const sc=S.scen&&PATHMAP?PATHMAP.analyse(i).after:p,tot=num(sc.score),ed=p.ent.map(e=>e[2]),l0=S.lens?LENS[S.lens]:null;
     const rows=l0?rowsOf(p):urbanRows(ed);
-    const g={hi:[],mid:[],lo:[]};for(const l of LENSES){const v=num(p[l.k]);if(v===v)(v>=0.75?g.hi:v>=0.5?g.mid:g.lo).push(LPREP[l.k]);}
+    const g={hi:[],mid:[],lo:[]};for(const l of LENSES){const v=num(sc[l.k]);if(v===v)(v>=0.75?g.hi:v>=0.5?g.mid:g.lo).push(LPREP[l.k]);}
     const and=q=>q.length<2?q.join(''):q.slice(0,-1).join(', ')+' ו'+q[q.length-1],vd=[g.hi.length&&'חזק '+and(g.hi),g.mid.length&&'בינוני '+and(g.mid),g.lo.length&&'חלש '+and(g.lo)].filter(Boolean).join('; ');
     const sv=p.span&&p.span.net!=null?p.span.net-p.span.way:0;
     const lead='דרך בלי מכוניות'+(where(p)?' '+where(p):'')+(p.over.length&&(under(p)||bridge(p))?', '+(under(p)?'מתחת ל':'מעל ')+p.over.join(' ו'):'')+'.'+(sv>=50?' היא חוסכת '+fmtM(Math.round(sv/10)*10)+' לעומת הרחובות.':'')+(p.pop10>=2000?' '+nice(p.pop10)+' תושבים גרים עד 10 דקות ממנה.':'');
     let args='';try{args=ARG.html('pa'+i+':'+YK()+(S.lens||''),claims(p));}catch(e){console.error(e);}
     const kind=KIND[p.k]||'שביל';
     showCard(head(p.n,kind+' · '+fmtM(p.len)+(p.h.length?' · '+esc(hoods(p)):''),tot===tot?colRG(tot):null)+
-      '<section class="st-lead">'+scoreStrip({tot,val:k=>num(p[k]),ref:k=>CITY.lens[k],city:CITY.lens.score})+'<div class="crs">'+rows+'</div>'+(vd?'<p class="verdict">'+vd+'.</p>':'')+'<p class="pl-lead">'+esc(lead)+'</p></section>'+args+
+      '<section class="st-lead">'+scoreStrip({tot,tot0:S.scen?num(p.score):null,val:k=>num(sc[k]),val0:S.scen?k=>num(p[k]):null,ref:k=>CITY.lens[k],city:CITY.lens.score})+'<div class="crs">'+rows+'</div>'+(vd?'<p class="verdict">'+vd+'.</p>':'')+'<p class="pl-lead">'+esc(lead)+'</p></section>'+(PATHMAP?PATHMAP.section(i):'')+args+
       '<section>'+fold('עוד נתונים',missing(p)+kv([['מה נכלל בה',[...new Set(p.w.map(w=>esc(WAYS.name(w))))].join(' · ')]]))+'</section>'+
       '<section class="foot">'+svLink(p.c[0],p.c[1])+src((p.osm>=50?'צורת הדרך: OpenStreetMap, מפה שהגולשים בה מעדכנים, 23.12.2026. ':'צורת הדרך: שכבות הגשרים ושבילי האופניים של עיריית תל אביב-יפו. ')+'צל: סקר החופות 2024. תושבים: אומדן לפי אזורים סטטיסטיים 2022. הציון מחושב כמו ברחוב, ממה שאפשר למדוד בדרך בלי מכוניות, ולא משנה את ציוני הרחובות.')+'</section>',
-      q=>{ARG.bind(q);bindAround(q);q.querySelectorAll('.sx-l').forEach(el=>el.onclick=()=>{setLens(el.dataset.lens);card(i);});});
+      q=>{ARG.bind(q);bindAround(q);if(PATHMAP){PATHMAP.reset();PATHMAP.bind(q,i);}q.querySelectorAll('.sx-l').forEach(el=>el.onclick=()=>{setLens(el.dataset.lens);card(i);});});
     if(isMobile()&&!NAV.quiet){const t=fitBB([p.bb[0]-90,p.bb[1]-90,p.bb[2]+90,p.bb[3]+90],24);flyTo(t.cx,t.cy,Math.min(t.s,Math.max(V.s,0.6)),450);}}
   const go=i=>{const p=L_[i];NAV.src='map';card(i);const t=fitBB([p.bb[0]-120,p.bb[1]-120,p.bb[2]+120,p.bb[3]+120],26);flyTo(t.cx,t.cy,Math.min(t.s,1.6),600);};
-  const label=i=>{const p=L_[i];return[p.n,(KIND[p.k]||'שביל')+' בלי מכוניות · '+fmtM(p.len)+(p.score!=null?' · ציון '+p.score:'')+' · לחצו לכרטיס'];};
+  const label=i=>{const p=L_[i];return[p.n,(KIND[p.k]||'שביל')+' בלי מכוניות · '+fmtM(p.len)+(val(p)===val(p)?' · ציון '+Math.round(val(p)*100):'')+' · לחצו לכרטיס'];};
   /* search: by the name, and by what the way leads to, passes under and passes by */
   const words=p=>[p.n,p.from,p.to,p.park,...p.over,...p.by,...p.st.filter(q=>q[1]<=250).map(q=>'תחנת '+stName(q[0]))].filter(Boolean);
   const find=has=>L_.map((p,i)=>({p,i})).filter(o=>words(o.p).some(has)).sort((a,b)=>(has(b.p.n)-has(a.p.n))||b.p.pop10-a.p.pop10).slice(0,4).map(o=>({t:'path',i:o.i,l:o.p.n,s:(KIND[o.p.k]||'שביל')+(where(o.p)?' · '+where(o.p):'')}));
   const rows=()=>L_.map((p,i)=>({pid:i,n:p.n,v:num(p.score),len:p.len,x_:p.c[0],y_:p.c[1],ed:[],k:fmtM(p.len)+' · '+nice(p.pop10)+' תושבים עד 10 דק׳'})).filter(o=>L_[o.pid].len>=200&&L_[o.pid].pop10>=500);
-  return{list:L_,of,draw,mark,card,go,label,find,rows,avg:J_.avg};})();
+  return{list:L_,of,mark,card,go,label,find,rows,avg:J_.avg};})();
 /* paths: end */

@@ -37,6 +37,7 @@ number. Add a module with a free number; the build picks it up.
 | 010-util, 020-data, 025-border, 027-closed, 030-model | DOM helpers and decoding; the data as typed arrays, the text of each file is dropped once parsed; what lies beyond the city line (`BORDER`); what is closed to cars already, and when (`CLOSED`); the state `S`, `LENSES`, `COMP`, icons |
 | 040-map, 050-interventions, 055-flow, 060-ways | The view, the cached scene, labels, 3D tilt; proposals and networks; which way lanes run; `WAYS`, the ways that are not streets |
 | `062-paths.js` | ways without cars grouped and scored like streets (`data/paths.json`, `pipeline/paths_v62.py`) |
+| `063-pathmap.js` | ways without cars on the map (score colours, hit testing), good / weak / fix section of a path card with an estimated after-score (formulas of `paths_v62.py`; never written back), the city list `#c=paths.0` |
 | `064-strong.js` | the strong walk, bike and transit networks and their breaks (card `#c=strong.0..2`), the connections section `showCard` appends to every place card, tap priority for what is highlighted |
 | `065-strip.js` | the way from start to end under five headings (useful, safe, comfortable, interesting, meaningful), not part of any score |
 | 070-cards, 080-drawer, 090-illustration | The card shell `showCard` and every entity card; the drawer under the map; the street from above, the street card |
