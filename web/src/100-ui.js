@@ -51,7 +51,7 @@ function hoverAt0(px,py){const hit=hitTest(px,py);
   setHover(null);hideTip();}
 function pickHood(i){if(S.origin)clearOrigin();else if($('#card').innerHTML)closeCard(true);selectHood(i,true);}
 /* a click always replaces whatever card is open: no need to close it first */
-function clickAt(px,py){const hit=hitTest(px,py);if(hit){openEntity(hit);return;}const x=wx(px),y=wy(py);
+function clickAt(px,py){if(TAPS.tap(px,py))return;const hit=hitTest(px,py);if(hit){openEntity(hit);return;}const x=wx(px),y=wy(py);
   if(S.origin){const nn=nearestNode(x,y,Math.max(25,14/V.s));if(nn)setOrigin(x,y,null,nn.n,nn.d);return;}
   if(macro()&&!S.inspect){const h=hoodAt(x,y);if(h)pickHood(h.i);return;}
   const e=nearestEdgeAt(x,y,Math.max(10,9/V.s));

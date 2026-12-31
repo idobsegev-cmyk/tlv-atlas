@@ -35,7 +35,7 @@ function drawGates(c,k){const w=Math.max(3,Math.min(9,V.s*9)),gs=gateSel(),cs=ch
   GATES.forEach(g=>{if(!show(g))return;if(ZB()<1&&g.score>=50&&gs!==g.i)return;const x=sx(g.mx),y=sy(g.my);
     dot(c,x,y,r+(g.i===gs?2:0),colRG(g.score/100),g.i===gs?'#121212':'#fff',g.i===gs?2.5:2);
     if(r>=8){c.fillStyle=onCol(colRG(g.score/100)).includes('color:#fff')?'#fff':'#121212';c.fillText(String(g.score),x,y+0.5);}});}
-function hitGate(x,y){const k=gateKindOn();if(!k)return null;const tol=Math.max(10,11/V.s);let best=null,bd=tol;
+function hitGate(x,y){const k=gateKindOn();if(!k)return null;const tol=Math.max(10,(HITPX+2)/V.s);let best=null,bd=tol;
   GATES.forEach(g=>{if(g.mode!==k)return;const d=Math.hypot(x-g.mx,y-g.my);if(d<bd){bd=d;best={t:'gate',i:g.i};}
     if(g.pl&&!best)for(let j=0;j<g.pl.xy.length-2;j+=2){const dd=segDistW(x,y,g.pl.xy[j],g.pl.xy[j+1],g.pl.xy[j+2],g.pl.xy[j+3]);if(dd<tol*0.6&&dd<bd){bd=dd;best={t:'gate',i:g.i};}}});
   if(best)return best;

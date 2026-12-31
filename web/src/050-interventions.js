@@ -50,7 +50,7 @@ function hitInterventions(px,py,test){
   if(!S.showCand)return;
   if(bikeLinksOn())BCAND.forEach((o,i)=>test('bcand',i,o.x,o.y));
   if(crossOn())XCAND.forEach((o,i)=>test('xcand',i,o.x,o.y));}
-function hitLinkEdge(x,y){if(S.scen)return null;const b=bikeLinksOn(),w=crossOn();if(!(b&&(S.showCand||S.showNbr))&&!(w&&S.showNwk))return null;const e=nearestEdgeAt(x,y,Math.max(10,9/V.s));if(e<0)return null;
+function hitLinkEdge(x,y){if(S.scen)return null;const b=bikeLinksOn(),w=crossOn();if(!(b&&(S.showCand||S.showNbr))&&!(w&&S.showNwk))return null;const e=nearestEdgeAt(x,y,Math.max(10,HITPX/V.s));if(e<0)return null;
   if(b&&S.showCand){const i=BCAND.findIndex(k=>k.ed.includes(e));if(i>=0)return{t:'bcand',i};}
   if(b&&S.showNbr){const i=NBCAND.findIndex(k=>k.ed.includes(e));if(i>=0)return{t:'nbcand',i};}
   if(w&&S.showNwk){const i=NWCAND.findIndex(k=>k.ed.includes(e));if(i>=0)return{t:'nwcand',i};}
@@ -115,7 +115,7 @@ function drawEntFuture(c){const t=S.ent&&S.ent.t;if(t!=='fbike'&&t!=='pbike')ret
   c.strokeStyle='#fff';c.lineWidth=Math.max(9,V.s*16);c.stroke();c.strokeStyle='#121212';c.lineWidth=Math.max(5,V.s*9);c.stroke();}
 
 /* ---------- hit testing ---------- */
-function hitFutLine(x,y){const tol=Math.max(8,10/V.s);let best=null,bd=tol;
+function hitFutLine(x,y){const tol=Math.max(8,(HITPX+1)/V.s);let best=null,bd=tol;
   const scan=(L,t)=>{for(let i=0;i<L.n;i++){for(let k=L.st[i];k<L.st[i+1]-2;k+=2){const d=segDistW(x,y,L.xy[k],L.xy[k+1],L.xy[k+2],L.xy[k+3]);if(d<bd){bd=d;best={t,i};}}}};
   scan(BL.futBike,'fbike');if(!best&&(S.mode==='bike'||S.lens==='bike'))scan(BL.planBike,'pbike');return best;}
 function labelFuture(t,i){if(t!=='fbike'&&t!=='pbike')return null;const m=futMeta(t==='pbike',i);return[FUT_KIND[m[0]],futWhen(m[1],m[2],t==='pbike')+' · '+fmtM(m[5])+' · לחצו לפרטים'];}
@@ -248,7 +248,7 @@ function labelNw(c,L,col){if(V.s<0.11)return;c.font='700 12px '+SANS();c.textAli
   L.forEach(r=>{if(!bbIn(r.bb)||r.st.len*V.s<220)return;const x=sx(r.c[0]),y=sy(r.c[1]);if(x<20||y<20||x>W-20||y>H-20)return;
     const t=r.name.slice(0,2).join(' · ');const tw=c.measureText(t).width+14;c.fillStyle=col;c.beginPath();c.roundRect?c.roundRect(x-tw/2,y-10,tw,20,10):c.rect(x-tw/2,y-10,tw,20);c.fill();c.fillStyle='#fff';c.fillText(t,x,y+0.5);});}
 function hitNet(x,y){const k=netOn();if(!k)return null;{const gh=hitGate(x,y);if(gh)return gh;}
-  if(k==='bike'){const tol=Math.max(10,9/V.s),R=netList('bike');for(let i=0;i<R.length;i++){const P=R[i].pl;if(!P)continue;for(let j=0;j<P.length-2;j+=2)if(segDistW(x,y,P[j],P[j+1],P[j+2],P[j+3])<tol)return{t:'bnet',i};}}const e=nearestEdgeAt(x,y,Math.max(10,9/V.s));if(e>=0){const i=nwEN(k)[e];if(i>=0)return{t:k==='walk'?'wnw':'bnw',i};}
+  if(k==='bike'){const tol=Math.max(10,HITPX/V.s),R=netList('bike');for(let i=0;i<R.length;i++){const P=R[i].pl;if(!P)continue;for(let j=0;j<P.length-2;j+=2)if(segDistW(x,y,P[j],P[j+1],P[j+2],P[j+3])<tol)return{t:'bnet',i};}}const e=nearestEdgeAt(x,y,Math.max(10,HITPX/V.s));if(e>=0){const i=nwEN(k)[e];if(i>=0)return{t:k==='walk'?'wnw':'bnw',i};}
   if(k==='walk'){for(let i=0;i<NET.wnet.length;i++){const r=NET.wnet[i];for(const q of r.rings)if(inRing(q,x,y))return{t:'wnw',i};}}return null;}
 function labelNetHit(t,i){
   if(t==='bnet'){const r=netList('bike')[i];return[r.name.join(' · '),(r.st.len/1000).toFixed(1)+' ק״מ · '+TIER[r.st.tier].l+' · לחצו לפירוט'];}

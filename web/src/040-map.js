@@ -9,6 +9,7 @@ const scene=document.createElement('canvas'),sctx=scene.getContext('2d');let sce
 function bump(){VER++;dirty=true;}
 function resize(){const r=mapEl.getBoundingClientRect();DPR=Math.min(window.devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);scene.width=cv.width;scene.height=cv.height;sceneKey=null;dirty=true;}
 const macro=()=>V.s<0.17;
+let HITPX=9;/* how far from the pointer a line may be picked: wider for a finger (395-touch) */
 const viewRect=m=>{m=m||0;return[wx(0)-m,wy(H)-m,wx(W)+m,wy(0)+m];};
 
 /* ---------- street colour buckets for the current mode ---------- */
@@ -147,7 +148,7 @@ const destOn=()=>!S.origin&&(S.mode==='score'||(S.mode==='walk'&&!S.access)||S.m
 const ZB=()=>V.s<0.11?0:V.s<0.25?1:V.s<0.6?2:3;           // 0 city · 1 district · 2 neighbourhood · 3 street
 const DEST_TIER1=['כיכר רבין','כיכר דיזנגוף','שוק הכרמל','נמל תל אביב','יפו העתיקה','מרכז עזריאלי','פארק הירקון','שרונה','אצטדיון בלומפילד','אוניברסיטת תל אביב'];
 const isTier1=n=>DEST_TIER1.some(t=>n.startsWith(t));
-let PLACED={dest:new Set(),st:new Set(),place:new Set(),art:new Set(),garden:new Map(),street:new Map(),hood:new Map()};
+let PLACED={dest:new Set(),st:new Set(),place:new Set(),art:new Set(),garden:new Map(),street:new Map(),hood:new Map(),lab:[]};
 function destBadge(c,x,y,k,sel,r){r=r||(sel?12:10);c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=sel?'#121212':'#fff';c.fill();c.lineWidth=r<9?1.2:1.4;c.strokeStyle='#121212';c.stroke();
   c.save();const sc=(r*1.25)/24;c.translate(x-12*sc,y-12*sc);c.scale(sc,sc);c.lineWidth=r<9?2.2:1.9;c.lineCap='round';c.lineJoin='round';c.strokeStyle=sel?'#fff':'#121212';c.stroke(DPATH[k]);c.restore();}
 function iconBadge(c,x,y,k,r,ring,hollow){c.beginPath();c.arc(x,y,r,0,7);c.fillStyle='#fff';c.fill();c.lineWidth=ring&&ring!=='#57534e'?2.2:1.3;c.strokeStyle=ring||'#121212';if(hollow)c.setLineDash([2.5,2]);c.stroke();c.setLineDash([]);
@@ -174,19 +175,19 @@ function drawLabels(c,t3){const z=ZB(),C=[],rl=S.mode==='rail';const font12=w=>w
     if(z>=2){const R=rl?10:9;C.push({p:rl?1:12,force:rl,layer:2,r:[x-R-2,y-R-2,x+R+2,y+R+2],id:['st',i],draw:()=>iconBadge(c,x,y,l==='rail'?'train':'tram',R,col,isF&&!S.future)});}
     else C.push({p:rl?1:15,force:rl,layer:1,r:[x-rr-1,y-rr-1,x+rr+1,y+rr+1],id:['st',i],draw:()=>{if(rl)dot(c,x,y,rr,'#fff',col,isF&&!S.future?1.6:2.6);else dot(c,x,y,rr,'#fff','#121212',1.6);}});
     const key=st.n[i];const prev=seen.get(key);if(prev&&Math.hypot(prev[0]-x,prev[1]-y)<60)continue;seen.set(key,[x,y]);
-    const ox=z>=2?(rl?10:9)+5:rr+4;if((rl&&z>=1)||z===3&&V.s>0.9){const f=font12('600'),w=tw(key,f);C.push({p:rl?8:30,layer:3,r:[x+ox-1,y-8,x+ox+2+w,y+8],draw:()=>{c.font=f;c.textAlign='left';c.textBaseline='middle';c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.92)';c.strokeText(key,x+ox,y);c.fillStyle=rl?col:'#121212';c.fillText(key,x+ox,y);}});}}
+    const ox=z>=2?(rl?10:9)+5:rr+4;if((rl&&z>=1)||z===3&&V.s>0.9){const f=font12('600'),w=tw(key,f);C.push({p:rl?8:30,layer:3,of:['station',i],r:[x+ox-1,y-8,x+ox+2+w,y+8],draw:()=>{c.font=f;c.textAlign='left';c.textBaseline='middle';c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.92)';c.strokeText(key,x+ox,y);c.fillStyle=rl?col:'#121212';c.fillText(key,x+ox,y);}});}}
   // key destinations: on the city view only the best known ones, smaller; names from the neighbourhood view
   if(destOn())DEST.forEach((o,i)=>{const x=sx(o.x),y=sy(o.y);if(!on(x,y,14))return;const sel=i===S.dest;if(z===0&&!sel&&!isTier1(o.n))return;
     const r=sel?12:z===0?7:z===1?8.5:10;C.push({p:sel?0:z<=1?20+(isTier1(o.n)?0:1):5,force:sel,layer:2,r:[x-r-2,y-r-2,x+r+2,y+r+2],id:['dest',i],draw:()=>destBadge(c,x,y,DCAT[i],sel,r)});
-    if(z>=2||sel){const f=font12('700'),w=tw(o.n,f);C.push({p:sel?0:z===2?25:6,force:sel,layer:4,r:[x-w/2-3,y+r+3,x+w/2+3,y+r+18],draw:()=>{c.font=f;c.textAlign='center';c.textBaseline='top';c.lineWidth=3.6;c.strokeStyle='rgba(255,255,255,.96)';c.strokeText(o.n,x,y+r+3);c.fillStyle='#121212';c.fillText(o.n,x,y+r+3);}});}});
+    if(z>=2||sel){const f=font12('700'),w=tw(o.n,f);C.push({p:sel?0:z===2?25:6,force:sel,layer:4,of:['dest',i],r:[x-w/2-3,y+r+3,x+w/2+3,y+r+18],draw:()=>{c.font=f;c.textAlign='center';c.textBaseline='top';c.lineWidth=3.6;c.strokeStyle='rgba(255,255,255,.96)';c.strokeText(o.n,x,y+r+3);c.fillStyle='#121212';c.fillText(o.n,x,y+r+3);}});}});
   // places with an icon (hospitals, universities, culture, sport…): street view only, names when closer
   if(destOn()&&z>=3)PLACES.forEach((o,i)=>{const x=sx(o.x),y=sy(o.y);if(!on(x,y,14))return;const R=8.5;
     C.push({p:28,layer:2,r:[x-R-2,y-R-2,x+R+2,y+R+2],id:['place',i],draw:()=>iconBadge(c,x,y,o.c,R,'#57534e')});
-    if(V.s>=1.0){const f=font12('600'),w=tw(o.n,f);C.push({p:36,layer:4,r:[x-w/2-3,y+R+3,x+w/2+3,y+R+18],draw:()=>{c.font=f;c.textAlign='center';c.textBaseline='top';c.lineWidth=3.4;c.strokeStyle='rgba(255,255,255,.95)';c.strokeText(o.n,x,y+R+3);c.fillStyle='#44403c';c.fillText(o.n,x,y+R+3);}});}});
+    if(V.s>=1.0){const f=font12('600'),w=tw(o.n,f);C.push({p:36,layer:4,of:['place',i],r:[x-w/2-3,y+R+3,x+w/2+3,y+R+18],draw:()=>{c.font=f;c.textAlign='center';c.textBaseline='top';c.lineWidth=3.4;c.strokeStyle='rgba(255,255,255,.95)';c.strokeText(o.n,x,y+R+3);c.fillStyle='#44403c';c.fillText(o.n,x,y+R+3);}});}});
   // works of art in public space: street view only, small, names when close
   if(destOn()&&z>=3)ARTW.forEach((o,i)=>{const x=sx(o.x),y=sy(o.y);if(!on(x,y,12))return;const R=6.5;
     C.push({p:32,layer:2,r:[x-R-2,y-R-2,x+R+2,y+R+2],id:['art',i],draw:()=>iconBadge(c,x,y,'art',R,'#57534e')});
-    if(V.s>=1.6){const f='italic 500 11px '+SANS(),w=tw(o.n,f);C.push({p:40,layer:4,r:[x-w/2-3,y+R+3,x+w/2+3,y+R+17],draw:()=>{c.font=f;c.textAlign='center';c.textBaseline='top';c.lineWidth=3.2;c.strokeStyle='rgba(255,255,255,.95)';c.strokeText(o.n,x,y+R+3);c.fillStyle='#57534e';c.fillText(o.n,x,y+R+3);}});}});
+    if(V.s>=1.6){const f='italic 500 11px '+SANS(),w=tw(o.n,f);C.push({p:40,layer:4,of:['art',i],r:[x-w/2-3,y+R+3,x+w/2+3,y+R+17],draw:()=>{c.font=f;c.textAlign='center';c.textBaseline='top';c.lineWidth=3.2;c.strokeStyle='rgba(255,255,255,.95)';c.strokeText(o.n,x,y+R+3);c.fillStyle='#57534e';c.fillText(o.n,x,y+R+3);}});}});
   // named gardens: big ones from the neighbourhood view, small ones only close up
   if(!t3&&z>=2&&(destOn()||S.mode==='shade'||S.mode==='walk')){const minA=z===2?20000:V.s<1.2?3000:0;
     const seenG=new Set();GORD.forEach(i=>{const g=GARDENS[i];if(g.a<minA||seenG.has(g.n))return;const x=sx(g.x),y=sy(g.y);if(!on(x,y,0))return;seenG.add(g.n);const f='italic 500 12px '+SANS(),w=tw(g.n,f);
@@ -195,7 +196,7 @@ function drawLabels(c,t3){const z=ZB(),C=[],rl=S.mode==='rail';const font12=w=>w
   // street names along the street, from the street view; main axes first
   if(!t3&&z>=3){const f=font12('500');c.font=f;const SA=STANCH;for(let k=0;k<SA.n;k++){const X0=SA.xy[2*k],Y0=SA.xy[2*k+1];const x=sx(X0),y=sy(Y0);if(!on(x,y,-20))continue;const sid=SA.sid[k],nm=SNAMES[sid];
       const w=tw(nm,f);const aw=SA.ang[k]*2*Math.PI/180,a=-Math.atan2(Math.sin(aw)*V.tk,Math.cos(aw));const ca=Math.abs(Math.cos(a)),sa=Math.abs(Math.sin(a));const hw=(w/2+3)*ca+8*sa,hh=(w/2+3)*sa+8*ca;
-      C.push({p:(ROADSID.has(sid)?32:48)-Math.min(6,Math.log10(SA.slen[k]+1)),layer:3,r:[x-hw,y-hh,x+hw,y+hh],id:['street',k],draw:()=>{c.save();c.translate(x,y);c.rotate(a);c.font=f;c.textAlign='center';c.textBaseline='middle';c.lineWidth=3.2;c.strokeStyle='rgba(255,255,255,.95)';c.strokeText(nm,0,0);c.fillStyle='#3f3d38';c.fillText(nm,0,0);c.restore();}});}}
+      C.push({p:(ROADSID.has(sid)?32:48)-Math.min(6,Math.log10(SA.slen[k]+1)),layer:3,r:[x-hw,y-hh,x+hw,y+hh],id:['street',k],of:['streetlab',k],draw:()=>{c.save();c.translate(x,y);c.rotate(a);c.font=f;c.textAlign='center';c.textBaseline='middle';c.lineWidth=3.2;c.strokeStyle='rgba(255,255,255,.95)';c.strokeText(nm,0,0);c.fillStyle='#3f3d38';c.fillText(nm,0,0);c.restore();}});}}
   // bus-stop names, very close up in the bus view
   if(S.mode==='bus'&&V.s>=1.2){for(let i=0;i<NSTOP;i++){const x=sx(BUSSTOPS.xy[2*i]),y=sy(BUSSTOPS.xy[2*i+1]);if(!on(x,y,0))continue;const nm=BUSSTOPS.n[i],f=font12('500'),w=tw(nm,f);
       C.push({p:55,layer:3,r:[x+6,y-8,x+10+w,y+8],draw:()=>{c.font=f;c.textAlign='left';c.textBaseline='middle';c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.95)';c.strokeText(nm,x+8,y);c.fillStyle='#121212';c.fillText(nm,x+8,y);}});}}
@@ -203,13 +204,13 @@ function drawLabels(c,t3){const z=ZB(),C=[],rl=S.mode==='rail';const font12=w=>w
   if(z<=2){const x=sx(-3600),y=sy(500),f='italic 500 14px '+getComputedStyle(document.body).getPropertyValue('--serif'),w=tw('הים התיכון',f);if(on(x,y,-40))C.push({p:90,layer:0,r:[x-w/2,y-10,x+w/2,y+10],draw:()=>{c.font=f;c.fillStyle='#6f8796';c.textAlign='center';c.textBaseline='middle';c.fillText('הים התיכון',x,y);}});
     const fn='italic 500 13px '+getComputedStyle(document.body).getPropertyValue('--serif');for(const o of CTX.labels){const x=sx(o.x),y=sy(o.y),w=tw(o.n,fn);if(on(x,y,-20))C.push({p:95,layer:0,r:[x-w/2,y-9,x+w/2,y+9],draw:()=>{c.font=fn;c.fillStyle='#a39d90';c.textAlign='center';c.textBaseline='middle';c.fillText(o.n,x,y);}});}}
   // greedy placement by priority
-  C.sort((a,b)=>a.p-b.p);const taken=[],out=[];PLACED={dest:new Set(),st:new Set(),place:new Set(),art:new Set(),garden:new Map(),street:new Map(),hood:new Map()};
+  C.sort((a,b)=>a.p-b.p);const taken=[],out=[];PLACED={dest:new Set(),st:new Set(),place:new Set(),art:new Set(),garden:new Map(),street:new Map(),hood:new Map(),lab:[]};
   const free=r=>{for(const q of taken)if(!(r[2]<q[0]||r[0]>q[2]||r[3]<q[1]||r[1]>q[3]))return false;return true;};
   // points already drawn on the map (clusters) also block labels
   for(const cl of CLUSTERS){const X=sx(cl.x),Y=sy(cl.y);taken.push([X-cl.r,Y-cl.r,X+cl.r,Y+cl.r]);}
   // map controls and the legend sit on top of the canvas: labels keep out from under them
   {const cr=cv.getBoundingClientRect();for(const el of document.querySelectorAll('#legend,.ctrl,#t3d,#tins')){const r=el.getBoundingClientRect();if(!r.width||!r.height||getComputedStyle(el).display==='none')continue;taken.push([r.left-cr.left-4,r.top-cr.top-4,r.right-cr.left+4,r.bottom-cr.top+4]);}}
-  for(const it of C){if(it.force||free(it.r)){taken.push(it.r);out.push(it);if(it.id){const P_=PLACED[it.id[0]];P_ instanceof Map?P_.set(it.id[1],it.r):P_.add(it.id[1]);}}}
+  for(const it of C){if(it.force||free(it.r)){taken.push(it.r);out.push(it);if(it.id){const P_=PLACED[it.id[0]];P_ instanceof Map?P_.set(it.id[1],it.r):P_.add(it.id[1]);}if(it.of)PLACED.lab.push([it.r,...it.of]);}}
   out.sort((a,b)=>a.layer-b.layer);for(const it of out)it.draw();}
 /* ---------- user-chosen places (layers tab) ---------- */
 function drawPOIs(c){if(!S.pois.size||S.story&&$('#panel').dataset.tab==='story')return;const r=clamp(2.6+V.s*2.6,3,7);
@@ -278,10 +279,10 @@ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set
   if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),s:V.s,wx:wx((a.x+b.x)/2),wy:wy((a.y+b.y)/2)};drag=null;}});
 cv.addEventListener('pointermove',e=>{if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,{x:e.offsetX,y:e.offsetY});
   if(pinch&&ptrs.size===2){const[a,b]=[...ptrs.values()];V.s=clampS(pinch.s*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d);const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;V.cx=pinch.wx-(mx-W/2)/V.s;V.cy=pinch.wy+(my-H/2)/(V.s*V.tk);moved=99;dirty=true;return;}
-  if(drag){const dx=e.offsetX-drag.x,dy=e.offsetY-drag.y;moved=Math.max(moved,Math.hypot(dx,dy));if(moved>3){cv.classList.add('drag');V.cx=drag.cx-dx/V.s;V.cy=drag.cy+dy/(V.s*V.tk);dirty=true;}return;}
+  if(drag){const dx=e.offsetX-drag.x,dy=e.offsetY-drag.y;moved=Math.max(moved,Math.hypot(dx,dy));if(moved>(e.pointerType==='touch'?10:3)){cv.classList.add('drag');V.cx=drag.cx-dx/V.s;V.cy=drag.cy+dy/(V.s*V.tk);dirty=true;}return;}
   if(e.pointerType==='mouse')hoverAt(e.offsetX,e.offsetY);});
 function endPtr(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);cv.classList.remove('drag');hideTip();
-  if(drag&&moved<=3&&ptrs.size===0)clickAt(e.offsetX,e.offsetY);
+  if(drag&&moved<=(e.pointerType==='touch'?10:3)&&ptrs.size===0)clickAt(e.offsetX,e.offsetY);
   if(ptrs.size<2)pinch=null;if(ptrs.size===0)drag=null;else if(ptrs.size===1){const p=[...ptrs.values()][0];drag={x:p.x,y:p.y,cx:V.cx,cy:V.cy};moved=99;}}
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
 cv.addEventListener('pointerleave',()=>{S.hover=null;hideTip();dirty=true;});

@@ -1,8 +1,8 @@
 /* cards: hit testing, card shell and helpers, every entity card */
 /* ---------- hit testing ---------- */
-function hitTest(px,py){const x=wx(px),y=wy(py),R=11;let best=null,bd=R;const m=S.mode;
+function hitTest(px,py,o){const x=wx(px),y=wy(py),R=o&&o.R||11;let best=null,bd=R;const m=S.mode;
   const test=(t,i,xx,yy)=>{const d=Math.hypot(sx(xx)-px,sy(yy)-py);if(d<bd){bd=d;best={t,i};}};
-  for(const c of CLUSTERS){if(Math.hypot(sx(c.x)-px,sy(c.y)-py)<=c.r+2)return{t:'cluster',c};}
+  if(!(o&&o.layer)){for(const c of CLUSTERS){if(Math.hypot(sx(c.x)-px,sy(c.y)-py)<=c.r+2)return{t:'cluster',c};}
   const st=P.rail_future;for(let i=0;i<st.n.length;i++){if(stationOn(i)&&PLACED.st.has(i))test('station',i,st.xy[2*i],st.xy[2*i+1]);}
   if(best)return best;
   if(destOn())DEST.forEach((o,i)=>{if(PLACED.dest.has(i))test('dest',i,o.x,o.y);});if(best)return best;
@@ -10,11 +10,12 @@ function hitTest(px,py){const x=wx(px),y=wy(py),R=11;let best=null,bd=R;const m=
   ARTW.forEach((o,i)=>{if(PLACED.art.has(i))test('art',i,o.x,o.y);});if(best)return best;
   for(const[i,r] of PLACED.garden){if(px>=r[0]&&px<=r[2]&&py>=r[1]&&py<=r[3])return{t:'garden',i};}
   for(const[i,r] of PLACED.hood){if(px>=r[0]-2&&px<=r[2]+2&&py>=r[1]-2&&py<=r[3]+2)return{t:'hood',i};}
+  }
   if(m==='bus'&&V.s>=0.42)for(let i=0;i<NSTOP;i++)test('stop',i,BUSSTOPS.xy[2*i],BUSSTOPS.xy[2*i+1]);
   if(S.scen&&SCN.hitNew){const h=SCN.hitNew(x,y);if(h)return h;}
   if(!best){const h=hitLinkEdge(x,y);if(h)return h;}
   if(!best){const h=hitNet(x,y);if(h)return h;}
-  if(laneCandOn()&&!S.scen&&S.showCand&&CAND.length&&!best){const e=nearestEdgeAt(x,y,Math.max(10,9/V.s));if(e>=0){const i=CAND.findIndex(k=>k.ed.includes(e));if(i>=0)return{t:'cand',i};}}
+  if(laneCandOn()&&!S.scen&&S.showCand&&CAND.length&&!best){const e=nearestEdgeAt(x,y,Math.max(10,HITPX/V.s));if(e>=0){const i=CAND.findIndex(k=>k.ed.includes(e));if(i>=0)return{t:'cand',i};}}
   if(m==='car'){LOTS.forEach((o,i)=>{if(o.k===0){const side=Math.max(V.s<0.11?3:5,Math.sqrt(Math.max(o.a,200))*V.s)/2;if(Math.abs(sx(o.x)-px)<=side+2&&Math.abs(sy(o.y)-py)<=side*V.tk+2){bd=0;best={t:'lot',i};}}else if(ZB()>=1)test('lot',i,o.x,o.y);});if(ZB()>=1)AHZ.forEach((o,i)=>test('ahz',i,o.x,o.y));}
   if(m==='walk'&&S.access&&ZB()>=1){ACC.toilets.forEach((o,i)=>{if(o.d>0)test('toilet',i,o.x,o.y);});ACC.play.forEach((o,i)=>test('play',i,o.x,o.y));ACC.parks.forEach((o,i)=>test('apark',i,o.x,o.y));ACC.beaches.forEach((o,i)=>{if(/נגיש/.test(o.t))test('beach',i,o.x,o.y);});}
   hitInterventions(px,py,test);

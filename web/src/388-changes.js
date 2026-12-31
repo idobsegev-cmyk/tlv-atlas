@@ -159,5 +159,5 @@ const CHG=(()=>{
   new MutationObserver(()=>{if(!S.scen)return;const el=document.querySelector('#card>.sc-x,#card>#sc-prec');if(!el)return;const cats=new Set();if(el.id!=='sc-prec')for(const b of el.querySelectorAll('[data-sc]')){const c=SCN.byId(b.dataset.sc);if(c)cats.add(c.cat);}
     precedents(el,el.id==='sc-prec'?[]:cats);}).observe(document.getElementById('card'),{childList:true});
 
-  return{scene:onScene,moving,compare,comparing,quiet,on,sync,tail,read,headline,get focus(){return focus;},get swipe(){return swipe;},get animating(){return !!ANIM;},setFocus,setSwipe,residents,set};})();
+  return{scene:onScene,moving,compare,comparing,quiet,on,sync,tail,read,headline,get focus(){return focus;},get swipe(){return swipe;},get animating(){return !!ANIM;},edges:()=>set().keys(),setFocus,setSwipe,residents,set};})();
 /* changes view: end */
