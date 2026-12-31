@@ -18,14 +18,14 @@ const BRIEF=(()=>{const card=$('#card');let tab='a',key=null,more=false;
   /* the claims in three groups: what does not work, how to improve (the claims that carry a proposal, with what other cities saw), and what
      is good. A press on a title opens the paragraph, and the claim's own handler draws it on the map. A street with no proposal among its
      claims shows the first of the list of fixes in that place */
-  function claims(ax){const all=[...ax.querySelectorAll('.ax-cs>.ax-c')];if(!all.length)return false;
+  function claims(ax,root){root=root||card;const all=[...ax.querySelectorAll('.ax-cs>.ax-c')];if(!all.length)return false;
     const is=(a,c)=>a.classList.contains(c),bad=all.filter(a=>is(a,'sb')&&!is(a,'k-fix')),fix=all.filter(a=>is(a,'k-fix')),good=all.filter(a=>is(a,'sg')&&!is(a,'k-fix'));
     const shown=new Set([...bad.slice(0,3),...fix.slice(0,3),...good.slice(0,2)]);
     const cs=ax.querySelector('.ax-cs');ax.classList.add('br','open');
     const head=(order,title)=>{const h=el('h5','br-h',title);h.style.order=order;cs.append(h);};
     const group=(list,order,title)=>{if(!list.length)return;head(order,title);for(const a of list)if(shown.has(a))a.style.order=order+1;};
     group(bad,0,'מה לא עובד');group(fix,2,'איך משפרים');group(good,4,'מה טוב כאן');
-    const list=!fix.length&&card.querySelector('section.pf-fix');
+    const list=!fix.length&&root.querySelector('section.pf-fix');
     if(list&&list.querySelector('.pf-it')){head(2,'איך משפרים');list.classList.add('br-fx');list.style.order=3;cs.append(list);}
     for(const a of all){if(!shown.has(a)){a.classList.add('br-x');a.style.order=6;}
       const h=a.querySelector('.ax-h');h.setAttribute('role','button');h.setAttribute('aria-expanded','false');
@@ -53,4 +53,29 @@ const BRIEF=(()=>{const card=$('#card');let tab='a',key=null,more=false;
     (card.querySelector('section.ax')||con||nav).after(rest);
     show();}
   new MutationObserver(()=>put()).observe(card,{childList:true});
-  return{put};})();
+
+  /* the neighbourhood, in the panel, in the same order: the score, a few words, how it is tied to the city (a station, the busiest bus
+     axis, its groups of paths), what does not work and what does, what would fix it; the lists of streets and places under one press */
+  const panel=$('#mbody');let hmore=-1;
+  function row(s,colour,name,info,go){const b=el('button','br-row');b.type='button';const dot=el('i');dot.style.background=colour;const w=el('span');w.append(el('b',null,name),el('small',null,info));b.append(dot,w);b.onclick=go;s.append(b);}
+  function hoodTies(h){const s=el('section','br-con');s.append(el('h5','br-h','חיבור לעיר'));const ed=Array.from({length:M},(_,e)=>e).filter(e=>EHOOD[e]===h);if(!ed.length)return s;
+    let x=0,y=0;for(const e of ed){x+=EMX[e];y+=EMY[e];}x/=ed.length;y/=ed.length;
+    const R=P.rail_now;let j=-1,d=1e9;for(let i=0;i<CORE.pois.rail_now.n.length;i++){const q=Math.hypot(R.xy[2*i]-x,R.xy[2*i+1]-y);if(q<d){d=q;j=i;}}
+    if(j>=0)row(s,'#121212','תחנת '+CORE.pois.rail_now.n[j].split(' · ').pop().replace('ארלוזרוב','ארלוזורוב'),fmtM(Math.round(d/10)*10)+' בקו אוויר ממרכז השכונה',()=>flyTo((x+R.xy[2*j])/2,(y+R.xy[2*j+1])/2,0.8,500));
+    const top=streetRank(ed.filter(e=>EBUSP[e]>0),e=>EBUSP[e]/2,200).sort((a,b)=>b.v-a.v)[0];
+    if(top)row(s,TOK.ill.yel,top.nm,Math.round(top.v)+' אוטובוסים בשעה, הציר העמוס כאן',()=>{NAV.src='card';flyTo(EMX[top.e],EMY[top.e],Math.max(V.s,0.8),400);setMode('bus',true);segmentCard(top.e);});
+    if(PGROUPS){const n=new Map();for(const[g,q] of PGROUPS.list.entries()){const len=q.ids.reduce((t,i)=>t+(PATHS.list[i].h.includes(h)?PATHS.list[i].len:0),0);if(len>300)n.set(g,len);}
+      for(const[g] of [...n].sort((a,b)=>b[1]-a[1]).slice(0,2))row(s,'#2f7d4f',PGROUPS.list[g].name,PGROUPS.list[g].ids.length+' שבילים בלי מכוניות',()=>{NAV.src='card';PGROUPS.card(g);});}
+    return s;}
+  function hood(){const h=S.selHood,ax=panel.querySelector(':scope>section.ax'),on=!isMobile()&&h>=0&&!S.scen&&S.mode==='score'&&!!ax;
+    panel.classList.toggle('brief',on);panel.classList.toggle('br-more',on&&hmore===h);if(!on||panel.querySelector(':scope>.br-con'))return;
+    if(!claims(ax,panel)){panel.classList.remove('brief');return;}
+    const kids=[...panel.children],score=kids.find(c=>c.querySelector('.sx')),text=panel.querySelector(':scope>section.hp');
+    const rest=el('button','br-rest',hmore===h?'פחות':'עוד על השכונה');rest.type='button';
+    rest.onclick=()=>{hmore=hmore===h?-1:h;panel.classList.toggle('br-more',hmore===h);rest.textContent=hmore===h?'פחות':'עוד על השכונה';};
+    for(const c of kids)c.classList.add('br-o6');
+    const at=(e,n)=>{if(e){e.classList.remove('br-o6');e.classList.add('br-o'+n);}};
+    at(kids.find(c=>c.matches('.ctx')),0);at(score,1);at(text,2);at(ax,4);at(panel.querySelector(':scope>#hfix'),5);
+    const con=hoodTies(h);con.classList.add('br-o3');rest.classList.add('br-o7');panel.append(con,rest);}
+  new MutationObserver(()=>hood()).observe(panel,{childList:true});
+  return{put,hood};})();
