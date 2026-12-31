@@ -260,11 +260,11 @@ function openFix(){const n=S.ent;if(!n||S.story)return null;const f=n.t==='fix'?
 function fixOverlay(c){const f=openFix();if(!f||S.arg)return;const lw=Math.max(5,V.s*12);
   const path=(ed)=>{c.beginPath();for(const e of ed){const a=E[2*e],b=E[2*e+1];c.moveTo(sx(NXY[2*a]),sy(NXY[2*a+1]));c.lineTo(sx(NXY[2*b]),sy(NXY[2*b+1]));}};
   if(f.lt&&f.lt.length){path(f.lt);c.strokeStyle='#fff';c.lineWidth=lw*0.7+3;c.stroke();c.strokeStyle=colRG(0.95);c.lineWidth=lw*0.7;c.stroke();}
-  path(f.ed);c.strokeStyle='#fff';c.lineWidth=lw+5;c.stroke();c.strokeStyle='#121212';c.lineWidth=lw;c.stroke();
+  if(S.scen)SCN.lit(c,f.ed,lw);else{path(f.ed);c.strokeStyle='#fff';c.lineWidth=lw+5;c.stroke();c.strokeStyle='#121212';c.lineWidth=lw;c.stroke();}
   /* a stop that moves: where it is today in red, the signal, and the place beside the signal in green, with the walk saved between them */
   if(f.stop!=null){const P_=FIX.stopAt(f),x=sx(P_.x),y=sy(P_.y);
     if(f.sig){const nx=sx(P_.nx),ny=sy(P_.ny),gx=sx(P_.sx),gy=sy(P_.sy);
-      c.save();c.setLineDash([6,5]);c.beginPath();c.moveTo(x,y);c.lineTo(nx,ny);c.strokeStyle='#121212';c.lineWidth=2;c.stroke();c.restore();
+      c.save();c.setLineDash([6,5]);c.beginPath();c.moveTo(x,y);c.lineTo(nx,ny);c.strokeStyle=S.scen?'#57534e':'#121212';c.lineWidth=2;c.stroke();c.restore();
       dot(c,gx,gy,5,'#121212','#fff',2);dot(c,x,y,8,'#d4220f','#fff',2.5);dot(c,nx,ny,8,'#2e8b57','#fff',2.5);
       const lab=(t,px,py,col)=>{c.font='700 12px '+SANS();c.textAlign='center';c.textBaseline='bottom';c.lineWidth=3.5;c.strokeStyle='#fff';c.strokeText(t,px,py-11);c.fillStyle=col;c.fillText(t,px,py-11);};
       lab('התחנה היום',x,y,'#b01c0c');lab('המקום המוצע',nx,ny,'#1f6b40');c.font='600 12px '+SANS();c.textBaseline='top';c.lineWidth=3;c.strokeStyle='#fff';c.strokeText('רמזור',gx,gy+8);c.fillStyle='#121212';c.fillText('רמזור',gx,gy+8);}

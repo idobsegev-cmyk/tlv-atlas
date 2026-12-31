@@ -1,7 +1,7 @@
 /* scenario card: begin */
 /* what the view "עם כל ההצעות" says: the card of the whole city (score today and after, the ten changes that give the most, the filters, every change),
    and its part in the panel, in a street card and in a neighbourhood. One card shell, the same tiles, chips and rows as everywhere else.
-   The scores always hold ALL the changes: a filter changes the map, the lists and the counts, and no score is shown that was not computed */
+   The scores always hold ALL the changes: a filter changes the lists and the counts (the map is today's map with all of them), and no score is shown that was not computed */
 (()=>{
   const sc100=v=>Math.round(v*100);
   const km=m=>m>=10000?fmt.format(Math.round(m/1000)):(m/1000).toFixed(1);
