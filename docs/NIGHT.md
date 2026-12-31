@@ -23,7 +23,7 @@ Added by Ido 23:28: a wider colour ramp (orange around 50, green only from about
 https://claude.ai/artifact/FfEUEqncCr1r97GpkMK9n9
 - [x] A station or a bus stop card: where it is useful for. A reach map by walk, ride and transit: green near, red hard even by transit.
 - [x] The search shows in full only on the main screen; inside a card it is a small icon.
-- [ ] Proposals mode: cards, presses and the map are all about the changes, simple to read and clean.
+- [x] Proposals mode: cards, presses and the map are all about the changes, simple to read and clean.
 - [ ] Live mode: fill the empty parts of the scene.
 - [ ] A connection sentence says what lowers it, not only the weak stretch's score.
 - [ ] Paths that cross or continue one another are one group.

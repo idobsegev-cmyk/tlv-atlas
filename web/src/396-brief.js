@@ -86,4 +86,18 @@ const BRIEF=(()=>{const card=$('#card');let tab='a',key=null,more=false;
     const sync=()=>{const inCard=!isMobile()&&(!!card.firstElementChild||S.selHood>=0);if(!inCard)open=false;pane.classList.toggle('srch-off',inCard&&!open);b.hidden=!inCard;b.setAttribute('aria-expanded',String(open));};
     b.onclick=()=>{open=!open;sync();const i=field.querySelector('input');if(open&&i)i.focus();};
     new MutationObserver(()=>{open=false;sync();}).observe(card,{childList:true});new MutationObserver(sync).observe(panel,{childList:true});sync();}
-  return{put,hood};})();
+  /* proposals mode: everything is about the changes (Ido, 31.12.2026). The city card opens with the score before and after, the choice of
+     alternative and the ten biggest changes; a street with what changes in it. Today's findings and the long lists fold under one press */
+  let smore=null;
+  function changes(){const t=S.ent&&S.ent.t,on=!isMobile()&&S.scen&&(t==='scn'||t==='road');card.classList.toggle('br-sc',!!on);
+    if(!on){card.classList.remove('br-scmore');return;}if(card.querySelector(':scope>.br-scbtn'))return;
+    const kids=[...card.children],keep=new Set(),head=e=>(e.querySelector('h3,h4,.lbl')||e).textContent.trim();
+    if(t==='scn'){const alt=kids.find(e=>e.tagName==='SECTION'&&head(e).startsWith('חלופה')),top=kids.find(e=>head(e).startsWith('עשרת השינויים')),world=kids.find(e=>head(e).startsWith('איך עשו את זה'));
+      if(!alt||!top)return;alt.after(top);if(world)top.after(world);[alt,top,world].forEach(e=>e&&keep.add(e));}
+    else{const here=kids.find(e=>e.matches('.sc-here'));if(!here)return;keep.add(here);}
+    for(const e of kids)if(e.tagName==='SECTION'&&!keep.has(e)&&!e.matches('.foot'))e.classList.add('br-scx');
+    const key=navKey(),b=el('button','br-rest br-scbtn',smore===key?'פחות':'כל הפרטים');b.type='button';card.classList.toggle('br-scmore',smore===key);
+    b.onclick=()=>{smore=smore===key?null:key;card.classList.toggle('br-scmore',smore===key);b.textContent=smore===key?'פחות':'כל הפרטים';};
+    const foot=card.querySelector(':scope>.foot');if(foot)foot.before(b);else card.append(b);}
+  new MutationObserver(()=>changes()).observe(card,{childList:true});
+  return{put,hood,changes};})();
