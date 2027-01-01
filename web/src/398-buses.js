@@ -30,7 +30,7 @@ var BUSNET=(()=>{const bph=e=>EBUSP[e]/2,gap=e=>bph(e)>=30&&!EBL[e],INK='#2b2a27
 
   const stopsTop=f=>{const a=[];for(let i=0;i<NSTOP;i++)if(f(BUSSTOPS.xy[2*i],BUSSTOPS.xy[2*i+1]))a.push(i);a.sort((p,q)=>BUSSTOPS.peak[q]-BUSSTOPS.peak[p]);
     const out=[],names=new Set();for(const i of a){const n=BUSSTOPS.n[i];if(names.has(n))continue;names.add(n);out.push(i);if(out.length===6)break;}return out;};
-  const axRows=l=>'<div class="srank">'+l.map(o=>'<button type="button" data-ax="'+o.e+'"><i style="background:'+(o.lane>=50?TOK.ill.yel:INK)+'"></i><span>'+esc(o.nm)+' <small>'+(o.lane>=80?'עם נת״צ':o.lane>=30?'נת״צ בחלק':'בלי נת״צ')+'</small></span><b class="num">'+Math.round(o.v)+'</b></button>').join('')+'</div>';
+  const axRows=l=>'<div class="srank">'+l.map(o=>'<button type="button" data-bax="'+o.e+'"><i style="background:'+(o.lane>=50?TOK.ill.yel:INK)+'"></i><span>'+esc(o.nm)+' <small>'+(o.lane>=80?'עם נת״צ':o.lane>=30?'נת״צ בחלק':'בלי נת״צ')+'</small></span><b class="num">'+Math.round(o.v)+'</b></button>').join('')+'</div>';
   function area(ed){const has=Array.from(ed).filter(e=>bph(e)>0),top=streetRank(has,bph,200).sort((a,b)=>b.v-a.v);for(const o of top)o.lane=shareE(has.filter(e=>ES[e]===o.s),e=>EBL[e]);
     const km=f=>sumE(has,f)/1000,busy=km(e=>bph(e)>=30),lane=busy?km(e=>bph(e)>=30&&EBL[e])/busy*100:0,noLane=top.filter(o=>o.v>=30&&o.lane<30).slice(0,5),hubs=stopsTop(AREA.f);
     return '<section>'+lbl('רשת האוטובוסים','')+'<p class="bn-lead">עובי הקו: כמה אוטובוסים עוברים בשעה. צהוב מתחתיו: נתיב תחבורה ציבורית. קו מקווקו: ציר עמוס בלי נתיב.</p>'+
@@ -38,7 +38,7 @@ var BUSNET=(()=>{const bph=e=>EBUSP[e]/2,gap=e=>bph(e)>=30&&!EBL[e],INK='#2b2a27
       (top.length?'<section>'+lbl('הצירים העמוסים','אוטובוסים בשעה')+axRows(top.slice(0,6))+'</section>':'')+
       (noLane.length?'<section>'+lbl('איפה חסר נתיב','אוטובוסים בשעה')+axRows(noLane)+'</section>':'')+
       (hubs.length?'<section>'+lbl('התחנות הגדולות','לחצו: לאן יוצאים מהן')+'<div class="srank">'+hubs.map(i=>'<button type="button" data-hub="'+i+'"><i style="background:'+INK+'"></i><span>'+esc(BUSSTOPS.n[i])+'</span><b class="num">'+Math.round(BUSSTOPS.peak[i]/2)+'</b></button>').join('')+'</div></section>':'');}
-  function bindArea(el){el.querySelectorAll('[data-ax]').forEach(b=>b.onclick=()=>{const e=+b.dataset.ax;flyTo(EMX[e],EMY[e],Math.max(V.s,0.8),500);NAV.src='card';segmentCard(e);});
+  function bindArea(el){el.querySelectorAll('[data-bax]').forEach(b=>b.onclick=()=>{const e=+b.dataset.bax;flyTo(EMX[e],EMY[e],Math.max(V.s,0.8),500);NAV.src='card';segmentCard(e);});
     el.querySelectorAll('[data-hub]').forEach(b=>b.onclick=()=>{NAV.src='card';stopCard(+b.dataset.hub);});}
 
   function stop(i,story){const rs=sortRoutes(stopRoutes(i));S.ent={t:'stop',i};const x=BUSSTOPS.xy[2*i],y=BUSSTOPS.xy[2*i+1],G=new Map();
