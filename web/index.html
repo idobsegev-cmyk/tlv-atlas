@@ -1026,6 +1026,15 @@ html.mh #ptabs button[data-tab="sel"]{--ic:url("data:image/svg+xml,%3Csvg xmlns=
 .rs{margin-top:8px}.rs-ends{display:flex;justify-content:space-between;gap:12px;font-size:12px;font-weight:700}.rs-b{margin-top:10px}.rs-b h5{margin:0 0 4px;font-size:13px}.rs-b p{margin:4px 0 0;font-size:13px;line-height:1.45}
 .rs-lane{position:relative;display:flex;height:8px;margin:2px 0}.rs-lane i{display:block;min-width:0}.rs-lane b{position:absolute;top:-2px;width:8px;height:8px;margin-right:-4px;border-radius:50%;background:#fff;border:2px solid #77746c}
 
+.pt-more,.pt-menu{display:none}
+@media (min-width:981px){
+  .ptabs{position:relative}
+  .ptabs button[data-tab="layers"]:not([aria-selected="true"]),.ptabs button[data-tab="lists"]:not([aria-selected="true"]),.ptabs button[data-tab="story"]:not([aria-selected="true"]){display:none}
+  .ptabs .pt-more{display:block;flex:none;padding:12px 14px}
+  .pt-menu:not([hidden]){display:flex;flex-direction:column;position:absolute;inset-inline-end:8px;top:100%;z-index:30;min-width:150px;background:var(--paper,#fff);border:1px solid var(--ink);padding:4px 0}
+  .ptabs .pt-menu button{flex:none;text-align:start;border:0;padding:11px 16px;color:var(--ink)}
+  .ptabs .pt-menu button:hover{background:rgba(0,0,0,.05)}
+}
 .srch-mini{flex:none;width:44px;border:0;background:none;color:var(--ink-2);cursor:pointer}.srch-mini[hidden]{display:none}.panel.srch-off section.srch{display:none}
 #card.br-sc:not(.br-scmore)>.br-scx{display:none}#card.br-sc .br-scbtn{display:block;width:calc(100% - 32px);margin:14px 16px;padding:11px;border:1px solid #d8d3c8;border-radius:22px;background:none;font:600 14px/1 var(--sans);cursor:pointer}
 /* where a station is useful for (399-reach.js) */

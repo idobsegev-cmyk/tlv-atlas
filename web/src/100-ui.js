@@ -173,7 +173,7 @@ function setTab(t){const P_=$('#panel'),B_=$('#pbody'),was=P_.dataset.tab;if(t==
 let LISTTAB=null;/* set by RANKS */
 $$('#ptabs button').forEach(b=>b.onclick=()=>{setTab(b.dataset.tab);if(sheetLevel()===0)setSheet(1);});
 /* the arrow keys move between the tabs, to the left is forward */
-$('#ptabs').addEventListener('keydown',ev=>{const d={ArrowLeft:1,ArrowRight:-1}[ev.key];if(!d)return;const L=[...$$('#ptabs button')].filter(b=>!b.hidden),i=L.indexOf(document.activeElement);if(i<0)return;ev.preventDefault();const b=L[(i+d+L.length)%L.length];b.focus();b.click();});
+$('#ptabs').addEventListener('keydown',ev=>{const d={ArrowLeft:1,ArrowRight:-1}[ev.key];if(!d)return;const L=[...$$('#ptabs button')].filter(b=>!b.hidden&&getComputedStyle(b).display!=='none'&&b.dataset.tab),i=L.indexOf(document.activeElement);if(i<0)return;ev.preventDefault();const b=L[(i+d+L.length)%L.length];b.focus();b.click();});
 const tog=(id,on,label,tip)=>'<label class="sw" data-tip="'+esc(tip)+'"><input type="checkbox" id="'+id+'"'+(on?' checked':'')+'><span>'+label+'</span></label>';
 /* the skyline above a neighbourhood's profile and the city's, from the same figures as the card */
 function skyOf(h){const S_=HP.stats(),a=h>=0?S_[h]:null,t=S_.filter(q=>q.pop>=2000),m=k=>t.reduce((s,q)=>s+q[k]*q.pop,0)/t.reduce((s,q)=>s+q.pop,0),q=a||{dens:m('dens'),shade:m('shade'),act:m('act'),loud:m('loud')};

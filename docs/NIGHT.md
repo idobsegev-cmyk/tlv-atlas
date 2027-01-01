@@ -28,3 +28,15 @@ https://claude.ai/artifact/FfEUEqncCr1r97GpkMK9n9
 - [x] A connection sentence says what lowers it, not only the weak stretch's score.
 - [x] Paths that cross or continue one another are one group.
 - Ask in the morning: the table row "scores and index: re-examine by the old parameters". No index change until answered.
+
+## From the site's feedback (18 notes of 23-24.12, read 1.1 at Ido's request in the doc)
+
+- A proposal on the map: where it is today in red, where it moves in green, and why exactly there.
+- Plain, natural Hebrew. A place's card talks about that place, with its strong and weak points on the map.
+- A park or a leisure promenade is not a residential street (Park HaYarkon, Park HaMesila read too low). This is an
+  index question: ask him, do not change the index without an answer.
+- Liked: an insight he did not know (the gap between two neighbouring neighbourhoods).
+- Not read: notes sent from the public site since 22.12 sit in the Vercel store behind `FEEDBACK_KEY`, which this session does not have.
+
+## 1.1, later
+- "הרשתות" button removed on a computer; lists, stories and layers behind "עוד" (the spec's table, approved).

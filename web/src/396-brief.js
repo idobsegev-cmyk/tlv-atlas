@@ -86,6 +86,11 @@ const BRIEF=(()=>{const card=$('#card');let tab='a',key=null,more=false;
     const sync=()=>{const inCard=!isMobile()&&(!!card.firstElementChild||S.selHood>=0);if(!inCard)open=false;pane.classList.toggle('srch-off',inCard&&!open);b.hidden=!inCard;b.setAttribute('aria-expanded',String(open));};
     b.onclick=()=>{open=!open;sync();const i=field.querySelector('input');if(open&&i)i.focus();};
     new MutationObserver(()=>{open=false;sync();}).observe(card,{childList:true});new MutationObserver(sync).observe(panel,{childList:true});sync();}
+  /* the lists, the stories and the layers wait behind one press on a computer (the approved spec); the one that is open keeps its tab */
+  if(bar){const more=el('button','pt-more','עוד'),menu=el('div','pt-menu');more.type='button';more.setAttribute('aria-haspopup','true');more.setAttribute('aria-expanded','false');more.dataset.tip='רשימות, סיפורים ושכבות';menu.hidden=true;bar.append(more,menu);
+    const shut=()=>{menu.hidden=true;more.setAttribute('aria-expanded','false');};
+    more.onclick=()=>{if(!menu.hidden)return shut();menu.replaceChildren(...['lists','story','layers'].map(k=>bar.querySelector('button[data-tab="'+k+'"]')).filter(Boolean).map(t=>{const o=el('button','',t.textContent);o.type='button';o.onclick=()=>{shut();t.click();};return o;}));menu.hidden=false;more.setAttribute('aria-expanded','true');menu.firstChild.focus();};
+    addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target)&&e.target!==more)shut();},true);menu.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();shut();more.focus();}});}
   /* proposals mode: everything is about the changes (Ido, 31.12.2026). The city card opens with the score before and after, the choice of
      alternative and the ten biggest changes; a street with what changes in it. Today's findings and the long lists fold under one press */
   let smore=null;
