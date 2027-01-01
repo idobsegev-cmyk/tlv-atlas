@@ -193,6 +193,16 @@ docs/       ARCHITECTURE.md (modules, data files, checks), RESEARCH.md, REVIEW.m
 - `accessibility-review`: contrast, keyboard, focus, touch targets (WCAG 2.1 AA).
 - `validate-data`: QA any index or data change before showing results.
 
+Added 1.1.2027 (instruction files only, no hooks; see `.claude/skills/VENDORED.md`):
+- `ponytail`, `ponytail-review`: when a change grows, or to review a diff for code that need not exist. Conflicts: it asks for the
+  smallest version of a vague request and ends replies with its own line. Ido's rule is complete work and his reply style.
+- `unslop`: before shipping a restyled screen, to catch generic AI looks. Where it and `frontend-design` differ, the spec's atlas look wins.
+- `egm*`: to have a spec or a plan reviewed by a reader with no context. Where a skill says `${CLAUDE_PLUGIN_ROOT}`, read `.claude`.
+  Costs subagents: only when Ido asks.
+- `graphify`: to map who reads what across the modules. Installs a package on first use; without a Gemini key the session itself reads
+  the documents.
+- `superpowers-*`: debugging a fault, checking before saying "done", writing a long plan.
+
 They are generic. Where they conflict with the spec or this file, the spec and this file win.
 The `~~design tool` / `~~project tracker` sections in them do not apply here (see `.claude/CONNECTORS.md`).
 
