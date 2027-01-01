@@ -15,12 +15,22 @@ const BRIEF=(()=>{const card=$('#card');let tab='a',key=null,more=false;
       b.onclick=()=>{s.querySelectorAll('.br-row').forEach(x=>x.classList.toggle('on',x===b));o.click();};s.append(b);}
     return s;}
 
+  /* next to a fix, what a similar change did elsewhere, with its source (the approved spec). Only a close likeness is shown:
+     the kind of fix names the example by the start of its title; a kind with no such example shows none */
+  const LIKE={shadeway:'צל רציף',canopy:'צל רציף',trees:'צל רציף',coast_walk:'צל רציף',bike_link:'רשת שבילים מופרדים',bike_lane:'רשת שבילים מופרדים',path_upgrade:'רשת שבילים מופרדים',contraflow:'רשת שבילים מופרדים',road_diet:'רשת שבילים מופרדים',
+    bus_lane:'נתיב תחבורה ציבורית עובד',bus_paint:'נתיב תחבורה ציבורית עובד',busgate:'רחוב שבו האוטובוס קודם',lot_front:'חזית עם חלונות',pedestrian:'מרכז עם גישה לרכב',slow30:'30 קמ״ש',crossing:'חבילה שכונתית',calm30:'חבילה שכונתית',sidewalk:'להמיר חניה',walk_link:'לפתוח קיצורים',school:'רחוב בית ספר'};
+  let prec=null;
+  const precList=()=>prec||(prec=!(window.__V&&window.__V.precedents)?Promise.resolve([]):fetch('precedents.json?v='+window.__V.precedents).then(r=>r.ok?r.json():null).then(j=>(Array.isArray(j)?j:j&&(j.precedents||j.items))||[]).catch(()=>[]));
+  function world(fix){if(!fix.length)return;precList().then(L=>{const seen=new Set();for(const a of fix){const k=LIKE[a.dataset.fk];if(!k||seen.has(k)||!a.isConnected||a.querySelector('.br-w'))continue;const q=L.find(x=>String(x.title_he||'').startsWith(k));if(!q||!q.text||!/^https?:\/\//.test(q.url||''))continue;seen.add(k);
+        const p=el('p','br-w'),l=el('a','','מקור'),s=String(q.text).split(/(?<=\.)\s+/);l.href=q.url;l.target='_blank';l.rel='noopener';l.addEventListener('click',e=>e.stopPropagation());
+        p.append(el('b','','בעולם · '+q.city+'. '),s.slice(-2).join(' ')+' ',l);a.append(p);}});}
+
   /* the claims in three groups: what does not work, how to improve (the claims that carry a proposal, with what other cities saw), and what
      is good. A press on a title opens the paragraph, and the claim's own handler draws it on the map. A street with no proposal among its
      claims shows the first of the list of fixes in that place */
   function claims(ax,root){root=root||card;const all=[...ax.querySelectorAll('.ax-cs>.ax-c')];if(!all.length)return false;
     const is=(a,c)=>a.classList.contains(c),bad=all.filter(a=>is(a,'sb')&&!is(a,'k-fix')),fix=all.filter(a=>is(a,'k-fix')),good=all.filter(a=>is(a,'sg')&&!is(a,'k-fix'));
-    const shown=new Set([...bad.slice(0,3),...fix.slice(0,3),...good.slice(0,2)]);
+    const shown=new Set([...bad.slice(0,3),...fix.slice(0,3),...good.slice(0,2)]);world(fix.slice(0,3));
     const cs=ax.querySelector('.ax-cs');ax.classList.add('br','open');
     const head=(order,title)=>{const h=el('h5','br-h',title);h.style.order=order;cs.append(h);};
     const group=(list,order,title)=>{if(!list.length)return;head(order,title);for(const a of list)if(shown.has(a))a.style.order=order+1;};
