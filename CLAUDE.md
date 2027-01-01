@@ -10,6 +10,8 @@ people on foot, on bikes and on public transport, against the private car. Main 
 screen serves: search or click a street or neighbourhood → see a score → understand why → see what
 would fix it → share.
 
+**New focus (approved by Ido in the doc, 31.12.2026):** https://claude.ai/artifact/FfEUEqncCr1r97GpkMK9n9 comes before the spec Doc where they differ.
+
 **Order of authority:** the spec Doc
 (https://claude.ai/artifact/KyqjWcRT2RtufCXK5k4Bgt, "אפיון: האטלס העירוני של תל אביב-יפו") >
 this file > `.claude/skills/`. The urban index (section 58) has its own Doc:
@@ -63,7 +65,7 @@ Sections 13, 16 and 18 hold the approved index (thresholds, weights, sources); 6
   and must be mirrored in `COMP` (weight and tip) in `web/src/030-model.js`.
 - New component: compute in Python with a named source → decode in the `data` module → entry in
   `COMP` → detail in `focusComp` → a row on the methods page.
-- The app is `web/src/*.js`: 49 modules that share one scope, joined by `tools/build.mjs` in the order of
+- The app is `web/src/*.js`: modules that share one scope, joined by `tools/build.mjs` in the order of
   their numbers into `dist/app.js` (table in `docs/ARCHITECTURE.md`). `const` does not hoist: a top-level
   statement may only use what is defined in a lower number.
 - **Before any change, map what can break** (which modules read the arrays or state you touch) and
@@ -190,6 +192,16 @@ docs/       ARCHITECTURE.md (modules, data files, checks), RESEARCH.md, REVIEW.m
 - `design-system`: audit tokens and components against the one-component-set rule.
 - `accessibility-review`: contrast, keyboard, focus, touch targets (WCAG 2.1 AA).
 - `validate-data`: QA any index or data change before showing results.
+
+Added 1.1.2027 (instruction files only, no hooks; see `.claude/skills/VENDORED.md`):
+- `ponytail`, `ponytail-review`: when a change grows, or to review a diff for code that need not exist. Conflicts: it asks for the
+  smallest version of a vague request and ends replies with its own line. Ido's rule is complete work and his reply style.
+- `unslop`: before shipping a restyled screen, to catch generic AI looks. Where it and `frontend-design` differ, the spec's atlas look wins.
+- `egm*`: to have a spec or a plan reviewed by a reader with no context. Where a skill says `${CLAUDE_PLUGIN_ROOT}`, read `.claude`.
+  Costs subagents: only when Ido asks.
+- `graphify`: to map who reads what across the modules. Installs a package on first use; without a Gemini key the session itself reads
+  the documents.
+- `superpowers-*`: debugging a fault, checking before saying "done", writing a long plan.
 
 They are generic. Where they conflict with the spec or this file, the spec and this file win.
 The `~~design tool` / `~~project tracker` sections in them do not apply here (see `.claude/CONNECTORS.md`).

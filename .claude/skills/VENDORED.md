@@ -20,7 +20,23 @@ Not vendored, on purpose:
 - ux-copy, design-handoff, user-research, research-synthesis (English-product or Figma workflows);
 - data-visualization (matplotlib chart recipes; it also advises against a red/green pair, while the
   spec's red → green ramp is deliberate and handled by a lightness difference);
-- community skills of any kind.
+- community skills without Ido's request.
+
+## Community tools, added 1.1.2027 at Ido's request
+
+Instruction files only, copied at the commit below. **No hooks were installed**, so nothing runs by itself at session start.
+
+| Folder | Source repository | Commit | Licence |
+|---|---|---|---|
+| ponytail, ponytail-review | github.com/DietrichGebert/ponytail | c01848810e99 | MIT |
+| unslop (text files only, without scripts and reference images) | github.com/heydamir/unslop | 86c7e48a902b | CC BY 4.0, Damir Sokolovsky |
+| egm* , ../resources, ../docs, ../TESTING.md | github.com/google/elephant-goldfish-model | 74cb79cc3eaf | Apache-2.0 |
+| graphify | github.com/Graphify-Labs/graphify | ceb04c798b40 | Apache-2.0 |
+| superpowers-systematic-debugging, -verification-before-completion, -writing-plans | github.com/obra/superpowers | 522986dabe61 | MIT |
+
+Left out of Superpowers: brainstorming, TDD, subagent and worktree skills and the start-of-session rule. They require approval gates and
+subagents before any work, and the repo has no unit-test harness. Graphify needs `uv tool install graphifyy` when first used
+(PyPI, double y); its output folder `graphify-out/` is ignored by git.
 
 The licence files of the knowledge-work-plugins skills are copied from `data/LICENSE` in that repo,
 the unmodified Apache-2.0 text.

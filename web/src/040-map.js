@@ -73,7 +73,7 @@ let sceneMs=999;function renderScene(){const _t0=performance.now();
   // streets
   const lw=V.s<0.16?Math.max(1.1,0.85+V.s*4):Math.min(5.5,Math.max(1.05,0.75+V.s*2.6));
   const[X0,Y0,X1,Y1]=viewRect(40/V.s);
-  drawWalkHalo(c,lw);if(WAYS)WAYS.draw(c);if(S.scen&&!S.origin)SCN.links(c);
+  drawWalkHalo(c,lw);if(WAYS&&!(BUSNET&&BUSNET.on()))WAYS.draw(c);if(S.scen&&!S.origin)SCN.links(c);
   if(muted){strokeEdges(c,()=>true,MUTED,Math.max(0.8,lw*0.7));}
   else{/* rethink-proto: street hierarchy. Main axes draw 2.2x wider and on top; local streets draw thinner and lighter at city zoom, so the default view reads as a network of axes, not a speckle */
     const grey=S.scen&&CHG.on()||CHG.comparing(),far=V.s<0.5,lwL=far?Math.max(0.7,lw*0.62):lw*0.85,lwM=Math.max(2.4,lw*2.2);
@@ -84,7 +84,8 @@ let sceneMs=999;function renderScene(){const _t0=performance.now();
       c.stroke();}
       c.globalAlpha=1;}}
   if(WAYS)WAYS.onStreets(c,lw);
-  if(PATHMAP)PATHMAP.draw(c);
+  if(PATHMAP&&!(BUSNET&&BUSNET.on()))PATHMAP.draw(c);
+  if(REACH)REACH.draw(c);
   if(S.scen&&SCN.drawNew&&!S.origin&&!netOn()&&!S.arg)SCN.drawNew(c); /* only the chosen link or park, over the rest */
   drawModeOverlays(c,lw);
   if(!t3&&!muted&&!S.origin)drawDirs(c);
@@ -111,7 +112,10 @@ function drawRail(c,strong){
   const fa=S.future?0.9:(strong?0.42:0.25);c.globalAlpha=fa;c.beginPath();trace(c,BL.purple,null,true);c.fillStyle='#7c4ea6';c.fill();c.beginPath();trace(c,BL.greenl,null,true);c.fillStyle='#24995a';c.fill();c.globalAlpha=1;}
 function drawModeOverlays(c,lw){const m=S.mode;
   if(S.origin)return;
-  if(m==='bus'){
+  if(m==='bus'&&BUSNET&&BUSNET.on()){if(!S.busSpeed){BUSNET.draw(c,lw);if(S.weekend){c.setLineDash([6,4]);for(const l of V3.weekend.lines){c.beginPath();for(const s of l.s){c.moveTo(sx(s[0]),sy(s[1]));for(let k=2;k<s.length;k+=2)c.lineTo(sx(s[k]),sy(s[k+1]));}c.strokeStyle=l.c;c.lineWidth=2.4;c.stroke();}c.setLineDash([]);}}
+    else drawBusSpeed(c,lw);
+    if(!BUSNET.routes(c)){if(!S.busSpeed)BUSNET.labels(c);}}
+  else if(m==='bus'){
     strokeEdges(c,e=>EBL[e]&&EBUSP[e]>0,TOK.ill.yel,lw+5);
     if(S.busSpeed&&OB)drawBusSpeed(c,lw);else{const steps=[[1,10,'#a8a49a',0.9],[10,30,'#8d8980',1.6],[30,60,'#77746c',2.6],[60,100,'#77746c',3.6],[100,1e9,'#77746c',4.8]];
     for(const[a,b,col,wk] of steps)strokeEdges(c,e=>{const v=EBUSP[e]/2;return v>=a&&v<b;},col,Math.max(1,lw*0.55*wk));}
@@ -257,7 +261,7 @@ window.__sceneMs=()=>sceneMs;function scheduleScene(){if(sceneTimer)return;const
 function drawOverlay(c){CHG.compare(c);CHG.moving(c);CHG.sync();{const far3=V.s<0.6&&!S.tilt;if(mapEl.classList.contains('t3far')!==far3)mapEl.classList.toggle('t3far',far3);/* only on a change: the class list is watched */}c.lineCap='round';c.lineJoin='round';storyOverlay(c);LINE.draw(c);focusWash(c);const argOn=typeof ARG!=='undefined'&&!!ARG.live();
   if(S.hover&&S.hover.hood&&S.hover.hood.i!==S.selHood){c.beginPath();hoodPath(c,S.hover.hood);c.strokeStyle=S.scen?'#8d8980':'#8d8980';c.lineWidth=1.6;c.stroke();}
   if(S.hover&&S.hover.way!=null&&!(S.ent&&S.ent.t==='way'&&S.ent.i===S.hover.way))WAYS.mark(c,S.hover.way,false);if(S.ent&&S.ent.t==='way')WAYS.mark(c,S.ent.i,true);
-  if(PATHS){if(S.hover&&S.hover.path!=null&&!(S.ent&&S.ent.t==='path'&&S.ent.i===S.hover.path))PATHS.mark(c,S.hover.path,false);if(S.ent&&S.ent.t==='path')PATHS.mark(c,S.ent.i,true);}
+  if(PATHS){if(S.hover&&S.hover.path!=null&&!(S.ent&&S.ent.t==='path'&&S.ent.i===S.hover.path))PATHS.mark(c,S.hover.path,false);if(S.ent&&S.ent.t==='path')PATHS.mark(c,S.ent.i,true);if(S.ent&&S.ent.t==='pgroup')PGROUPS.mark(c,S.ent.i);}
   STRONG.draw(c);if(PATHMAP)PATHMAP.overlay(c);
   if(S.scen&&S.hover&&S.hover.e!=null)SCN.lit(c,[S.hover.e],Math.max(4,V.s*8));
   else if(S.hover&&S.hover.e!=null){const e=S.hover.e,a=E[2*e],b=E[2*e+1];rampStroke(c,[e],Math.max(5,V.s*10));}

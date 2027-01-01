@@ -107,9 +107,14 @@ const STRONG=(()=>{
     const e=S.ent;if(!e)return null;
     if(e.t==='path'&&PATHS){const p=PATHS.list[e.i],L=WAYS.L;for(const w of p.w){for(let j=L.st[w];j<L.st[w+1]-2;j+=2)if(segDistW(px,py,sx(L.xy[j]),sy(L.xy[j+1]),sx(L.xy[j+2]),sy(L.xy[j+3]))<R)return{t:'hl',i:e.i,keep:true,label:[p.n,'']};}
       for(const q of p.ent)if(Math.hypot(sx(q[0])-px,sy(q[1])-py)<R)return{t:'hl',i:e.i,keep:true,label:[p.n,'כניסה']};}
+    /* the card's own lines take the press first: a path of the open group, a bus line of the open stop (another stop beside it still wins) */
+    if(e.t==='pgroup'){const L=WAYS.L;for(const i of PGROUPS.list[e.i].ids){const p=PATHS.list[i];for(const w of p.w)for(let j=L.st[w];j<L.st[w+1]-2;j+=2)if(segDistW(px,py,sx(L.xy[j]),sy(L.xy[j+1]),sx(L.xy[j+2]),sy(L.xy[j+3]))<R)return{t:'path',i};}}
+    if(e.t==='stop'&&S.selRoutes&&!isMobile()){for(let i=0;i<NSTOP;i++)if(i!==e.i&&V.s>=0.42&&Math.hypot(sx(BUSSTOPS.xy[2*i])-px,sy(BUSSTOPS.xy[2*i+1])-py)<9)return null;
+      let ri=-1,bd=10;for(const r of S.selRoutes)for(let p=RFIRST[r];p<RFIRST[r+1];p++)for(let k=RPST[p];k<RPST[p+1]-2;k+=2){const d=segDistW(px,py,sx(RXY[k]),sy(RXY[k+1]),sx(RXY[k+2]),sy(RXY[k+3]));if(d<bd){bd=d;ri=r;}}
+      if(ri>=0)return{t:'hl',i:0,ri,label:['קו '+RT.routes[ri].s+' אל '+RT.routes[ri].d,'לחצו להבליט את הקו']};}
     if(e.t==='road'&&S.prof){const o=edgeDist(px,py,S.prof.edges);if(o.d<R){const n=sname(ES[o.e]);return{t:'hl',i:0,keep:true,label:[n||'הרחוב הפתוח','']};}}
     return null;}
-  function tap(h){if(h.keep)return;if(h.gap!=null){const b=$('#card [data-gap="'+h.gap+'"]');if(b)b.click();return;}openStreetAt(h.e);}
+  function tap(h){if(h.keep)return;if(h.ri!=null){const s=RT.routes[h.ri].s,b=[...document.querySelectorAll('#card .bn-l')].find(z=>+z.dataset.ri===h.ri||RT.routes[+z.dataset.ri].s===s);if(b){b.click();b.scrollIntoView({block:'nearest'});}return;}if(h.gap!=null){const b=$('#card [data-gap="'+h.gap+'"]');if(b)b.click();return;}openStreetAt(h.e);}
   /* with a highlight on the map, a tap beside it does not jump to a neighbourhood */
   const holds=()=>{const o=lit();return !!(o.k||o.route);};
   /* ---------- the card of one network: #c=strong.0 walk, .1 bike, .2 transit ---------- */
@@ -166,6 +171,8 @@ const STRONG=(()=>{
     for(let b=0;b<ed.length;b++){len+=EW[ed[b]];sum+=val(ed[b])*EW[ed[b]];while(a<b&&len-EW[ed[a]]>=100){len-=EW[ed[a]];sum-=val(ed[a])*EW[ed[a]];a++;}
       if(len>=100||b===ed.length-1){const m=sum/len;if(!(m>=best.v))best={v:m,ed:ed.slice(a,b+1)};}}return best;}
   const verdict=(d,det,w,k)=>d>1200||det>1.7||w<0.3?['חולשה',0.15]:d<=800&&det<=1.4&&w>=(k==='bike'?0.45:0.55)?['חוזקה',0.85]:['בינוני',0.5];
+  /* what pulls the weak stretch down: the component of the lens with the lowest mean along it (only those that weigh something) */
+  function why(ed,k){let low=0.6,name='';for(const c of lensComps(k)){if(c.w<9||!CF[c.k])continue;let s=0,n=0;for(const e of ed){const v=CF[c.k][e];if(v===v){s+=v*EW[e];n+=EW[e];}}if(n&&s/n<low){low=s/n;name=c.label;}}return name;}
   function connections(O){const k=S.lens==='bike'?'bike':'walk',T=walk_(O.seeds,3000);
     return anchors().map(A=>{let best=null,bd=Infinity;for(const q of A.L){const d=T.dist[q.n];if(d<bd){bd=d;best=q;}}
       if(!best||bd>3000)return{A,none:true};
@@ -182,7 +189,7 @@ const STRONG=(()=>{
     const count=(n,one,many)=>n===1?one+' אחת':n+' '+many;
     return{nets,con,html:'<section class="stcon">'+lbl('החיבור לסביבה',count(strong,'חוזקה','חוזקות')+' · '+count(weak,'חולשה','חולשות'))+'<div class="stbars">'+nets.map((r,n)=>barRow('data-stc="n'+n+'"',NET_[r.k].l,r.v,r.txt)).join('')+'</div><div class="srank">'+
       con.map((c,n)=>c.none?'<button type="button" disabled><i style="background:'+colRG(0.1)+'"></i><span>'+c.A.l+' <small>אין עד 3 ק״מ הליכה</small></span></button>':
-        '<button type="button" data-stc="a'+n+'"><i style="background:'+colRG(c.vd[1])+'"></i><span>'+esc(c.q.t)+' <small>'+c.vd[0]+' · '+fmtM(Math.max(10,Math.round(c.d/10)*10))+(c.det>=1.2?' · עיקוף פי '+c.det.toFixed(1):'')+(c.w.v===c.w.v?' · הקטע החלש '+Math.round(c.w.v*100):'')+'</small></span></button>').join('')+
+        '<button type="button" data-stc="a'+n+'"><i style="background:'+colRG(c.vd[1])+'"></i><span>'+esc(c.q.t)+' <small>'+c.vd[0]+' · '+fmtM(Math.max(10,Math.round(c.d/10)*10))+(c.det>=1.2?' · עיקוף פי '+c.det.toFixed(1):'')+(c.w.v===c.w.v?' · הקטע החלש '+Math.round(c.w.v*100)+(c.w.v<0.55&&why(c.w.ed,c.k)?', בגלל '+why(c.w.ed,c.k):''):'')+'</small></span></button>').join('')+
       '</div><div class="stfix"></div>'+how('מסלול ההליכה הקצר ברשת הרחובות. איכות החיבור היא 100 המטרים החלשים ביותר בדרך (ציון '+lk+'). חוזקה: עד 800 מ׳, עיקוף עד פי 1.4 וקטע חלש מעל '+(S.lens==='bike'?45:55)+'. חולשה: מעל 1.2 ק״מ, עיקוף מעל פי 1.7 או קטע מתחת ל-30. '+KEYS.map(k=>NET_[k].rule).join(' '))+'</section>'};}
   function bindCon(sec,O,Z){sec.querySelectorAll('[data-stc]').forEach(b=>b.onclick=()=>{const id=b.dataset.stc,j=+id.slice(1),box=sec.querySelector('.stfix');box.innerHTML='';sec.querySelectorAll('[data-stc]').forEach(x=>x.setAttribute('aria-pressed',x===b));
       if(id[0]==='n'){const r=Z.nets[j];SHOW={k:r.k,key:entKey()};ROUTE=r.route?{...r.route,key:entKey()}:null;
